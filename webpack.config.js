@@ -9,12 +9,16 @@ module.exports = {
     module: {
         rules: [
             {test: /\.tsx?$/, use: 'awesome-typescript-loader', exclude: /node_modules/},
-            {test: /\.scss$/, use: [ 'style-loader', 'css-loader', 'sass-laoder' ]}
+            {test: /\.scss$/, use: [ 'style-loader', 'css-loader', 'sass-loader' ]}
         ]
     },
     plugins: [
         new HTMLWebpackPlugin({
-            title: "Yet another chating software"
+            title: "Yet another chating software",
+            meta: {
+                author: "Adil <adil.sudo@gmail.com>",
+                viewport: "width=device-width, initial-scale=1.0"
+            }
         })
     ],
     resolve: {

@@ -1,5 +1,9 @@
 import React from "react";
+import ConversationContainer from "../containers/ConversationContainer";
+import "./app.scss";
 
 export default () => (
-    <div>This is App</div>
+    <div>
+        <ConversationContainer />
+    </div>
 );

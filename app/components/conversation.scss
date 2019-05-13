@@ -1,0 +1,9 @@
+@import "./variables.scss";
+
+.conversations {
+    .header {
+        background: $primary-color;
+        color: $primary-text-color;
+        padding: 20px;
+    }
+}
