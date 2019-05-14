@@ -4,14 +4,14 @@ import {connect} from "react-redux";
 import { AppState } from "../store";
 import { ConversationStateInterface } from "../store/conversation/types";
 
-interface PropsInterface {
+interface IProps {
     conversation: ConversationStateInterface;
 }
 
-class ConversationContainer extends React.Component<PropsInterface> {
+class ConversationContainer extends React.Component<IProps> {
 
-    handleAddConversation = () => {
-        
+    private handleAddConversation = () => {
+        // pass
     }
 
     public render() {
@@ -25,6 +25,6 @@ class ConversationContainer extends React.Component<PropsInterface> {
 
 const mapState = (state: AppState) => ({
     conversation: state.conversation
-})
+});
 
 export default connect(mapState)(ConversationContainer);

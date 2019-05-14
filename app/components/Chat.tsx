@@ -13,14 +13,31 @@ const Header = () => (
     <div><Icon name="arrow-left" /> <Thumbnail user={fakeUser} /> Chat Header</div>
 );
 
-const Message = () => (
-    <div className="chat-message">hello message</div>
-)
+interface IMessage {
+    text: string;
+    isAuthor?: boolean;
+}
+const Message = ({text, isAuthor}: IMessage) => (
+    <div className={`chat-message-item ${isAuthor ? "is-author" : ""}`}>
+        <div className="chat-message-text">{text}</div>
+    </div>
+);
 
-export default () => (
+const MessageList = () => (
+    <div className="chat-message-list">
+        <Message text="Hi there?" />
+        <Message text="Whats up" isAuthor />
+    </div>
+);
+
+interface IProps {
+    onSend: (message: string) => void;
+}
+
+export default ({onSend}: IProps) => (
     <div className="chat">
         <div className="chat-header"><Header /></div>
-        <div className="chat-message"><Message /></div>
-        <div className="chat-footer"><Composer /></div>
+        <div className="chat-message"><MessageList /></div>
+        <div className="chat-footer"><Composer onSend={onSend} /></div>
     </div>
 )

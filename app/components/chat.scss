@@ -14,11 +14,39 @@
             align-items: center;
             > .thumbnail {
                 margin: 0 10px;
+                background: #FFF;
+                color: $primary-color;
             }
         }
     }
     
     .chat-message {
         flex: 1;
+        .chat-message-list {
+            display: flex;
+            flex-direction: column-reverse;
+            height: 100%;
+            padding: 10px;
+            .chat-message-item {
+                padding: 5px 0;
+                .chat-message-text {
+                    padding: 10px;
+                    color: #333;
+                    border-radius: 15px;
+                    border-bottom-left-radius: 0;
+                    max-width: 80%;
+                    background: #7cd6a2;
+                    display: inline-block;
+                }
+                &.is-author {
+                    text-align: right;
+                    .chat-message-text {
+                        border-bottom-right-radius: 0;
+                        border-bottom-left-radius: 15px;
+                        background: #BBB;
+                    }
+                }
+            }
+        }
     }
 }

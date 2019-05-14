@@ -1,8 +1,9 @@
 @import './variables.scss';
+$size: 40px;
 .thumbnail {
-    height: 25px;
-    width: 25px;
-    line-height: 25px;
+    height: $size;
+    width: $size;
+    line-height: $size;
     text-align: center;
     border-radius: 50%;
     border: border();

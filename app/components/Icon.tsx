@@ -5,12 +5,12 @@ import {faPlus, faPaperPlane, faArrowLeft} from "@fortawesome/free-solid-svg-ico
 
 library.add(
     faPlus, faPaperPlane, faArrowLeft
-)
-interface PropsInterface {
+);
+interface IProps {
     name: IconProp;
 }
 
-export default ({name, ...props}: PropsInterface) => {
+export default ({name, ...props}: IProps) => {
     return (
         <FontAwesomeIcon icon={name} {...props} />
     );
