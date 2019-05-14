@@ -8,8 +8,13 @@ module.exports = {
     mode: "development",
     module: {
         rules: [
+<<<<<<< HEAD
             {test: /\.tsx?$/, use: 'awesome-typescript-loader', exclude: /node_modules/},
             {test: /\.scss$/, use: [ 'style-loader', 'css-loader', 'sass-loader' ]}
+=======
+            {test: /\.tsx?$/, loader: 'awesome-typescript-loader', exclude: /node_modules/, options: { configFileName: 'webpack.tsconfig.json' }},
+            {test: /\.scss$/, use: [ 'style-loader', 'css-loader', 'sass-laoder' ]}
+>>>>>>> 8b7da7b0c9a144d5171211570a02bb15d2047e29
         ]
     },
     plugins: [
