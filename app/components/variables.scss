@@ -1,2 +1,5 @@
 $primary-color: teal;
 $primary-text-color: #fff;
+@function border($size: 1px, $color: rgba(#000, .3)) {
+    @return $size solid $color;
+}

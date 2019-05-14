@@ -6,4 +6,33 @@
         color: $primary-text-color;
         padding: 20px;
     }
+    .conversation-list {
+        .conversation-list-item {
+            .thumbnail {
+                margin-right: 10px;
+            }
+            .conversation-user {
+                color: #666;
+            }
+            .conversation-message {
+                font-size: .9em;
+                color: #444;
+            }
+            display: flex;
+            padding: 10px;
+            border-bottom: border(1px, rgba(#555, .2));
+        }
+    }
+    .btn-create-conversation {
+        background: $primary-color;
+        color: $primary-text-color;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        height: 50px;
+        width: 50px;
+        border-radius: 50%;
+        box-shadow: -2px -2px 5px rgba(#000, .3);
+        cursor: pointer;
+    }
 }

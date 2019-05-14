@@ -1,0 +1,33 @@
+@import "./variables.scss";
+
+.composer {
+    display: flex;
+    padding: 10px;
+    .composer-action-container {
+        flex: 0 0 50px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .composer-input-container {
+        flex: 1;
+    }
+    .btn-send {
+        background: $primary-color;
+        color: $primary-text-color;
+        border-radius: 50%;
+        height: 35px;
+        width: 35px;
+        line-height: 35px;
+        text-align: center;
+    }
+    .composer-input {
+        margin: 0;
+        width: 100%;
+        outline: none;
+        padding: 10px;
+        border: border();
+        height: 100%;
+        border-radius: 20px;
+    }
+}

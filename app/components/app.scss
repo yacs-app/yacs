@@ -1,6 +1,18 @@
+html, body, #app, #app > div {
+    height: 100%;
+}
+
+button {
+    border: none;
+    outline: none;
+}
+
 body {
     padding: 0;
     margin: 0;
     font-size: 14px;
     font-family: sans-serif;
+}
+* {
+    box-sizing: border-box;
 }

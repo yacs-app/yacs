@@ -1,0 +1,9 @@
+@import './variables.scss';
+.thumbnail {
+    height: 25px;
+    width: 25px;
+    line-height: 25px;
+    text-align: center;
+    border-radius: 50%;
+    border: border();
+}
