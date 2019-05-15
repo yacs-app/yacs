@@ -1,0 +1,16 @@
+import Router from "koa-router";
+import * as homeController from "./controllers/homeController";
+import * as conversationController from "./controllers/conversationController";
+import { Context } from "koa";
+import auth from "./middlewares/auth";
+
+const app = new Router({
+    prefix: '/api'
+});
+
+app.use(auth());
+
+app.get('/', homeController.index);
+app.get('/conversations', conversationController.index);
+
+export default app;
