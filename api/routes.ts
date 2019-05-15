@@ -5,12 +5,13 @@ import { Context } from "koa";
 import auth from "./middlewares/auth";
 
 const app = new Router({
-    prefix: '/api'
+    prefix: "/api"
 });
+app.get("/init", homeController.init);
 
 app.use(auth());
 
-app.get('/', homeController.index);
-app.get('/conversations', conversationController.index);
+app.get("/", homeController.index);
+app.get("/conversations", conversationController.index);
 
 export default app;
