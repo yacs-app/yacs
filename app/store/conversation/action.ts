@@ -1,9 +1,12 @@
-import { ADD_MESSAGE, ConversationInterface } from "./types";
+import { ADD_MESSAGE, ConversationInterface, ADD } from "./types";
 import { Dispatch } from "redux";
+import Axios from "axios";
 
-export const add = () => {
-
-}
+export const add = () => async (dispatch: Dispatch) => {
+    const { data } = await Axios.post("/api/conversations");
+    dispatch({type: ADD, payload: data});
+    return data;
+};
 
 export const remove = () => {
 

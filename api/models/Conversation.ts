@@ -1,13 +1,13 @@
-import { Document, Schema, model, Types } from "mongoose";
+import { Document, Schema, model } from "mongoose";
 import {IUser} from "./User";
 
 interface IConversation extends Document {
-    users: IUser[];
+    users_id: string[];
     text: string;
 }
 
 const schema = new Schema({
-    users: [Types.ObjectId],
+    users_id: [Schema.Types.ObjectId],
 });
 
-export default model<IConversation>('Conversation', schema);
+export default model<IConversation>("Conversation", schema);
