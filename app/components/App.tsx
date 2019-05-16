@@ -1,10 +1,10 @@
 import React from "react";
 import ConversationContainer from "../containers/ConversationContainer";
 import "./app.scss";
-import ChatContainer from "../containers/ChatContainer";
+// import ChatContainer from "../containers/ChatContainer";
 
 export default () => (
     <div>
-        <ChatContainer />
+        <ConversationContainer />
     </div>
 );

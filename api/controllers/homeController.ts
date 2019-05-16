@@ -9,7 +9,6 @@ export const index = (ctx: Koa.Context) => {
     ctx.body = ctx.state.user;
 };
 
-
 const findUser = async (t ?: string): Promise<IUser | null> => {
     if (!t) {
         return null;

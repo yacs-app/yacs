@@ -1,0 +1,29 @@
+import {IUser} from "../user/types";
+import { Action } from "redux";
+
+export const LOGIN = "@@auth/login";
+export const LOGOUT = "@@auth/logout";
+export const UPDATE_USER = "@@auth/user/update";
+export const AUTHENTICATING = "@@auth/authenticating";
+export const AUTHENTICATED = "@@auth/authenticated";
+
+export interface IAuthState {
+    isLoggedIn: boolean;
+    user?: IUser;
+}
+
+export interface ILoginAction extends Action {
+    type: typeof LOGIN;
+    payload: IUser;
+}
+
+interface ILogout {
+    type: typeof LOGOUT;
+}
+
+interface IUpdateUser {
+    type: typeof UPDATE_USER;
+    payload: IUser;
+}
+
+export type IAuthAction = ILoginAction | ILogout | IUpdateUser;

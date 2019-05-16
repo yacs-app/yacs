@@ -1,8 +1,8 @@
 import React from "react";
-import { UserInterface } from "../store/user/types";
+import { IUser } from "../store/user/types";
 import "./thumbnail.scss";
 interface PropsInterface {
-    user: UserInterface;
+    user: IUser;
     size?: number;
 }
 

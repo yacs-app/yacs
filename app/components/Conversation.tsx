@@ -1,11 +1,11 @@
 import * as React from "react";
 import "./conversation.scss";
 import Thumbnail from "./Thumbnail";
-import { UserInterface } from "../store/user/types";
+import { IUser } from "../store/user/types";
 import { ConversationInterface } from "../store/conversation/types";
 import Icon from "./Icon";
 
-interface ConversationPropsInterface {
+interface IConversationProps {
     conversation: ConversationInterface;
 }
 
@@ -13,7 +13,7 @@ const CreateConversationButton = (props: any) => (
     <button {...props} className="btn-create-conversation"><Icon name="plus" /></button>
 )
 
-const Conversation = ({conversation}: ConversationPropsInterface) => (
+const Conversation = ({conversation}: IConversationProps) => (
     <div className="conversation-list-item">
         <div>
             <Thumbnail size={50} user={conversation.user} />

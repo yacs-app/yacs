@@ -1,4 +1,4 @@
-import { UserInterface } from "../user/types";
+import { IUser } from "../user/types";
 
 export const ADD = "@@conversation/add";
 export const REMOVE = "@@conversation/remove";
@@ -46,7 +46,7 @@ export interface MessageInterface {
 export interface ConversationInterface {
     _id: string;
     messages: MessageInterface[];
-    user: UserInterface;
+    user: IUser;
 }
 
 export interface ConversationStateInterface {
