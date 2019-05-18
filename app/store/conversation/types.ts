@@ -1,6 +1,7 @@
 import { IUser } from "../user/types";
 
 export const ADD = "@@conversation/add";
+export const FETCH = "@@conversation/fetch";
 export const REMOVE = "@@conversation/remove";
 export const UPDATE = "@@conversation/update";
 
@@ -8,50 +9,62 @@ export const ADD_MESSAGE = "@@conversation/message/add";
 export const UPDATE_MESSAGE = "@@conversation/message/update";
 export const REMOVE_MESSAGE = "@@conversation/message/remove";
 
-interface AddInterface {
+interface IAdd {
     type: typeof ADD;
-    payload: ConversationInterface;
+    payload: IConversation;
 }
 
-interface RemoveInterface {
+interface IFetch {
+    type: typeof FETCH;
+    payload: IConversation[];
+}
+
+interface IRemove {
     type: typeof REMOVE;
-    payload: ConversationInterface;
+    payload: IConversation;
 }
 
-interface UpdateInterface {
+interface IUpdate {
     type: typeof UPDATE;
-    payload: ConversationInterface;
+    payload: IConversation;
 }
 
-interface AddMessageInterface {
+interface IAddMessage {
     type: typeof ADD_MESSAGE;
-    payload: MessageInterface;
+    payload: IMessage;
 }
 
-interface RemoveMessageInterface {
+interface IRemoveMessage {
     type: typeof REMOVE_MESSAGE;
-    payload: MessageInterface;
+    payload: IMessage;
 }
 
-interface UpdateMessageInterface {
+interface IUpdateMessage {
     type: typeof UPDATE_MESSAGE;
-    payload: MessageInterface;
+    payload: IMessage;
 }
 
-export interface MessageInterface {
+export interface IMessage {
     _id: string;
     text: string;
+    conversation_id: string;
+    isAuthor: boolean;
 }
 
-export interface ConversationInterface {
+export interface IConversation {
     _id: string;
-    messages: MessageInterface[];
+    messages: IMessage[];
     user: IUser;
 }
 
-export interface ConversationStateInterface {
+export interface IConversationState {
     isLoading: boolean;
-    data: ConversationInterface[];
+    isFetched: boolean;
+    data: IConversation[];
 }
 
-export type ConversationActionTypes = AddInterface | RemoveInterface | UpdateInterface | AddMessageInterface | RemoveMessageInterface | UpdateMessageInterface;
+export type ConversationActionTypes = IAdd
+    | IRemove | IUpdate
+    | IAddMessage | IRemoveMessage
+    | IFetch
+    | IUpdateMessage;

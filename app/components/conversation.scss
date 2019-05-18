@@ -1,6 +1,8 @@
 @import "./variables.scss";
 
 .conversations {
+    height: 100%;
+    overflow: auto;
     .header {
         background: $primary-color;
         color: $primary-text-color;

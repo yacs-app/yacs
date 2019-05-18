@@ -9,7 +9,11 @@ const server = http.createServer(app.callback());
 export const io = socket(server);
 // Connecting to mongodb
 import "./models/connection";
+import socketInit from "./socket";
+import socketAuth from "./middlewares/socket-auth";
 
+io.use(socketAuth());
+socketInit(io);
 app.use(apiRouter.routes());
 app.use(apiRouter.allowedMethods());
 

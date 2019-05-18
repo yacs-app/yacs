@@ -14,6 +14,7 @@ app.use(auth());
 app.get("/", homeController.index);
 app.get("/conversations", conversationController.index);
 app.post("/conversations", conversationController.create);
+app.get("/conversations/:conversation", conversationController.find);
 app.post("/conversations/:conversation/join", conversationController.join);
 
 export default app;

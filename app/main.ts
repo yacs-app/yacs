@@ -1,7 +1,7 @@
 import render from "./render";
 
-const app = document.createElement('div');
+const app = document.createElement("div");
 document.body.appendChild(app);
-app.id = 'app';
+app.id = "app";
 
 render(app);

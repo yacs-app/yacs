@@ -7,5 +7,6 @@ import { IUser } from "../user/types";
 export const login = () => async (dispatch: Dispatch) => {
     dispatch({type: AUTHENTICATING});
     const { data } = await Axios.get("/api/init");
-    return dispatch({type: LOGIN, user: data.user});
+    dispatch({type: LOGIN, user: data.user});
+    return data.token;
 };
