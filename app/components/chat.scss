@@ -22,11 +22,13 @@
     
     .chat-message {
         flex: 1;
+        overflow: hidden;
         .chat-message-list {
             display: flex;
             flex-direction: column-reverse;
             height: 100%;
             padding: 10px;
+            overflow-y: auto;
             .chat-message-item {
                 padding: 5px 0;
                 .chat-message-text {

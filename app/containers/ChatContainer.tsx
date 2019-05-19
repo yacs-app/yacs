@@ -6,6 +6,7 @@ import {sendMessage} from "../store/conversation/action";
 import { History } from "history";
 import { IConversation, IConversationState } from "../store/conversation/types";
 import { AppState } from "../store";
+import * as conversationAction from "../store/conversation/action";
 interface IProps {
     dispatch: any;
     history: History;
@@ -34,6 +35,9 @@ class ChatContainer extends React.Component<IProps, IState> {
         if (conversation) {
             this.setState({ conversation });
         }
+        if (this.props.conversation.isFetched) {
+            this.props.dispatch(conversationAction.fetch(this.props.match.params.conversation));
+        }
     }
 
     public componentDidMount() {
@@ -48,7 +52,7 @@ class ChatContainer extends React.Component<IProps, IState> {
 
     public render() {
         if (!this.state.conversation) {
-            return <div>Loading...</div>;
+            return <div>No Conversation found</div>;
         }
         return (
             <Chat onSend={this.handleSend}

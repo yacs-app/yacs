@@ -10,7 +10,7 @@ interface IProps {
 }
 
 export default ({isLoading}: IProps) => (
-    <Loading loading={isLoading}>
+    <Loading loading={false}>
         <div>
             <Router>
                 <Route exact path={"/"} component={ConversationContainer} />

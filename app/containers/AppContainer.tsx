@@ -6,10 +6,10 @@ import { login } from "../store/auth/action";
 import * as socket from "../socket";
 import { AppState } from "../store";
 import { IConversationState } from "../store/conversation/types";
-import * as conversation from "../store/conversation/action";
+import * as conversationAction from "../store/conversation/action";
 interface IProps {
     dispatch: any;
-    conversation: IConversationState
+    conversation: IConversationState;
 }
 
 class AppContainer extends React.Component<IProps> {
@@ -17,7 +17,7 @@ class AppContainer extends React.Component<IProps> {
         const token = await this.props.dispatch(login());
         socket.connect(token);
         if (!this.props.conversation.isFetched) {
-            this.props.dispatch(conversation.fetch());
+            this.props.dispatch(conversationAction.fetchAll());
         }
     }
 

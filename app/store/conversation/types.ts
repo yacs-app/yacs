@@ -1,6 +1,7 @@
 import { IUser } from "../user/types";
 
 export const ADD = "@@conversation/add";
+export const FETCH_ALL = "@@conversation/fetch/all";
 export const FETCH = "@@conversation/fetch";
 export const REMOVE = "@@conversation/remove";
 export const UPDATE = "@@conversation/update";
@@ -14,9 +15,14 @@ interface IAdd {
     payload: IConversation;
 }
 
+interface IFetchAll {
+    type: typeof FETCH_ALL;
+    payload: IConversation[];
+}
+
 interface IFetch {
     type: typeof FETCH;
-    payload: IConversation[];
+    payload: IConversation;
 }
 
 interface IRemove {
@@ -47,12 +53,13 @@ interface IUpdateMessage {
 export interface IMessage {
     _id: string;
     text: string;
-    conversation_id: string;
+    conversationId: string;
     isAuthor: boolean;
 }
 
 export interface IConversation {
     _id: string;
+    isFetched: boolean;
     messages: IMessage[];
     user: IUser;
 }
@@ -66,5 +73,6 @@ export interface IConversationState {
 export type ConversationActionTypes = IAdd
     | IRemove | IUpdate
     | IAddMessage | IRemoveMessage
+    | IFetchAll
     | IFetch
     | IUpdateMessage;

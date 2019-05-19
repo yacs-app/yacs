@@ -4,12 +4,14 @@ interface IMessage extends Document {
     text: string;
     createdAt: Date;
     updatedAt: Date;
-    conversation_id: string;
+    userId: string;
+    conversationId: string;
 }
 
 const schema = new Schema({
     text: String,
-    conversation_id: Schema.Types.ObjectId
+    conversationId: Schema.Types.ObjectId,
+    userId: Schema.Types.ObjectId
 }, {
     timestamps: true,
 });

@@ -12,7 +12,7 @@ interface IConversationProps {
 
 const CreateConversationButton = (props: any) => (
     <button {...props} className="btn-create-conversation"><Icon name="plus" /></button>
-)
+);
 
 const Conversation = ({conversation, onSelect}: IConversationProps) => (
     <div className="conversation-list-item" onClick={onSelect}>
@@ -20,7 +20,9 @@ const Conversation = ({conversation, onSelect}: IConversationProps) => (
             <Thumbnail size={50} user={conversation.user} />
         </div>
         <div>
-            <div className="conversation-user">{conversation.user.name}</div>
+            <div className="conversation-user">
+                {conversation.user ? conversation.user.name : "Waiting for accept..."}
+            </div>
             <div className="conversation-message">
                 {conversation.messages.length > 0 ? conversation.messages[0].text : "No message"}
             </div>
@@ -28,13 +30,13 @@ const Conversation = ({conversation, onSelect}: IConversationProps) => (
     </div>
 );
 
-interface PropsInterface {
+interface IProps {
     conversations: IConversation[];
     onAdd: (evt: React.MouseEvent) => void;
     onSelect: (c: IConversation) => void;
 }
 
-export default ({conversations, onAdd, onSelect}: PropsInterface) => (
+export default ({conversations, onAdd, onSelect}: IProps) => (
     <div className="conversations">
         <div className="header">YACS</div>
         <div className="conversation-list">{conversations.map((conversation) => <Conversation

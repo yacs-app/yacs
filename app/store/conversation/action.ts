@@ -1,4 +1,4 @@
-import { ADD_MESSAGE, IConversation, ADD, FETCH } from "./types";
+import { ADD_MESSAGE, IConversation, ADD, FETCH, FETCH_ALL, IMessage } from "./types";
 import { Dispatch } from "redux";
 import Axios from "axios";
 import { socket } from "../../socket";
@@ -9,18 +9,23 @@ export const add = () => async (dispatch: Dispatch) => {
     return data;
 };
 
-export const fetch = () => async (dispatch: Dispatch) => {
-    const {data} = await Axios.get("/api/conversations");
-    dispatch({type: FETCH, payload: data.rows});
+export const fetchAll = () => async (dispatch: Dispatch) => {
+    const { data } = await Axios.get("/api/conversations");
+    dispatch({type: FETCH_ALL, payload: data.rows});
+};
+
+export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
+    const { data } = await Axios.get<IConversation>(`/api/conversations/${conversationId}`);
+    dispatch({type: FETCH, payload: data});
 };
 
 export const remove = () => {
-
+    // pass
 };
 
 export const update = () => {
-
-}
+    // pass
+};
 
 export const sendMessage = (conversation: IConversation, text: string) => async (dispatch: Dispatch) => {
     const message = await new Promise((res, rej) => {
@@ -36,10 +41,12 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
     return message;
 };
 
-export const updateMessage = () => {
+export const addMessage = (message: IMessage) => ({ type: ADD_MESSAGE, payload: message });
 
-}
+export const updateMessage = () => {
+    // pass
+};
 
 export const removeMessage = () => {
-
-}
+    // pass
+};

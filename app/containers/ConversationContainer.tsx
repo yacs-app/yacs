@@ -5,9 +5,11 @@ import { AppState } from "../store";
 import { IConversationState, IConversation } from "../store/conversation/types";
 import * as conversation from "../store/conversation/action";
 import { History } from "history";
+import { IAuthState } from "../store/auth/types";
 
 interface IProps {
     conversation: IConversationState;
+    auth: IAuthState;
     dispatch: any;
     history: History;
 }
@@ -16,7 +18,21 @@ class ConversationContainer extends React.Component<IProps> {
 
     private handleAddConversation = async () => {
         const c: IConversation = await this.props.dispatch(conversation.add());
-        this.props.history.push(`/${c._id}`);
+        const nav: any = window.navigator;
+        const user = this.props.auth.user;
+        if (nav.share && user) {
+            nav.share({
+                title: "YACS",
+                text: `${user.name} wants to chat with you`,
+                url: `http://localhost:9000/${c._id}`,
+            })
+            .then(() => {
+                this.props.history.push(`/${c._id}`);
+            })
+            .catch((error: Error) => console.log('Error sharing', error));
+        } else {
+            this.props.history.push(`/${c._id}`);
+        }
     }
 
     public handleSelectConversation = (c: IConversation) => {
@@ -34,6 +50,7 @@ class ConversationContainer extends React.Component<IProps> {
 }
 
 const mapState = (state: AppState) => ({
+    auth: state.auth,
     conversation: state.conversation
 });
 const mapDispatch = (dispatch: any) => ({ dispatch });

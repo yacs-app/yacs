@@ -6,15 +6,15 @@ import Message from "../models/Message";
 export const index = async (ctx: Context) => {
     const user = ctx.state.user;
     const rawConversation = await Conversation.find({
-        users_id: ctx.state.user._id
+        usersId: ctx.state.user._id
     }).sort("-updatedAt");
     const conversations: any = rawConversation.map(async (conversation) => {
         const out: any = conversation.toObject();
-        const recipientId = conversation.users_id.find((a) => a.toString() !== user._id);
+        const recipientId = conversation.usersId.find((a) => a.toString() !== user._id);
         if (recipientId) {
             out.user = await User.findById(recipientId);
         }
-        out.messages = await Message.find({conversation_id: conversation._id}).sort("-createdAt").limit(1);
+        out.messages = await Message.find({conversationId: conversation._id}).sort("-createdAt").limit(1);
         delete out.users_id;
         return out;
     });
@@ -23,35 +23,41 @@ export const index = async (ctx: Context) => {
 
 export const create = async (ctx: Context) => {
     const conversation = await Conversation.create({
-        users_id: [ctx.state.user._id],
+        usersId: [ctx.state.user._id],
     });
-    ctx.body = { ...conversation.toObject(), user: {name: "Unknown User", _id: "fdsafsda"}, messages: [] };
+    ctx.body = { ...conversation.toObject(), messages: [] };
 };
 
 export const join = async (ctx: Context) => {
     ctx.body = "Join";
 };
 
-
 export const find = async (ctx: Context) => {
     const conversation = await Conversation.findById(ctx.params.conversation);
+    const userId = ctx.state.user._id.toString();
     if (!conversation) {
         return ctx.throw(422);
     }
-
-    const recipientId = conversation.users_id.find((id) => id.toString() === ctx.state.user._id.toString());
-    if (recipientId) {
-        if (conversation.users_id.length > 1) {
-            return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId) };
+    const rawMessages = await Message.find({conversationId: conversation._id}).sort('-createdAt');
+    const messages: any = rawMessages.map((message) => {
+        if (message.userId.toString() === userId) {
+            return { ...message.toObject(), isAuthor: true };
         }
-        return ctx.body = conversation;
+        return message;
+    });
+    const recipientId = conversation.usersId.find((id) => id.toString() === ctx.state.user._id.toString());
+    if (recipientId) {
+        if (conversation.usersId.length > 1) {
+            return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
+        }
+        return ctx.body = { ...conversation.toObject(), messages };
     }
-    
-    if (conversation.users_id.length > 1) {
+
+    if (conversation.usersId.length > 1) {
         return ctx.throw(422);
     }
-    
-    conversation.users_id.push(ctx.state.user._id);
+
+    conversation.usersId.push(ctx.state.user._id);
     await conversation.save();
-    return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId) };
+    return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
 };

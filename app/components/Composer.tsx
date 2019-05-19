@@ -15,6 +15,8 @@ class Composer extends React.Component<IProps, IState> {
         message: "",
     };
 
+    private txtInput: HTMLTextAreaElement | null = null;
+
     public handleMessage = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         this.setState({ message: e.target.value });
     }
@@ -22,6 +24,15 @@ class Composer extends React.Component<IProps, IState> {
     public handleSend = (e: React.MouseEvent) => {
         this.props.onSend(this.state.message);
         this.setState({message: ""});
+        if (this.txtInput) {
+            this.txtInput.focus();
+        }
+    }
+
+    public componentDidMount() {
+        if (this.txtInput) {
+            this.txtInput.focus();
+        }
     }
 
     public render() {
@@ -30,6 +41,7 @@ class Composer extends React.Component<IProps, IState> {
                 <div className="composer-input-container">
                     <div className="composer-input-shadow">{this.state.message}<br /></div>
                     <textarea
+                        ref={txt => this.txtInput = txt}
                         onChange={this.handleMessage}
                         className="composer-input"
                         value={this.state.message}
