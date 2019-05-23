@@ -44,7 +44,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
                 ...state,
                 data: state.data.map((conv) => {
                     if (conv._id === action.payload.conversationId) {
-                        conv.messages.push(action.payload);
+                        conv.messages.unshift(action.payload);
                         return conv;
                     }
                     return conv;

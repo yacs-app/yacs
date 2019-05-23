@@ -17,6 +17,7 @@ export const fetchAll = () => async (dispatch: Dispatch) => {
 export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
     const { data } = await Axios.get<IConversation>(`/api/conversations/${conversationId}`);
     dispatch({type: FETCH, payload: data});
+    return data;
 };
 
 export const remove = () => {

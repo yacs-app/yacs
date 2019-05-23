@@ -7,10 +7,11 @@ import { History } from "history";
 import { IConversation, IConversationState } from "../store/conversation/types";
 import { AppState } from "../store";
 import * as conversationAction from "../store/conversation/action";
+
 interface IProps {
     dispatch: any;
     history: History;
-    conversation: IConversationState;
+    conversation?: IConversation;
     match: any;
 }
 
@@ -30,26 +31,16 @@ class ChatContainer extends React.Component<IProps, IState> {
         this.props.history.push("/");
     }
 
-    private setConversationState() {
-        const conversation = this.props.conversation.data.find((c) => c._id === this.props.match.params.conversation);
-        if (conversation) {
-            this.setState({ conversation });
-        }
-        if (this.props.conversation.isFetched) {
-            this.props.dispatch(conversationAction.fetch(this.props.match.params.conversation));
+    public async loadConversation() {
+        if (!this.props.conversation || !this.props.conversation.isFetched) {
+            this.props.dispatch(conversationAction.fetch(this.props.match.params.conversation))
         }
     }
 
     public componentDidMount() {
-        this.setConversationState();
+       this.loadConversation()
     }
-
-    public componentDidUpdate(prevProps: IProps) {
-        if (prevProps.conversation !== this.props.conversation) {
-            this.setConversationState();
-        }
-    }
-
+    
     public render() {
         if (!this.state.conversation) {
             return <div>No Conversation found</div>;
@@ -63,7 +54,10 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
 }
 
-const mapState = ({conversation}: AppState) => ({conversation});
+const mapState = ({conversation}: AppState, props: any) => ({
+    conversation: conversation.data.find((c) => c._id === props.match.params.conversation)
+});
+
 const mapDispath = (dispatch: any) => ({
     dispatch,
 });
