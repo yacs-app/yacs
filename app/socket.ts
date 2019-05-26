@@ -5,17 +5,16 @@ import store from "./store";
 import * as conversationAction from "./store/conversation/action";
 
 export const connect = (token: string) => {
-    console.log('connecting');
     socket = io(`?token=${token}`);
     socket.on("connect", handleConnect);
     socket.on("message", handleMessage);
 };
 
 const handleConnect = () => {
-    console.log("connected");
-}
+    // pass
+};
 
 
 const handleMessage = (message: IMessage) => {
     store.dispatch(conversationAction.addMessage(message));
-}
+};

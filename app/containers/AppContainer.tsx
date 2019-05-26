@@ -17,7 +17,7 @@ class AppContainer extends React.Component<IProps> {
         const token = await this.props.dispatch(login());
         socket.connect(token);
         if (!this.props.conversation.isFetched) {
-            this.props.dispatch(conversationAction.fetchAll());
+            const a = await this.props.dispatch(conversationAction.fetchAll());
         }
     }
 

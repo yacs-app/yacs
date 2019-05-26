@@ -40,6 +40,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             return { ...state, data: state.data.filter((c) => c._id !== action.payload._id) };
 
         case ADD_MESSAGE:
+            console.log('adding', action.payload);
             return {
                 ...state,
                 data: state.data.map((conv) => {

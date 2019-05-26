@@ -12,6 +12,7 @@ export const add = () => async (dispatch: Dispatch) => {
 export const fetchAll = () => async (dispatch: Dispatch) => {
     const { data } = await Axios.get("/api/conversations");
     dispatch({type: FETCH_ALL, payload: data.rows});
+    return data.rows;
 };
 
 export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {

@@ -39,33 +39,40 @@ export const find = async (ctx: Context) => {
     if (!conversation) {
         return ctx.throw(422, {message: "Invalid conversation"});
     }
-    const rawMessages = await Message.find({conversationId: conversation._id}).sort('-createdAt');
+    const rawMessages = await Message.find({conversationId: conversation._id}).sort("-createdAt");
     const messages: any = rawMessages.map((message) => {
         if (message.userId.toString() === userId) {
             return { ...message.toObject(), isAuthor: true };
         }
         return message;
     });
-    const recipientId = conversation.usersId.find((id) => id.toString() !== userId);
-    if (recipientId) {
-        return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
-    }
 
-    const authorId = conversation.usersId[0].toString();
-    if (authorId === userId) {
+    let recipientId;
+    let authorId;
+    conversation.usersId.forEach((uId) => {
+        if (uId.toString() === userId) {
+            authorId = uId.toString();
+        } else {
+            recipientId = uId.toString();
+        }
+    });
+
+    if (!recipientId) {
         return ctx.body = { ...conversation.toObject(), messages };
     }
 
-    if (conversation.usersId.length > 1) {
-        return ctx.throw(422);
+    if (!authorId) {
+        if (conversation.usersId.length > 1) {
+            return ctx.throw(422);
+        }
+        conversation.usersId.push(ctx.state.user._id);
+        await conversation.save();
+        io.to(recipientId).emit("join", {
+            conversationId: conversation._id,
+            user: ctx.state.user
+        });
+        return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
     }
 
-    io.to(authorId).emit("join", {
-        conversationId: conversation._id,
-        user: ctx.state.user
-    });
-    
-    conversation.usersId.push(ctx.state.user._id);
-    await conversation.save();
     return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
 };

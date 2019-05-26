@@ -22,8 +22,8 @@ class ChatContainer extends React.Component<IProps, IState> {
     public state: IState = {};
 
     public handleSend = (message: string) => {
-        if (this.state.conversation) {
-            this.props.dispatch(sendMessage(this.state.conversation, message));
+        if (this.props.conversation) {
+            this.props.dispatch(sendMessage(this.props.conversation, message));
         }
     }
 
@@ -33,22 +33,22 @@ class ChatContainer extends React.Component<IProps, IState> {
 
     public async loadConversation() {
         if (!this.props.conversation || !this.props.conversation.isFetched) {
-            this.props.dispatch(conversationAction.fetch(this.props.match.params.conversation))
+            this.props.dispatch(conversationAction.fetch(this.props.match.params.conversation));
         }
     }
 
     public componentDidMount() {
-       this.loadConversation()
+       this.loadConversation();
     }
-    
+
     public render() {
-        if (!this.state.conversation) {
+        if (!this.props.conversation) {
             return <div>No Conversation found</div>;
         }
         return (
             <Chat onSend={this.handleSend}
                 onBack={this.handleBack}
-                messages={this.state.conversation.messages}
+                messages={this.props.conversation.messages}
             />
         );
     }
