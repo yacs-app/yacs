@@ -34,6 +34,7 @@
     "socket.io": "^2.2.0",
     "socket.io-client": "^2.2.0",
     "ts-node": "^8.2.0",
+    "tsc": "^1.20150623.0",
     "webpack": "^4.31.0"
   },
   "devDependencies": {
@@ -64,8 +65,9 @@
   "scripts": {
     "start": "npm-run-all build server",
     "build": "webpack --config webpack.config.prod.js",
-    "server": "ts-node api/server.ts",
+    "server": "node api/dist/server.js",
     "watch:webpack": "webpack-dev-server",
+    "build:server": "tsc",
     "serve": "nodemon --exec 'ts-node' --watch api api/server.ts"
   }
 }
