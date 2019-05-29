@@ -18,10 +18,13 @@
     "faker": "^4.1.0",
     "jsonwebtoken": "^8.5.1",
     "koa": "^2.7.0",
+    "koa-history-api-fallback": "^1.0.0",
     "koa-route": "^3.2.0",
     "koa-router": "^7.4.0",
+    "koa-static": "^5.0.0",
     "moment": "^2.24.0",
     "mongoose": "^5.5.8",
+    "npm-run-all": "^4.1.5",
     "react": "^16.8.6",
     "react-dom": "^16.8.6",
     "react-redux": "^7.0.3",
@@ -30,12 +33,14 @@
     "redux-thunk": "^2.3.0",
     "socket.io": "^2.2.0",
     "socket.io-client": "^2.2.0",
+    "ts-node": "^8.2.0",
     "webpack": "^4.31.0"
   },
   "devDependencies": {
     "@types/axios": "^0.14.0",
     "@types/debug": "^4.1.4",
     "@types/koa-router": "^7.0.40",
+    "@types/koa-static": "^4.0.1",
     "@types/moment": "^2.13.0",
     "@types/mongoose": "^5.5.1",
     "@types/node": "^12.0.0",
@@ -57,7 +62,10 @@
     "webpack-dev-server": "^3.3.1"
   },
   "scripts": {
-    "start": "webpack-dev-server",
+    "start": "npm-run-all build server",
+    "build": "webpack --config webpack.config.prod.js",
+    "server": "ts-node api/server.ts",
+    "watch:webpack": "webpack-dev-server",
     "serve": "nodemon --exec 'ts-node' --watch api api/server.ts"
   }
 }
