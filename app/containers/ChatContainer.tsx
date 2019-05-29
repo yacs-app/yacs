@@ -7,6 +7,7 @@ import { History } from "history";
 import { IConversation, IConversationState } from "../store/conversation/types";
 import { AppState } from "../store";
 import * as conversationAction from "../store/conversation/action";
+import { IUser } from "../store/user/types";
 
 interface IProps {
     dispatch: any;
@@ -41,6 +42,10 @@ class ChatContainer extends React.Component<IProps, IState> {
        this.loadConversation();
     }
 
+    public handleUserDetail(user: IUser) {
+        console.log(user);
+    }
+
     public render() {
         if (!this.props.conversation) {
             return <div>No Conversation found</div>;
@@ -48,7 +53,8 @@ class ChatContainer extends React.Component<IProps, IState> {
         return (
             <Chat onSend={this.handleSend}
                 onBack={this.handleBack}
-                messages={this.props.conversation.messages}
+                onUserDetail={this.handleUserDetail}
+                conversation={this.props.conversation}
             />
         );
     }

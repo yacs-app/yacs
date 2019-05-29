@@ -10,6 +10,7 @@ export const ADD_MESSAGE = "@@conversation/message/add";
 export const UPDATE_MESSAGE = "@@conversation/message/update";
 export const REMOVE_MESSAGE = "@@conversation/message/remove";
 
+
 interface IAdd {
     type: typeof ADD;
     payload: IConversation;
@@ -61,7 +62,8 @@ export interface IConversation {
     _id: string;
     isFetched: boolean;
     messages: IMessage[];
-    user: IUser;
+    user?: IUser;
+    isTyping: boolean;
 }
 
 export interface IConversationState {

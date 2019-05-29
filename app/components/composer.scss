@@ -27,6 +27,8 @@
         outline: none;
         border: border();
         height: 100%;
+        overflow-y: auto;
+        resize: vertical;
     }
     .composer-input-container {
         flex: 1;
@@ -37,10 +39,10 @@
         font-family: sans-serif;
         border-radius: 20px;
         padding: 10px;
+        word-wrap: break-word;
     }
     .composer-input-shadow {
         white-space: pre-wrap;
-        word-wrap: break-word;
         position: relative
     }
 }

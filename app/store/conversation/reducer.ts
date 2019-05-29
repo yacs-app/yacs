@@ -5,7 +5,8 @@ import { IConversationState,
     FETCH_ALL,
     ADD_MESSAGE,
     IConversation,
-    FETCH
+    FETCH,
+    UPDATE
 } from "./types";
 
 const defaultState: IConversationState = {
@@ -38,6 +39,9 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
 
         case REMOVE:
             return { ...state, data: state.data.filter((c) => c._id !== action.payload._id) };
+
+        case UPDATE:
+            return { ...state, data: state.data.map((c) => c._id === action.payload._id ? { ...c, ...action.payload } : c) };
 
         case ADD_MESSAGE:
             console.log('adding', action.payload);

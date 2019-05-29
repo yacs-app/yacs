@@ -11,7 +11,7 @@ export const index = async (ctx: Context) => {
     }).sort("-updatedAt");
     const conversations: any = rawConversation.map(async (conversation) => {
         const out: any = conversation.toObject();
-        const recipientId = conversation.usersId.find((a) => a.toString() !== user._id);
+        const recipientId = conversation.usersId.find((a) => a.toString() !== user._id.toString());
         if (recipientId) {
             out.user = await User.findById(recipientId);
         }
@@ -60,19 +60,14 @@ export const find = async (ctx: Context) => {
     if (!recipientId) {
         return ctx.body = { ...conversation.toObject(), messages };
     }
-
     if (!authorId) {
         if (conversation.usersId.length > 1) {
             return ctx.throw(422);
         }
         conversation.usersId.push(ctx.state.user._id);
         await conversation.save();
-        io.to(recipientId).emit("join", {
-            conversationId: conversation._id,
-            user: ctx.state.user
-        });
+        io.to(recipientId).emit("join", conversation._id, ctx.state.user);
         return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
     }
-
     return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
 };

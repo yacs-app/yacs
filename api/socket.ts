@@ -8,8 +8,16 @@ export default (sockio: any) => {
     io.on("connect", handleConnect);
 };
 
-const handleConnect = (socket: any) => {
+const handleConnect = async (socket: any) => {
     socket.join(socket.user._id);
+    socket.user.lastSeen = new Date();
+    socket.user.isOnline = true;
+    await socket.user.save();
+    socket.on("disconnect", () => {
+        console.log("Disconnecting user");
+        handleDisconnect(socket);
+    });
+
     socket.on("message", (message: any, ack: any) => {
         handleMessage(socket, message, ack);
     });
@@ -28,4 +36,10 @@ const handleMessage = async (socket: any, payload: any, ack: any) => {
     ack({ ...message.toObject(), isAuthor: true });
     const receiverId = conversation.usersId.find( (id) => id.toString() !== socket.user._id.toString() );
     io.to(receiverId).emit("message", message);
+};
+
+const handleDisconnect = async (socket: any) => {
+    socket.user.isOnline = false;
+    socket.user.lastSeen = new Date();
+    await socket.user.save();
 };

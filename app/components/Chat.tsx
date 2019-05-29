@@ -3,20 +3,28 @@ import Composer from "./Composer";
 import "./chat.scss";
 import Icon from "./Icon";
 import Thumbnail from "./Thumbnail";
-import { IMessage } from "../store/conversation/types";
+import { IMessage, IConversation } from "../store/conversation/types";
+import { IUser } from "../store/user/types";
 
-const fakeUser = {
-    _id: "21332",
-    name: "Adil"
-};
-
-const Header = ({onBack}: any) => (
-    <div><a onClick={onBack}><Icon name="arrow-left" /></a><Thumbnail user={fakeUser} /> Chat Header</div>
+interface IChatHeader {
+    user ?: IUser;
+    onBack: () => void;
+    onUserDetail: (user: IUser) => void;
+}
+const Header = ({user, onBack, onUserDetail}: IChatHeader) => (
+    <div>
+        <a className="btn-back" href="#" onClick={onBack}><Icon name="arrow-left" /><Thumbnail user={user} /></a>
+        <div>
+            <a href="#" className="btn-user-detail" onClick={user ? onUserDetail.bind(null, user) : undefined}>{ user ? user.name : 'Waiting for join...' }</a>
+            { user && <div>{ user.isOnline ? 'Online' : user.lastSeen }</div> }
+        </div>
+    </div>
 );
 
 interface IMessageProps {
     message: IMessage;
 }
+
 const Message = ({message}: IMessageProps) => (
     <div className={`chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
         <div className="chat-message-text">{message.text}</div>
@@ -29,20 +37,21 @@ interface IMessageListProps {
 
 const MessageList = ({messages}: IMessageListProps) => (
     <div className="chat-message-list">
-        {messages.map((message) => <Message key={message._id} message={message}  /> )}
+        {messages.map((message) => <Message key={message._id} message={message} /> )}
     </div>
 );
 
 interface IProps {
     onSend: (message: string) => void;
     onBack: any;
-    messages: IMessage[];
+    conversation: IConversation;
+    onUserDetail: (user: IUser) => void;
 }
 
-export default ({onSend, onBack, messages}: IProps) => (
+export default ({onSend, onBack, conversation, onUserDetail}: IProps) => (
     <div className="chat">
-        <div className="chat-header"><Header onBack={onBack} /></div>
-        <div className="chat-message"><MessageList messages={messages} /></div>
-        <div className="chat-footer"><Composer onSend={onSend} /></div>
+        <div className="chat-header"><Header user={conversation.user} onBack={onBack} onUserDetail={onUserDetail} /></div>
+        <div className="chat-message"><MessageList messages={conversation.messages} /></div>
+        <div className="chat-footer"><Composer isTyping={conversation.isTyping} onSend={onSend} /></div>
     </div>
 );

@@ -8,6 +8,7 @@ interface IState {
 
 interface IProps {
     onSend: (message: string) => void;
+    isTyping: boolean;
 }
 
 class Composer extends React.Component<IProps, IState> {
@@ -37,19 +38,22 @@ class Composer extends React.Component<IProps, IState> {
 
     public render() {
         return (
-            <div className="composer">
-                <div className="composer-input-container">
-                    <div className="composer-input-shadow">{this.state.message}<br /></div>
-                    <textarea
-                        ref={txt => this.txtInput = txt}
-                        onChange={this.handleMessage}
-                        className="composer-input"
-                        value={this.state.message}
-                        placeholder="Write your message"
-                    />
-                </div>
-                <div className="composer-action-container">
-                    <button className="btn-send" onClick={this.handleSend}><Icon name={"paper-plane"} /></button>
+            <div>
+                { this.props.isTyping && <small style={{padding: '0 15px'}}>Typing ...</small> }
+                <div className="composer">
+                    <div className="composer-input-container">
+                        <div className="composer-input-shadow">{this.state.message}<br /></div>
+                        <textarea
+                            ref={txt => this.txtInput = txt}
+                            onChange={this.handleMessage}
+                            className="composer-input"
+                            value={this.state.message}
+                            placeholder="Write your message"
+                        />
+                    </div>
+                    <div className="composer-action-container">
+                        <button className="btn-send" onClick={this.handleSend}><Icon name={"paper-plane"} /></button>
+                    </div>
                 </div>
             </div>
         );

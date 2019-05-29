@@ -9,14 +9,24 @@
         background: $primary-color;
         color: $primary-text-color;
         flex: 0;
-        > div {
+        .btn-user-detail {
+            color: #fff;
+            text-decoration: none;
+        }
+        .btn-back {
+            color: #fff;
+            text-decoration: none;
             display: flex;
             align-items: center;
-            > .thumbnail {
+            .thumbnail {
                 margin: 0 10px;
                 background: #FFF;
                 color: $primary-color;
             }
+        }
+        > div {
+            display: flex;
+            align-items: center;
         }
     }
     
