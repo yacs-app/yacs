@@ -1,6 +1,6 @@
 import { Context } from "koa";
-import User from "../models/User";
-import Conversation from "../models/Conversation";
+import User, { IUser } from "../models/User";
+import Conversation, { IConversation } from "../models/Conversation";
 import Message from "../models/Message";
 import {io} from "../server";
 
@@ -56,7 +56,6 @@ export const find = async (ctx: Context) => {
             recipientId = uId.toString();
         }
     });
-
     if (!recipientId) {
         return ctx.body = { ...conversation.toObject(), messages };
     }
@@ -66,8 +65,17 @@ export const find = async (ctx: Context) => {
         }
         conversation.usersId.push(ctx.state.user._id);
         await conversation.save();
-        io.to(recipientId).emit("join", conversation._id, ctx.state.user);
+        io.to(recipientId).emit("message", await createMessage(ctx.state.user, conversation._id), ctx.state.user);
         return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
     }
     return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
 };
+
+const createMessage = (user: IUser, conversationId: string) => {
+    return Message.create({
+        userId: user._id,
+        conversationId,
+        type: "info",
+        text: `Accepted`
+    });
+}

@@ -1,4 +1,4 @@
-import { ADD_MESSAGE, IConversation, ADD, FETCH, FETCH_ALL, IMessage } from "./types";
+import { ADD_MESSAGE, IConversation, ADD, FETCH, FETCH_ALL, IMessage, UPDATE, ONLINE_STATUS } from "./types";
 import { Dispatch } from "redux";
 import Axios from "axios";
 import { socket } from "../../socket";
@@ -25,8 +25,10 @@ export const remove = () => {
     // pass
 };
 
-export const update = () => {
-    // pass
+export const updateOnlineStatus = (payload: any) => ({ type: ONLINE_STATUS, payload });
+
+export const update = (payload: any) => {
+    return { type: UPDATE, payload };
 };
 
 export const sendMessage = (conversation: IConversation, text: string) => async (dispatch: Dispatch) => {

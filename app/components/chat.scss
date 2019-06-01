@@ -40,6 +40,16 @@
             padding: 10px;
             overflow-y: auto;
             .chat-message-item {
+                time {
+                    font-size: 0.8em;
+                    color: rgba(#333, .5);
+                }
+            }
+            .chat-message-item.info {
+                text-align: center;
+                color: rgba(#000, .3);
+            }
+            .chat-message-item:not(.info) {
                 padding: 5px 0;
                 .chat-message-text {
                     padding: 10px;

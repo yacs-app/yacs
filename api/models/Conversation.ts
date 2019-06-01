@@ -1,6 +1,6 @@
 import { Document, Schema, model } from "mongoose";
 
-interface IConversation extends Document {
+export interface IConversation extends Document {
     usersId: string[];
     text: string;
     createdAt: Date;

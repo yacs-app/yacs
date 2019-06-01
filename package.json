@@ -64,6 +64,7 @@
   },
   "scripts": {
     "start": "npm-run-all build server",
+    "watch": "npm-run-all --parallel watch:webpack serve",
     "build": "webpack --config webpack.config.prod.js",
     "server": "node api/dist/server.js",
     "watch:webpack": "webpack-dev-server",

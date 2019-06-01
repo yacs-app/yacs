@@ -5,6 +5,7 @@ import Icon from "./Icon";
 import Thumbnail from "./Thumbnail";
 import { IMessage, IConversation } from "../store/conversation/types";
 import { IUser } from "../store/user/types";
+import timeFormat from "../lib/timeFormat";
 
 interface IChatHeader {
     user ?: IUser;
@@ -16,7 +17,7 @@ const Header = ({user, onBack, onUserDetail}: IChatHeader) => (
         <a className="btn-back" href="#" onClick={onBack}><Icon name="arrow-left" /><Thumbnail user={user} /></a>
         <div>
             <a href="#" className="btn-user-detail" onClick={user ? onUserDetail.bind(null, user) : undefined}>{ user ? user.name : 'Waiting for join...' }</a>
-            { user && <div>{ user.isOnline ? 'Online' : user.lastSeen }</div> }
+            { user && <div>{ user.isOnline ? 'Online' : timeFormat(user.lastSeen) }</div> }
         </div>
     </div>
 );
@@ -26,8 +27,9 @@ interface IMessageProps {
 }
 
 const Message = ({message}: IMessageProps) => (
-    <div className={`chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
+    <div className={`${message.type} chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
         <div className="chat-message-text">{message.text}</div>
+        <div><time>{timeFormat(message.createdAt)}</time></div>
     </div>
 );
 

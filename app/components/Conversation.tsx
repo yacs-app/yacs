@@ -3,6 +3,7 @@ import "./conversation.scss";
 import Thumbnail from "./Thumbnail";
 import { IUser } from "../store/user/types";
 import { IConversation } from "../store/conversation/types";
+import timeFormat from "../lib/timeFormat";
 import Icon from "./Icon";
 
 interface IConversationProps {
@@ -22,7 +23,7 @@ const Conversation = ({conversation, onSelect}: IConversationProps) => (
         <div>
             <div className="conversation-user">
                 {conversation.user ? conversation.user.name : "Waiting for accept..."}
-                {conversation.user && <div><small>{conversation.user.isOnline ? 'Online' : conversation.user.lastSeen}</small></div>}
+                {conversation.user && <div><small>{conversation.user.isOnline ? 'Online' : timeFormat(conversation.user.lastSeen)}</small></div>}
             </div>
             <div className="conversation-message">
                 {conversation.messages.length > 0 ? conversation.messages[0].text : "No Message"}

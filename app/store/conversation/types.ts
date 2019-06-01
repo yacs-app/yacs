@@ -9,6 +9,7 @@ export const UPDATE = "@@conversation/update";
 export const ADD_MESSAGE = "@@conversation/message/add";
 export const UPDATE_MESSAGE = "@@conversation/message/update";
 export const REMOVE_MESSAGE = "@@conversation/message/remove";
+export const ONLINE_STATUS = "@@conversation/user/online-status";
 
 
 interface IAdd {
@@ -51,11 +52,18 @@ interface IUpdateMessage {
     payload: IMessage;
 }
 
+interface IOnlineStatus {
+    type: typeof ONLINE_STATUS;
+    payload: any;
+}
+
 export interface IMessage {
     _id: string;
     text: string;
     conversationId: string;
     isAuthor: boolean;
+    type: string;
+    createdAt: Date
 }
 
 export interface IConversation {
@@ -77,4 +85,5 @@ export type ConversationActionTypes = IAdd
     | IAddMessage | IRemoveMessage
     | IFetchAll
     | IFetch
+    | IOnlineStatus
     | IUpdateMessage;

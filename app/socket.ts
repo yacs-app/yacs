@@ -9,18 +9,20 @@ export const connect = (token: string) => {
     socket = io(`?token=${token}`);
     socket.on("connect", handleConnect);
     socket.on("message", handleMessage);
-    socket.on("join", handleJoin);
+    socket.on("online status", handleOnlineStatusChange);
 };
 
 const handleConnect = () => {
     // pass
 };
 
-
-const handleMessage = (message: IMessage) => {
+const handleMessage = (message: IMessage, user?: IUser) => {
     store.dispatch(conversationAction.addMessage(message));
+    if (user) {
+        store.dispatch(conversationAction.update({ _id: message.conversationId, user }))
+    }
 };
 
-const handleJoin = (conversationId: string, user: IUser) => {
-    console.log({ conversationId, user });
+const handleOnlineStatusChange = (payload: any) => {
+    store.dispatch(conversationAction.updateOnlineStatus(payload));
 }

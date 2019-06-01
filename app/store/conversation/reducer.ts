@@ -6,8 +6,11 @@ import { IConversationState,
     ADD_MESSAGE,
     IConversation,
     FETCH,
-    UPDATE
+    UPDATE,
+    ONLINE_STATUS
 } from "./types";
+
+import moment from "moment";
 
 const defaultState: IConversationState = {
     isLoading: true,
@@ -44,7 +47,6 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             return { ...state, data: state.data.map((c) => c._id === action.payload._id ? { ...c, ...action.payload } : c) };
 
         case ADD_MESSAGE:
-            console.log('adding', action.payload);
             return {
                 ...state,
                 data: state.data.map((conv) => {
@@ -55,6 +57,18 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
                     return conv;
                 })
             };
+
+        case ONLINE_STATUS:
+            let conversation = state.data;
+            return {
+                ...state, data: conversation.map((c) => {
+                    if (c.user && c.user._id === action.payload._id) {
+                        c.user.lastSeen = new Date;
+                        c.user.isOnline = action.payload.isOnline;
+                    }
+                    return c;
+                })
+            }
         default:
             return state;
     }

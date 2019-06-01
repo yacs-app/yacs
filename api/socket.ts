@@ -1,6 +1,7 @@
 import Conversation from "./models/Conversation";
 import Message from "./models/Message";
 import { Socket } from "socket.io";
+import { IUser } from "./models/User";
 
 let io: any = null;
 export default (sockio: any) => {
@@ -13,11 +14,11 @@ const handleConnect = async (socket: any) => {
     socket.user.lastSeen = new Date();
     socket.user.isOnline = true;
     await socket.user.save();
+    updateOnlineStatus(socket.user, true);
     socket.on("disconnect", () => {
         console.log("Disconnecting user");
         handleDisconnect(socket);
     });
-
     socket.on("message", (message: any, ack: any) => {
         handleMessage(socket, message, ack);
     });
@@ -42,4 +43,18 @@ const handleDisconnect = async (socket: any) => {
     socket.user.isOnline = false;
     socket.user.lastSeen = new Date();
     await socket.user.save();
+    updateOnlineStatus(socket.user, false);
 };
+
+
+const updateOnlineStatus = async (user: IUser, isOnline: boolean) => {
+    const conversations = await Conversation.find({ usersId: user._id }, 'usersId');
+    const userId = user._id.toString();
+    conversations.forEach(conversation => {
+        conversation.usersId.forEach(u => {
+            if (u.toString() !== userId) {
+                io.to(u).emit("online status", {_id: userId, isOnline});
+            }
+        })
+    });
+}
