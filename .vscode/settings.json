@@ -1,0 +1,12 @@
+{
+	"cSpell.words": [
+		"core",
+		"fontawesome",
+		"fortawesome",
+		"middlewares",
+		"svg",
+		"yacs",
+		"yacssession"
+	],
+	"typescript.tsdk": "node_modules/typescript/lib"
+}

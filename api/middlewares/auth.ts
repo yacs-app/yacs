@@ -7,11 +7,11 @@ export default () => async (ctx: Context, next: () => void) => {
     if (!token) {
         return ctx.throw(422, {message: "Not authorized"});
     }
-    const paylaod = jwt.verify(token);
-    if (!paylaod.sub) {
+    const payload = jwt.verify(token);
+    if (!payload.sub) {
         return ctx.throw(422);
     }
-    const user = await User.findOne({_id: paylaod.sub});
+    const user = await User.findOne({_id: payload.sub});
     ctx.state.user = user;
     await next();
 };

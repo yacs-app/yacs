@@ -21,4 +21,8 @@ const schema = new Schema({
     timestamps: true,
 });
 
-export default model<IMessage>("Message", schema);
+export default class Message {
+    public static readonly model = model<IMessage>("Message", schema);
+    constructor(public readonly attributes: IMessage) {
+    }
+}

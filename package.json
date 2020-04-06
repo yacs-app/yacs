@@ -24,7 +24,6 @@
     "koa-static": "^5.0.0",
     "moment": "^2.24.0",
     "mongoose": "^5.5.8",
-    "npm-run-all": "^4.1.5",
     "react": "^16.8.6",
     "react-dom": "^16.8.6",
     "react-redux": "^7.0.3",
@@ -33,6 +32,7 @@
     "redux-thunk": "^2.3.0",
     "socket.io": "^2.2.0",
     "socket.io-client": "^2.2.0",
+    "styled-components": "^5.0.1",
     "ts-node": "^8.2.0",
     "tsc": "^1.20150623.0",
     "webpack": "^4.31.0"
@@ -52,23 +52,24 @@
     "@types/redux": "^3.6.0",
     "@types/socket.io": "^2.1.2",
     "@types/socket.io-client": "^1.4.32",
+    "concurrently": "^5.1.0",
     "css-loader": "^2.1.1",
     "file-loader": "^3.0.1",
     "html-webpack-plugin": "^3.2.0",
     "node-sass": "^4.12.0",
     "sass-loader": "^7.1.0",
     "style-loader": "^0.23.1",
-    "typescript": "^3.4.5",
+    "typescript": "^3.8.3",
     "webpack-cli": "^3.3.2",
     "webpack-dev-server": "^3.3.1"
   },
   "scripts": {
-    "start": "npm-run-all build server",
-    "watch": "npm-run-all --parallel watch:webpack serve",
+    "start": "concurrently 'yarn build' 'yarn server'",
+    "watch": "concurrently 'yarn watch:webpack' 'yarn serve'",
     "build": "webpack --config webpack.config.prod.js",
     "server": "node api/dist/server.js",
     "watch:webpack": "webpack-dev-server",
-    "build:server": "tsc",
-    "serve": "nodemon --exec 'ts-node' --watch api api/server.ts"
+    "build:server": "tsc -p api",
+    "serve": "concurrently 'tsc -p api' 'nodemon --watch dist dist/server'"
   }
 }

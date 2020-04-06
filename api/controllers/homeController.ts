@@ -1,29 +1,29 @@
 import Koa, { Context } from "koa";
-import User, { IUser } from "../models/User";
+import User from "../models/User";
 import faker from "faker";
 import * as jwt from "../libs/jwt";
-import moment = require("moment");
+import moment from "moment";
 
 const sessionKey = "YACSSESSION";
 export const index = (ctx: Koa.Context) => {
     ctx.body = ctx.state.user;
 };
 
-const findUser = async (t ?: string): Promise<IUser | null> => {
+const findUser = async (t ?: string): Promise<User | null> => {
     if (!t) {
         return null;
     }
-    const paylaod = jwt.verify(t);
-    if (!paylaod.sub) {
+    const payload = jwt.verify(t);
+    if (!payload.sub) {
         return null;
     }
-    const user = await User.findOne({_id: paylaod.sub});
+    const user = await User.findOne({_id: payload.sub});
     return user;
 };
 
 export const init = async (ctx: Context) => {
     let token = ctx.cookies.get(sessionKey);
-    let user: IUser | null;
+    let user: User | null;
     user = await findUser(token);
     if (user) {
         ctx.body = { token, user };

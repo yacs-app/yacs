@@ -29,13 +29,13 @@ const handleMessage = async (socket: any, payload: any, ack: any) => {
     if (!conversation) {
         return;
     }
-    const message = await Message.create({
-        conversationId: conversation._id,
+    const message = await Message.model.create({
+        conversationId: conversation.attributes._id,
         text: payload.text,
         userId: socket.user._id
     });
     ack({ ...message.toObject(), isAuthor: true });
-    const receiverId = conversation.usersId.find( (id) => id.toString() !== socket.user._id.toString() );
+    const receiverId = conversation.attributes.usersId.find( (id) => id.toString() !== socket.user._id.toString() );
     io.to(receiverId).emit("message", message);
 };
 
@@ -51,7 +51,7 @@ const updateOnlineStatus = async (user: IUser, isOnline: boolean) => {
     const conversations = await Conversation.find({ usersId: user._id }, 'usersId');
     const userId = user._id.toString();
     conversations.forEach(conversation => {
-        conversation.usersId.forEach(u => {
+        conversation.attributes.usersId.forEach(u => {
             if (u.toString() !== userId) {
                 io.to(u).emit("online status", {_id: userId, isOnline});
             }

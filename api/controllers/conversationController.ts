@@ -1,12 +1,12 @@
 import { Context } from "koa";
 import User, { IUser } from "../models/User";
-import Conversation, { IConversation } from "../models/Conversation";
+import Conversation from "../models/Conversation";
 import Message from "../models/Message";
-import {io} from "../server";
+import { io } from "../server";
 
 export const index = async (ctx: Context) => {
     const user = ctx.state.user;
-    const rawConversation = await Conversation.find({
+    const rawConversation = await Conversation.model.find({
         usersId: ctx.state.user._id
     }).sort("-updatedAt");
     const conversations: any = rawConversation.map(async (conversation) => {
@@ -15,7 +15,7 @@ export const index = async (ctx: Context) => {
         if (recipientId) {
             out.user = await User.findById(recipientId);
         }
-        out.messages = await Message.find({conversationId: conversation._id}).sort("-createdAt").limit(1);
+        out.messages = await Message.model.find({conversationId: conversation._id}).sort("-createdAt").limit(1);
         delete out.users_id;
         return out;
     });
@@ -23,7 +23,7 @@ export const index = async (ctx: Context) => {
 };
 
 export const create = async (ctx: Context) => {
-    const conversation = await Conversation.create({
+    const conversation = await Conversation.model.create({
         usersId: [ctx.state.user._id],
     });
     ctx.body = { ...conversation.toObject(), messages: [] };
@@ -34,12 +34,12 @@ export const join = async (ctx: Context) => {
 };
 
 export const find = async (ctx: Context) => {
-    const conversation = await Conversation.findById(ctx.params.conversation);
+    const conversation = await Conversation.model.findById(ctx.params.conversation);
     const userId = ctx.state.user._id.toString();
     if (!conversation) {
         return ctx.throw(422, {message: "Invalid conversation"});
     }
-    const rawMessages = await Message.find({conversationId: conversation._id}).sort("-createdAt");
+    const rawMessages = await Message.model.find({conversationId: conversation._id}).sort("-createdAt");
     const messages: any = rawMessages.map((message) => {
         if (message.userId.toString() === userId) {
             return { ...message.toObject(), isAuthor: true };
@@ -47,8 +47,8 @@ export const find = async (ctx: Context) => {
         return message;
     });
 
-    let recipientId;
-    let authorId;
+    let recipientId : string | null = null;
+    let authorId : string | null = null;
     conversation.usersId.forEach((uId) => {
         if (uId.toString() === userId) {
             authorId = uId.toString();
@@ -72,7 +72,7 @@ export const find = async (ctx: Context) => {
 };
 
 const createMessage = (user: IUser, conversationId: string) => {
-    return Message.create({
+    return Message.model.create({
         userId: user._id,
         conversationId,
         type: "info",

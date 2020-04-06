@@ -19,4 +19,32 @@ const schema = new Schema({
     timestamps: true
 });
 
-export default model<IUser>("User", schema);
+export default class User {
+    public static readonly model = model<IUser>("User", schema);
+    constructor(public readonly attributes: IUser) {
+    }
+    
+    static async create(args: Record<string, any>) {
+        const user = await this.model.create(args);
+        return new this(user);
+    }
+    static async findById(id: string) {
+        const user = await this.model.findById(id);
+        if (!user) {
+            return null;
+        }
+        return new this(user);
+    }
+    
+    static async findOne(...args: any[]) {
+        const user = await this.model.findOne(...args);
+        if (!user) {
+            return null;
+        }
+        return new this(user);
+    }
+    
+    get _id() {
+        return this.attributes._id;
+    }
+}
