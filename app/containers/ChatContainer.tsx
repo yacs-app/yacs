@@ -8,12 +8,15 @@ import { IConversation, IConversationState } from "../store/conversation/types";
 import { AppState } from "../store";
 import * as conversationAction from "../store/conversation/action";
 import { IUser } from "../store/user/types";
+import Error from "../components/Error";
+import { IHeader } from "../components/App";
 
 interface IProps {
     dispatch: any;
     history: History;
     conversation?: IConversation;
     match: any;
+    setHeader(header: IHeader): void;
 }
 
 interface IState {
@@ -39,6 +42,10 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
 
     public componentDidMount() {
+        this.props.setHeader({
+            back: "/",
+            content: "Conversation details"
+        });
        this.loadConversation();
     }
 
@@ -48,7 +55,7 @@ class ChatContainer extends React.Component<IProps, IState> {
 
     public render() {
         if (!this.props.conversation) {
-            return <div>No Conversation found</div>;
+            return <Error centered message="Conversation has been destroyed or not valid url" />
         }
         return (
             <Chat onSend={this.handleSend}

@@ -28,6 +28,7 @@ export default class User {
         const user = await this.model.create(args);
         return new this(user);
     }
+    
     static async findById(id: string) {
         const user = await this.model.findById(id);
         if (!user) {

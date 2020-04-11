@@ -1,1 +1,9 @@
-declare module "koa-history-api-fallback";
+import User from "./models/User";
+
+declare global {
+	export namespace SocketIO {
+		interface Socket {
+			user: User
+		}
+	}
+}

@@ -6,12 +6,14 @@ import { IConversationState, IConversation } from "../store/conversation/types";
 import * as conversation from "../store/conversation/action";
 import { History } from "history";
 import { IAuthState } from "../store/auth/types";
+import { IHeader } from "../components/App";
 
 interface IProps {
     conversation: IConversationState;
     auth: IAuthState;
     dispatch: any;
     history: History;
+    setHeader(header: IHeader):void;
 }
 
 class ConversationContainer extends React.Component<IProps> {
@@ -37,6 +39,13 @@ class ConversationContainer extends React.Component<IProps> {
 
     public handleSelectConversation = (c: IConversation) => {
         this.props.history.push(`/${c._id}`);
+    }
+    
+    componentDidMount() {
+        console.log("Mounting again");
+        this.props.setHeader({
+            content: "Conversations"
+        })
     }
 
     public render() {

@@ -17,42 +17,42 @@ interface IAdd {
     payload: IConversation;
 }
 
-interface IFetchAll {
+export interface IFetchAll {
     type: typeof FETCH_ALL;
     payload: IConversation[];
 }
 
-interface IFetch {
+export interface IFetch {
     type: typeof FETCH;
     payload: IConversation;
 }
 
-interface IRemove {
+export interface IRemove {
     type: typeof REMOVE;
     payload: IConversation;
 }
 
-interface IUpdate {
+export interface IUpdate {
     type: typeof UPDATE;
     payload: IConversation;
 }
 
-interface IAddMessage {
+export interface IAddMessage {
     type: typeof ADD_MESSAGE;
     payload: IMessage;
 }
 
-interface IRemoveMessage {
+export interface IRemoveMessage {
     type: typeof REMOVE_MESSAGE;
     payload: IMessage;
 }
 
-interface IUpdateMessage {
+export interface IUpdateMessage {
     type: typeof UPDATE_MESSAGE;
     payload: IMessage;
 }
 
-interface IOnlineStatus {
+export interface IOnlineStatus {
     type: typeof ONLINE_STATUS;
     payload: any;
 }

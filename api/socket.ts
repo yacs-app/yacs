@@ -1,7 +1,7 @@
 import Conversation from "./models/Conversation";
 import Message from "./models/Message";
 import { Socket } from "socket.io";
-import { IUser } from "./models/User";
+import User from "./models/User";
 
 let io: any = null;
 export default (sockio: any) => {
@@ -9,11 +9,11 @@ export default (sockio: any) => {
     io.on("connect", handleConnect);
 };
 
-const handleConnect = async (socket: any) => {
+const handleConnect = async (socket: Socket) => {
     socket.join(socket.user._id);
-    socket.user.lastSeen = new Date();
-    socket.user.isOnline = true;
-    await socket.user.save();
+    socket.user.attributes.lastSeen = new Date();
+    socket.user.attributes.isOnline = true;
+    await socket.user.attributes.save();
     updateOnlineStatus(socket.user, true);
     socket.on("disconnect", () => {
         console.log("Disconnecting user");
@@ -39,15 +39,15 @@ const handleMessage = async (socket: any, payload: any, ack: any) => {
     io.to(receiverId).emit("message", message);
 };
 
-const handleDisconnect = async (socket: any) => {
+const handleDisconnect = async (socket: Socket) => {
     socket.user.isOnline = false;
     socket.user.lastSeen = new Date();
-    await socket.user.save();
+    await socket.user.attributes.save();
     updateOnlineStatus(socket.user, false);
 };
 
 
-const updateOnlineStatus = async (user: IUser, isOnline: boolean) => {
+const updateOnlineStatus = async (user: User, isOnline: boolean) => {
     const conversations = await Conversation.find({ usersId: user._id }, 'usersId');
     const userId = user._id.toString();
     conversations.forEach(conversation => {

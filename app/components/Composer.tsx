@@ -1,6 +1,8 @@
 import * as React from "react";
 import "./composer.scss";
-import Icon from "./Icon";
+
+import { IconButton } from "@material-ui/core";
+import SendIcon from "@material-ui/icons/Send"
 
 interface IState {
     message: string;
@@ -18,11 +20,20 @@ class Composer extends React.Component<IProps, IState> {
 
     private txtInput: HTMLTextAreaElement | null = null;
 
-    public handleMessage = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    public handleMessage = (e: any) => {
+        e.preventDefault();
+        e.stopPropagation();
         this.setState({ message: e.target.value });
     }
-
-    public handleSend = (e: React.MouseEvent) => {
+    
+    public handleKeyDown = (e: any) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            return this.handleSend();
+        }
+    }
+    
+    public handleSend = () => {
         this.props.onSend(this.state.message);
         this.setState({message: ""});
         if (this.txtInput) {
@@ -49,10 +60,11 @@ class Composer extends React.Component<IProps, IState> {
                             className="composer-input"
                             value={this.state.message}
                             placeholder="Write your message"
+                            onKeyDown={this.handleKeyDown}
                         />
                     </div>
                     <div className="composer-action-container">
-                        <button className="btn-send" onClick={this.handleSend}><Icon name={"paper-plane"} /></button>
+                        <IconButton color="primary" onClick={this.handleSend}><SendIcon /></IconButton>
                     </div>
                 </div>
             </div>

@@ -1,6 +1,6 @@
 import io from "socket.io-client";
 import { IMessage } from "./store/conversation/types";
-export let socket: any;
+export let socket: SocketIOClient.Socket;
 import store from "./store";
 import * as conversationAction from "./store/conversation/action";
 import { IUser } from "./store/user/types";

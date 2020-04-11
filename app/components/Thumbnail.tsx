@@ -9,6 +9,6 @@ interface IProps {
 export default ({user, size}: IProps) => (
     <div className="thumbnail"
         style={{height: size, width: size, lineHeight: `${size}px`}}>
-        {user ? user.name[0] : "N"}
+        {user && user.name ? user.name[0] : "N"}
     </div>
 );

@@ -1,11 +1,13 @@
 import User from "../models/User";
 import * as jwt from "../libs/jwt";
+import {Socket} from "socket.io";
 
-export default () => async (socket: any, next: (err?: Error) => void) => {
+export default () => async (socket: Socket, next: (err?: Error) => void) => {
     const payload = jwt.verify(socket.handshake.query.token);
-    socket.user = await User.findById(payload.sub);
-    if (!socket.user) {
+    const user = await User.findById(payload.sub);
+    if (!user) {
         return next(new Error("Session token is not valid"));
     }
+    socket.user = user;
     next();
 };

@@ -26,14 +26,11 @@
         }
     }
     .btn-create-conversation {
-        background: $primary-color;
-        color: $primary-text-color;
         position: fixed;
         bottom: 20px;
         right: 20px;
         height: 50px;
         width: 50px;
-        border-radius: 50%;
         box-shadow: -2px -2px 5px rgba(#000, .3);
         cursor: pointer;
     }

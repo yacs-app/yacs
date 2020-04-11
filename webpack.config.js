@@ -1,3 +1,4 @@
+const path = require('path');
 const HTMLWebpackPlugin = require('html-webpack-plugin');
 module.exports = {
     entry: "./app/main.ts",
@@ -8,17 +9,13 @@ module.exports = {
     mode: "development",
     module: {
         rules: [
-            {test: /\.tsx?$/, loader: 'awesome-typescript-loader', exclude: /node_modules/, options: { configFileName: 'webpack.tsconfig.json' }},
+            {test: /\.tsx?$/, loader: 'awesome-typescript-loader', exclude: /node_modules/, options: { configFileName: 'app/tsconfig.json' }},
             {test: /\.scss$/, use: [ 'style-loader', 'css-loader', 'sass-loader' ]}
         ]
     },
     plugins: [
         new HTMLWebpackPlugin({
-            title: "Yet another chating software",
-            meta: {
-                author: "Adil <adil.sudo@gmail.com>",
-                viewport: "width=device-width, initial-scale=1.0"
-            }
+            template: path.resolve(__dirname, "templates/index.html")
         })
     ],
     resolve: {

@@ -33,7 +33,7 @@ export const init = async (ctx: Context) => {
         name: faker.name.findName()
     });
     token = jwt.sign({sub: user._id, iat: Date.now()});
-    ctx.cookies.set(sessionKey, token, {
+    ctx.cookies.set(sessionKey, token || "", {
         expires: moment().add(1, "year").toDate(),
         path: "/"
     });
