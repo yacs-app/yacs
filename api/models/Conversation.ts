@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import User from "./User";
 
 export interface IConversationProps {
     usersId: string[];
@@ -30,10 +31,30 @@ export default class Conversation {
         return new this(conversation)
     }
     
+    static findById(id: string) {
+        return this.findOne({_id: id});
+    }
+    
     static async find(...attributes: any[]): Promise<Conversation[]> {
         return (await this.model.find(...attributes)).map(conversation => new this(conversation));
     }
     
     constructor(public readonly attributes: IConversation) {
+    }
+    
+    async remove(user: User) {
+        if (!this.attributes.usersId.includes(user.id)) {
+            throw new Error("Not valid");
+        }
+        await this.attributes.remove();
+        return this;
+    }
+    
+    async silent(user: User) {
+        
+    }
+    
+    toJSON() {
+        return this.attributes.toJSON();
     }
 }

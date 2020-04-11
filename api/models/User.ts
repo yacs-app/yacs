@@ -1,4 +1,9 @@
 import { Document, Schema, model } from "mongoose";
+import Notification from "./Notification";
+
+export interface INotificationSetting {
+    message: boolean;
+}
 
 export interface IUser extends Document {
     name: string;
@@ -6,6 +11,8 @@ export interface IUser extends Document {
     lastSeen: Date;
     createdAt: Date;
     updatedAt: Date;
+    notificationSetting: INotificationSetting;
+    webPush: any;
 }
 
 const schema = new Schema({
@@ -14,7 +21,11 @@ const schema = new Schema({
     lastSeen: {
         type: Date,
         default: Date.now
-    }
+    },
+    notification: {
+        message: Boolean
+    },
+    webPush: Object
 }, {
     timestamps: true
 });
@@ -47,5 +58,17 @@ export default class User {
     
     get _id() {
         return this.attributes._id;
+    }
+    
+    get id() {
+        return this.attributes.id;
+    }
+    
+    get notification() {
+        return new Notification(this);
+    }
+    
+    toJSON() {
+        return this.attributes;
     }
 }

@@ -6,7 +6,18 @@ import apiRouter from "./routes";
 import * as config from "./config";
 import koaStatic from "koa-static";
 const debug = Debug("app:server");
-const app = new Koa();
+
+interface ICustomAppContext {
+    mySlowToInitializeClient: string;
+  }
+  
+  interface ICustomAppState {
+    poop: string;
+  }
+  
+
+
+const app = new Koa<ICustomAppState, ICustomAppContext>();
 const server = http.createServer(app.callback());
 export const io = socket(server);
 import historyApiFallback from "koa-history-api-fallback";

@@ -25,4 +25,10 @@ export default class Message {
     public static readonly model = model<IMessage>("Message", schema);
     constructor(public readonly attributes: IMessage) {
     }
+    get text() {
+        return this.attributes.text;
+    }
+    toJSON() {
+        return this.attributes.toJSON();
+    }
 }

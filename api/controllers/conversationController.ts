@@ -79,3 +79,27 @@ const createMessage = (user: IUser, conversationId: string) => {
         text: `Accepted`
     });
 }
+
+export const remove = async (ctx: Context) => {
+    const conversation = await Conversation.findById(ctx.params.conversation);
+    if (!conversation) {
+        return ctx.throw(422);
+    }
+    await conversation.remove(ctx.user);
+    ctx.body = {
+        status: "ok",
+        message: "Conversation has been removed successfully"
+    }
+}
+
+export const silent = async (ctx: Context) => {
+    const conversation = await Conversation.findById(ctx.params.conversation);
+    if (!conversation) {
+        return ctx.throw(422);
+    }
+    await conversation.silent(ctx.user);
+    ctx.body = {
+        status: "ok",
+        message: "Conversation has been put on silent"
+    }
+}
