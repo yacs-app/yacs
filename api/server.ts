@@ -1,3 +1,6 @@
+import * as dotenv from "dotenv";
+dotenv.config();
+
 import http from "http";
 import Koa from "koa";
 import Debug from "debug";
@@ -5,8 +8,6 @@ import socket from "socket.io";
 import apiRouter from "./routes";
 import * as config from "./config";
 import koaStatic from "koa-static";
-import dotenv from "dotenv";
-dotenv.config()
 const debug = Debug("app:server");
 
 interface ICustomAppContext {

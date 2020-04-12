@@ -40,8 +40,8 @@ const handleMessage = async (socket: any, payload: any, ack: any) => {
 };
 
 const handleDisconnect = async (socket: Socket) => {
-    socket.user.isOnline = false;
-    socket.user.lastSeen = new Date();
+    socket.user.attributes.isOnline = false;
+    socket.user.attributes.lastSeen = new Date();
     await socket.user.attributes.save();
     updateOnlineStatus(socket.user, false);
 };
