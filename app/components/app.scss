@@ -2,11 +2,6 @@ html, body {
     height: 100%;
 }
 
-button {
-    border: none;
-    outline: none;
-}
-
 body {
     display: flex;
     align-items: center;
@@ -33,7 +28,7 @@ body {
 
 @media (max-width: 800px) {
     #app {
-        height: 100vh;
+        height: 100%;
         box-shadow: none;
         border-radius: 0;
     }

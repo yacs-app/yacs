@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Composer from "./Composer";
+import Composer, {focusInput} from "./Composer";
 import "./chat.scss";
 import { IMessage, IConversation } from "../store/conversation/types";
 import { IUser } from "../store/user/types";
@@ -8,7 +8,6 @@ import Time from "../libs/Time";
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import { IconButton, Menu, MenuItem } from "@material-ui/core";
 import styled from "styled-components";
-
 interface IMessageProps {
     message: IMessage;
 }
@@ -41,25 +40,40 @@ const MessageOption = (props: IMessageOptionProps) => {
     }
     const [ anchor, setAnchor ] = useState<any>(null);
     const handleEdit = (key: any) => {
+        focusInput();
         setAnchor(null);
     }
     
     const handleReply = () => {
         setAnchor(null);
+        focusInput();
     }
     
     const handleDelete = () => {
+        focusInput();
         setAnchor(null);
+    }
+    
+    const handleOpen = (e: any) => {
+        setAnchor(e.target);
+        setTimeout(() => {
+            focusInput()
+        }, 2);
+    }
+    
+    const handleClose = () => {
+        setAnchor(null);
+        focusInput();
     }
     return (
         <Action>
             <Menu
-                open={Boolean(anchor)} anchorEl={anchor} onClose={() => setAnchor(null)}>
+                open={Boolean(anchor)} anchorEl={anchor} onClose={handleClose}>
                     <MenuItem onClick={handleReply}>Reply</MenuItem>
                     <MenuItem onClick={handleEdit}>Edit</MenuItem>
                     <MenuItem onClick={handleDelete}>Delete</MenuItem>
             </Menu>
-            <IconButton size="small" onClick={e => setAnchor(e.target)}>
+            <IconButton size="small" onClick={handleOpen}>
                 <ExpandMoreIcon />
             </IconButton>
         </Action>
