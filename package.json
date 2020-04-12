@@ -6,9 +6,9 @@
   "scripts": {
     "start": "concurrently 'yarn build' 'yarn server'",
     "watch": "concurrently 'yarn watch:webpack' 'yarn serve'",
-    "build": "webpack --config webpack.config.prod.js",
     "server": "node api/dist/server.js",
     "watch:webpack": "webpack-dev-server",
+    "build:app": "webpack --config webpack.config.prod.js",
     "build:server": "tsc -p api",
     "serve": "concurrently 'tsc -p api -w' 'nodemon --watch dist dist/server'"
   },
@@ -16,12 +16,14 @@
     "@material-ui/core": "^4.9.9",
     "@material-ui/icons": "^4.9.1",
     "@types/faker": "^4.1.11",
+    "@types/koa-bodyparser": "^4.3.0",
     "@types/mongoose": "^5.7.10",
     "@types/node": "^13.11.1",
     "axios": "^0.19.2",
     "faker": "^4.1.0",
     "jsonwebtoken": "^8.5.1",
     "koa": "^2.11.0",
+    "koa-bodyparser": "^4.3.0",
     "koa-history-api-fallback": "^1.0.0",
     "koa-router": "^8.0.8",
     "koa-static": "^5.0.0",
@@ -41,6 +43,7 @@
   },
   "devDependencies": {
     "@types/koa": "^2.11.3",
+    "@types/koa-router": "^7.4.0",
     "@types/react": "^16.9.34",
     "@types/react-dom": "^16.9.6",
     "@types/react-redux": "^7.1.7",

@@ -1,5 +1,6 @@
 import { ADD_MESSAGE, IConversation, ADD, FETCH, FETCH_ALL, IMessage, UPDATE,
     ONLINE_STATUS,
+    UPDATE_MESSAGE,
 IAddMessage,
 IUpdate,
 IOnlineStatus
@@ -22,7 +23,10 @@ export const fetchAll = () => async (dispatch: Dispatch) => {
 
 export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
     const { data } = await Axios.get<IConversation>(`/api/conversations/${conversationId}`);
-    dispatch({type: FETCH, payload: data});
+    data.messages.forEach(message => {
+        message.key = message._id!;
+    })
+    dispatch({ type: FETCH, payload: data });
     return data;
 };
 
@@ -37,15 +41,27 @@ export const update = (payload: any): IUpdate => {
 };
 
 export const sendMessage = (conversation: IConversation, text: string) => async (dispatch: Dispatch) => {
-    const message = await new Promise((res, rej) => {
+    const key = (new Date()).getTime();
+    dispatch({
+        type: ADD_MESSAGE,
+        payload: {
+            key,
+            text,
+            isAuthor: true,
+            conversationId: conversation._id,
+            sending: true,
+            createdAt: new Date(),
+        }
+    })
+    const message = await new Promise((res: (message: IMessage) => void, rej) => {
         socket.emit("message", {
             conversation_id: conversation._id,
             text,
         }, res);
     });
     dispatch({
-        type: ADD_MESSAGE,
-        payload: message
+        type: UPDATE_MESSAGE,
+        payload: { ...message, key, sending: false }
     });
     return message;
 };

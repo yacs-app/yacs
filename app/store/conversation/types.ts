@@ -58,10 +58,12 @@ export interface IOnlineStatus {
 }
 
 export interface IMessage {
-    _id: string;
+    key: string;
+    _id?: string;
     text: string;
     conversationId: string;
     isAuthor: boolean;
+    sending?: boolean;
     type: string;
     createdAt: Date
 }

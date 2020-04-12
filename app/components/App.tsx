@@ -17,6 +17,12 @@ const Header = styled.header`
     color: #fff;
 `;
 
+const Container = styled.div`
+    height: 100%;
+    flex-direction: column;
+    display: flex;
+`;
+
 interface IProps {
     isLoading: boolean;
 }
@@ -32,20 +38,22 @@ export default ({isLoading}: IProps) => {
     return (
     <BrowserRouter>
         <Loading loading={isLoading}>
-            <div>
-            <Header>
-                <span>{ header.back
-                    ? <Link to={header.back}><IconButton><ArrowBack style={{color: '#fff'}} /></IconButton></Link>
-                    : <Link to="/setting"><IconButton><MenuIcon style={{color: '#fff'}} /></IconButton></Link>
-                 }</span>
-                <span>{header.content}</span>
-            </Header>
-            <Switch>
-                <Route exact path="/" render={props => <ConversationContainer {...props} setHeader={setHeader} />} />
-                <Route path="/setting" render={props => <Setting {...props} setHeader={setHeader} />} />
-                <Route exact path="/:conversation" render={props => <ChatContainer {...props} setHeader={setHeader} />} />
-            </Switch>
-            </div>
+            <Container>
+                <Header>
+                    <span>{ header.back
+                        ? <Link to={header.back}><IconButton><ArrowBack style={{color: '#fff'}} /></IconButton></Link>
+                        : <Link to="/setting"><IconButton><MenuIcon style={{color: '#fff'}} /></IconButton></Link>
+                    }</span>
+                    <span>{header.content}</span>
+                </Header>
+                <div style={{flex: 1, overflow: 'auto'}}>
+                    <Switch>
+                        <Route exact path="/" render={props => <ConversationContainer {...props} setHeader={setHeader} />} />
+                        <Route path="/setting" render={props => <Setting {...props} setHeader={setHeader} />} />
+                        <Route exact path="/:conversation" render={props => <ChatContainer {...props} setHeader={setHeader} />} />
+                    </Switch>
+                </div>
+            </Container>
         </Loading>
     </BrowserRouter>
 );

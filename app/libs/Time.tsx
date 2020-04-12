@@ -19,9 +19,8 @@ export default class Time extends React.Component<IProps, IState> {
 		formatted: ""
 	}
 	componentDidMount() {
-		this.timer = setInterval(() => {
-			this.setTime();
-		}, 1000);
+		this.date = moment(this.props.value);
+		this.setTime();
 	}
 	
 	componentDidUpdate(prev: IProps) {
@@ -35,8 +34,13 @@ export default class Time extends React.Component<IProps, IState> {
 		if (!this.date) {
 			return;
 		}
+		if (this.date.diff(moment(), "day") === 0) {
+			return this.setState({
+				formatted: this.date.format("hh:mm A")
+			})
+		}
 		this.setState({
-			formatted: this.date.format("M d, Y")
+			formatted: this.date.format("MMM D, hh:mm A")
 		})
 	}
 	
@@ -47,6 +51,6 @@ export default class Time extends React.Component<IProps, IState> {
 	}
 	
 	render() {
-		return this.state.formatted;
+		return <span>{this.state.formatted}</span>;
 	}
 }

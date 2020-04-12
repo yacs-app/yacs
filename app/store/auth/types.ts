@@ -1,4 +1,4 @@
-import {IUser} from "../user/types";
+import { IUser } from "../user/types";
 import { Action } from "redux";
 
 export const LOGIN = "@@auth/login";

@@ -34,6 +34,10 @@ class Composer extends React.Component<IProps, IState> {
     }
     
     public handleSend = () => {
+        const message = this.state.message.trim();
+        if (!message) {
+            return null;
+        }
         this.props.onSend(this.state.message);
         this.setState({message: ""});
         if (this.txtInput) {

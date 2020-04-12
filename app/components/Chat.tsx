@@ -1,21 +1,85 @@
-import React from "react";
+import React, { useState } from "react";
 import Composer from "./Composer";
 import "./chat.scss";
-// import Icon from "./Icon";
-// import Thumbnail from "./Thumbnail";
 import { IMessage, IConversation } from "../store/conversation/types";
 import { IUser } from "../store/user/types";
 import Time from "../libs/Time";
 
+import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
+import { IconButton, Menu, MenuItem } from "@material-ui/core";
+import styled from "styled-components";
 
 interface IMessageProps {
     message: IMessage;
 }
 
+const MessageStatus = ({message}: {message: IMessage}) => {
+    if (message.type === "info") {
+        return null;
+    }
+    if (!message.isAuthor) {
+        return null;
+    }
+    if (message.sending) {
+        return <span>sending</span>;
+    }
+    return <span>sent</span>;
+}
+
+const Action = styled.span`
+
+`;
+interface IMessageOptionProps {
+    message: IMessage;
+    onEdit(message: IMessage): void;
+    onDelete(message: IMessage): void;
+    onReply(message: IMessage): void;
+}
+const MessageOption = (props: IMessageOptionProps) => {
+    if (props.message.type === "info") {
+        return null;
+    }
+    const [ anchor, setAnchor ] = useState<any>(null);
+    const handleEdit = (key: any) => {
+        setAnchor(null);
+    }
+    
+    const handleReply = () => {
+        setAnchor(null);
+    }
+    
+    const handleDelete = () => {
+        setAnchor(null);
+    }
+    return (
+        <Action>
+            <Menu
+                open={Boolean(anchor)} anchorEl={anchor} onClose={() => setAnchor(null)}>
+                    <MenuItem onClick={handleReply}>Reply</MenuItem>
+                    <MenuItem onClick={handleEdit}>Edit</MenuItem>
+                    <MenuItem onClick={handleDelete}>Delete</MenuItem>
+            </Menu>
+            <IconButton size="small" onClick={e => setAnchor(e.target)}>
+                <ExpandMoreIcon />
+            </IconButton>
+        </Action>
+    )
+}
+
+const MessageFooter = styled.div`
+    font-size: 0.8em;
+    color: rgba(0,0,0,.5);
+    font-weight: bold;
+`;
+
 const Message = ({message}: IMessageProps) => (
-    <div className={`${message.type} chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
+    <div className={`${message.type || 'text'} chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
         <div className="chat-message-text">{message.text}</div>
-        <div><time>{<Time value={message.createdAt} />}</time></div>
+        <MessageFooter>
+            <Time value={message.createdAt} />{" "}
+            <MessageStatus message={message} />
+            <MessageOption message={message} onEdit={(m) => {}} onDelete={m => {}} onReply={m => {}} />
+        </MessageFooter>
     </div>
 );
 
@@ -24,8 +88,8 @@ interface IMessageListProps {
 }
 
 const MessageList = ({messages}: IMessageListProps) => (
-    <div className="chat-message-list">
-        {messages.map((message) => <Message key={message._id} message={message} /> )}
+    <div className="chat-message">
+        {messages.map((message) => <Message key={message.key} message={message} /> )}
     </div>
 );
 
@@ -38,7 +102,7 @@ interface IProps {
 
 export default ({onSend, conversation}: IProps) => (
     <div className="chat">
-        <div className="chat-message"><MessageList messages={conversation.messages} /></div>
+        <MessageList messages={conversation.messages} />
         <div className="chat-footer"><Composer isTyping={conversation.isTyping} onSend={onSend} /></div>
     </div>
 );

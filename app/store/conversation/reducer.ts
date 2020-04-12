@@ -7,7 +7,8 @@ import { IConversationState,
     IConversation,
     FETCH,
     UPDATE,
-    ONLINE_STATUS
+    ONLINE_STATUS,
+    UPDATE_MESSAGE
 } from "./types";
 
 import moment from "moment";
@@ -57,6 +58,15 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
                     return conv;
                 })
             };
+            
+        case UPDATE_MESSAGE: {
+            const conversation = state.data.find(c => c._id === action.payload.conversationId);
+            if (!conversation) {
+                return state;
+            }
+            conversation.messages = conversation.messages.map(m => m.key === action.payload.key ? ({ ...m, ...action.payload }) : m);
+            return { ...state };
+        }
 
         case ONLINE_STATUS:
             let conversation = state.data;

@@ -68,7 +68,12 @@ export default class User {
         return new Notification(this);
     }
     
+    async update(data: Record<string, any>) {
+        await this.attributes.updateOne(data);
+        return this;
+    }
+    
     toJSON() {
-        return this.attributes;
+        return this.attributes.toJSON();
     }
 }

@@ -1,9 +1,34 @@
 import React, { useEffect, useState } from "react";
 import { IHeader } from "./App";
-import { Switch, Card, CardHeader, CardContent, Input, Button, TextField } from "@material-ui/core";
+import { useStore, useDispatch } from "react-redux";
+import { Switch, Card, CardHeader, CardContent, Input, Button, TextField, Snackbar } from "@material-ui/core";
+import * as authAction from "../store/auth/action";
 
 interface IProps {
 	setHeader(header: IHeader): void;
+}
+
+const Profile = () => {
+	const state = useStore().getState();
+	const dispatch = useDispatch();
+	const [ name, setName ] = useState(state.auth.user?.name);
+	const [ message, setMessage ] = useState("");
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault();
+		await dispatch(authAction.update({ name }));
+		setMessage("Updated successfully")
+	}
+	return (
+		<form onSubmit={handleSubmit}>
+			<div>
+				<TextField style={{width: '100%'}} type="text" placeholder="Name" value={name} onChange={e => setName(e.target.value)} />
+			</div>
+			<div style={{textAlign: "right"}}>
+				<Button type="submit">Save</Button>
+			</div>
+			<Snackbar message={message} open={Boolean(message)} onClose={() => setMessage("")} />
+		</form>
+	)
 }
 
 export default (props: IProps) => {
@@ -16,8 +41,7 @@ export default (props: IProps) => {
 			<Card>
 				<CardHeader title="Profile" />
 				<CardContent>
-					<TextField type="text" placeholder="Name" />
-					<Button>Save</Button>
+					<Profile />
 				</CardContent>
 			</Card>
 			<br/>
