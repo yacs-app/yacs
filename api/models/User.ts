@@ -1,6 +1,7 @@
 import { Document, Schema, model } from "mongoose";
 import Notification from "./Notification";
-
+import {io} from "../server";
+import Conversation from "./Conversation";
 export interface INotificationSetting {
     message: boolean;
 }
@@ -68,9 +69,44 @@ export default class User {
         return new Notification(this);
     }
     
+    get lastSeen() {
+        return this.attributes.lastSeen;
+    }
+    
     async update(data: Record<string, any>) {
         await this.attributes.updateOne(data);
         return this;
+    }
+    
+    connect() {
+        this.attributes.isOnline = true;
+        return this.save();
+    }
+    
+    async disconnet() {
+        this.attributes.isOnline = false;
+        this.attributes.lastSeen = new Date();
+        return this.save()
+    }
+    
+    async save() {
+        await this.attributes.save();
+        return this;
+    }
+    
+    async getConnectionsId() {
+        const conversations = await Conversation.find({ usersId: this._id }, 'usersId');
+        const userId = this.id;
+        const users: string[] = [];
+        conversations.forEach(conversation => {
+            conversation.attributes.usersId.forEach(u => {
+                const id = u.toString();
+                if (id !== userId) {
+                    users.push(id);
+                }
+            })
+        });
+        return users;
     }
     
     toJSON() {

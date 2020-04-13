@@ -1,19 +1,17 @@
+
 import Conversation from "./models/Conversation";
 import Message from "./models/Message";
 import { Socket } from "socket.io";
 import User from "./models/User";
+import { io } from "./server";
 
-let io: any = null;
-export default (sockio: any) => {
-    io = sockio;
+export default () => {
     io.on("connect", handleConnect);
 };
 
 const handleConnect = async (socket: Socket) => {
     socket.join(socket.user._id);
-    socket.user.attributes.lastSeen = new Date();
-    socket.user.attributes.isOnline = true;
-    await socket.user.attributes.save();
+    await socket.user.connect();
     updateOnlineStatus(socket.user, true);
     socket.on("disconnect", () => {
         console.log("Disconnecting user");
@@ -36,25 +34,17 @@ const handleMessage = async (socket: any, payload: any, ack: any) => {
     });
     ack({ ...message.toObject(), isAuthor: true });
     const receiverId = conversation.attributes.usersId.find( (id) => id.toString() !== socket.user._id.toString() );
-    io.to(receiverId).emit("message", message);
+    io.to(receiverId!).emit("message", message);
 };
 
 const handleDisconnect = async (socket: Socket) => {
-    socket.user.attributes.isOnline = false;
-    socket.user.attributes.lastSeen = new Date();
-    await socket.user.attributes.save();
+    await socket.user.disconnet()
     updateOnlineStatus(socket.user, false);
 };
 
-
 const updateOnlineStatus = async (user: User, isOnline: boolean) => {
-    const conversations = await Conversation.find({ usersId: user._id }, 'usersId');
-    const userId = user._id.toString();
-    conversations.forEach(conversation => {
-        conversation.attributes.usersId.forEach(u => {
-            if (u.toString() !== userId) {
-                io.to(u).emit("online status", {_id: userId, isOnline});
-            }
-        })
-    });
+    const connections = await user.getConnectionsId();
+    for(const userId of connections) {
+        io.to(userId).emit("update user", { _id: user._id, lastSeen: user.lastSeen, isOnline});
+    }
 }

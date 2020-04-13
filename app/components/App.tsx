@@ -15,6 +15,8 @@ const Header = styled.header`
     background: ${colors.primary};
     padding: 10px;
     color: #fff;
+    display: flex;
+    align-items: center;
 `;
 
 const Container = styled.div`
@@ -29,22 +31,24 @@ interface IProps {
 
 export interface IHeader {
     back?: string;
-    content: string | React.ReactElement;
+    content: React.ReactNode;
 }
 
 export default ({isLoading}: IProps) => {
     const [ header, setHeader ] = useState<IHeader>({content: "YACS"});
-    
+    if (typeof header.content === "string") {
+        header.content = <b>{header.content}</b>
+    }
     return (
     <BrowserRouter>
         <Loading loading={isLoading}>
             <Container>
                 <Header>
-                    <span>{ header.back
+                    <div>{ header.back
                         ? <Link to={header.back}><IconButton><ArrowBack style={{color: '#fff'}} /></IconButton></Link>
                         : <Link to="/setting"><IconButton><MenuIcon style={{color: '#fff'}} /></IconButton></Link>
-                    }</span>
-                    <span>{header.content}</span>
+                    }</div>
+                    <div>{header.content}</div>
                 </Header>
                 <div style={{flex: 1, overflow: 'auto'}}>
                     <Switch>

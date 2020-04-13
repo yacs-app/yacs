@@ -9,7 +9,7 @@ export const connect = (token: string) => {
     socket = io(`?token=${token}`);
     socket.on("connect", handleConnect);
     socket.on("message", handleMessage);
-    socket.on("online status", handleOnlineStatusChange);
+    socket.on("update user", handleUpdateUser);
 };
 
 const handleConnect = () => {
@@ -23,6 +23,7 @@ const handleMessage = (message: IMessage, user?: IUser) => {
     }
 };
 
-const handleOnlineStatusChange = (payload: any) => {
-    store.dispatch(conversationAction.updateOnlineStatus(payload));
+const handleUpdateUser = (payload: Partial<IUser>) => {
+    console.log(payload);
+    store.dispatch(conversationAction.updateUser(payload));
 }

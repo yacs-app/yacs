@@ -2,7 +2,7 @@ import React, {useState} from "react";
 import "./conversation.scss";
 import Thumbnail from "./Thumbnail";
 import { IUser } from "../store/user/types";
-import { IConversation } from "../store/conversation/types";
+import { IConversation, IMessage } from "../store/conversation/types";
 import Time from "../libs/Time";
 import Icon from "./Icon";
 import styled from "styled-components";
@@ -13,6 +13,8 @@ import IconButton from "@material-ui/core/IconButton";
 import AddIcon from "@material-ui/icons/Add";
 import MoreVertIcon from "@material-ui/icons/MoreVert";
 import {List, ListItem, ListItemText, ListItemSecondaryAction, ListItemAvatar, Avatar} from "@material-ui/core";
+import StyledBadge from "./StyleBadge";
+import {toThumb} from "./name"
 
 interface IConversationProps {
     conversation: IConversation;
@@ -25,25 +27,42 @@ const CreateConversationButton = (props: any) => (
     </Fab>
 );
 
+const renderMessage = (message: IMessage) => {
+    return (
+        <div style={{ display: "flex", justifyContent: "space-between", marginRight: 15 }}>
+            <div>{message.text}</div>
+            <div><Time value={message.createdAt} /></div>
+        </div>
+    );
+}
+
 const Conversation = ({conversation, onSelect}: IConversationProps) => {
-    
+    const user = conversation.user || { name: "Waiting...", isOnline: false };
     const secondary = (
         <>
-            <div className="conversation-user">
-                {conversation.user && <div><small>{conversation.user.isOnline ? 'Online' : <Time value={conversation.user.lastSeen} />}</small></div>}
-            </div>
             <div className="conversation-message">
-                {conversation.messages.length > 0 ? conversation.messages[0].text : "No Message"}
+                {conversation.messages.length > 0 ? renderMessage(conversation.messages[0]) : "No Message"}
             </div>
         </>
     )
     return (
         <ListItem button onClick={onSelect}>
             <ListItemAvatar>
-                <Avatar>Ad</Avatar>
+                {user.isOnline ? <StyledBadge
+                overlap="circle"
+                anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+                }}
+                variant="dot"
+            >
+                <Avatar>{toThumb(user)}</Avatar>
+            </StyledBadge> : <Avatar>{toThumb(user)}</Avatar>
+            }
+            
             </ListItemAvatar>
             <ListItemText
-                primary={conversation.user ? conversation.user.name : "Waiting for accept..."}
+                primary={user.name}
                 secondary={secondary}
             />
             <ListItemSecondaryAction>
@@ -57,12 +76,6 @@ interface IProps {
     onAdd: (evt: React.MouseEvent) => void;
     onSelect: (c: IConversation) => void;
 }
-
-const BtnMenu = styled.a`
-    padding: 10px;
-    padding-left: 0;
-    cursor: pointer;
-`;
 
 export default ({conversations, onAdd, onSelect}: IProps) => {
     return (

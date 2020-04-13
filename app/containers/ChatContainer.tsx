@@ -10,9 +10,10 @@ import * as conversationAction from "../store/conversation/action";
 import { IUser } from "../store/user/types";
 import Error from "../components/Error";
 import { IHeader } from "../components/App";
+import Time from "../libs/Time";
 
 interface IProps {
-    dispatch: any;
+    dispatch?: any;
     history: History;
     conversation?: IConversation;
     match: any;
@@ -42,11 +43,33 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
 
     public componentDidMount() {
+        this.updateHeader();
+        this.loadConversation();
+    }
+    
+    componentDidUpdate(prev: IProps) {
+        if (prev.conversation?.user !== this.props.conversation?.user) {
+            this.updateHeader();
+        }
+    }
+    
+    updateHeader() {
         this.props.setHeader({
             back: "/",
-            content: "Conversation details"
+            content: this.headerContent()
         });
-       this.loadConversation();
+    }
+    headerContent() {
+        const user = this.props.conversation?.user;
+        if (!user) {
+            return null;
+        }
+        return (
+            <div>
+                <div>{user.name}</div>
+                <div>{user.isOnline ? 'online' : <span>Seen <Time value={user.lastSeen} /></span>}</div>
+            </div>
+        )
     }
 
     public handleUserDetail(user: IUser) {
@@ -58,16 +81,18 @@ class ChatContainer extends React.Component<IProps, IState> {
             return <Error centered message="Conversation has been destroyed or not valid url" />
         }
         return (
+            <>
             <Chat onSend={this.handleSend}
                 onBack={this.handleBack}
                 onUserDetail={this.handleUserDetail}
                 conversation={this.props.conversation}
             />
+            </>
         );
     }
 }
 
-const mapState = ({conversation}: AppState, props: any) => ({
+const mapState = ({conversation}: AppState, props: IProps) => ({
     conversation: conversation.data.find((c) => c._id === props.match.params.conversation)
 });
 

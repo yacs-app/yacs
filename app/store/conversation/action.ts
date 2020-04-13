@@ -3,7 +3,8 @@ import { ADD_MESSAGE, IConversation, ADD, FETCH, FETCH_ALL, IMessage, UPDATE,
     UPDATE_MESSAGE,
 IAddMessage,
 IUpdate,
-IOnlineStatus
+IUpdateUser,
+Types
 } from "./types";
 import { Dispatch } from "redux";
 import Axios from "axios";
@@ -34,7 +35,7 @@ export const remove = () => {
     // pass
 };
 
-export const updateOnlineStatus = (payload: any): IOnlineStatus => ({ type: ONLINE_STATUS, payload });
+export const updateUser = (payload: any): IUpdateUser => ({ type: Types.UPDATE_USER, payload });
 
 export const update = (payload: any): IUpdate => {
     return { type: UPDATE, payload };
