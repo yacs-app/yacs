@@ -10,7 +10,7 @@
     "watch:webpack": "webpack-dev-server",
     "build:app": "webpack --config webpack.config.prod.js",
     "build:server": "tsc -p api",
-    "serve": "concurrently 'tsc -p api -w' 'nodemon --watch dist dist/server'"
+    "serve": "concurrently 'tsc -p api -w' 'nodemon --watch dist dist'"
   },
   "dependencies": {
     "@material-ui/core": "^4.9.9",

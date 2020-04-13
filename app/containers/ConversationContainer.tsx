@@ -20,21 +20,7 @@ class ConversationContainer extends React.Component<IProps> {
 
     private handleAddConversation = async () => {
         const c: IConversation = await this.props.dispatch(conversation.add());
-        const nav: any = window.navigator;
-        const user = this.props.auth.user;
-        if (nav.share && user) {
-            nav.share({
-                title: "YACS",
-                text: `${user.name} wants to chat with you`,
-                url: `http://localhost:9000/${c._id}`,
-            })
-            .then(() => {
-                this.props.history.push(`/${c._id}`);
-            })
-            .catch((error: Error) => console.log('Error sharing', error));
-        } else {
-            this.props.history.push(`/${c._id}`);
-        }
+        this.props.history.push(`/${c._id}`);
     }
 
     public handleSelectConversation = (c: IConversation) => {

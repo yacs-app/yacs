@@ -4,7 +4,7 @@ import { Dispatch, AnyAction } from "redux";
 import Chat from "../components/Chat";
 import {sendMessage} from "../store/conversation/action";
 import { History } from "history";
-import { IConversation, IConversationState } from "../store/conversation/types";
+import { IConversation } from "../store/conversation/types";
 import { AppState } from "../store";
 import * as conversationAction from "../store/conversation/action";
 import { IUser } from "../store/user/types";
@@ -26,6 +26,8 @@ interface IState {
 class ChatContainer extends React.Component<IProps, IState> {
     public state: IState = {};
 
+    originalTitle?: string;
+    
     public handleSend = (message: string) => {
         if (this.props.conversation) {
             this.props.dispatch(sendMessage(this.props.conversation, message));
@@ -43,6 +45,7 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
 
     public componentDidMount() {
+        this.originalTitle = document.title;
         this.updateHeader();
         this.loadConversation();
     }
@@ -54,6 +57,11 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
     
     updateHeader() {
+        const user = this.props.conversation?.user;
+        if (user) {
+            document.title = `${user.name} ${ user.isOnline ? 'Online' : 'seen at ' + user.lastSeen }`
+        }
+        
         this.props.setHeader({
             back: "/",
             content: this.headerContent()
@@ -73,20 +81,25 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
 
     public handleUserDetail(user: IUser) {
-        console.log(user);
     }
-
+    
+    componentWillUnmount() {
+        if (this.originalTitle) {
+            document.title  = this.originalTitle;
+        }
+    }
+    
     public render() {
         if (!this.props.conversation) {
             return <Error centered message="Conversation has been destroyed or not valid url" />
         }
         return (
             <>
-            <Chat onSend={this.handleSend}
-                onBack={this.handleBack}
-                onUserDetail={this.handleUserDetail}
-                conversation={this.props.conversation}
-            />
+                <Chat onSend={this.handleSend}
+                    onBack={this.handleBack}
+                    onUserDetail={this.handleUserDetail}
+                    conversation={this.props.conversation}
+                />
             </>
         );
     }

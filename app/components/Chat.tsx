@@ -7,7 +7,9 @@ import Time from "../libs/Time";
 
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import { IconButton, Menu, MenuItem } from "@material-ui/core";
+import CopyIcon from "@material-ui/icons/FileCopy";
 import styled from "styled-components";
+import documentCopy from "../libs/documentCopy";
 interface IMessageProps {
     message: IMessage;
 }
@@ -99,13 +101,50 @@ const Message = ({message}: IMessageProps) => (
 
 interface IMessageListProps {
     messages: IMessage[];
+    conversation: IConversation;
 }
 
-const MessageList = ({messages}: IMessageListProps) => (
-    <div className="chat-message">
-        {messages.map((message) => <Message key={message.key} message={message} /> )}
-    </div>
-);
+
+const Center = styled.div`
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+    text-align: center;
+`;
+
+const EmptyConversation = ({conversation}: {conversation: IConversation}) => {
+    const url = document.location.href;
+    const handleCopy = (e: any) => {
+        documentCopy(e.target);
+        e.target.click();
+    }
+    
+    return (
+        <Center>
+            <div style={{maxWidth: '80%',textAlign: 'center'}}>
+                <p>
+                    Please share this link to your friend, if he opens you should be able to talk to him.
+                </p>
+                <span style={{wordWrap: "break-word"}} onClick={handleCopy}>{url}</span>
+            </div>
+        </Center>
+    )
+}
+
+const MessageList = ({messages, conversation}: IMessageListProps) => {
+    if (!conversation.user) {
+       return (
+           <EmptyConversation conversation={conversation} />
+       )
+    }
+    
+    return (
+        <div className="chat-message">
+            {messages.map((message) => <Message key={message.key} message={message} /> )}
+        </div>
+    )  
+};
 
 interface IProps {
     onSend: (message: string) => void;
@@ -114,9 +153,10 @@ interface IProps {
     onUserDetail: (user: IUser) => void;
 }
 
-export default ({onSend, conversation}: IProps) => (
+
+export default ({ onSend, conversation }: IProps) => (
     <div className="chat">
-        <MessageList messages={conversation.messages} />
+        <MessageList conversation={conversation} messages={conversation.messages} />
         <div className="chat-footer"><Composer isTyping={conversation.isTyping} onSend={onSend} /></div>
     </div>
 );
