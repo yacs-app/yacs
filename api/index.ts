@@ -17,8 +17,8 @@ socket();
 
 app.use(apiRouter.routes());
 app.use(apiRouter.allowedMethods());
-app.use(koaStatic('public'));
 app.use(historyApiFallback());
+app.use(koaStatic('public'));
 
 server.listen(config.app.port, () => {
     debug("Server is listening on %s", config.app.port);
