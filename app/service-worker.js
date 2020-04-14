@@ -1,4 +1,6 @@
+import { precacheAndRoute } from 'workbox-precaching';
 const appUrl = "https://yacs.ga";
+precacheAndRoute(self.__WB_MANIFEST);
 self.addEventListener('push', function(event) {
 	var payload = event.data ? event.data.text() : null;
 	if(payload && typeof payload === 'string') {
