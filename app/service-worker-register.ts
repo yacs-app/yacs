@@ -26,11 +26,13 @@ export default async () => {
 		return;
 	}
 	const applicationServerKey = urlBase64ToUint8Array(publicKey);
-	const subscription = await registration.pushManager.getSubscription();
-	console.log({subscription});
-	if (!subscription) {
+	let subscription = await registration.pushManager.getSubscription();
+	if (subscription) {
+		console.log(subscription);
 		return;
 	}
-	registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })
-	await Axios.post("/api/notification/subscribe", { subscription });
+	subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+	if(subscription) {
+		await Axios.post("/api/notification/subscribe", { subscription });
+	}
 }
