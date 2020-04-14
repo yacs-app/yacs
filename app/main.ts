@@ -1,7 +1,5 @@
 import render from "./render";
-import serviceWorker from "./service-worker-register";
-
-serviceWorker();
+import "./libs/notification";
 const app = document.createElement("div");
 document.body.appendChild(app);
 app.id = "app";

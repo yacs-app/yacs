@@ -1,4 +1,5 @@
 const HTMLWebpackPlugin = require('html-webpack-plugin');
+const common = require("./webpack.common");
 const { GenerateSW } = require('workbox-webpack-plugin');
 
 const path = require('path');
@@ -21,7 +22,8 @@ module.exports = {
         new GenerateSW(),
         new HTMLWebpackPlugin({
             template: path.resolve(__dirname, "templates/index.html")
-        })
+        }),
+        ...common.plugins
     ],
     resolve: {
         extensions: ['.ts', '.tsx', '.js']

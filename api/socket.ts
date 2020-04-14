@@ -1,9 +1,10 @@
-
+import Debug from "debug";
 import Conversation from "./models/Conversation";
 import Message from "./models/Message";
 import { Socket } from "socket.io";
 import User from "./models/User";
 import { io } from "./server";
+const debug = Debug("app:socket");
 
 export default () => {
     io.on("connect", handleConnect);
@@ -42,9 +43,20 @@ const handleDisconnect = async (socket: Socket) => {
     updateOnlineStatus(socket.user, false);
 };
 
-const updateOnlineStatus = async (user: User, isOnline: boolean) => {
-    const connections = await user.getConnectionsId();
-    for(const userId of connections) {
-        io.to(userId).emit("update user", { _id: user._id, lastSeen: user.lastSeen, isOnline});
+const updateOnlineStatus = async (currentUser: User, isOnline: boolean) => {
+    const users = await currentUser.getConnections();
+    for(const user of users) {
+        if(io.sockets.connected[user.id]) {
+            io.to(user.id).emit("update user", { _id: user._id, lastSeen: user.lastSeen, isOnline});
+        } else {
+            if (user.notification.setting.online) {
+                user.notification.send({
+                    title: `${currentUser.name} is online`,
+                    body: `Seems you were expecting him, here ${currentUser.name}`
+                }).then(() => {
+                    debug("Notification sent to %s", user.name);
+                });
+            }
+        }
     }
 }

@@ -16,6 +16,7 @@ app.get("/init", homeController.init);
 app.use(auth());
 app.get("/profile", profileController.profile);
 app.put("/profile", profileController.update);
+app.post("/notification/subscribe", profileController.subscribeNotification);
 app.post("/profile/notifications/subscribe", profileController.subscribeNotification);
 app.post("/profile/notifications/setting", profileController.updateNotificationSetting);
 app.get("/", homeController.index);

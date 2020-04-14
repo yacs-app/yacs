@@ -3,7 +3,10 @@ import Notification from "./Notification";
 import {io} from "../server";
 import Conversation from "./Conversation";
 export interface INotificationSetting {
+    subscription: any;
     message: boolean;
+    online: boolean;
+    accept: boolean;
 }
 
 export interface IUser extends Document {
@@ -12,7 +15,7 @@ export interface IUser extends Document {
     lastSeen: Date;
     createdAt: Date;
     updatedAt: Date;
-    notificationSetting: INotificationSetting;
+    notificationSetting?: INotificationSetting;
     webPush: any;
 }
 
@@ -33,7 +36,9 @@ const schema = new Schema({
 
 export default class User {
     public static readonly model = model<IUser>("User", schema);
+    public readonly notification: Notification
     constructor(public readonly attributes: IUser) {
+        this.notification = new Notification(this);
     }
     
     static async create(args: Record<string, any>) {
@@ -57,6 +62,11 @@ export default class User {
         return new this(user);
     }
     
+    static async find(...args: any[]) {
+        const users = await this.model.find(...args);
+        return users.map(user => new this(user));
+    }
+    
     get _id() {
         return this.attributes._id;
     }
@@ -65,10 +75,9 @@ export default class User {
         return this.attributes.id;
     }
     
-    get notification() {
-        return new Notification(this);
+    get name() {
+        return this.attributes.name;
     }
-    
     get lastSeen() {
         return this.attributes.lastSeen;
     }
@@ -107,6 +116,10 @@ export default class User {
             })
         });
         return users;
+    }
+    
+    async getConnections() {
+        return User.find({ _id: { $in: await this.getConnectionsId() }});
     }
     
     toJSON() {

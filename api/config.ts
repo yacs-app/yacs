@@ -1,3 +1,8 @@
 export const app = {
-    "port": process.env.PORT || 3000
+    "port": process.env.PORT || 3000,
+    
+}
+export const webPush = {
+    publicKey: process.env.WEBPUSH_PUBLIC_KEY,
+    privateKey: process.env.WEBPUSH_PRIVATE_KEY
 }
