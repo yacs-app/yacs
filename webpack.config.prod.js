@@ -1,4 +1,6 @@
 const HTMLWebpackPlugin = require('html-webpack-plugin');
+const { GenerateSW } = require('workbox-webpack-plugin');
+
 const path = require('path');
 module.exports = {
     entry: "./app/main.ts",
@@ -16,6 +18,7 @@ module.exports = {
         ]
     },
     plugins: [
+        new GenerateSW(),
         new HTMLWebpackPlugin({
             template: path.resolve(__dirname, "templates/index.html")
         })
