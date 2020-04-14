@@ -3,16 +3,16 @@ import { IUser } from "../user/types";
 export const ADD = "@@conversation/add";
 export const FETCH_ALL = "@@conversation/fetch/all";
 export const FETCH = "@@conversation/fetch";
-export const REMOVE = "@@conversation/remove";
 export const UPDATE = "@@conversation/update";
 
 export const ADD_MESSAGE = "@@conversation/message/add";
 export const UPDATE_MESSAGE = "@@conversation/message/update";
-export const REMOVE_MESSAGE = "@@conversation/message/remove";
 export const ONLINE_STATUS = "@@conversation/user/online-status";
 
 export enum Types {
     UPDATE_USER = "@@conversation/user/update",
+    REMOVE_MESSAGE = "@@conversation/message/remove",
+    REMOVE = "@@conversation/remove"
 }
 
 
@@ -32,7 +32,7 @@ export interface IFetch {
 }
 
 export interface IRemove {
-    type: typeof REMOVE;
+    type: typeof Types.REMOVE;
     payload: IConversation;
 }
 
@@ -47,7 +47,7 @@ export interface IAddMessage {
 }
 
 export interface IRemoveMessage {
-    type: typeof REMOVE_MESSAGE;
+    type: typeof Types.REMOVE_MESSAGE;
     payload: IMessage;
 }
 

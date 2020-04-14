@@ -1,5 +1,6 @@
 import mongoose, { Document, Schema } from "mongoose";
 import User from "./User";
+import Message from "./Message";
 
 export interface IConversationProps {
     usersId: string[];
@@ -46,6 +47,7 @@ export default class Conversation {
         if (!this.attributes.usersId.includes(user.id)) {
             throw new Error("Not valid");
         }
+        await Message.model.deleteMany({ conversationId: this.attributes._id });
         await this.attributes.remove();
         return this;
     }

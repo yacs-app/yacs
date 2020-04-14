@@ -1,7 +1,6 @@
 import { IConversationState,
     ConversationActionTypes,
     ADD,
-    REMOVE,
     FETCH_ALL,
     ADD_MESSAGE,
     IConversation,
@@ -42,7 +41,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
         case ADD:
             return { ...state, data: state.data.concat(action.payload) };
 
-        case REMOVE:
+        case Types.REMOVE:
             return { ...state, data: state.data.filter((c) => c._id !== action.payload._id) };
 
         case UPDATE:

@@ -85,7 +85,7 @@ export const remove = async (ctx: Context) => {
     if (!conversation) {
         return ctx.throw(422);
     }
-    await conversation.remove(ctx.user);
+    await conversation.remove(ctx.state.user);
     ctx.body = {
         status: "ok",
         message: "Conversation has been removed successfully"

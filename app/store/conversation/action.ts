@@ -1,11 +1,16 @@
-import { ADD_MESSAGE, IConversation, ADD, FETCH, FETCH_ALL, IMessage, UPDATE,
-    ONLINE_STATUS,
+import { ADD_MESSAGE,
+    IConversation,
+    ADD,
+    FETCH, FETCH_ALL,
+    IMessage,
+    UPDATE,
     UPDATE_MESSAGE,
-IAddMessage,
-IUpdate,
-IUpdateUser,
-Types
+    IAddMessage,
+    IUpdate,
+    IUpdateUser,
+    Types
 } from "./types";
+
 import { Dispatch } from "redux";
 import Axios from "axios";
 import { socket } from "../../socket";
@@ -17,7 +22,12 @@ export const add = () => async (dispatch: Dispatch) => {
 };
 
 export const fetchAll = () => async (dispatch: Dispatch) => {
-    const { data } = await Axios.get("/api/conversations");
+    const { data } = await Axios.get<{rows: IConversation[]}>("/api/conversations");
+    data.rows.forEach(c => {
+        c.messages.forEach(m => {
+            m.key = m._id!
+        })
+    });
     dispatch({type: FETCH_ALL, payload: data.rows});
     return data.rows;
 };
@@ -31,12 +41,12 @@ export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
     return data;
 };
 
-export const remove = () => {
-    // pass
+export const remove = (conversation: IConversation) => async (dispatch: Dispatch) => {
+    dispatch({ type: Types.REMOVE, payload: conversation });
+    await Axios.delete("/api/conversations/" + conversation._id);
 };
 
 export const updateUser = (payload: any): IUpdateUser => ({ type: Types.UPDATE_USER, payload });
-
 export const update = (payload: any): IUpdate => {
     return { type: UPDATE, payload };
 };

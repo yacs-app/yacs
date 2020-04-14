@@ -1,5 +1,6 @@
 const path = require('path');
 const HTMLWebpackPlugin = require('html-webpack-plugin');
+
 module.exports = {
     entry: "./app/main.ts",
     output: {
@@ -26,6 +27,7 @@ module.exports = {
         host: "0.0.0.0",
         hot: true,
         historyApiFallback: true,
+        contentBase: path.join(__dirname, 'public'),
         proxy: {
             '/api': {
                 target: 'http://localhost:3000',

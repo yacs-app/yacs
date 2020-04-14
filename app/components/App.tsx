@@ -44,19 +44,19 @@ export default ({isLoading}: IProps) => {
         <Loading loading={isLoading}>
             <Container>
                 <Header>
-                    <div>{ header.back
+                    <nav>{ header.back
                         ? <Link to={header.back}><IconButton><ArrowBack style={{color: '#fff'}} /></IconButton></Link>
                         : <Link to="/setting"><IconButton><MenuIcon style={{color: '#fff'}} /></IconButton></Link>
-                    }</div>
+                    }</nav>
                     <div>{header.content}</div>
                 </Header>
-                <div style={{flex: 1, overflow: 'auto'}}>
+                <section style={{flex: 1, overflow: 'auto'}}>
                     <Switch>
                         <Route exact path="/" render={props => <ConversationContainer {...props} setHeader={setHeader} />} />
                         <Route path="/setting" render={props => <Setting {...props} setHeader={setHeader} />} />
                         <Route exact path="/:conversation" render={props => <ChatContainer {...props} setHeader={setHeader} />} />
                     </Switch>
-                </div>
+                </section>
             </Container>
         </Loading>
     </BrowserRouter>

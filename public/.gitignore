@@ -1,2 +1,5 @@
 *
 !.gitignore
+!*.json
+!service-worker.js
+!logo.png

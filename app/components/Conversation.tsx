@@ -15,6 +15,8 @@ import MoreVertIcon from "@material-ui/icons/MoreVert";
 import {List, ListItem, ListItemText, ListItemSecondaryAction, ListItemAvatar, Avatar} from "@material-ui/core";
 import StyledBadge from "./StyleBadge";
 import {toThumb} from "./name"
+import { useDispatch } from "react-redux";
+import * as conversationAction from "../store/conversation/action";
 
 interface IConversationProps {
     conversation: IConversation;
@@ -29,21 +31,37 @@ const CreateConversationButton = (props: any) => (
 
 const renderMessage = (message: IMessage) => {
     return (
-        <div style={{ display: "flex", justifyContent: "space-between", marginRight: 15 }}>
-            <div>{message.text}</div>
-            <div><Time value={message.createdAt} /></div>
-        </div>
+        <span style={{ display: "flex", justifyContent: "space-between", marginRight: 15 }}>
+            <span>{message.text}</span>
+            <span><Time value={message.createdAt} /></span>
+        </span>
     );
+}
+
+const ConversationAction = ({conversation}: {conversation: IConversation}) => {
+    const [ el, setEl ] = useState<any>(null);
+    const dispatch = useDispatch();
+    
+    const handleDelete = () => {
+        dispatch(conversationAction.remove(conversation));
+    }
+    
+    return (
+        <>
+        <Menu open={Boolean(el)} anchorEl={el} onClose={() =>setEl(null)}>
+            <MenuItem onClick={handleDelete}>Delete</MenuItem>
+        </Menu>
+        <IconButton onClick={e => setEl(e.target)}><MoreVertIcon /></IconButton>
+        </>
+    )
 }
 
 const Conversation = ({conversation, onSelect}: IConversationProps) => {
     const user = conversation.user || { name: "Waiting...", isOnline: false };
     const secondary = (
-        <>
-            <div className="conversation-message">
-                {conversation.messages.length > 0 ? renderMessage(conversation.messages[0]) : "No Message"}
-            </div>
-        </>
+        <span className="conversation-message">
+            {conversation.messages.length > 0 ? renderMessage(conversation.messages[0]) : "No Message"}
+        </span>
     )
     return (
         <ListItem button onClick={onSelect}>
@@ -66,7 +84,7 @@ const Conversation = ({conversation, onSelect}: IConversationProps) => {
                 secondary={secondary}
             />
             <ListItemSecondaryAction>
-                <IconButton><MoreVertIcon /></IconButton>
+                <ConversationAction conversation={conversation} />
             </ListItemSecondaryAction>
         </ListItem>
     );
