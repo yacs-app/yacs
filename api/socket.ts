@@ -23,7 +23,7 @@ const handleConnect = async (socket: Socket) => {
     });
 };
 
-const handleMessage = async (socket: any, payload: any, ack: any) => {
+const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const conversation = await Conversation.findOne({ _id: payload.conversation_id, usersId: socket.user._id });
     if (!conversation) {
         return;
@@ -34,8 +34,18 @@ const handleMessage = async (socket: any, payload: any, ack: any) => {
         userId: socket.user._id
     });
     ack({ ...message.toObject(), isAuthor: true });
-    const receiverId = conversation.attributes.usersId.find( (id) => id.toString() !== socket.user._id.toString() );
-    io.to(receiverId!).emit("message", message);
+    const receiverId = conversation.attributes.usersId.find( (id) => id.toString() !== socket.user._id.toString() )!;
+    if (io.sockets.connected[receiverId]) {
+        io.to(receiverId).emit("message", message);
+    } else {
+        const user = await User.findById(receiverId);
+        await user?.notification.send({
+            title: `${socket.user.name}`,
+            body: message.text,
+            uri: `/${message.conversationId}`
+        });
+        debug("Notification sent to %s", user?.name);
+    }
 };
 
 const handleDisconnect = async (socket: Socket) => {
