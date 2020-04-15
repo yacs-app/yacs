@@ -1,6 +1,5 @@
 const HTMLWebpackPlugin = require('html-webpack-plugin');
 const common = require("./webpack.common");
-const { InjectManifest } = require('workbox-webpack-plugin');
 
 const path = require('path');
 module.exports = {
@@ -19,9 +18,6 @@ module.exports = {
         ]
     },
     plugins: [
-        new InjectManifest({
-            swSrc: path.resolve(__dirname, 'app/service-worker.js'),
-        }),
         new HTMLWebpackPlugin({
             template: path.resolve(__dirname, "templates/index.html")
         }),

@@ -26,10 +26,7 @@ const schema = new Schema({
         type: Date,
         default: Date.now
     },
-    notification: {
-        message: Boolean
-    },
-    webPush: Object
+    notificationSetting: Object
 }, {
     timestamps: true
 });
@@ -80,6 +77,10 @@ export default class User {
     }
     get lastSeen() {
         return this.attributes.lastSeen;
+    }
+    
+    get isOnline() {
+        return this.attributes.isOnline;
     }
     
     async update(data: Record<string, any>) {

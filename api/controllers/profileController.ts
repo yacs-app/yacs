@@ -27,6 +27,7 @@ export const subscribeNotification = async (ctx: Context) => {
 }
 
 export const updateNotificationSetting = async(ctx: Context) => {
+	await ctx.state.user.notification.updateSetting(ctx.request.body);
 	ctx.body = {
 		status: "ok",
 		message: "notification updated"

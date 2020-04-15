@@ -28,16 +28,13 @@ self.addEventListener('push', function(event) {
 });
 self.addEventListener("notificationclick", function(e) {
 	const notification = e.notification;
-	if (!notification.data) {
-		notification.close();
-		return;
-	}
 	const action = e.action;
 	if (action === 'close') {
 		notification.close();
 		return;
 	}
-	if (data.uri) {
+	const data = notification.data;
+	if (data && data.uri) {
 		clients.openWindow(`${appUrl}${data.uri}`);
 	} else {
 		clients.openWindow(`${appUrl}`);

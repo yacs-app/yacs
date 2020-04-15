@@ -65,7 +65,18 @@ export const find = async (ctx: Context) => {
         }
         conversation.usersId.push(ctx.state.user._id);
         await conversation.save();
-        io.to(recipientId).emit("message", await createMessage(ctx.state.user, conversation._id), ctx.state.user);
+        const user = await User.findById(recipientId);
+        if (user?.isOnline) {
+            io.to(recipientId).emit("message", await createMessage(ctx.state.user, conversation._id), ctx.state.user);
+        } else if (user?.notification.setting.accept) {
+            user.notification.send({
+                title: `${user.name}`,
+                body: `Hi, I have accepted your request`,
+                data: {
+                    uri: "/" + conversation.id
+                }
+            });
+        }
         return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
     }
     return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };

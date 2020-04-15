@@ -1,13 +1,19 @@
 const dotenv = require("dotenv");
-const Webpack = require("webpack");
 dotenv.config();
+const path = require('path');
+const webpack = require("webpack");
+const workbox = require('workbox-webpack-plugin');
 
 const envs = [ "WEBPUSH_PUBLIC_KEY" ].reduce((data, env) => {
 	data[env] = JSON.stringify(process.env[env])
 	return data;
 }, {});
+
 module.exports = { 
 	plugins: [
-		new Webpack.DefinePlugin(envs)
+		new workbox.InjectManifest({
+            swSrc: path.resolve(__dirname, 'app/service-worker.js'),
+        }),
+		new webpack.DefinePlugin(envs)
 	]
 }

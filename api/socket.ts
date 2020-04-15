@@ -35,16 +35,18 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     });
     ack({ ...message.toObject(), isAuthor: true });
     const receiverId = conversation.attributes.usersId.find( (id) => id.toString() !== socket.user._id.toString() )!;
-    if (io.sockets.connected[receiverId]) {
+    const user = await User.findById(receiverId);
+    if (user?.isOnline) {
         io.to(receiverId).emit("message", message);
     } else {
-        const user = await User.findById(receiverId);
-        await user?.notification.send({
-            title: `${socket.user.name}`,
-            body: message.text,
-            uri: `/${message.conversationId}`
-        });
-        debug("Notification sent to %s", user?.name);
+        if (user?.notification.setting.message) {
+            await user?.notification.send({
+                title: `${socket.user.name}`,
+                body: message.text,
+                data: { uri: `/${message.conversationId}` }
+            });
+            debug("Notification sent to %s", user?.name);
+        }
     }
 };
 
@@ -56,13 +58,13 @@ const handleDisconnect = async (socket: Socket) => {
 const updateOnlineStatus = async (currentUser: User, isOnline: boolean) => {
     const users = await currentUser.getConnections();
     for(const user of users) {
-        if(io.sockets.connected[user.id]) {
-            io.to(user.id).emit("update user", { _id: user._id, lastSeen: user.lastSeen, isOnline});
+        if(user.isOnline) {
+            io.to(user.id).emit("update user", { _id: currentUser._id, lastSeen: user.lastSeen, isOnline});
         } else {
-            if (user.notification.setting.online) {
+            if (isOnline && user.notification.setting.online) {
                 user.notification.send({
                     title: `${currentUser.name} is online`,
-                    body: `Seems you were expecting him, here ${currentUser.name}`
+                    body: `Seems you were expecting him, here ${currentUser.name}`,
                 }).then(() => {
                     debug("Notification sent to %s", user.name);
                 });
