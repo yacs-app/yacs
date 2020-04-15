@@ -1,5 +1,5 @@
 export interface INotificationSetting {
-    subscription: any;
+    subscription?: PushSubscription;
     message: boolean;
     online: boolean;
     accept: boolean;

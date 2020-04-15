@@ -44,7 +44,6 @@ const Row = styled.div`
 
 const Notifications = (props: {user?: IUser}) => {
 	const [nSetting, setNSetting] = useState(props.user?.notificationSetting);
-	console.log(nSetting);
 	const handleUpdate = async (setting: any) => {
 		setNSetting({...nSetting, ...setting});
 		await Axios.post("/api/profile/notifications/setting", setting); 

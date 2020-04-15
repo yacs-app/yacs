@@ -16,7 +16,7 @@ const urlBase64ToUint8Array = (base64String: string) => {
   }
   
   
-export default async () => {
+export const register = async (subs?: PushSubscription) => {
 	if (!('serviceWorker' in navigator)) {
 		return;
 	}
@@ -25,14 +25,11 @@ export default async () => {
 	if (!publicKey) {
 		return;
 	}
-	console.log("worker");
-	const applicationServerKey = urlBase64ToUint8Array(publicKey);
-	let subscription = await registration.pushManager.getSubscription();
-	if (subscription) {
-		console.log("Service worker already subscribe, Skipping");
+	if (subs) {
 		return;
 	}
-	subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+	const applicationServerKey = urlBase64ToUint8Array(publicKey);
+	const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
 	if(subscription) {
 		console.log("sending subscription");
 		await Axios.post("/api/notification/subscribe", { subscription });

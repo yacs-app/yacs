@@ -3,14 +3,13 @@ import Axios from "axios";
 import { LOGIN, AUTHENTICATING, AUTHENTICATED, ILoginAction, UPDATE_USER } from "./types";
 import { ThunkAction } from "redux-thunk";
 import { IUser } from "../user/types";
-import serviceWorker from "../../service-worker-register";
+import * as serviceWorker from "../../service-worker-register";
 
 export const login = () => async (dispatch: Dispatch) => {
     dispatch({type: AUTHENTICATING});
     const { data } = await Axios.get<{user: IUser, token: string}>("/api/init");
     dispatch({type: LOGIN, payload: data.user});
-    console.log(data);
-    serviceWorker();
+    serviceWorker.register(data.user.notificationSetting?.subscription);
     return data.token;
 };
 
