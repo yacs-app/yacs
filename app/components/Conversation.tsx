@@ -57,8 +57,8 @@ const ConversationAction = ({conversation}: {conversation: IConversation}) => {
 }
 
 const Conversation = ({conversation, onSelect}: IConversationProps) => {
-    const user = conversation.user || { _id: "0", name: "Waiting...", isOnline: false };
-    const color = '#' + colors[parseInt(user._id[0], 16)];
+    const user = conversation.user || { _id: "0000", name: "Waiting...", isOnline: false };
+    const color = '#' + colors[parseInt(user._id[user._id.length - 1], 16)];
     const secondary = (
         <span className="conversation-message">
             {conversation.messages.length > 0 ? renderMessage(conversation.messages[0]) : "No Message"}
