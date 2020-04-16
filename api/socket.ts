@@ -64,7 +64,6 @@ const updateOnlineStatus = async (currentUser: User, isOnline: boolean) => {
             if (isOnline && user.notification.setting.online) {
                 user.notification.send({
                     title: `${currentUser.name} is online`,
-                    body: `Seems you were expecting him, here ${currentUser.name}`,
                 }).then(() => {
                     debug("Notification sent to %s", user.name);
                 });

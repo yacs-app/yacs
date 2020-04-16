@@ -1,15 +1,24 @@
-import { Dispatch, AnyAction, ActionCreator } from "redux";
+import { Dispatch } from "redux";
 import Axios from "axios";
-import { LOGIN, AUTHENTICATING, AUTHENTICATED, ILoginAction, UPDATE_USER } from "./types";
-import { ThunkAction } from "redux-thunk";
-import { IUser } from "../user/types";
+import { LOGIN, AUTHENTICATING, UPDATE_USER } from "./types";
+import { IUser, INotificationSetting } from "../user/types";
 import * as serviceWorker from "../../service-worker-register";
 
 export const login = () => async (dispatch: Dispatch) => {
     dispatch({type: AUTHENTICATING});
     const { data } = await Axios.get<{user: IUser, token: string}>("/api/init");
     dispatch({type: LOGIN, payload: data.user});
-    serviceWorker.register(data.user.notificationSetting?.subscription);
+    serviceWorker.register(data.user.notificationSetting?.subscription)
+    .then(notificationSetting => {
+        if (notificationSetting) {
+            dispatch({
+                type: UPDATE_USER, payload: { notificationSetting }
+            });
+        }
+    })
+    .catch(err => {
+        console.error("Couldn't register service worker", err);
+    });
     return data.token;
 };
 
@@ -19,4 +28,14 @@ export const update = (user: Partial<IUser>) => async(dispatch: Dispatch) => {
         type: UPDATE_USER,
         payload: user
     });
+}
+
+export const updateNotificationSetting = (setting: Partial<INotificationSetting>, notificationSetting: INotificationSetting) => async (dispatch: Dispatch) => {
+    dispatch({
+        type: UPDATE_USER,
+        payload: {
+            notificationSetting
+        }
+    });
+    await Axios.post("/api/profile/notifications/setting", setting);
 }

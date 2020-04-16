@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { IHeader } from "./App";
-import { useStore, useDispatch } from "react-redux";
-import { Switch, Card, CardHeader, CardContent, Input, Button, TextField, Snackbar } from "@material-ui/core";
+import { useDispatch, connect } from "react-redux";
+import { Switch, Card, CardHeader, CardContent, Button, TextField, Snackbar } from "@material-ui/core";
 import * as authAction from "../store/auth/action";
-import { IUser, INotificationSetting } from "../store/user/types";
+import { IUser } from "../store/user/types";
 import styled from "styled-components";
-import Axios from "axios";
-interface IProps {
-	setHeader(header: IHeader): void;
-}
+import { AppState } from "../store";
+import Alert from "@material-ui/lab/Alert";
+
 
 const Profile = (props: {user?:IUser}) => {
 	const [ name, setName ] = useState(props.user?.name);
@@ -43,12 +42,11 @@ const Row = styled.div`
 `;
 
 const Notifications = (props: {user?: IUser}) => {
-	const [nSetting, setNSetting] = useState(props.user?.notificationSetting);
+	const nSetting = props.user?.notificationSetting;
+	const dispatch = useDispatch();
 	const handleUpdate = async (setting: any) => {
-		setNSetting({...nSetting, ...setting});
-		await Axios.post("/api/profile/notifications/setting", setting); 
+		dispatch(authAction.updateNotificationSetting(setting, {...nSetting, ...setting}));
 	}
-	
 	return (
 		<div>	
 			<Row>
@@ -78,27 +76,55 @@ const Notifications = (props: {user?: IUser}) => {
 	)
 }
 
-export default (props: IProps) => {
-	const user = useStore().getState().auth.user;
+interface IProps {
+	setHeader(header: IHeader): void;
+	user?: IUser;
+}
+let deferredPrompt: any;
+window.addEventListener("beforeinstallprompt", (e) => {
+	deferredPrompt = e;
+});
+
+const AppInstall = () => {
+	const handleInstall = () => {
+		deferredPrompt.prompt()
+	}
+	if (!deferredPrompt) {
+		return null;
+	}
+	console.log(deferredPrompt.platforms);
+	return (
+		<Alert action={<Button onClick={handleInstall}>Install</Button>}>
+			You can install it, don't worry we won't consume your bandwidth.
+		</Alert>
+	)
+}
+
+const Setting = (props: IProps) => {
 	useEffect(() => {
 		props.setHeader({back: "/", content: <b>Setting</b>})
 	}, []);
-	const [ notify, setNotify ] = useState(false);
 	return (
 		<div style={{padding: 15}}>
+			<AppInstall />
+			<br />
 			<Card>
 				<CardHeader title="Profile" />
 				<CardContent>
-					<Profile user={user} />
+					<Profile user={props.user} />
 				</CardContent>
 			</Card>
 			<br/>
 			<Card>
 				<CardHeader title="Notification" />
 				<CardContent>
-					<Notifications user={user} />
+					<Notifications user={props.user} />
 				</CardContent>
 			</Card>
 		</div>
 	)
 };
+
+export default connect((state: AppState) => ({
+	user: state.auth.user
+}))(Setting);

@@ -1,6 +1,6 @@
 import * as config from "../config";
 import User, { INotificationSetting } from "./User";
-import webPush from "web-push"
+import webPush, { PushSubscription } from "web-push"
 webPush.setVapidDetails(
   'mailto:adil.sudo@gmail.com',
   config.webPush.publicKey!,
@@ -9,7 +9,6 @@ webPush.setVapidDetails(
 
 export default class Notification {
 	static defaultSetting: INotificationSetting = {
-		subscription: null,
 		message: true,
 		accept: true,
 		online: false
@@ -27,7 +26,6 @@ export default class Notification {
 				message: false,
 				online: false,
 				accept: false,
-				subscription: null
 			}
 		}
 		return this.user.attributes.notificationSetting || Notification.defaultSetting;
@@ -41,11 +39,11 @@ export default class Notification {
 		return webPush.sendNotification(setting.subscription, JSON.stringify(payload));
 	}
 	
-	async subscribe(subscription: any) {
+	async subscribe(subscription: PushSubscription) {
 		const setting = this.user.attributes.notificationSetting!;
 		this.user.attributes.notificationSetting = { ...Notification.defaultSetting, ...setting, subscription };
 		await this.user.attributes.save();
-		return this;
+		return this.user.attributes.notificationSetting;
 	}
 	
 	async updateSetting(data: Partial<INotificationSetting>) {
@@ -55,6 +53,6 @@ export default class Notification {
 			...data,
 		};
 		await this.user.attributes.save();
-		return this;
+		return this.user.attributes.notificationSetting
 	}
 }

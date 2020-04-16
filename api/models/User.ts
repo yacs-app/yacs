@@ -2,8 +2,9 @@ import { Document, Schema, model } from "mongoose";
 import Notification from "./Notification";
 import {io} from "../server";
 import Conversation from "./Conversation";
+import {PushSubscription} from "web-push";
 export interface INotificationSetting {
-    subscription: any;
+    subscription?: PushSubscription;
     message: boolean;
     online: boolean;
     accept: boolean;

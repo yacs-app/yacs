@@ -9,6 +9,7 @@ export default (state: IAuthState = defaultState, action: IAuthAction): IAuthSta
         case LOGIN:
             return { ...state, isLoggedIn: true, user: action.payload };
         case UPDATE_USER:
+            console.log("updating user", action.payload);
             return {
                 ...state,
                 user: {...state.user, ...action.payload}

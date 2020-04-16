@@ -18,18 +18,13 @@ export const update = async (ctx: Context) => {
 }
 
 export const subscribeNotification = async (ctx: Context) => {
-	await ctx.state.user.notification.subscribe(ctx.request.body.subscription);
-	ctx.body = {
-		status: "ok",
-		message: "Subscribed",
-		subscription: ctx.request.body.subscription
-	}
+	ctx.body = await ctx.state.user.notification.subscribe(ctx.request.body.subscription);
 }
 
 export const updateNotificationSetting = async(ctx: Context) => {
 	await ctx.state.user.notification.updateSetting(ctx.request.body);
-	ctx.body = {
+	return ctx.body = {
 		status: "ok",
-		message: "notification updated"
+		message: "Notification updated"
 	}
 }
