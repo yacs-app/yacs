@@ -37,7 +37,7 @@ class ConversationContainer extends React.Component<IProps> {
 
     public render() {
         return (
-            <App title="Conversation">
+            <App title="YACS">
                 <Conversation
                     onAdd={this.handleAddConversation}
                     onSelect={this.handleSelectConversation}

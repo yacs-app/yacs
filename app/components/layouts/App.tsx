@@ -19,6 +19,7 @@ import CloseIcon from "@material-ui/icons/Close"
 import * as notificationAction from "../../store/notification/action";
 import { useHistory } from "react-router-dom";
 import { Divider, ListItem } from "@material-ui/core";
+import BackIcon from "@material-ui/icons/ArrowBack";
 const useStyles = makeStyles((theme) => ({
 	root: {
 	  flexGrow: 1,
@@ -33,29 +34,42 @@ const useStyles = makeStyles((theme) => ({
   
 interface IProps {
 	children: React.ReactNode;
-	title: string;
+	title?: string;
 	notifications: INotification[],
-	dispatch: any
+	dispatch: any;
+	header?: React.ReactNode;
 }
 const App = (props: IProps) => {
 	const [ notifyEl, setNotifyEl ] = useState<any>(null);
 	const history = useHistory();
+	const classes = useStyles();
 	const handleNotification = (n: INotification) => {
 		if (n.uri) {
 			history.push(n.uri);
 		}
 	}
-	const classes = useStyles();
+	const handleBack = () => {
+		if (history.length > 2) {
+			history.goBack();
+		} else {
+			history.replace("/");
+		}
+	}
+	
+	const btnAction = history.location.pathname === "/" ? <IconButton onClick={() => history.push("/setting")} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
+			<MenuIcon />
+		</IconButton> : <IconButton onClick={handleBack} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
+			<BackIcon />
+		</IconButton>;
+	
 	return (
 		<section style={{flex: 1, overflow: 'auto'}}>
 		<AppBar position="sticky">
 			<Toolbar>
-				<IconButton onClick={() => history.push("/setting")} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
-					<MenuIcon />
-				</IconButton>
-				<Typography variant="h6" className={classes.title}>
+				{btnAction}
+					{props.header ? <div className={classes.title}>{props.header}</div> : <Typography variant="h6" className={classes.title}>
 					{props.title}
-				</Typography>
+				</Typography>}
 					<IconButton onClick={e => setNotifyEl(e.target)} aria-label="show 17 new notifications" color="inherit">
 					<Badge badgeContent={props.notifications.length} color="secondary">
 						<NotificationsIcon />

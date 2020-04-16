@@ -102,7 +102,7 @@ class ChatContainer extends React.Component<IProps, IState> {
             return <Error centered message="Conversation has been destroyed or not valid url" />
         }
         return (
-            <App>
+            <App header={this.headerContent()}>
                 <Chat onSend={this.handleSend}
                     onBack={this.handleBack}
                     onUserDetail={this.handleUserDetail}

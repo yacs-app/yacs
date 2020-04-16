@@ -7,6 +7,7 @@ import { IUser } from "../store/user/types";
 import styled from "styled-components";
 import { AppState } from "../store";
 import Alert from "@material-ui/lab/Alert";
+import App from "./layouts/App";
 
 
 const Profile = (props: {user?:IUser}) => {
@@ -101,10 +102,8 @@ const AppInstall = () => {
 }
 
 const Setting = (props: IProps) => {
-	useEffect(() => {
-		props.setHeader({back: "/", content: <b>Setting</b>})
-	}, []);
 	return (
+		<App title="Setting">
 		<div style={{padding: 15}}>
 			<AppInstall />
 			<br />
@@ -122,6 +121,7 @@ const Setting = (props: IProps) => {
 				</CardContent>
 			</Card>
 		</div>
+			</App>
 	)
 };
 
