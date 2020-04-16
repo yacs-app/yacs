@@ -43,20 +43,18 @@ export default ({isLoading}: IProps) => {
     <BrowserRouter>
         <Loading loading={isLoading}>
             <Container>
-                <Header>
+                {/* <Header>
                     <nav>{ header.back
                         ? <Link to={header.back}><IconButton><ArrowBack style={{color: '#fff'}} /></IconButton></Link>
                         : <Link to="/setting"><IconButton><MenuIcon style={{color: '#fff'}} /></IconButton></Link>
                     }</nav>
                     <div>{header.content}</div>
-                </Header>
-                <section style={{flex: 1, overflow: 'auto'}}>
-                    <Switch>
-                        <Route exact path="/" render={props => <ConversationContainer {...props} setHeader={setHeader} />} />
-                        <Route path="/setting" render={props => <Setting {...props} setHeader={setHeader} />} />
-                        <Route exact path="/:conversation" render={props => <ChatContainer {...props} setHeader={setHeader} />} />
-                    </Switch>
-                </section>
+                </Header> */}
+                <Switch>
+                    <Route exact path="/" render={props => <ConversationContainer {...props} setHeader={setHeader} />} />
+                    <Route path="/setting" render={props => <Setting {...props} setHeader={setHeader} />} />
+                    <Route exact path="/:conversation" render={props => <ChatContainer {...props} setHeader={setHeader} />} />
+                </Switch>
             </Container>
         </Loading>
     </BrowserRouter>

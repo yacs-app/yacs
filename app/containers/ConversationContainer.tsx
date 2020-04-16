@@ -7,6 +7,7 @@ import * as conversation from "../store/conversation/action";
 import { History } from "history";
 import { IAuthState } from "../store/auth/types";
 import { IHeader } from "../components/App";
+import App from "../components/layouts/App";
 
 interface IProps {
     conversation: IConversationState;
@@ -36,10 +37,12 @@ class ConversationContainer extends React.Component<IProps> {
 
     public render() {
         return (
-            <Conversation
-                onAdd={this.handleAddConversation}
-                onSelect={this.handleSelectConversation}
-                conversations={this.props.conversation.data}/>
+            <App title="Conversation">
+                <Conversation
+                    onAdd={this.handleAddConversation}
+                    onSelect={this.handleSelectConversation}
+                    conversations={this.props.conversation.data} />
+            </App>
         );
     }
 }

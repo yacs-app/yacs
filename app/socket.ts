@@ -5,6 +5,7 @@ import store, { AppState } from "./store";
 import * as conversationAction from "./store/conversation/action";
 import { IUser } from "./store/user/types";
 import * as notify from "./libs/notification";
+import * as notificationAction from "./store/notification/action";
 
 export const connect = (token: string) => {
     socket = io(`?token=${token}`);
@@ -32,10 +33,16 @@ const handleNotification = (message: IMessage, state: AppState) => {
     if (isActive) {
         return;
     }
-    console.log("Sending notification", state.conversation.active);
     const conversation = state.conversation.data.find(c => c._id === message.conversationId);
     if (setting?.accept && message.type === "info") {
+        store.dispatch(notificationAction.add({
+            ref: message.conversationId,
+            title: conversation?.user?.name ?? "User",
+            body: message.text,
+            uri: `/${message.conversationId}`
+        }))
         const i = notify.send({
+            
             title: conversation?.user?.name ?? "User",
             body: message.text,
             uri: `/${conversation?.user}`
@@ -46,6 +53,12 @@ const handleNotification = (message: IMessage, state: AppState) => {
         return;
     }
     if (setting?.message) {
+        store.dispatch(notificationAction.add({
+            title: conversation?.user?.name ?? "User",
+            body: message.text,
+            ref: message.conversationId,
+            uri: `/${message.conversationId}`
+        }))
         const i = notify.send({
             title: conversation?.user?.name ?? "User",
             body: message.text,

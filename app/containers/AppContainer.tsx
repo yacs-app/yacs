@@ -5,6 +5,16 @@ import { connect } from "react-redux";
 import { login } from "../store/auth/action";
 import * as socket from "../socket";
 import { AppState } from "../store";
+import { createMuiTheme, ThemeProvider } from '@material-ui/core/styles';
+
+const theme = createMuiTheme({
+  palette: {
+    primary: {
+      main: '#008080',
+    }
+  },
+});
+
 import { IConversationState } from "../store/conversation/types";
 import * as conversationAction from "../store/conversation/action";
 interface IProps {
@@ -22,7 +32,9 @@ class AppContainer extends React.Component<IProps> {
     }
 
     public render() {
-        return <App isLoading={!this.props.conversation.isFetched} />;
+        return <ThemeProvider theme={theme}>
+                <App isLoading={!this.props.conversation.isFetched} />
+            </ThemeProvider>;
     }
 }
 

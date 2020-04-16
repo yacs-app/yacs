@@ -11,6 +11,7 @@ import { IUser } from "../store/user/types";
 import Error from "../components/Error";
 import { IHeader } from "../components/App";
 import Time from "../libs/Time";
+import App from "../components/layouts/App";
 
 interface IProps {
     dispatch?: any;
@@ -101,13 +102,13 @@ class ChatContainer extends React.Component<IProps, IState> {
             return <Error centered message="Conversation has been destroyed or not valid url" />
         }
         return (
-            <>
+            <App>
                 <Chat onSend={this.handleSend}
                     onBack={this.handleBack}
                     onUserDetail={this.handleUserDetail}
                     conversation={this.props.conversation}
                 />
-            </>
+            </App>
         );
     }
 }
