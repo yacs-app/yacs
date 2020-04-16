@@ -14,7 +14,7 @@ import AddIcon from "@material-ui/icons/Add";
 import MoreVertIcon from "@material-ui/icons/MoreVert";
 import {List, ListItem, ListItemText, ListItemSecondaryAction, ListItemAvatar, Avatar} from "@material-ui/core";
 import StyledBadge from "./StyleBadge";
-import {toThumb} from "./name"
+import {toThumb, colors} from "./name"
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
 
@@ -57,7 +57,8 @@ const ConversationAction = ({conversation}: {conversation: IConversation}) => {
 }
 
 const Conversation = ({conversation, onSelect}: IConversationProps) => {
-    const user = conversation.user || { name: "Waiting...", isOnline: false };
+    const user = conversation.user || { _id: "0", name: "Waiting...", isOnline: false };
+    const color = '#' + colors[parseInt(user._id[0], 16)];
     const secondary = (
         <span className="conversation-message">
             {conversation.messages.length > 0 ? renderMessage(conversation.messages[0]) : "No Message"}
@@ -74,8 +75,8 @@ const Conversation = ({conversation, onSelect}: IConversationProps) => {
                 }}
                 variant="dot"
             >
-                <Avatar>{toThumb(user)}</Avatar>
-            </StyledBadge> : <Avatar>{toThumb(user)}</Avatar>
+                <Avatar style={{backgroundColor: color}}>{toThumb(user)}</Avatar>
+            </StyledBadge> : <Avatar style={{backgroundColor: color}}>{toThumb(user)}</Avatar>
             }
             
             </ListItemAvatar>

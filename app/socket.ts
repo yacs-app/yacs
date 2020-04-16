@@ -34,13 +34,14 @@ const handleNotification = (message: IMessage, state: AppState) => {
         return;
     }
     const conversation = state.conversation.data.find(c => c._id === message.conversationId);
+    const notifyPayload = notificationAction.add({
+        ref: message.conversationId,
+        title: conversation?.user?.name ?? "User",
+        body: message.text,
+        uri: `/${message.conversationId}`
+    });
     if (setting?.accept && message.type === "info") {
-        store.dispatch(notificationAction.add({
-            ref: message.conversationId,
-            title: conversation?.user?.name ?? "User",
-            body: message.text,
-            uri: `/${message.conversationId}`
-        }))
+        store.dispatch(notifyPayload as any)
         const i = notify.send({
             
             title: conversation?.user?.name ?? "User",
@@ -53,12 +54,7 @@ const handleNotification = (message: IMessage, state: AppState) => {
         return;
     }
     if (setting?.message) {
-        store.dispatch(notificationAction.add({
-            title: conversation?.user?.name ?? "User",
-            body: message.text,
-            ref: message.conversationId,
-            uri: `/${message.conversationId}`
-        }))
+        store.dispatch(notifyPayload);
         const i = notify.send({
             title: conversation?.user?.name ?? "User",
             body: message.text,

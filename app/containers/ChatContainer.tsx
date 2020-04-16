@@ -7,6 +7,7 @@ import { History } from "history";
 import { IConversation } from "../store/conversation/types";
 import { AppState } from "../store";
 import * as conversationAction from "../store/conversation/action";
+import * as notificationAction from "../store/notification/action";
 import { IUser } from "../store/user/types";
 import Error from "../components/Error";
 import { IHeader } from "../components/App";
@@ -61,6 +62,7 @@ class ChatContainer extends React.Component<IProps, IState> {
     
     setActiveConversation(id: string) {
         this.props.dispatch(conversationAction.setActive(id));
+        this.props.dispatch(notificationAction.clearByRef(id));
     }
     
     updateHeader() {

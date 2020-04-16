@@ -20,6 +20,7 @@ import * as notificationAction from "../../store/notification/action";
 import { useHistory } from "react-router-dom";
 import { Divider, ListItem } from "@material-ui/core";
 import BackIcon from "@material-ui/icons/ArrowBack";
+import Time from "../../libs/Time";
 const useStyles = makeStyles((theme) => ({
 	root: {
 	  flexGrow: 1,
@@ -76,16 +77,20 @@ const App = (props: IProps) => {
 					</Badge>
 				</IconButton>
 			</Toolbar>
-			<Menu
-				id="simple-menu"
+			{props.notifications.length > 0 && <Menu
+				transformOrigin={{
+					vertical: 'bottom',
+					horizontal: 'right',
+				  }}
 				anchorEl={notifyEl}
 				keepMounted
+				className="notification-menu"
 				open={Boolean(notifyEl)}
 				onClose={() =>setNotifyEl(null)}
 				>
 					{ props.notifications.map(n => (
 						<div key={n.id}><ListItem button onClick={() => handleNotification(n)} >
-							<ListItemText primary={n.title} secondary={n.body} />
+							<ListItemText primary={n.title} secondary={renderNotificationContent(n)} />
 							<ListItemSecondaryAction>
 							<IconButton onClick={() => props.dispatch(notificationAction.remove(n))} edge="end" aria-label="Close">
 								<CloseIcon />
@@ -95,11 +100,20 @@ const App = (props: IProps) => {
 						<Divider />
 						</div>
 					)) }
-				<MenuItem onClick={notificationAction.clear}>Clear</MenuItem>
-			</Menu>
+				<MenuItem onClick={() => props.dispatch(notificationAction.clear())}>Clear</MenuItem>
+			</Menu> }
 		</AppBar>
 			{props.children}
 		</section>
+	)
+}
+
+const renderNotificationContent = (n : INotification) => {
+	return (
+		<span>
+			<span>{n.body}</span>
+			<span style={{display: "block",textAlign: "right", fontWeight: "bold", color:"#666"}}><small><Time value={n.createdAt} /></small></span>
+		</span>
 	)
 }
 export default connect(

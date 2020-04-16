@@ -7,3 +7,21 @@ export const toThumb = (user: any) => {
 	}
 	return user.name.split(" ").map((a: string) => a[0]).join("");
 }
+export const colors = [
+	"607D8B",
+    "6D4C41",
+    "2E7D32",
+    "AD1457",
+    "283593",
+    "827717",
+    "6A1B9A",
+    "BF360C",
+    "347474",
+    "35495e",
+    "ee8572",
+    "192965",
+    "3282b8",
+    "9d2503",
+    "2c786c",
+    "4a69bb"
+]

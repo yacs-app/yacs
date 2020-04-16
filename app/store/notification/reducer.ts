@@ -9,6 +9,8 @@ export default (state: NotificationState = [], action: NotificationActionTypes) 
 			return [];
 		case Types.REMOVE:
 			return state.filter(n => n.id !== action.payload.id)
+		case Types.CLEAR_REF:
+			return state.filter(n => n.ref !== action.payload);
 		default:
 			return state;
 	}

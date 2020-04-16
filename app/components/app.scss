@@ -1,7 +1,9 @@
 html, body {
     height: 100%;
 }
-
+.notification-menu .MuiMenu-paper {
+    min-width: 320px;
+}
 body {
     display: flex;
     align-items: center;
