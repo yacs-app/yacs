@@ -25,9 +25,7 @@ interface IState {
 }
 class ChatContainer extends React.Component<IProps, IState> {
     public state: IState = {};
-
     originalTitle?: string;
-    
     public handleSend = (message: string) => {
         if (this.props.conversation) {
             this.props.dispatch(sendMessage(this.props.conversation, message));
@@ -46,14 +44,22 @@ class ChatContainer extends React.Component<IProps, IState> {
 
     public componentDidMount() {
         this.originalTitle = document.title;
+        this.setActiveConversation(this.props.match.params.conversation);
         this.updateHeader();
         this.loadConversation();
     }
     
     componentDidUpdate(prev: IProps) {
+        if (this.props.match.params.conversation !== prev.match.params.conversation) {
+            this.setActiveConversation(this.props.match.conversation);
+        }
         if (prev.conversation?.user !== this.props.conversation?.user) {
             this.updateHeader();
         }
+    }
+    
+    setActiveConversation(id: string) {
+        this.props.dispatch(conversationAction.setActive(id));
     }
     
     updateHeader() {
@@ -87,6 +93,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         if (this.originalTitle) {
             document.title  = this.originalTitle;
         }
+        this.props.dispatch(conversationAction.setActive(""));
     }
     
     public render() {

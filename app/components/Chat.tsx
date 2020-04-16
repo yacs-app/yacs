@@ -7,7 +7,7 @@ import Time from "../libs/Time";
 
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import { IconButton, Menu, MenuItem } from "@material-ui/core";
-import CopyIcon from "@material-ui/icons/FileCopy";
+import ShareIcon from "@material-ui/icons/Share";
 import styled from "styled-components";
 import documentCopy from "../libs/documentCopy";
 interface IMessageProps {
@@ -120,6 +120,16 @@ const EmptyConversation = ({conversation}: {conversation: IConversation}) => {
         e.target.click();
     }
     
+    const share = "share" in navigator;
+    const handleShare = async () => {
+        const shareData = {
+            title: "Conversation",
+            text: "Let's chat",
+            url
+        }
+        await (navigator as any).share(shareData)
+    }
+    
     return (
         <Center>
             <div style={{maxWidth: '80%',textAlign: 'center'}}>
@@ -127,6 +137,9 @@ const EmptyConversation = ({conversation}: {conversation: IConversation}) => {
                     Please share this link to your friend, if he opens you should be able to talk to him.
                 </p>
                 <span style={{wordWrap: "break-word"}} onClick={handleCopy}>{url}</span>
+                { share && <div>
+                    <IconButton onClick={handleShare} size="small"><ShareIcon /></IconButton>
+                </div> }
             </div>
         </Center>
     )

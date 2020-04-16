@@ -14,6 +14,14 @@ import { ADD_MESSAGE,
 import { Dispatch } from "redux";
 import Axios from "axios";
 import { socket } from "../../socket";
+import * as notification from "../../libs/notification";
+
+export const setActive = (id: string) => {
+    notification.closeInstances(id);
+    return {
+        type: Types.SET_ACTIVE, payload: id
+    }
+}
 
 export const add = () => async (dispatch: Dispatch) => {
     const { data } = await Axios.post("/api/conversations");
@@ -27,6 +35,8 @@ export const fetchAll = () => async (dispatch: Dispatch) => {
         c.messages.forEach(m => {
             m.key = m._id!
         })
+        c.createdAt = new Date(c.createdAt);
+        c.updatedAt = new Date(c.updatedAt);
     });
     dispatch({type: FETCH_ALL, payload: data.rows});
     return data.rows;

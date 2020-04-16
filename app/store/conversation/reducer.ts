@@ -6,12 +6,9 @@ import { IConversationState,
     IConversation,
     FETCH,
     UPDATE,
-    ONLINE_STATUS,
     UPDATE_MESSAGE,
     Types
 } from "./types";
-
-import moment from "moment";
 
 const defaultState: IConversationState = {
     isLoading: true,
@@ -21,6 +18,9 @@ const defaultState: IConversationState = {
 
 export default (state = defaultState, action: ConversationActionTypes): IConversationState => {
     switch (action.type) {
+        case Types.SET_ACTIVE:
+            return { ...state, active: action.payload };
+            
         case FETCH_ALL:
             return { ...state, data: action.payload, isFetched: true };
 
@@ -47,25 +47,30 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
         case UPDATE:
             return { ...state, data: state.data.map((c) => c._id === action.payload._id ? { ...c, ...action.payload } : c) };
 
-        case ADD_MESSAGE:
+        case ADD_MESSAGE: {
+            const conversations = state.data.map((conv) => {
+                if (conv._id === action.payload.conversationId) {
+                    conv.updatedAt = new Date();
+                    conv.messages.unshift(action.payload);
+                    return conv;
+                }
+                return conv;
+            });
             return {
                 ...state,
-                data: state.data.map((conv) => {
-                    if (conv._id === action.payload.conversationId) {
-                        conv.messages.unshift(action.payload);
-                        return conv;
-                    }
-                    return conv;
-                })
+                data: sortByDate(conversations)
             };
+            
+        }
             
         case UPDATE_MESSAGE: {
             const conversation = state.data.find(c => c._id === action.payload.conversationId);
             if (!conversation) {
                 return state;
             }
+            conversation.updatedAt = new Date
             conversation.messages = conversation.messages.map(m => m.key === action.payload.key ? ({ ...m, ...action.payload }) : m);
-            return { ...state };
+            return { ...state, data: sortByDate(state.data) };
         }
 
         case Types.UPDATE_USER:
@@ -80,3 +85,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             return state;
     }
 };
+
+const sortByDate = (data: IConversation[]) => {
+    return data.sort((a: any, b: any) => b.updatedAt - a.updatedAt)
+}

@@ -10,11 +10,11 @@ export const UPDATE_MESSAGE = "@@conversation/message/update";
 export const ONLINE_STATUS = "@@conversation/user/online-status";
 
 export enum Types {
+    SET_ACTIVE = "@@conversation/active",
     UPDATE_USER = "@@conversation/user/update",
     REMOVE_MESSAGE = "@@conversation/message/remove",
     REMOVE = "@@conversation/remove"
 }
-
 
 interface IAdd {
     type: typeof ADD;
@@ -60,7 +60,7 @@ export interface IUpdateUser {
     type: Types.UPDATE_USER;
     payload: Partial<IUser>;
 }
-
+export type MessageTypes = "message" | "info";
 export interface IMessage {
     key: string;
     _id?: string;
@@ -68,7 +68,7 @@ export interface IMessage {
     conversationId: string;
     isAuthor: boolean;
     sending?: boolean;
-    type: string;
+    type: MessageTypes;
     createdAt: Date
 }
 
@@ -78,18 +78,25 @@ export interface IConversation {
     messages: IMessage[];
     user?: IUser;
     isTyping: boolean;
+    createdAt: Date;
+    updatedAt: Date;
 }
 
 export interface IConversationState {
     isLoading: boolean;
     isFetched: boolean;
+    active?: string;
     data: IConversation[];
 }
-
+interface ISetActive {
+    type: Types.SET_ACTIVE;
+    payload?: string;
+}
 export type ConversationActionTypes = IAdd
     | IRemove | IUpdate
     | IAddMessage | IRemoveMessage
     | IFetchAll
     | IFetch
     | IUpdateUser
+    | ISetActive
     | IUpdateMessage;

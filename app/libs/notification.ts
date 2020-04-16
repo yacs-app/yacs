@@ -1,13 +1,44 @@
-export const browser = (message: string) => {
+import * as config from "../config";
+interface INotification {
+    title: string;
+    body?: string;
+    uri?: string;
+}
+export const instances: Map<string, Notification[]> = new Map();
+
+export const addInstance = (key: string, n: Notification) => {
+    if (instances.has(key)) {
+        instances.get(key)!.push(n);
+    } else {
+        instances.set(key, [n]);
+    }
+}
+
+export const closeInstances = (key: string) => {
+    if (instances.has(key)) {
+        instances.get(key)?.forEach(n => n.close());
+        instances.delete(key);
+    }
+}
+
+export const send = (notify: INotification): Notification | void => {
     if (typeof Notification === "undefined" ||
         Notification.permission !== "granted") {
         return;
     }
-    const notification = new Notification("BigRadar Message", {
-        icon: "https://yacs.ga/logo.png",
-        body: message,
+    const notification = new Notification(notify.title, {
+        icon: `${config.app.url}/logo.png`,
+        body: notify.body,
     });
-    notification.onclick = () => { window.open("https://yacs.ga"); }
+    
+    notification.onclick = (e) => {
+        if (notify.uri) {
+            window.open(`${config.app.url}${notify.uri}`);
+        } else {
+            window.open(`${config.app.url}`);
+        }
+    }
+    return notification;
 };
 // Browser notification.
 // request permission on page load
