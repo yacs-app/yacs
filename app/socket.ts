@@ -6,6 +6,7 @@ import * as conversationAction from "./store/conversation/action";
 import { IUser } from "./store/user/types";
 import * as notify from "./libs/notification";
 import * as notificationAction from "./store/notification/action";
+import * as device from "./device";
 
 export const connect = (token: string) => {
     socket = io(`?token=${token}`);
@@ -20,7 +21,7 @@ const handleConnect = () => {
 
 const handleMessage = (message: IMessage, user?: IUser) => {
     const state = store.getState();
-    store.dispatch(conversationAction.addMessage(message));
+    store.dispatch(conversationAction.addMessage({ key: message._id, ...message }));
     if (user) {
         store.dispatch(conversationAction.update({ _id: message.conversationId, user }))
     }
@@ -69,4 +70,12 @@ const handleNotification = (message: IMessage, state: AppState) => {
 const handleUpdateUser = (payload: Partial<IUser>) => {
     console.log(payload);
     store.dispatch(conversationAction.updateUser(payload));
+}
+
+if (device.isMobile()) {
+    console.log("mobile device");
+    window.addEventListener("visibilitychange", (state) => {
+        socket.emit("user status", { active: !document.hidden });
+        console.log("Visible", document.hidden);
+    });
 }

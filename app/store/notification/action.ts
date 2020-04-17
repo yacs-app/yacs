@@ -1,13 +1,22 @@
-import { Types, INotification, IAdd } from "./types";
 import moment from "moment";
-
-export const add = (payload: Omit<INotification, "id" | "createdAt">): IAdd => ({
-	type: Types.ADD, payload: {
-		...payload,
-		id: (new Date()).getTime().toString(),
-		createdAt: moment()
-	},
-});
+import { Types, INotification, IAdd } from "./types";
+import toneFile from "../../assets/notification-sound.mp3";
+console.log(toneFile);
+import * as device from "../../device";
+const tone = new Audio(toneFile);
+export const add = (payload: Omit<INotification, "id" | "createdAt">): IAdd => {
+	if (device.isMobile()) {
+		tone.play();
+	}
+	return {
+		type: Types.ADD,
+		payload: {
+			...payload,
+			id: (new Date()).getTime().toString(),
+			createdAt: moment()
+		}
+	}
+};
 
 export const remove = (payload: INotification) => ({type: Types.REMOVE, payload })
 export const clear = () => ({ type: Types.CLEAR })

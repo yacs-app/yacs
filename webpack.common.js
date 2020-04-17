@@ -9,7 +9,12 @@ const envs = [ "WEBPUSH_PUBLIC_KEY" ].reduce((data, env) => {
 	return data;
 }, {});
 
-module.exports = { 
+module.exports = {
+	module: {
+		rules: [
+			{test: /\.mp3$/, loader: "file-loader"}
+		]
+	},
 	plugins: [
 		new workbox.InjectManifest({
             swSrc: path.resolve(__dirname, 'app/service-worker.js'),

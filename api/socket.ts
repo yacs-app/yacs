@@ -21,6 +21,15 @@ const handleConnect = async (socket: Socket) => {
     socket.on("message", (message: any, ack: any) => {
         handleMessage(socket, message, ack);
     });
+    
+    socket.on("user status", async ({active}) => {
+        if (active) {
+            await socket.user.connect();
+        } else {
+            await socket.user.disconnet();
+        }
+        updateOnlineStatus(socket.user, active, false);
+    })
 };
 
 const handleMessage = async (socket: Socket, payload: any, ack: any) => {
@@ -36,9 +45,8 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     ack({ ...message.toObject(), isAuthor: true });
     const receiverId = conversation.attributes.usersId.find( (id) => id.toString() !== socket.user._id.toString() )!;
     const user = await User.findById(receiverId);
-    if (user?.isOnline) {
-        io.to(receiverId).emit("message", message);
-    } else {
+    io.to(receiverId).emit("message", message);
+    if (!user?.isOnline) {
         if (user?.notification.setting.message) {
             await user?.notification.send({
                 title: `${socket.user.name}`,
@@ -55,19 +63,20 @@ const handleDisconnect = async (socket: Socket) => {
     updateOnlineStatus(socket.user, false);
 };
 
-const updateOnlineStatus = async (currentUser: User, isOnline: boolean) => {
+const updateOnlineStatus = async (currentUser: User, isOnline: boolean, notify: boolean = true) => {
     const users = await currentUser.getConnections();
     for(const user of users) {
-        if(user.isOnline) {
-            io.to(user.id).emit("update user", { _id: currentUser._id, lastSeen: user.lastSeen, isOnline});
-        } else {
-            if (isOnline && user.notification.setting.online) {
-                user.notification.send({
-                    title: `${currentUser.name} is online`,
-                }).then(() => {
-                    debug("Notification sent to %s", user.name);
-                });
-            }
+        io.to(user.id).emit("update user", { _id: currentUser._id, lastSeen: user.lastSeen, isOnline});
+        if (isOnline && notify) {
+            sendOnlineNotification(currentUser, user);
         }
+    }
+}
+
+const sendOnlineNotification = async (author: User, user: User) => {
+    if (user.notification.setting.online) {
+        await user.notification.send({
+            title: `${author.name} is online`,
+        })
     }
 }
