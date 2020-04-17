@@ -1,11 +1,10 @@
 import moment from "moment";
 import { Types, INotification, IAdd } from "./types";
 import toneFile from "../../assets/notification-sound.mp3";
-console.log(toneFile);
 import * as device from "../../device";
 const tone = new Audio(toneFile);
 export const add = (payload: Omit<INotification, "id" | "createdAt">): IAdd => {
-	if (device.isMobile()) {
+	if (device.isMobile() && !document.hidden) {
 		tone.play();
 	}
 	return {
