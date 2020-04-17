@@ -911,6 +911,11 @@
     estree-walker "^1.0.1"
     micromatch "^4.0.2"
 
+"@sandstreamdev/react-swipeable-list@^0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@sandstreamdev/react-swipeable-list/-/react-swipeable-list-0.5.0.tgz#3cdd407e95a0f829cedcc23047716b580e1288fe"
+  integrity sha512-tbbQoM+M3Z7s751PI/wK2lwfKKQCPinPIwJkkSWnf3oLPi+3EaU874FMDmMHKFBy1whDFdfamZZJWxJqfrOdFA==
+
 "@surma/rollup-plugin-off-main-thread@^1.1.1":
   version "1.4.1"
   resolved "https://registry.yarnpkg.com/@surma/rollup-plugin-off-main-thread/-/rollup-plugin-off-main-thread-1.4.1.tgz#bf1343e5a926e5a1da55e3affd761dda4ce143ef"

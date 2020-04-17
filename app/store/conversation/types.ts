@@ -69,7 +69,8 @@ export interface IMessage {
     isAuthor: boolean;
     sending?: boolean;
     type: MessageTypes;
-    createdAt: Date
+    createdAt: Date;
+    parent?: IMessage;
 }
 
 export interface IConversation {
@@ -81,6 +82,7 @@ export interface IConversation {
     isTyping: boolean;
     createdAt: Date;
     updatedAt: Date;
+    reply?: IMessage;
 }
 
 export interface IConversationState {

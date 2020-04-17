@@ -106,18 +106,20 @@ export default class User {
     }
     
     async getConnectionsId() {
-        const conversations = await Conversation.find({ usersId: this._id }, 'usersId');
-        const userId = this.id;
-        const users: string[] = [];
-        conversations.forEach(conversation => {
-            conversation.attributes.usersId.forEach(u => {
-                const id = u.toString();
-                if (id !== userId) {
-                    users.push(id);
-                }
+        const data = await Conversation.model.aggregate()
+            .match({
+                "usersId": this._id
             })
-        });
-        return users;
+            .unwind("usersId")
+            .match({
+                "usersId": { $ne: this._id}
+            })
+            .group({
+                _id: "$usersId"
+            }).project({
+                _id: 1
+            })
+        return data.map(d => d._id);
     }
     
     async getConnections() {

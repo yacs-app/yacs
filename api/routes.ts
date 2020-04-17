@@ -4,6 +4,7 @@ import * as conversationController from "./controllers/conversationController";
 import * as profileController from "./controllers/profileController";
 import auth from "./middlewares/auth";
 import bodyParser from "koa-bodyparser";
+import testController from "./controllers/testController";
 
 const app = new Router({
     prefix: "/api"
@@ -24,4 +25,6 @@ app.delete("/conversations/:conversation", conversationController.remove);
 app.get("/conversations/:conversation", conversationController.find);
 app.post("/conversations/:conversation/join", conversationController.join);
 
+
+app.get("/test", testController.index)
 export default app;

@@ -3,13 +3,19 @@ import Composer, {focusInput} from "./Composer";
 import "./chat.scss";
 import { IMessage, IConversation } from "../store/conversation/types";
 import { IUser } from "../store/user/types";
+import * as conversationAction from "../store/conversation/action";
 import Time from "../libs/Time";
-
+import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import { IconButton, Menu, MenuItem, CircularProgress } from "@material-ui/core";
 import ShareIcon from "@material-ui/icons/Share";
 import styled from "styled-components";
+import "./message-swipeable.scss";
+import ReplyIcon from "@material-ui/icons/Reply";
+
 import documentCopy from "../libs/documentCopy";
+import { useDispatch } from "react-redux";
+
 interface IMessageProps {
     message: IMessage;
 }
@@ -27,59 +33,11 @@ const MessageStatus = ({message}: {message: IMessage}) => {
     return <span>sent</span>;
 }
 
-const Action = styled.span`
-
-`;
 interface IMessageOptionProps {
     message: IMessage;
     onEdit(message: IMessage): void;
     onDelete(message: IMessage): void;
     onReply(message: IMessage): void;
-}
-const MessageOption = (props: IMessageOptionProps) => {
-    if (props.message.type === "info") {
-        return null;
-    }
-    const [ anchor, setAnchor ] = useState<any>(null);
-    const handleEdit = (key: any) => {
-        focusInput();
-        setAnchor(null);
-    }
-    
-    const handleReply = () => {
-        setAnchor(null);
-        focusInput();
-    }
-    
-    const handleDelete = () => {
-        focusInput();
-        setAnchor(null);
-    }
-    
-    const handleOpen = (e: any) => {
-        setAnchor(e.target);
-        setTimeout(() => {
-            focusInput()
-        }, 2);
-    }
-    
-    const handleClose = () => {
-        setAnchor(null);
-        focusInput();
-    }
-    return (
-        <Action>
-            <Menu
-                open={Boolean(anchor)} anchorEl={anchor} onClose={handleClose}>
-                    <MenuItem onClick={handleReply}>Reply</MenuItem>
-                    <MenuItem onClick={handleEdit}>Edit</MenuItem>
-                    <MenuItem onClick={handleDelete}>Delete</MenuItem>
-            </Menu>
-            <IconButton size="small" onClick={handleOpen}>
-                <ExpandMoreIcon />
-            </IconButton>
-        </Action>
-    )
 }
 
 const MessageFooter = styled.div`
@@ -88,16 +46,33 @@ const MessageFooter = styled.div`
     font-weight: bold;
 `;
 
-const Message = ({message}: IMessageProps) => (
-    <div className={`${message.type || 'text'} chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
-        <div className="chat-message-text">{message.text}</div>
-        <MessageFooter>
-            <Time value={message.createdAt} />{" "}
-            <MessageStatus message={message} />
-            <MessageOption message={message} onEdit={(m) => {}} onDelete={m => {}} onReply={m => {}} />
-        </MessageFooter>
-    </div>
-);
+const Message = ({message}: IMessageProps) => {
+    const dispatch = useDispatch();
+    const handleReply = () => {
+        dispatch(conversationAction.update({
+            _id: message.conversationId,
+            reply: message
+        }));
+    }
+    return (
+        <SwipeableListItem
+            threshold={0.1}
+            scrollStartThreshold={100}
+            swipeRight={{
+            content: <div>Reply <ReplyIcon /></div>,
+            action: handleReply
+        }}
+        >
+            <div className={`${message.type || 'text'} chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
+                <div className="chat-message-text">{message.text}</div>
+                <MessageFooter>
+                    <Time value={message.createdAt} />{" "}
+                    <MessageStatus message={message} />
+                </MessageFooter>
+            </div>
+        </SwipeableListItem>
+    );
+}
 
 
 
@@ -163,7 +138,7 @@ const MessageList = ({messages, conversation}: IMessageListProps) => {
     
     return (
         <div className="chat-message">
-            { messages.map((message) => <Message key={message.key} message={message} /> )}
+            { messages.map((message) => <Message key={message.key} message={message} /> ) }
         </div>
     )  
 };
@@ -179,6 +154,6 @@ interface IProps {
 export default ({ onSend, conversation }: IProps) => (
     <div className="chat">
         <MessageList conversation={conversation} messages={conversation.messages} />
-        <div className="chat-footer"><Composer isTyping={conversation.isTyping} onSend={onSend} /></div>
+        <div className="chat-footer"><Composer conversation={conversation} isTyping={conversation.isTyping} onSend={onSend} /></div>
     </div>
 );
