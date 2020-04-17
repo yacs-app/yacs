@@ -1,6 +1,9 @@
 // * Only register a service worker if it's supported */
 import Axios from "axios";
 import { INotificationSetting } from "./store/user/types";
+
+const isDev = process.env.NODE_ENV === "development";
+
 const urlBase64ToUint8Array = (base64String: string) => {
 	const padding = '='.repeat((4 - base64String.length % 4) % 4);
 	const base64 = (base64String + padding)
@@ -16,6 +19,9 @@ const urlBase64ToUint8Array = (base64String: string) => {
 	return outputArray;
   }
 export const register = async (subs?: PushSubscription) => {
+	if (isDev) {
+		return;
+	}
 	if (!('serviceWorker' in navigator)) {
 		return;
 	}

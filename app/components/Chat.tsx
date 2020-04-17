@@ -6,7 +6,7 @@ import { IUser } from "../store/user/types";
 import Time from "../libs/Time";
 
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import { IconButton, Menu, MenuItem } from "@material-ui/core";
+import { IconButton, Menu, MenuItem, CircularProgress } from "@material-ui/core";
 import ShareIcon from "@material-ui/icons/Share";
 import styled from "styled-components";
 import documentCopy from "../libs/documentCopy";
@@ -99,10 +99,7 @@ const Message = ({message}: IMessageProps) => (
     </div>
 );
 
-interface IMessageListProps {
-    messages: IMessage[];
-    conversation: IConversation;
-}
+
 
 
 const Center = styled.div`
@@ -145,16 +142,28 @@ const EmptyConversation = ({conversation}: {conversation: IConversation}) => {
     )
 }
 
+interface IMessageListProps {
+    messages: IMessage[];
+    conversation: IConversation;
+}
+
 const MessageList = ({messages, conversation}: IMessageListProps) => {
     if (!conversation.user) {
        return (
            <EmptyConversation conversation={conversation} />
        )
     }
+    if (conversation.isFetching) {
+        return (
+            <Center>
+                <CircularProgress />
+            </Center>
+        )
+    }
     
     return (
         <div className="chat-message">
-            {messages.map((message) => <Message key={message.key} message={message} /> )}
+            { messages.map((message) => <Message key={message.key} message={message} /> )}
         </div>
     )  
 };

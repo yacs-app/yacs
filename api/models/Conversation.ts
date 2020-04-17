@@ -52,6 +52,11 @@ export default class Conversation {
         return this;
     }
     
+    async touch() {
+        this.attributes.updatedAt = new Date();
+        await this.attributes.save();
+        return this;
+    }
     async silent(user: User) {
         
     }

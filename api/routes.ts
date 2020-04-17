@@ -2,7 +2,6 @@ import Router from "koa-router";
 import * as homeController from "./controllers/homeController";
 import * as conversationController from "./controllers/conversationController";
 import * as profileController from "./controllers/profileController";
-import { Context } from "koa";
 import auth from "./middlewares/auth";
 import bodyParser from "koa-bodyparser";
 
@@ -12,7 +11,6 @@ const app = new Router({
 
 app.use(bodyParser());
 app.get("/init", homeController.init);
-
 app.use(auth());
 app.get("/profile", profileController.profile);
 app.put("/profile", profileController.update);

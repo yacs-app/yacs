@@ -32,9 +32,11 @@ export const add = () => async (dispatch: Dispatch) => {
 export const fetchAll = () => async (dispatch: Dispatch) => {
     const { data } = await Axios.get<{rows: IConversation[]}>("/api/conversations");
     data.rows.forEach(c => {
+        c.isFetching = false;
+        c.isFetched = false;
         c.messages.forEach(m => {
             m.key = m._id!
-        })
+        });
         c.createdAt = new Date(c.createdAt);
         c.updatedAt = new Date(c.updatedAt);
     });
@@ -43,11 +45,12 @@ export const fetchAll = () => async (dispatch: Dispatch) => {
 };
 
 export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
+    dispatch({ type: UPDATE, payload: { _id: conversationId, isFetching: true } })
     const { data } = await Axios.get<IConversation>(`/api/conversations/${conversationId}`);
     data.messages.forEach(message => {
         message.key = message._id!;
-    })
-    dispatch({ type: FETCH, payload: data });
+    });
+    dispatch({ type: FETCH, payload: {...data, isFetching: false } });
     return data;
 };
 

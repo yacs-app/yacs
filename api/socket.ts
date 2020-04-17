@@ -37,11 +37,13 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     if (!conversation) {
         return;
     }
+    
     const message = await Message.model.create({
         conversationId: conversation.attributes._id,
         text: payload.text,
         userId: socket.user._id
     });
+    await conversation.touch();
     ack({ ...message.toObject(), isAuthor: true });
     const receiverId = conversation.attributes.usersId.find( (id) => id.toString() !== socket.user._id.toString() )!;
     const user = await User.findById(receiverId);

@@ -75,6 +75,7 @@ export interface IMessage {
 export interface IConversation {
     _id: string;
     isFetched: boolean;
+    isFetching: boolean;
     messages: IMessage[];
     user?: IUser;
     isTyping: boolean;

@@ -11,6 +11,7 @@ import Menu from "@material-ui/core/Menu";
 import MenuItem from "@material-ui/core/MenuItem";
 import IconButton from "@material-ui/core/IconButton";
 import AddIcon from "@material-ui/icons/Add";
+import Progress from "@material-ui/core/CircularProgress";
 import MoreVertIcon from "@material-ui/icons/MoreVert";
 import {List, ListItem, ListItemText, ListItemSecondaryAction, ListItemAvatar, Avatar} from "@material-ui/core";
 import StyledBadge from "./StyleBadge";
@@ -18,16 +19,24 @@ import {toThumb, colors} from "./name"
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
 
+
 interface IConversationProps {
     conversation: IConversation;
     onSelect: () => void;
 }
 
-const CreateConversationButton = (props: any) => (
-    <Fab className="btn-create-conversation" color="primary" aria-label="add" onClick={props.onClick}>
-        <AddIcon />
-    </Fab>
-);
+const CreateConversationButton = (props: any) => {
+    const [ loading, setLoader ] = useState(false);
+    const handleAdd = async () => {
+        setLoader(true);
+        await props.onClick();
+    }
+    return (
+        <Fab className="btn-create-conversation" color="primary" aria-label="add" onClick={handleAdd}>
+            { loading ? <Progress size={20} style={{color:"#fff"}} thickness={5} /> : <AddIcon /> }
+        </Fab>
+    )
+};
 
 const renderMessage = (message: IMessage) => {
     return (

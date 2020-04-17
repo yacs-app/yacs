@@ -55,9 +55,6 @@ class ChatContainer extends React.Component<IProps, IState> {
         if (this.props.match.params.conversation !== prev.match.params.conversation) {
             this.setActiveConversation(this.props.match.conversation);
         }
-        if (prev.conversation?.user !== this.props.conversation?.user) {
-            this.updateHeader();
-        }
     }
     
     setActiveConversation(id: string) {
