@@ -20,13 +20,13 @@ import * as notification from "../../libs/notification";
 export const renderMessageStatus = (status: MessageStatus) => {
     switch(status) {
         case MessageStatus.SENDING:
-            return "Sending";
+            return "sending...";
         case MessageStatus.SENT:
-            return "Sent";
+            return "sent";
         case MessageStatus.DELIVERED:
-            return "Delivered";
+            return "delivered";
         case MessageStatus.SEEN:
-            return "Seen";
+            return "seen";
     }
 }
 

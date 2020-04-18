@@ -1,4 +1,5 @@
 import { precacheAndRoute } from 'workbox-precaching';
+import sound from "./assets/notification-sound.mp3";
 const appUrl = "https://yacs.ga";
 precacheAndRoute(self.__WB_MANIFEST);
 
@@ -45,6 +46,7 @@ const updateMessage = (data) => {
 const sendNotification = (payload) => {
 	return self.registration.showNotification(payload.title, {
 		vibrate: [100, 50, 100],
+		sound,
 		body: payload.body,
 		icon: payload.icon,
 		data: payload.data
