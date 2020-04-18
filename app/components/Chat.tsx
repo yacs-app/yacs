@@ -76,7 +76,7 @@ const Message = ({message}: IMessageProps) => {
                 </div>
                 <MessageFooter>
                     <Time value={message.createdAt} />
-                    { message.status && <span>{message.status}</span> }
+                    { message.isAuthor && message.status && <span>{" "}{message.status}</span> }
                 </MessageFooter>
             </div>
         </SwipeableListItem>

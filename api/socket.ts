@@ -1,6 +1,6 @@
 import Debug from "debug";
 import Conversation from "./models/Conversation";
-import Message from "./models/Message";
+import Message, { MessageStatus } from "./models/Message";
 import { Socket } from "socket.io";
 import User from "./models/User";
 import { io } from "./server";
@@ -43,7 +43,8 @@ const handleUpdateMessage = async (socket: Socket, payload: any) => {
         return;
     }
     await message.update(data);
-    const userId = await message.getConnectionId(socket.user);
+    const userId = message.userId
+    console.log("sending update to", userId, payload);
     if (userId) {
         io.to(userId).emit("update message", message);
     }
@@ -58,7 +59,8 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
         conversationId: conversation.attributes._id,
         text: payload.text,
         userId: socket.user._id,
-        parent: payload.parent
+        parent: payload.parent,
+        status: MessageStatus.SENT
     });
     await conversation.touch();
     ack({ ...message.toObject(), isAuthor: true });
@@ -71,6 +73,8 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
                 title: `${socket.user.name}`,
                 body: message.text,
                 data: { uri: `/${message.conversationId}`, messageId: message.id }
+            }).catch(err => {
+                console.log("Webpush:", err);
             });
             debug("Notification sent to %s", user?.name);
         }

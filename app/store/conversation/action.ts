@@ -118,7 +118,7 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
         }, res);
     });
     dispatch({
-        type: Types.UPDATE_MESSAGE,
+        type: Types.UPDATE_MESSAGE_KEY,
         payload: { ...message, key, status: renderMessageStatus(MessageStatus.SENT) }
     });
     return message;
@@ -133,6 +133,7 @@ export const updateMessage = (message: IMessage): IUpdateMessage => {
     if (message.status) {
         message.status = renderMessageStatus(message.status as any);
     }
+    console.log("updating")
     return { type: Types.UPDATE_MESSAGE, payload: message }
 };
 

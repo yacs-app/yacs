@@ -1,6 +1,7 @@
 import { precacheAndRoute } from 'workbox-precaching';
 const appUrl = "https://yacs.ga";
 precacheAndRoute(self.__WB_MANIFEST);
+
 self.addEventListener('push', function(event) {
 	var payload = event.data ? event.data.text() : null;
 	if(payload && typeof payload === 'string') {
@@ -12,30 +13,43 @@ self.addEventListener('push', function(event) {
 		}
 	  }
 	} else {
-	  payload = {
-		title: 'New notification'
-	  }
+		payload = {
+			title: 'New notification'
+		}
 	}
 	payload.icon = `${appUrl}/logo.png`;
 	if (payload.data && payload.data.messageId) {
-		fetch({
-			url: `/api/messages/${payload.data.messageId}`,
-			method: "PUT",
-			data: { status: 2 },
-			credentials: true
-		}).then(() => {
-			// nothing;
-		});
+		event.waitUntil(Promise.all([
+			sendNotification(payload),
+			updateMessage(payload.data)
+		]))
+	} else {
+		event.waitUntil(sendNotification(payload));
 	}
-	event.waitUntil(
-		self.registration.showNotification(payload.title, {
-			vibrate: [100, 50, 100],
-			body: payload.body,
-			icon: payload.icon,
-			data: payload.data
-		})
-	);
 });
+
+const updateMessage = (data) => {
+	fetch(`/api/messages/${data.messageId}`, {
+		method: "PUT",
+		headers: {
+			'Accept': 'application/json',
+			'Content-Type': 'application/json'
+		},
+		body: JSON.stringify({ status: 2 }),
+		credentials: "include"
+	}).catch(err => {
+		// pass on error
+	})
+}
+
+const sendNotification = (payload) => {
+	return self.registration.showNotification(payload.title, {
+		vibrate: [100, 50, 100],
+		body: payload.body,
+		icon: payload.icon,
+		data: payload.data
+	})
+}
 
 self.addEventListener("notificationclick", function(e) {
 	const notification = e.notification;

@@ -24,7 +24,7 @@ const handleConnect = () => {
 };
 
 const handleUpdateMessage = (message: IMessage) => {
-    store.dispatch(conversationAction.updateMessage(message));
+    store.dispatch(conversationAction.updateMessage({...message, key: message._id!}));
 }
 
 const handleMessage = (message: IMessage, user?: IUser) => {
@@ -84,7 +84,6 @@ const handleUpdateUser = (payload: Partial<IUser>) => {
 }
 
 if (device.isMobile()) {
-    console.log("mobile device");
     window.addEventListener("visibilitychange", (state) => {
         socket.emit("user status", { active: !document.hidden });
         console.log("Visible", document.hidden);

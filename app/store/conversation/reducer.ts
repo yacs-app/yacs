@@ -61,14 +61,24 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             };
             
         }
-        case Types.UPDATE_MESSAGE: {
+        case Types.UPDATE_MESSAGE_KEY: {
             const conversation = state.data.find(c => c._id === action.payload.conversationId);
             if (!conversation) {
                 return state;
             }
             conversation.updatedAt = new Date
             conversation.messages = conversation.messages.map(m => m.key === action.payload.key ? ({ ...m, ...action.payload }) : m);
-            return { ...state, data: sortByDate(state.data) };
+            return { ...state };
+        }
+        
+        case Types.UPDATE_MESSAGE: {
+            const conversation = state.data.find(c => c._id === action.payload.conversationId);
+            if (!conversation) {
+                return state;
+            }
+            conversation.updatedAt = new Date
+            conversation.messages = conversation.messages.map(m => m._id === action.payload._id ? ({ ...m, ...action.payload }) : m);
+            return { ...state };
         }
 
         case Types.UPDATE_USER:

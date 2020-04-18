@@ -13,7 +13,8 @@ export enum Types {
     UPDATE_USER = "@@conversation/user/update",
     REMOVE_MESSAGE = "@@conversation/message/remove",
     REMOVE = "@@conversation/remove",
-    UPDATE_MESSAGE = "@@conversation/message/update"
+    UPDATE_MESSAGE = "@@conversation/message/update",
+    UPDATE_MESSAGE_KEY =  "@@conversation/message/key_update"
 }
 
 export enum MessageStatus {
@@ -62,6 +63,12 @@ export interface IUpdateMessage {
     type: Types.UPDATE_MESSAGE;
     payload: IMessage;
 }
+
+export interface IUpdateMessageKey {
+    type: Types.UPDATE_MESSAGE_KEY;
+    payload: IMessage;
+}
+
 
 export interface IUpdateUser {
     type: Types.UPDATE_USER;
@@ -112,5 +119,6 @@ export type ConversationActionTypes = IAdd
     | IFetchAll
     | IFetch
     | IUpdateUser
+    | IUpdateMessageKey
     | ISetActive
     | IUpdateMessage;

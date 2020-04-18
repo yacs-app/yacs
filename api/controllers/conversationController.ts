@@ -81,7 +81,7 @@ export const find = async (ctx: Context) => {
     return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
 };
 
-const createMessage = (user: IUser, conversationId: string) => {
+const createMessage = (user: User, conversationId: string) => {
     return Message.model.create({
         userId: user._id,
         conversationId,
@@ -115,7 +115,7 @@ export const silent = async (ctx: Context) => {
 }
 
 export const updateMessage = async (ctx: Context) => {
-    const message = await Message.findById(ctx.params)
+    const message = await Message.findById(ctx.params.message);
     if (!message) {
         ctx.status = 422;
         ctx.body = {
@@ -123,10 +123,8 @@ export const updateMessage = async (ctx: Context) => {
         }
         return;
     }
+    console.log("updating message", ctx.request.body);
     await message.update(ctx.request.body);
-    const connectionId = await message.getConnectionId(ctx.state.user);
-    if (connectionId) {
-        io.to(connectionId).emit("update message", message);
-    }
+    io.to(message.userId).emit("update message", message);
     ctx.body = message;
 }

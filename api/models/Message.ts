@@ -13,7 +13,7 @@ interface IMessage extends Document {
     createdAt: Date;
     updatedAt: Date;
     conversationId: string;
-    status: MessageStatus;
+    statusexport : MessageStatus;
 }
 
 const schema = new Schema({
@@ -27,12 +27,13 @@ const schema = new Schema({
     parent: {
         _id: Schema.Types.ObjectId,
         text: String
-    }
+    },
+    status: Number
 }, {
     timestamps: true,
 });
 
-enum MessageStatus {
+export enum MessageStatus {
     SENDING = 0,
     SENT = 1,
     DELIVERED = 2,
@@ -60,12 +61,21 @@ export default class Message {
         return this.findOne({_id: id});
     }
     
+    get userId() {
+        return this.attributes.userId;
+    }
+    
     getConversation() {
         return Conversation.findById(this.attributes.conversationId);
     }
     
     async update(data: Record<string, any>) {
-        this.attributes.updateOne(data);
+        for (const d in data) {
+            if (!data.hasOwnProperty(d)) {
+                continue;
+            }
+            this.attributes[d] = data[d];
+        }
         await this.attributes.save();
         return this;
     }
