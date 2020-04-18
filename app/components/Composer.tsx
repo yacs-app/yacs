@@ -34,6 +34,7 @@ const MessageBox = styled.div`
     padding: 15px;
     border-top: 2px solid teal;
     position: relative;
+    padding-right: 30px;
 `;
 
 const CloseButton = styled(IconButton)`
@@ -51,7 +52,7 @@ const ReplyMessage = (props: any) => {
     return (
         <MessageBox>
             <CloseButton onClick={handleClose}><CloseIcon /></CloseButton>
-            {props.children}
+            {props.children.text}
         </MessageBox>
     )
 }
@@ -91,7 +92,7 @@ class Composer extends React.Component<IProps, IState> {
     }
 
     public componentDidMount() {
-       this.focus();
+    //    this.focus();
     }
     
     focus() {
@@ -102,7 +103,7 @@ class Composer extends React.Component<IProps, IState> {
         const c = this.props.conversation;
         return (
             <div>
-                {c.reply && <ReplyMessage conversation={c}>{c.reply.text}</ReplyMessage>}
+                {c.reply && <ReplyMessage conversation={c}>{c.reply}</ReplyMessage>}
                 { this.props.isTyping && <small style={{padding: '0 15px'}}>Typing ...</small> }
                 <div className="composer">
                     <div className="composer-input-container">

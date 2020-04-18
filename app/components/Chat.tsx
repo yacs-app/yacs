@@ -46,13 +46,24 @@ const MessageFooter = styled.div`
     font-weight: bold;
 `;
 
+const ParentMessage = styled.div`
+    padding: 10px;
+    box-shadow: inset 0px 0px 5px #00000069;
+    border-radius: 5px;
+    border-top: 3px solid teal;
+    margin-bottom: 10px;
+`;
+
 const Message = ({message}: IMessageProps) => {
     const dispatch = useDispatch();
     const handleReply = () => {
-        dispatch(conversationAction.update({
-            _id: message.conversationId,
-            reply: message
-        }));
+        dispatch(conversationAction.addReply(message));
+        focusInput();
+    }
+    const handleReach = () => {
+        document.getElementById(message.parent!._id)?.scrollIntoView({
+            behavior: "smooth"
+        })
     }
     return (
         <SwipeableListItem
@@ -63,8 +74,11 @@ const Message = ({message}: IMessageProps) => {
             action: handleReply
         }}
         >
-            <div className={`${message.type || 'text'} chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
-                <div className="chat-message-text">{message.text}</div>
+            <div id={message.key} className={`${message.type || 'text'} chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
+                <div className="chat-message-text">
+                    {message.parent && <ParentMessage onClick={handleReach}>{message.parent.text}</ParentMessage>}
+                    {message.text}
+                </div>
                 <MessageFooter>
                     <Time value={message.createdAt} />{" "}
                     <MessageStatus message={message} />
@@ -73,9 +87,6 @@ const Message = ({message}: IMessageProps) => {
         </SwipeableListItem>
     );
 }
-
-
-
 
 const Center = styled.div`
 	height: 100%;

@@ -41,7 +41,8 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const message = await Message.model.create({
         conversationId: conversation.attributes._id,
         text: payload.text,
-        userId: socket.user._id
+        userId: socket.user._id,
+        parent: payload.parent
     });
     await conversation.touch();
     ack({ ...message.toObject(), isAuthor: true });

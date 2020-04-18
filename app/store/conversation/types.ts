@@ -61,6 +61,10 @@ export interface IUpdateUser {
     payload: Partial<IUser>;
 }
 export type MessageTypes = "message" | "info";
+export interface IParentMessage {
+    _id: string;
+    text: string;
+}
 export interface IMessage {
     key: string;
     _id?: string;
@@ -70,7 +74,7 @@ export interface IMessage {
     sending?: boolean;
     type: MessageTypes;
     createdAt: Date;
-    parent?: IMessage;
+    parent?: IParentMessage;
 }
 
 export interface IConversation {
@@ -82,7 +86,7 @@ export interface IConversation {
     isTyping: boolean;
     createdAt: Date;
     updatedAt: Date;
-    reply?: IMessage;
+    reply?: IParentMessage;
 }
 
 export interface IConversationState {

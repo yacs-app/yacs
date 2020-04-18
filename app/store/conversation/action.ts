@@ -8,7 +8,8 @@ import { ADD_MESSAGE,
     IAddMessage,
     IUpdate,
     IUpdateUser,
-    Types
+    Types,
+    IParentMessage
 } from "./types";
 
 import { Dispatch } from "redux";
@@ -64,6 +65,19 @@ export const update = (payload: any): IUpdate => {
     return { type: UPDATE, payload };
 };
 
+const truncate = (text: string, length: number) => {
+    return (text.length > length) ? text.substr(0, length - 1) + "..." : text;
+}
+
+export const addReply = (message: IMessage) => {
+    return { type: UPDATE, payload: {
+        _id: message.conversationId,
+        reply: {
+            _id: message._id,
+            text: truncate(message.text, 180)
+        }
+    }}
+}
 export const sendMessage = (conversation: IConversation, text: string) => async (dispatch: Dispatch) => {
     const key = (new Date()).getTime();
     dispatch({
@@ -75,12 +89,18 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
             conversationId: conversation._id,
             sending: true,
             createdAt: new Date(),
+            parent: conversation.reply
         }
-    })
+    });
+    if (conversation.reply) {
+        dispatch({type: UPDATE, payload: {_id: conversation._id, reply: undefined}});
+        window.requestAnimationFrame(() => {
+           document.getElementById(key.toString())?.scrollIntoView({behavior: "smooth"});
+        });
+    }
     const message = await new Promise((res: (message: IMessage) => void, rej) => {
         socket.emit("message", {
-            conversation_id: conversation._id,
-            text,
+            conversation_id: conversation._id, text, parent: conversation.reply
         }, res);
     });
     dispatch({
@@ -93,6 +113,7 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
 export const addMessage = (message: IMessage): IAddMessage  => {
     return { type: ADD_MESSAGE, payload: message }
 };
+
 
 export const updateMessage = () => {
     // pass

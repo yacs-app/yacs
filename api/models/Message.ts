@@ -1,5 +1,9 @@
 import { Document, Schema, model } from "mongoose";
 
+interface IParentMessage {
+    _id: string;
+    text: string;
+}
 interface IMessage extends Document {
     text: string;
     createdAt: Date;
@@ -16,6 +20,10 @@ const schema = new Schema({
     type: {
         type: String,
         enum: ["message", "info"]
+    },
+    parent: {
+        _id: Schema.Types.ObjectId,
+        text: String
     }
 }, {
     timestamps: true,
