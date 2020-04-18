@@ -6,14 +6,21 @@ export const FETCH = "@@conversation/fetch";
 export const UPDATE = "@@conversation/update";
 
 export const ADD_MESSAGE = "@@conversation/message/add";
-export const UPDATE_MESSAGE = "@@conversation/message/update";
 export const ONLINE_STATUS = "@@conversation/user/online-status";
 
 export enum Types {
     SET_ACTIVE = "@@conversation/active",
     UPDATE_USER = "@@conversation/user/update",
     REMOVE_MESSAGE = "@@conversation/message/remove",
-    REMOVE = "@@conversation/remove"
+    REMOVE = "@@conversation/remove",
+    UPDATE_MESSAGE = "@@conversation/message/update"
+}
+
+export enum MessageStatus {
+    SENDING = 0,
+    SENT = 1,
+    DELIVERED = 2,
+    SEEN = 3
 }
 
 interface IAdd {
@@ -52,7 +59,7 @@ export interface IRemoveMessage {
 }
 
 export interface IUpdateMessage {
-    type: typeof UPDATE_MESSAGE;
+    type: Types.UPDATE_MESSAGE;
     payload: IMessage;
 }
 
@@ -69,9 +76,9 @@ export interface IMessage {
     key: string;
     _id?: string;
     text: string;
+    status: string;
     conversationId: string;
     isAuthor: boolean;
-    sending?: boolean;
     type: MessageTypes;
     createdAt: Date;
     parent?: IParentMessage;

@@ -1,4 +1,4 @@
-import { Context } from "koa";
+import { Context } from "../koa";
 import User, { IUser } from "../models/User";
 import Conversation from "../models/Conversation";
 import Message from "../models/Message";
@@ -112,4 +112,21 @@ export const silent = async (ctx: Context) => {
         status: "ok",
         message: "Conversation has been put on silent"
     }
+}
+
+export const updateMessage = async (ctx: Context) => {
+    const message = await Message.findById(ctx.params)
+    if (!message) {
+        ctx.status = 422;
+        ctx.body = {
+            status: "fail"
+        }
+        return;
+    }
+    await message.update(ctx.request.body);
+    const connectionId = await message.getConnectionId(ctx.state.user);
+    if (connectionId) {
+        io.to(connectionId).emit("update message", message);
+    }
+    ctx.body = message;
 }

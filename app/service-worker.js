@@ -17,6 +17,16 @@ self.addEventListener('push', function(event) {
 	  }
 	}
 	payload.icon = `${appUrl}/logo.png`;
+	if (payload.data && payload.data.messageId) {
+		fetch({
+			url: `/api/messages/${payload.data.messageId}`,
+			method: "PUT",
+			data: { status: 2 },
+			credentials: true
+		}).then(() => {
+			// nothing;
+		});
+	}
 	event.waitUntil(
 		self.registration.showNotification(payload.title, {
 			vibrate: [100, 50, 100],
@@ -26,6 +36,7 @@ self.addEventListener('push', function(event) {
 		})
 	);
 });
+
 self.addEventListener("notificationclick", function(e) {
 	const notification = e.notification;
 	const action = e.action;

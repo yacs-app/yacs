@@ -6,7 +6,6 @@ import { IConversationState,
     IConversation,
     FETCH,
     UPDATE,
-    UPDATE_MESSAGE,
     Types
 } from "./types";
 
@@ -62,8 +61,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             };
             
         }
-            
-        case UPDATE_MESSAGE: {
+        case Types.UPDATE_MESSAGE: {
             const conversation = state.data.find(c => c._id === action.payload.conversationId);
             if (!conversation) {
                 return state;

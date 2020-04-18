@@ -1,4 +1,6 @@
 import { Document, Schema, model } from "mongoose";
+import Conversation from "./Conversation";
+import User from "./User";
 
 interface IParentMessage {
     _id: string;
@@ -6,11 +8,12 @@ interface IParentMessage {
 }
 interface IMessage extends Document {
     text: string;
-    createdAt: Date;
-    updatedAt: Date;
     userId: string;
     type: "message" | "info";
+    createdAt: Date;
+    updatedAt: Date;
     conversationId: string;
+    status: MessageStatus;
 }
 
 const schema = new Schema({
@@ -29,13 +32,49 @@ const schema = new Schema({
     timestamps: true,
 });
 
+enum MessageStatus {
+    SENDING = 0,
+    SENT = 1,
+    DELIVERED = 2,
+    SEEN = 3
+}
+
 export default class Message {
     public static readonly model = model<IMessage>("Message", schema);
+    static status = MessageStatus;
     constructor(public readonly attributes: IMessage) {
     }
     get text() {
         return this.attributes.text;
     }
+    
+     static async findOne(...args: any[]) {
+        const message = await this.model.findOne(...args)
+        if (!message) {
+            return null;
+        }
+        return new this(message);
+    }
+    
+    static async findById(id: string) {
+        return this.findOne({_id: id});
+    }
+    
+    getConversation() {
+        return Conversation.findById(this.attributes.conversationId);
+    }
+    
+    async update(data: Record<string, any>) {
+        this.attributes.updateOne(data);
+        await this.attributes.save();
+        return this;
+    }
+    
+    async getConnectionId(user: User) {
+        const conversation = await this.getConversation();
+        return conversation?.attributes.usersId.find(a => a.toString() !== user.id);
+    }
+    
     toJSON() {
         return this.attributes.toJSON();
     }

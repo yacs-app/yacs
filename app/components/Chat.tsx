@@ -20,19 +20,6 @@ interface IMessageProps {
     message: IMessage;
 }
 
-const MessageStatus = ({message}: {message: IMessage}) => {
-    if (message.type === "info") {
-        return null;
-    }
-    if (!message.isAuthor) {
-        return null;
-    }
-    if (message.sending) {
-        return <span>sending</span>;
-    }
-    return <span>sent</span>;
-}
-
 interface IMessageOptionProps {
     message: IMessage;
     onEdit(message: IMessage): void;
@@ -53,7 +40,6 @@ const ParentMessage = styled.div`
     border-top: 3px solid teal;
     margin-bottom: 10px;
 `;
-
 
 const handleFocusMessage = (id?: string) => {
     const el = document.getElementById(id!);
@@ -83,14 +69,14 @@ const Message = ({message}: IMessageProps) => {
             action: (handleReply)
         }}
         >
-            <div id={message.key} className={`${message.type || 'text'} chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
+            <div id={message._id} className={`${message.type || 'text'} chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
                 <div className="chat-message-text">
                     {message.parent && <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>}
                     {message.text}
                 </div>
                 <MessageFooter>
-                    <Time value={message.createdAt} />{" "}
-                    <MessageStatus message={message} />
+                    <Time value={message.createdAt} />
+                    { message.status && <span>{message.status}</span> }
                 </MessageFooter>
             </div>
         </SwipeableListItem>

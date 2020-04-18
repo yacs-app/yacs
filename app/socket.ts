@@ -1,6 +1,5 @@
 import io from "socket.io-client";
-import { IMessage } from "./store/conversation/types";
-export let socket: SocketIOClient.Socket;
+import { IMessage, MessageStatus } from "./store/conversation/types";
 import store, { AppState } from "./store";
 import * as conversationAction from "./store/conversation/action";
 import { IUser } from "./store/user/types";
@@ -10,16 +9,23 @@ import * as device from "./device";
 import tonePath from "./assets/chat-sound.mp3";
 const tone = new Audio(tonePath);
 
+export let socket: SocketIOClient.Socket;
+
 export const connect = (token: string) => {
     socket = io(`?token=${token}`);
     socket.on("connect", handleConnect);
     socket.on("message", handleMessage);
     socket.on("update user", handleUpdateUser);
+    socket.on("update message", handleUpdateMessage);
 };
 
 const handleConnect = () => {
     // pass
 };
+
+const handleUpdateMessage = (message: IMessage) => {
+    store.dispatch(conversationAction.updateMessage(message));
+}
 
 const handleMessage = (message: IMessage, user?: IUser) => {
     const state = store.getState();
@@ -35,8 +41,10 @@ const handleNotification = (message: IMessage, state: AppState) => {
     const isActive = state.conversation.active === message.conversationId;
     if (isActive) {
         tone.play();
+        socket.emit("update message", {_id: message._id, status: MessageStatus.SEEN});
         return;
     }
+    socket.emit("update message", {_id: message._id, status: MessageStatus.DELIVERED});
     const conversation = state.conversation.data.find(c => c._id === message.conversationId);
     const notifyPayload = notificationAction.add({
         ref: message.conversationId,

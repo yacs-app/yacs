@@ -4,18 +4,31 @@ import { ADD_MESSAGE,
     FETCH, FETCH_ALL,
     IMessage,
     UPDATE,
-    UPDATE_MESSAGE,
     IAddMessage,
     IUpdate,
     IUpdateUser,
+    IUpdateMessage,
     Types,
-    IParentMessage
+    MessageStatus
 } from "./types";
 
 import { Dispatch } from "redux";
 import Axios from "axios";
 import { socket } from "../../socket";
 import * as notification from "../../libs/notification";
+
+export const renderMessageStatus = (status: MessageStatus) => {
+    switch(status) {
+        case MessageStatus.SENDING:
+            return "Sending";
+        case MessageStatus.SENT:
+            return "Sent";
+        case MessageStatus.DELIVERED:
+            return "Delivered";
+        case MessageStatus.SEEN:
+            return "Seen";
+    }
+}
 
 export const setActive = (id: string) => {
     notification.closeInstances(id);
@@ -50,6 +63,7 @@ export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
     const { data } = await Axios.get<IConversation>(`/api/conversations/${conversationId}`);
     data.messages.forEach(message => {
         message.key = message._id!;
+        message.status = renderMessageStatus(message.status as any);
     });
     dispatch({ type: FETCH, payload: {...data, isFetching: false } });
     return data;
@@ -87,9 +101,9 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
             text,
             isAuthor: true,
             conversationId: conversation._id,
-            sending: true,
             createdAt: new Date(),
-            parent: conversation.reply
+            parent: conversation.reply,
+            status: renderMessageStatus(MessageStatus.SENDING)
         }
     });
     if (conversation.reply) {
@@ -104,8 +118,8 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
         }, res);
     });
     dispatch({
-        type: UPDATE_MESSAGE,
-        payload: { ...message, key, sending: false }
+        type: Types.UPDATE_MESSAGE,
+        payload: { ...message, key, status: renderMessageStatus(MessageStatus.SENT) }
     });
     return message;
 };
@@ -115,8 +129,11 @@ export const addMessage = (message: IMessage): IAddMessage  => {
 };
 
 
-export const updateMessage = () => {
-    // pass
+export const updateMessage = (message: IMessage): IUpdateMessage => {
+    if (message.status) {
+        message.status = renderMessageStatus(message.status as any);
+    }
+    return { type: Types.UPDATE_MESSAGE, payload: message }
 };
 
 export const removeMessage = () => {

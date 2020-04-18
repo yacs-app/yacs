@@ -22,6 +22,10 @@ const handleConnect = async (socket: Socket) => {
         handleMessage(socket, message, ack);
     });
     
+    socket.on("update message", (message) => {
+        handleUpdateMessage(socket, message);
+    });
+    
     socket.on("user status", async ({active}) => {
         if (active) {
             await socket.user.connect();
@@ -32,12 +36,24 @@ const handleConnect = async (socket: Socket) => {
     })
 };
 
+const handleUpdateMessage = async (socket: Socket, payload: any) => {
+    const { _id, ...data } = payload;
+    const message = await Message.findById(_id);
+    if (!message) {
+        return;
+    }
+    await message.update(data);
+    const userId = await message.getConnectionId(socket.user);
+    if (userId) {
+        io.to(userId).emit("update message", message);
+    }
+}
+
 const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const conversation = await Conversation.findOne({ _id: payload.conversation_id, usersId: socket.user._id });
     if (!conversation) {
         return;
     }
-    
     const message = await Message.model.create({
         conversationId: conversation.attributes._id,
         text: payload.text,
@@ -54,7 +70,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
             await user?.notification.send({
                 title: `${socket.user.name}`,
                 body: message.text,
-                data: { uri: `/${message.conversationId}` }
+                data: { uri: `/${message.conversationId}`, messageId: message.id }
             });
             debug("Notification sent to %s", user?.name);
         }
@@ -70,7 +86,7 @@ const updateOnlineStatus = async (currentUser: User, isOnline: boolean, notify: 
     const users = await currentUser.getConnections();
     for(const user of users) {
         io.to(user.id).emit("update user", { _id: currentUser._id, lastSeen: user.lastSeen, isOnline});
-        if (isOnline && notify) {
+        if (!user.isOnline && isOnline && notify) {
             sendOnlineNotification(currentUser, user);
         }
     }
