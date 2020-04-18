@@ -94,9 +94,9 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
     });
     if (conversation.reply) {
         dispatch({type: UPDATE, payload: {_id: conversation._id, reply: undefined}});
-        window.requestAnimationFrame(() => {
+        setTimeout(() => {
            document.getElementById(key.toString())?.scrollIntoView({behavior: "smooth"});
-        });
+        }, 10);
     }
     const message = await new Promise((res: (message: IMessage) => void, rej) => {
         socket.emit("message", {

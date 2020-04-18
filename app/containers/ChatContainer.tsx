@@ -52,12 +52,14 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
     
     componentDidUpdate(prev: IProps) {
+        console.log('updated', this.props.match.params, prev.match.params);
         if (this.props.match.params.conversation !== prev.match.params.conversation) {
-            this.setActiveConversation(this.props.match.conversation);
+            this.setActiveConversation(this.props.match.params.conversation);
         }
     }
     
     setActiveConversation(id: string) {
+        console.log("setting active", id);
         this.props.dispatch(conversationAction.setActive(id));
         this.props.dispatch(notificationAction.clearByRef(id));
     }

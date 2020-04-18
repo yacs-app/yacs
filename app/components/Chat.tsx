@@ -54,29 +54,38 @@ const ParentMessage = styled.div`
     margin-bottom: 10px;
 `;
 
+
+const handleFocusMessage = (id?: string) => {
+    const el = document.getElementById(id!);
+    if (!el) { return; }
+    el.scrollIntoView({
+        behavior: "smooth"
+    })
+    el.classList.add("highlight");
+    setTimeout(() => {
+        el.classList.remove("highlight");
+    }, 1000);
+}
+
 const Message = ({message}: IMessageProps) => {
     const dispatch = useDispatch();
     const handleReply = () => {
         dispatch(conversationAction.addReply(message));
         focusInput();
     }
-    const handleReach = () => {
-        document.getElementById(message.parent!._id)?.scrollIntoView({
-            behavior: "smooth"
-        })
-    }
+
     return (
         <SwipeableListItem
             threshold={0.1}
             scrollStartThreshold={100}
             swipeRight={{
             content: <div>Reply <ReplyIcon /></div>,
-            action: handleReply
+            action: (handleReply)
         }}
         >
             <div id={message.key} className={`${message.type || 'text'} chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
                 <div className="chat-message-text">
-                    {message.parent && <ParentMessage onClick={handleReach}>{message.parent.text}</ParentMessage>}
+                    {message.parent && <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>}
                     {message.text}
                 </div>
                 <MessageFooter>

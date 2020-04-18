@@ -7,6 +7,8 @@ import { IUser } from "./store/user/types";
 import * as notify from "./libs/notification";
 import * as notificationAction from "./store/notification/action";
 import * as device from "./device";
+import tonePath from "./assets/chat-sound.mp3";
+const tone = new Audio(tonePath);
 
 export const connect = (token: string) => {
     socket = io(`?token=${token}`);
@@ -32,6 +34,7 @@ const handleNotification = (message: IMessage, state: AppState) => {
     const setting = state.auth.user?.notificationSetting;
     const isActive = state.conversation.active === message.conversationId;
     if (isActive) {
+        tone.play();
         return;
     }
     const conversation = state.conversation.data.find(c => c._id === message.conversationId);
