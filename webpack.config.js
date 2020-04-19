@@ -1,10 +1,9 @@
 const common = require("./webpack.common");
 const path = require('path');
 const HTMLWebpackPlugin = require('html-webpack-plugin');
-const { InjectManifest } = require('workbox-webpack-plugin');
 
 module.exports = {
-    entry: "./app/main.ts",
+    entry: [ 'react-hot-loader/patch', "./app/main.ts"],
     output: {
         publicPath: "/"
     },
@@ -13,7 +12,14 @@ module.exports = {
     module: {
         rules: [
             ...common.module.rules,
-            {test: /\.tsx?$/, loader: 'awesome-typescript-loader', exclude: /node_modules/, options: { configFileName: 'app/tsconfig.json' }},
+            {
+                test: /\.tsx?$/,
+                exclude: /node_modules/,
+                use: [
+                    "react-hot-loader/webpack",
+                    { loader: 'awesome-typescript-loader', options: { configFileName: 'app/tsconfig.json' }}
+                ]
+            },
             {test: /\.scss$/, use: [ 'style-loader', 'css-loader', 'sass-loader' ]},
             {test: /\.css$/, use: [ 'style-loader', 'css-loader' ]},
         ]
