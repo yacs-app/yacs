@@ -1,6 +1,5 @@
 import React from "react";
 import { connect } from "react-redux";
-import { Dispatch, AnyAction } from "redux";
 import Chat from "../components/Chat";
 import {sendMessage} from "../store/conversation/action";
 import { History } from "history";
@@ -48,13 +47,23 @@ class ChatContainer extends React.Component<IProps, IState> {
         this.originalTitle = document.title;
         this.setActiveConversation(this.props.match.params.conversation);
         this.updateHeader();
+        this.updateSeen();
         this.loadConversation();
+    }
+    
+    updateSeen() {
+        if (this.props.conversation?.isFetched) {
+            this.props.dispatch(
+                conversationAction.updateSeen(this.props.conversation.messages)
+            );
+        }
     }
     
     componentDidUpdate(prev: IProps) {
         console.log('updated', this.props.match.params, prev.match.params);
         if (this.props.match.params.conversation !== prev.match.params.conversation) {
             this.setActiveConversation(this.props.match.params.conversation);
+            this.updateSeen();
         }
     }
     
@@ -69,11 +78,6 @@ class ChatContainer extends React.Component<IProps, IState> {
         if (user) {
             document.title = `${user.name} ${ user.isOnline ? 'Online' : 'seen at ' + user.lastSeen }`
         }
-        
-        this.props.setHeader({
-            back: "/",
-            content: this.headerContent()
-        });
     }
     headerContent() {
         const user = this.props.conversation?.user;

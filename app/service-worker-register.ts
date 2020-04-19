@@ -17,7 +17,8 @@ const urlBase64ToUint8Array = (base64String: string) => {
 	  outputArray[i] = rawData.charCodeAt(i);
 	}
 	return outputArray;
-  }
+}
+
 export const register = async (subs?: PushSubscription) => {
 	if (isDev) {
 		// return;

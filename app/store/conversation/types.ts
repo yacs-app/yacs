@@ -83,7 +83,8 @@ export interface IMessage {
     key: string;
     _id?: string;
     text: string;
-    status: string;
+    status: MessageStatus;
+    label?: string;
     conversationId: string;
     isAuthor: boolean;
     type: MessageTypes;

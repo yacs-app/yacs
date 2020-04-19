@@ -19,18 +19,19 @@ self.addEventListener('push', function(event) {
 		}
 	}
 	payload.icon = `${appUrl}/logo.png`;
-	if (payload.data && payload.data.messageId) {
-		event.waitUntil(Promise.all([
-			sendNotification(payload),
-			updateMessage(payload.data)
-		]))
-	} else {
-		event.waitUntil(sendNotification(payload));
-	}
+	event.waitUntil(handleNotification(payload));
 });
 
+const handleNotification = async (payload) => {
+	const n = await sendNotification(payload);
+	if (payload.data && payload.data.messageId) {
+		await updateMessage(payload.data);
+	}
+	return n;
+}
+
 const updateMessage = (data) => {
-	fetch(`/api/messages/${data.messageId}`, {
+	return fetch(`/api/messages/${data.messageId}`, {
 		method: "PUT",
 		headers: {
 			'Accept': 'application/json',
@@ -40,7 +41,7 @@ const updateMessage = (data) => {
 		credentials: "include"
 	}).catch(err => {
 		// pass on error
-	})
+	});
 }
 
 const sendNotification = (payload) => {
@@ -50,7 +51,7 @@ const sendNotification = (payload) => {
 		body: payload.body,
 		icon: payload.icon,
 		data: payload.data
-	})
+	});
 }
 
 self.addEventListener("notificationclick", function(e) {
