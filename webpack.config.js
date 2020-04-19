@@ -20,7 +20,8 @@ module.exports = {
     },
     plugins: [
         new HTMLWebpackPlugin({
-            template: path.resolve(__dirname, "templates/index.html")
+            template: path.resolve(__dirname, "templates/index.html"),
+            favicon: path.resolve(__dirname, "app/assets/favicon.png"),
         }),
         ...common.plugins
     ],

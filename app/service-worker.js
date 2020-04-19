@@ -1,5 +1,7 @@
 import { precacheAndRoute } from 'workbox-precaching';
 import sound from "./assets/notification-sound.mp3";
+import icon from "./assets/logo-512.png";
+import badge from "./assets/logo-128.png";
 const appUrl = "https://yacs.ga";
 precacheAndRoute(self.__WB_MANIFEST);
 
@@ -18,7 +20,6 @@ self.addEventListener('push', function(event) {
 			title: 'New notification'
 		}
 	}
-	payload.icon = `${appUrl}/logo.png`;
 	event.waitUntil(handleNotification(payload));
 });
 
@@ -48,8 +49,9 @@ const sendNotification = (payload) => {
 	return self.registration.showNotification(payload.title, {
 		vibrate: [100, 50, 100],
 		sound,
+		badge,
+		icon,
 		body: payload.body,
-		icon: payload.icon,
 		data: payload.data
 	});
 }

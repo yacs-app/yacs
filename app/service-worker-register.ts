@@ -21,7 +21,7 @@ const urlBase64ToUint8Array = (base64String: string) => {
 
 export const register = async (subs?: PushSubscription) => {
 	if (isDev) {
-		return;
+		// return;
 	}
 	if (!('serviceWorker' in navigator)) {
 		return;

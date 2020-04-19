@@ -53,7 +53,6 @@ const handleUpdateMessage = async (socket: Socket, payload: any) => {
     }
     await message.update(data);
     const userId = message.userId
-    console.log("sending update to", userId, payload);
     if (userId) {
         io.to(userId).emit("update message", message);
     }

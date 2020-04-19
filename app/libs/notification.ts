@@ -1,4 +1,6 @@
 import * as config from "../config";
+import icon from "../assets/logo-512.png";
+import badge from "../assets/logo-128.png";
 interface INotification {
     title: string;
     body?: string;
@@ -27,7 +29,7 @@ export const send = (notify: INotification): Notification | void => {
         return;
     }
     const notification = new Notification(notify.title, {
-        icon: `${config.app.url}/logo.png`,
+        icon, badge,
         body: notify.body,
     });
     
