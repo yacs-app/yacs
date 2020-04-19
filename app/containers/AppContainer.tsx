@@ -33,7 +33,7 @@ class AppContainer extends React.Component<IProps> {
 
     public render() {
         return <ThemeProvider theme={theme}>
-                <App isLoading={!this.props.conversation.isFetched} />
+                <App />
             </ThemeProvider>;
     }
 }

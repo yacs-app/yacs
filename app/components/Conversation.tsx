@@ -18,6 +18,7 @@ import StyledBadge from "./StyleBadge";
 import {toThumb, colors} from "./name"
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
+import Loading from "./Loading";
 
 
 interface IConversationProps {
@@ -101,18 +102,22 @@ const Conversation = ({conversation, onSelect}: IConversationProps) => {
 }
 interface IProps {
     conversations: IConversation[];
+    isLoading: boolean;
     onAdd: (evt: React.MouseEvent) => void;
     onSelect: (c: IConversation) => void;
 }
 
-export default ({conversations, onAdd, onSelect}: IProps) => {
+export default ({conversations, onAdd, onSelect, isLoading}: IProps) => {
+    console.log({isLoading});
     return (
-        <div className="conversations">
-            <List>{conversations.map((conversation) => <Conversation
-                onSelect={() => onSelect(conversation)}
-                key={conversation._id}
-                conversation={conversation} />)}</List>
-            <CreateConversationButton onClick={onAdd} />
-        </div>
+        <Loading loading={isLoading}>
+            <div className="conversations">
+                <List>{conversations.map((conversation) => <Conversation
+                    onSelect={() => onSelect(conversation)}
+                    key={conversation._id}
+                    conversation={conversation} />)}</List>
+                <CreateConversationButton onClick={onAdd} />
+            </div>
+        </Loading>
     );
 }

@@ -6,8 +6,8 @@ import * as authAction from "../store/auth/action";
 import { IUser } from "../store/user/types";
 import styled from "styled-components";
 import { AppState } from "../store";
-import Alert from "@material-ui/lab/Alert";
 import App from "./layouts/App";
+import AppInstall from "./AppInstall";
 
 
 const Profile = (props: {user?:IUser}) => {
@@ -81,25 +81,7 @@ interface IProps {
 	setHeader(header: IHeader): void;
 	user?: IUser;
 }
-let deferredPrompt: any;
-window.addEventListener("beforeinstallprompt", (e) => {
-	deferredPrompt = e;
-});
 
-const AppInstall = () => {
-	const handleInstall = () => {
-		deferredPrompt.prompt()
-	}
-	if (!deferredPrompt) {
-		return null;
-	}
-	console.log(deferredPrompt.platforms);
-	return (
-		<Alert action={<Button onClick={handleInstall}>Install</Button>}>
-			You can install it, don't worry we won't consume your bandwidth.
-		</Alert>
-	)
-}
 
 const Setting = (props: IProps) => {
 	return (

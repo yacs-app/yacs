@@ -9,7 +9,8 @@ import { ADD_MESSAGE,
     IUpdateUser,
     IUpdateMessage,
     Types,
-    MessageStatus
+    MessageStatus,
+    IConversationState
 } from "./types";
 
 import { Dispatch } from "redux";
@@ -32,6 +33,10 @@ export const renderMessageStatus = (message: IMessage) => {
     }
 }
 
+export const updateState = (payload: Partial<IConversationState>) => ({
+    type: Types.UPDATE_STATE, payload
+});
+
 export const setActive = (id: string) => {
     notification.closeInstances(id);
     return {
@@ -47,6 +52,7 @@ export const add = () => async (dispatch: Dispatch) => {
 
 export const fetchAll = () => async (dispatch: Dispatch) => {
     const { data } = await Axios.get<{rows: IConversation[]}>("/api/conversations");
+    dispatch(updateState({ isLoading: true }));
     data.rows.forEach(c => {
         c.isFetching = false;
         c.isFetched = false;
@@ -57,6 +63,7 @@ export const fetchAll = () => async (dispatch: Dispatch) => {
         c.updatedAt = new Date(c.updatedAt);
     });
     dispatch({type: FETCH_ALL, payload: data.rows});
+    dispatch(updateState({ isLoading: false }));
     return data.rows;
 };
 

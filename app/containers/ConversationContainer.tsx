@@ -39,6 +39,7 @@ class ConversationContainer extends React.Component<IProps> {
         return (
             <App title="YACS">
                 <Conversation
+                    isLoading={this.props.conversation.isLoading}
                     onAdd={this.handleAddConversation}
                     onSelect={this.handleSelectConversation}
                     conversations={this.props.conversation.data} />

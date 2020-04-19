@@ -1,17 +1,27 @@
-import * as React from "react";
+import React from "react";
 import styled from "styled-components";
-import Icon from "./Icon";
+import CircularProgress from "@material-ui/core/CircularProgress"; 
 
-const PageLoading = styled.div`
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
+const Center = styled.div`
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+    text-align: center;
 `;
 
-export default (props: any) => {
+interface IProps {
+    loading: boolean;
+    children?: any;
+}
+
+export default (props: IProps) => {
     if (props.loading) {
-        return <PageLoading><span><Icon name="spinner" spin /> Loading...</span></PageLoading>;
+        return (
+            <Center>
+                <CircularProgress />
+            </Center>
+        )
     }
     return props.children;
 };

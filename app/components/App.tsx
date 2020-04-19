@@ -26,22 +26,19 @@ const Container = styled.div`
 `;
 
 interface IProps {
-    isLoading: boolean;
 }
-
 export interface IHeader {
     back?: string;
     content: React.ReactNode;
 }
 
-export default ({isLoading}: IProps) => {
+export default () => {
     const [ header, setHeader ] = useState<IHeader>({content: "YACS"});
     if (typeof header.content === "string") {
         header.content = <b>{header.content}</b>
     }
     return (
-    <BrowserRouter>
-        <Loading loading={isLoading}>
+        <BrowserRouter>
             <Container>
                 {/* <Header>
                     <nav>{ header.back
@@ -56,7 +53,6 @@ export default ({isLoading}: IProps) => {
                     <Route exact path="/:conversation" render={props => <ChatContainer {...props} setHeader={setHeader} />} />
                 </Switch>
             </Container>
-        </Loading>
-    </BrowserRouter>
-);
+        </BrowserRouter>
+    );
     }
