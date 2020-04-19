@@ -36,7 +36,17 @@ export default class Notification {
 		if(!setting?.subscription) {
 			return null;
 		}
-		return webPush.sendNotification(setting.subscription, JSON.stringify(payload));
+		let response: any = null;
+		try {
+			response = await webPush.sendNotification(setting.subscription, JSON.stringify(payload));
+		} catch(err) {
+			if (err.name === "WebPushError" && err.statusCode === 410) {
+				this.user.attributes.notificationSetting = undefined;
+				await this.user.save();
+				console.log("Error found, deleting subscription");
+			}
+		}
+		return response;
 	}
 	
 	async subscribe(subscription: PushSubscription) {

@@ -1,5 +1,5 @@
 import io from "socket.io-client";
-import { IMessage, MessageStatus } from "./store/conversation/types";
+import { IMessage, MessageStatus, UPDATE } from "./store/conversation/types";
 import store, { AppState } from "./store";
 import * as conversationAction from "./store/conversation/action";
 import { IUser } from "./store/user/types";
@@ -11,12 +11,18 @@ const tone = new Audio(tonePath);
 
 export let socket: SocketIOClient.Socket;
 
+interface ITyping {
+    conversationId: string;
+    status: boolean;
+}
+
 export const connect = (token: string) => {
     socket = io(`?token=${token}`);
     socket.on("connect", handleConnect);
     socket.on("message", handleMessage);
     socket.on("update user", handleUpdateUser);
     socket.on("update message", handleUpdateMessage);
+    socket.on("typing", handleTyping);
 };
 
 const handleConnect = () => {
@@ -30,6 +36,7 @@ const handleUpdateMessage = (message: IMessage) => {
 const handleMessage = (message: IMessage, user?: IUser) => {
     const state = store.getState();
     store.dispatch(conversationAction.addMessage({ key: message._id, ...message }));
+    store.dispatch(conversationAction.update({ _id: message.conversationId, isTyping: false }))
     if (user) {
         store.dispatch(conversationAction.update({ _id: message.conversationId, user }))
     }
@@ -81,6 +88,32 @@ const handleNotification = (message: IMessage, state: AppState) => {
 const handleUpdateUser = (payload: Partial<IUser>) => {
     console.log(payload);
     store.dispatch(conversationAction.updateUser(payload));
+}
+
+type Timeout = ReturnType<typeof setTimeout>;
+const conversationTimers: Map<string, Timeout> = new Map();
+const handleTyping = (payload: ITyping) => {
+    store.dispatch({
+        type: UPDATE,
+        payload: {
+            _id: payload.conversationId,
+            isTyping: payload.status
+        } as any
+    })
+    if (payload.status) {
+        if (conversationTimers.has(payload.conversationId)) {
+            clearTimeout(conversationTimers.get(payload.conversationId)!);
+        }
+        conversationTimers.set(payload.conversationId, setTimeout(() => {
+            store.dispatch({
+                type: UPDATE,
+                payload: {
+                    _id: payload.conversationId,
+                    isTyping: false
+                } as any
+            })
+        }, conversationAction.typingTimeout * 1000));
+    }
 }
 
 if (device.isMobile()) {

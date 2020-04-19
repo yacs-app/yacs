@@ -17,6 +17,8 @@ import Axios from "axios";
 import { socket } from "../../socket";
 import * as notification from "../../libs/notification";
 
+export const typingTimeout = 5;
+
 export const renderMessageStatus = (message: IMessage) => {
     switch(message.status as any as MessageStatus) {
         case MessageStatus.SENDING:
@@ -98,6 +100,8 @@ export const addReply = (message: IMessage) => {
 }
 
 const scrollToBottom = () => {
+    const objDiv = document.querySelector(".chat-message")!;
+    objDiv.scrollTop = objDiv.scrollHeight;
 }
 
 export const sendMessage = (conversation: IConversation, text: string) => async (dispatch: Dispatch) => {
@@ -128,7 +132,7 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
     });
     dispatch({
         type: Types.UPDATE_MESSAGE_KEY,
-        payload: { ...message, key, status: renderMessageStatus(message) }
+        payload: { ...message, key, label: renderMessageStatus(message) }
     });
     return message;
 };
@@ -160,4 +164,26 @@ export const updateSeen = (messages: IMessage[]) => (dispatch: Dispatch) => {
             });
         }
     })
+}
+
+const conversationTyping: Map<string, { timer?: any, status: boolean }> = new Map(); 
+export const sendTyping = (conversationId: string, status: boolean) => {
+    if (conversationTyping.has(conversationId)) {
+        if (conversationTyping.get(conversationId)?.status === status) {
+            return;
+        }
+    }
+    socket.emit("typing", { conversationId, status});
+    conversationTyping.set(conversationId, {status});
+    clearTyping(conversationId);
+}
+
+const clearTyping = (id: string) => {
+    if (conversationTyping.get(id)?.timer) {
+        clearTimeout(conversationTyping.get(id)?.timer);
+        console.log("timeout clear");
+    }
+    conversationTyping.get(id)!.timer = setTimeout(() => {
+        conversationTyping.delete(id);
+    }, typingTimeout * 1000);
 }

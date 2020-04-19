@@ -43,6 +43,10 @@ export default class Conversation {
     constructor(public readonly attributes: IConversation) {
     }
     
+    get id() {
+        return this.attributes.id;
+    }
+    
     async remove(user: User) {
         if (!this.attributes.usersId.includes(user.id)) {
             throw new Error("Not valid");
@@ -57,6 +61,7 @@ export default class Conversation {
         await this.attributes.save();
         return this;
     }
+    
     async silent(user: User) {
         
     }

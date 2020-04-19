@@ -12,6 +12,7 @@ import Error from "../components/Error";
 import { IHeader } from "../components/App";
 import Time from "../libs/Time";
 import App from "../components/layouts/App";
+import Wait from "../components/Wait";
 
 interface IProps {
     dispatch?: any;
@@ -80,6 +81,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         }
     }
     headerContent() {
+        const conversation = this.props.conversation!;
         const user = this.props.conversation?.user;
         if (!user) {
             return null;
@@ -87,7 +89,12 @@ class ChatContainer extends React.Component<IProps, IState> {
         return (
             <div>
                 <div>{user.name}</div>
-                <div>{user.isOnline ? 'online' : <span>Seen <Time value={user.lastSeen} /></span>}</div>
+                <div>
+                    {
+                        conversation.isTyping ? <Wait style={{fontSize: "0.9em"}}>Typing</Wait> :
+                        (user.isOnline ? 'online' : <span>Last seen <Time value={user.lastSeen} /></span>)
+                    }
+                </div>
             </div>
         )
     }

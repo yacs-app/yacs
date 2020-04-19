@@ -69,6 +69,7 @@ class Composer extends React.Component<IProps, IState> {
         e.preventDefault();
         e.stopPropagation();
         this.setState({ message: e.target.value });
+        conversationAction.sendTyping(this.props.conversation._id, Boolean(e.target.value));
     }
     
     public handleKeyDown = (e: any) => {
@@ -105,7 +106,6 @@ class Composer extends React.Component<IProps, IState> {
         return (
             <div>
                 {c.reply && <ReplyMessage conversation={c}>{c.reply}</ReplyMessage>}
-                { this.props.isTyping && <small style={{padding: '0 15px'}}>Typing ...</small> }
                 <div className="composer">
                     <div className="composer-input-container">
                         <TextareaAutosize
