@@ -56,6 +56,10 @@ const handleUpdateMessage = async (socket: Socket, payload: any) => {
     if (userId) {
         io.to(userId).emit("update message", message);
     }
+    if (!socket.user.isOnline) {
+        await socket.user.connect();
+        updateOnlineStatus(socket.user, true, false);
+    }
 }
 
 const handleMessage = async (socket: Socket, payload: any, ack: any) => {
