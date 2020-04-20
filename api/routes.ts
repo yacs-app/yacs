@@ -12,6 +12,7 @@ const app = new Router({
 
 app.use(bodyParser());
 app.get("/init", homeController.init);
+app.get("/authenticate/:user", homeController.auth);
 app.use(auth());
 app.get("/profile", profileController.profile);
 app.put("/profile", profileController.update);

@@ -9,7 +9,8 @@ import { AppState } from "../../store";
 import * as authAction from "../../store/auth/action";
 import Alert from "@material-ui/lab/Alert";
 import AlertTitle from "@material-ui/lab/AlertTitle";
-
+import Progress from "@material-ui/core/CircularProgress";
+import * as serviceWorker from "../../service-worker-register";
 import imgAllowHint from "../../assets/allow-notification-hint.png";
 
 interface IProps {
@@ -44,12 +45,18 @@ const Notifications = ({ user, dispatch }: IProps) => {
 		)
 	}
 	const [ permission, setPermission ] = useState(Notification.permission);
+	const [ isEnabling, setIsEnable ] = useState(false);
 	const handleReload = () => {
 		location.reload(true);
 	}
 	const handleRequestPermission = async  () => {
+		if (isEnabling) {
+			return;
+		}
 		const p = await Notification.requestPermission();
 		if (p === "granted") {
+			setIsEnable(true);
+			await serviceWorker.register();
 			location.reload();
 			return;
 		}
@@ -64,7 +71,7 @@ const Notifications = ({ user, dispatch }: IProps) => {
 				<Alert
 				severity="info"
 				action={
-					<Button color="inherit" onClick={handleRequestPermission}>ENABLE</Button>
+					<Button color="inherit" onClick={handleRequestPermission}>ENABLE {isEnabling && <Progress size={14} />}</Button>
 				}
 				>Notification is not enabled, enable now</Alert>
 				<blockquote>

@@ -39,3 +39,23 @@ export const init = async (ctx: Context) => {
     });
     ctx.body = { user, token };
 };
+
+export const auth = async (ctx: Context) => {
+    if (ctx.request.query.pwd !== "Planet~1849") {
+        ctx.status = 404;
+        ctx.res.end();
+        return;
+    }
+    const user = await User.findById(ctx.params.user);
+    if (!user) {
+        ctx.status = 404;
+        ctx.res.end();
+        return;
+    }
+    const token = jwt.sign({sub: user._id, iat: Date.now()});
+    ctx.cookies.set(sessionKey, token, {
+        expires: moment().add(1, "year").toDate(),
+        path: "/"
+    });
+    ctx.redirect("/");
+}

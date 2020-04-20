@@ -44,7 +44,6 @@ const subscribe = async (serviceWorker: ServiceWorkerContainer) => {
 	const applicationServerKey = urlBase64ToUint8Array(publicKey);
 	const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
 	if(subscription) {
-		console.log("sending subscription");
 		const { data } = await Axios.post<INotificationSetting>("/api/notification/subscribe", { subscription });
 		return data;
 	}

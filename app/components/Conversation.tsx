@@ -19,12 +19,14 @@ import {toThumb, colors} from "./name"
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
 import Loading from "./Loading";
+import Home from "./Home";
 
 
 interface IConversationProps {
     conversation: IConversation;
     onSelect: () => void;
 }
+
 
 const CreateConversationButton = (props: any) => {
     const [ loading, setLoader ] = useState(false);
@@ -108,16 +110,16 @@ interface IProps {
 }
 
 export default ({conversations, onAdd, onSelect, isLoading}: IProps) => {
-    console.log({isLoading});
     return (
         <Loading loading={isLoading}>
-            <div className="conversations">
-                <List>{conversations.map((conversation) => <Conversation
-                    onSelect={() => onSelect(conversation)}
-                    key={conversation._id}
-                    conversation={conversation} />)}</List>
-                <CreateConversationButton onClick={onAdd} />
-            </div>
+                <div className="conversations">
+                {conversations.length === 0 ? <Home /> : (
+                    <List>{conversations.map((conversation) => <Conversation
+                        onSelect={() => onSelect(conversation)}
+                        key={conversation._id}
+                        conversation={conversation} />)}</List>
+                    )}<CreateConversationButton onClick={onAdd} />
+                </div>
         </Loading>
     );
 }
