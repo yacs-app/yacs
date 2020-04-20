@@ -1,9 +1,11 @@
 const HTMLWebpackPlugin = require('html-webpack-plugin');
+const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const common = require("./webpack.common");
 
 const path = require('path');
 module.exports = {
-    entry: "./app/main.ts",
+    context: `${__dirname}/app`,
+    entry: "./main.tsx",
     output: {
         filename: "[name]-[hash].js",
         publicPath: "/",
@@ -15,12 +17,18 @@ module.exports = {
         rules: [
             ...common.module.rules,
             {test: /\.tsx?$/, loader: 'awesome-typescript-loader', exclude: /node_modules/, options: { configFileName: 'app/tsconfig.json' }},
-            {test: /\.scss$/, use: [ 'style-loader', 'css-loader', 'sass-loader' ]},
+            {test: /\.scss$/, use: [ MiniCssExtractPlugin.loader, 'css-loader', 'sass-loader' ]},
         ]
     },
     plugins: [
         new HTMLWebpackPlugin({
             template: path.resolve(__dirname, "templates/index.html")
+        }),
+        new MiniCssExtractPlugin({
+            // Options similar to the same options in webpackOptions.output
+            // both options are optional
+            filename: '[name]-[hash].css',
+            chunkFilename: '[id].css',
         }),
         ...common.plugins
     ],

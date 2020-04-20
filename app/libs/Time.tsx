@@ -18,6 +18,14 @@ export default class Time extends React.Component<IProps, IState> {
 	state = {
 		formatted: ""
 	}
+	
+	static format(d: Moment | Date | string) {
+		const date = moment(d);
+		if (date.isSame(moment(), "day")) {
+			return date.format("hh:mm A")
+		}
+		return date.format("MMM D, hh:mm A")
+	}
 	componentDidMount() {
 		this.date = moment(this.props.value);
 		this.setTime();
@@ -34,14 +42,9 @@ export default class Time extends React.Component<IProps, IState> {
 		if (!this.date) {
 			return;
 		}
-		if (this.date.diff(moment(), "day") === 0) {
-			return this.setState({
-				formatted: this.date.format("hh:mm A")
-			})
-		}
 		this.setState({
-			formatted: this.date.format("MMM D, hh:mm A")
-		})
+			formatted: Time.format(this.date)
+		});
 	}
 	
 	componentWillMount() {

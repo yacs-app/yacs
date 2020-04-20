@@ -1,0 +1,25 @@
+import React from "react";
+import ReactDOM from "react-dom";
+import AppContainer from "./containers/AppContainer";
+import { setConfig } from 'react-hot-loader';
+import { Provider } from "react-redux";
+
+import "./libs/notification";
+import store from "./store";
+
+const app = document.createElement("div");
+document.body.appendChild(app);
+app.id = "app";
+
+setConfig({
+    reloadHooks: false
+});
+
+
+const render = (App: any, app: HTMLDivElement) => {
+    return ReactDOM.render(
+        <Provider store={store}><App /></Provider>,
+    app);
+}
+
+render(AppContainer, app);

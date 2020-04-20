@@ -1,9 +1,41 @@
 const common = require("./webpack.common");
 const path = require('path');
+const webpack = require("webpack");
 const HTMLWebpackPlugin = require('html-webpack-plugin');
+const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
+
+const tsLoader = {
+    test: /\.tsx?$/,
+    exclude: /node_modules/,
+    use: {
+      loader: "babel-loader",
+      options: {
+        cacheDirectory: true,
+        babelrc: false,
+        presets: [
+          [
+            "@babel/preset-env",
+            { targets: { browsers: "last 2 versions" } } // or whatever your project requires
+          ],
+          "@babel/preset-typescript",
+          "@babel/preset-react"
+        ],
+        plugins: [
+          // plugin-proposal-decorators is only needed if you're using experimental decorators in TypeScript
+          "@babel/plugin-transform-runtime",
+          ["@babel/plugin-proposal-class-properties", { loose: true }],
+          "react-hot-loader/babel"
+        ]
+      }
+    }
+}
 
 module.exports = {
-    entry: [ 'react-hot-loader/patch', "./app/main.ts"],
+    context: `${__dirname}/app`,
+    entry: [
+        "react-hot-loader/patch",
+        "./main.tsx"
+    ],
     output: {
         publicPath: "/"
     },
@@ -12,14 +44,7 @@ module.exports = {
     module: {
         rules: [
             ...common.module.rules,
-            {
-                test: /\.tsx?$/,
-                exclude: /node_modules/,
-                use: [
-                    "react-hot-loader/webpack",
-                    { loader: 'awesome-typescript-loader', options: { configFileName: 'app/tsconfig.json' }}
-                ]
-            },
+            tsLoader,
             {test: /\.scss$/, use: [ 'style-loader', 'css-loader', 'sass-loader' ]},
             {test: /\.css$/, use: [ 'style-loader', 'css-loader' ]},
         ]
@@ -28,6 +53,7 @@ module.exports = {
         new HTMLWebpackPlugin({
             template: path.resolve(__dirname, "templates/index.html")
         }),
+        new ForkTsCheckerWebpackPlugin(),
         ...common.plugins
     ],
     resolve: {

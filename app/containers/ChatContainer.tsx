@@ -67,7 +67,7 @@ class ChatContainer extends React.Component<IProps, IState> {
     updateHeader() {
         const user = this.props.conversation?.user;
         if (user) {
-            document.title = `${user.name} ${ user.isOnline ? 'Online' : 'seen at ' + user.lastSeen }`
+            document.title = `${user.name} ${ user.isOnline ? 'Online' : 'seen at ' + Time.format(user.lastSeen) }`
         }
         
         this.props.setHeader({

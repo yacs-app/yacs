@@ -1,11 +1,14 @@
 import React from "react";
-import App from "../components/App";
 import { Dispatch } from "redux";
 import { connect } from "react-redux";
+import { createMuiTheme, ThemeProvider } from '@material-ui/core/styles';
+import { hot } from "react-hot-loader/root";
+
 import { login } from "../store/auth/action";
 import * as socket from "../socket";
 import { AppState } from "../store";
-import { createMuiTheme, ThemeProvider } from '@material-ui/core/styles';
+import App from "../components/App";
+
 
 const theme = createMuiTheme({
   palette: {
@@ -42,4 +45,4 @@ class AppContainer extends React.Component<IProps> {
 
 const mapState = ({conversation}: AppState) => ({conversation});
 const mapDispatch = (dispatch: Dispatch) => ({ dispatch });
-export default connect(mapState, mapDispatch)(AppContainer);
+export default hot(connect(mapState, mapDispatch)(AppContainer));
