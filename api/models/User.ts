@@ -84,17 +84,21 @@ export default class User {
         return this.attributes.isOnline;
     }
     
+    get isConnected() {
+        return io.sockets.adapter.rooms[this.id].length > 0;
+    }
+    
     async update(data: Record<string, any>) {
         await this.attributes.updateOne(data);
         return this;
     }
     
-    connect() {
+    online() {
         this.attributes.isOnline = true;
         return this.save();
     }
     
-    async disconnet() {
+    offline() {
         this.attributes.isOnline = false;
         this.attributes.lastSeen = new Date();
         return this.save()

@@ -1,4 +1,4 @@
-import * as config from "../config";
+// import * as config from "../config";
 import icon from "../assets/logo-512.png";
 import badge from "../assets/logo-128.png";
 interface INotification {
@@ -22,22 +22,15 @@ export const closeInstances = (key: string) => {
     }
 }
 
-export const send = (notify: INotification): Notification | void => {
-    if (typeof Notification === "undefined" ||
-        Notification.permission !== "granted") {
+export const send = async (notify: INotification): Promise<void> => {
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") {
         return;
     }
-    const notification = new Notification(notify.title, {
-        icon, badge,
+    console.log("Pusing");
+    const registration = await navigator.serviceWorker.ready;
+    await registration.showNotification(notify.title, {
+        icon,
+        badge,
         body: notify.body,
     });
-    
-    notification.onclick = (e) => {
-        if (notify.uri) {
-            window.open(`${config.app.url}${notify.uri}`);
-        } else {
-            window.open(`${config.app.url}`);
-        }
-    }
-    return notification;
 };

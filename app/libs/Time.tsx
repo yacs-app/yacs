@@ -14,7 +14,6 @@ interface IState {
 export default class Time extends React.Component<IProps, IState> {
 	timer?: Interval;
 	date?: Moment;
-	
 	state = {
 		formatted: ""
 	}
@@ -26,6 +25,7 @@ export default class Time extends React.Component<IProps, IState> {
 		}
 		return date.format("MMM D, hh:mm A")
 	}
+	
 	componentDidMount() {
 		this.date = moment(this.props.value);
 		this.setTime();

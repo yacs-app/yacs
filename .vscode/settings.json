@@ -5,6 +5,7 @@
 		"fortawesome",
 		"middlewares",
 		"svg",
+		"visibilitychange",
 		"yacs",
 		"yacssession"
 	],

@@ -59,32 +59,25 @@ const handleNotification = (message: IMessage, state: AppState) => {
         body: message.text,
         uri: `/${message.conversationId}`
     });
-    store.dispatch(notifyPayload as any)
+    store.dispatch(notifyPayload);
     if (setting?.accept && message.type === "info") {
-        const i = notify.send({
+        notify.send({
             title: conversation?.user?.name ?? "User",
             body: message.text,
             uri: `/${conversation?.user}`
         });
-        if (i) {
-            notify.addInstance(message.conversationId, i);
-        }
         return;
     }
     if (setting?.message) {
-        const i = notify.send({
+        notify.send({
             title: conversation?.user?.name ?? "User",
             body: message.text,
             uri: `/${message.conversationId}`
         });
-        if (i) {
-            notify.addInstance(message.conversationId, i);
-        }
     }
 }
 
 const handleUpdateUser = (payload: Partial<IUser>) => {
-    console.log(payload);
     store.dispatch(conversationAction.updateUser(payload));
 }
 
@@ -113,10 +106,7 @@ const handleTyping = (payload: ITyping) => {
         }, conversationAction.typingTimeout * 1000));
     }
 }
-
-if (device.isMobile()) {
-    window.addEventListener("visibilitychange", (state) => {
-        socket.emit("user status", { active: !document.hidden });
-        console.log("Visible", document.hidden);
-    });
-}
+window.addEventListener("visibilitychange", () => {
+    console.log({visible: document.visibilityState === "visible"});
+    socket.emit("user status", { active: document.visibilityState === "visible" });
+});

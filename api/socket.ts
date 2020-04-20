@@ -17,10 +17,9 @@ interface ITyping {
 
 const handleConnect = async (socket: Socket) => {
     socket.join(socket.user._id);
-    await socket.user.connect();
+    await socket.user.online();
     updateOnlineStatus(socket.user, true);
     socket.on("disconnect", () => {
-        console.log("Disconnecting user");
         handleDisconnect(socket);
     });
     socket.on("message", (message: any, ack: any) => {
@@ -33,9 +32,9 @@ const handleConnect = async (socket: Socket) => {
     
     socket.on("user status", async ({active}) => {
         if (active) {
-            await socket.user.connect();
+            await socket.user.online();
         } else {
-            await socket.user.disconnet();
+            await socket.user.offline();
         }
         updateOnlineStatus(socket.user, active, false);
     })
@@ -57,7 +56,7 @@ const handleUpdateMessage = async (socket: Socket, payload: any) => {
         io.to(userId).emit("update message", message);
     }
     if (!socket.user.isOnline) {
-        await socket.user.connect();
+        await socket.user.online();
         updateOnlineStatus(socket.user, true, false);
     }
 }
@@ -79,22 +78,20 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const receiverId = conversation.attributes.usersId.find( (id) => id.toString() !== socket.user._id.toString() )!;
     const user = await User.findById(receiverId);
     io.to(receiverId).emit("message", message);
-    if (!user?.isOnline) {
-        if (user?.notification.setting.message) {
-            await user?.notification.send({
-                title: `${socket.user.name}`,
-                body: message.text,
-                data: { uri: `/${message.conversationId}`, messageId: message.id }
-            }).catch(err => {
-                console.log("Webpush:", err);
-            });
-            debug("Notification sent to %s", user?.name);
-        }
+    if (!user?.isConnected && user?.notification.setting.message) {
+        await user?.notification.send({
+            title: `${socket.user.name}`,
+            body: message.text,
+            data: { uri: `/${message.conversationId}`, messageId: message.id }
+        }).catch(err => {
+            debug("Push Notification error %o", err);
+        });
+        debug("Notification sent to %s", user?.name);
     }
 };
 
 const handleDisconnect = async (socket: Socket) => {
-    await socket.user.disconnet()
+    await socket.user.offline()
     updateOnlineStatus(socket.user, false);
 };
 
