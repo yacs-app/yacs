@@ -2,8 +2,8 @@ import React from "react";
 import styled from "styled-components";
 import CircularProgress from "@material-ui/core/CircularProgress"; 
 
-const Center = styled.div`
-	height: 100%;
+export const Center = styled.div`
+	height: calc(100% - 64px);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -11,11 +11,18 @@ const Center = styled.div`
 `;
 
 interface IProps {
-    loading: boolean;
+    loading?: boolean;
     children?: any;
 }
 
 export default (props: IProps) => {
+    if (!props.children) {
+        return (
+            <Center>
+                <CircularProgress />
+            </Center>
+        )
+    }
     if (props.loading) {
         return (
             <Center>

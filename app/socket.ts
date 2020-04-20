@@ -59,10 +59,9 @@ const handleNotification = (message: IMessage, state: AppState) => {
         body: message.text,
         uri: `/${message.conversationId}`
     });
+    store.dispatch(notifyPayload as any)
     if (setting?.accept && message.type === "info") {
-        store.dispatch(notifyPayload as any)
         const i = notify.send({
-            
             title: conversation?.user?.name ?? "User",
             body: message.text,
             uri: `/${conversation?.user}`
@@ -73,7 +72,6 @@ const handleNotification = (message: IMessage, state: AppState) => {
         return;
     }
     if (setting?.message) {
-        store.dispatch(notifyPayload);
         const i = notify.send({
             title: conversation?.user?.name ?? "User",
             body: message.text,

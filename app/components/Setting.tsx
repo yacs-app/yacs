@@ -36,7 +36,6 @@ const Profile = (props: {user?:IUser}) => {
 }
 
 interface IProps {
-	setHeader(header: IHeader): void;
 	user?: IUser;
 }
 
