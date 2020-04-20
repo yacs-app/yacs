@@ -7,7 +7,6 @@ interface INotification {
     uri?: string;
 }
 export const instances: Map<string, Notification[]> = new Map();
-
 export const addInstance = (key: string, n: Notification) => {
     if (instances.has(key)) {
         instances.get(key)!.push(n);
@@ -42,13 +41,3 @@ export const send = (notify: INotification): Notification | void => {
     }
     return notification;
 };
-// Browser notification.
-// request permission on page load
-document.addEventListener("DOMContentLoaded", () => {
-    if (typeof Notification === "undefined") {
-        return;
-    }
-    if (Notification.permission !== "granted") {
-        Notification.requestPermission();
-    }
-});

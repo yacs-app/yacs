@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { IHeader } from "./App";
 import { useDispatch, connect } from "react-redux";
-import { Switch, Card, CardHeader, CardContent, Button, TextField, Snackbar } from "@material-ui/core";
+import { Card, CardHeader, CardContent, Button, TextField, Snackbar } from "@material-ui/core";
 import * as authAction from "../store/auth/action";
 import { IUser } from "../store/user/types";
-import styled from "styled-components";
 import { AppState } from "../store";
 import App from "./layouts/App";
 import AppInstall from "./AppInstall";
+import Notifications from "./setting/Notifications";
 
 
 const Profile = (props: {user?:IUser}) => {
@@ -29,51 +29,6 @@ const Profile = (props: {user?:IUser}) => {
 			</div>
 			<Snackbar message={message} open={Boolean(message)} onClose={() => setMessage("")} />
 		</form>
-	)
-}
-
-const Row = styled.div`
-	display: flex;
-	justify-content: space-between;
-	border-bottom: 1px solid #CCC;
-	padding: 15px 0;
-	small {
-		color: #666;
-	}
-`;
-
-const Notifications = (props: {user?: IUser}) => {
-	const nSetting = props.user?.notificationSetting;
-	const dispatch = useDispatch();
-	const handleUpdate = async (setting: any) => {
-		dispatch(authAction.updateNotificationSetting(setting, {...nSetting, ...setting}));
-	}
-	return (
-		<div>	
-			<Row>
-				<div>
-					<strong>Message</strong>
-					<div><small>When new message received</small></div>
-				</div>
-				<Switch checked={nSetting?.message} onChange={() => handleUpdate({message: !nSetting?.message})} />
-			</Row>
-			<Row >	
-				<div>
-					<strong>Accept</strong>	
-					<div><small>When your conversation request has been accepted</small></div>
-				</div>	
-				<Switch checked={nSetting?.accept} onChange={() => handleUpdate({accept: !nSetting?.accept})} />
-			</Row>
-			<Row>	
-				<div>
-					<strong>Online</strong>
-					<div>
-						<small>When connection is online</small>
-					</div>
-				</div>
-				<Switch checked={nSetting?.online} onChange={() => handleUpdate({online: !nSetting?.online})} />
-			</Row>
-		</div>
 	)
 }
 
@@ -99,7 +54,7 @@ const Setting = (props: IProps) => {
 			<Card>
 				<CardHeader title="Notification" />
 				<CardContent>
-					<Notifications user={props.user} />
+					<Notifications />
 				</CardContent>
 			</Card>
 		</div>

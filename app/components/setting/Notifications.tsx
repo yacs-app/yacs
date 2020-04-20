@@ -1,0 +1,116 @@
+import React, { useState } from "react";
+import Button from "@material-ui/core/Button";
+import Switch from "@material-ui/core/Switch";
+import { IUser } from "../../store/user/types";
+import { Dispatch } from "redux";
+import {connect} from "react-redux";
+import styled from "styled-components";
+import { AppState } from "../../store";
+import * as authAction from "../../store/auth/action";
+import Alert from "@material-ui/lab/Alert";
+import AlertTitle from "@material-ui/lab/AlertTitle";
+
+interface IProps {
+	user?: IUser;
+	dispatch: Dispatch;
+}
+
+const Notifications = ({ user, dispatch }: IProps) => {
+	if (!user) {
+		return null;
+	}
+	if (typeof Notification === "undefined") {
+		return (
+			<Alert severity="error">Notification is not supported in your browser.</Alert>
+		)
+	}
+	
+	const [ permission, setPermission ] = useState(Notification.permission);
+	
+	const handleRequestPermission = async  () => {
+		setPermission(await Notification.requestPermission());
+	}
+	
+	if (permission === "default") {
+		return (
+			<div>
+				<Alert
+					severity="info"
+					action={
+						<Button color="inherit" onClick={handleRequestPermission}>ENABLE NOTIFICATION</Button>
+					}
+					>
+						<AlertTitle>Notification is not enabled</AlertTitle>
+						Please enable notification, we won't let you miss important messages.
+					</Alert>
+			</div>
+		)
+	}
+	
+	if (permission === "denied") {
+		return (
+			<Alert severity="error">Notification permission is denied, you need allow in your browser setting</Alert>
+		)
+	}
+	
+	const handleReload = () => {
+		location.reload(true);
+	}
+	const nSetting = user?.notificationSetting;
+	if (!nSetting?.subscription) {
+		return (
+			<Alert
+				severity="warning"
+				action={<Button onClick={handleReload} color="inherit">Reload</Button>}
+			>
+				<AlertTitle>Something wrong.</AlertTitle>
+				It seems you have not been subscribed to notifications, try to
+			</Alert>
+		)
+	}
+	
+	const handleUpdate = async (setting: any) => {
+		dispatch(authAction.updateNotificationSetting(setting, {...nSetting, ...setting}) as any);
+	}
+	return (
+		<div>	
+			<Row>
+				<div>
+					<strong>Message</strong>
+					<div><small>When new message received</small></div>
+				</div>
+				<Switch checked={nSetting?.message} onChange={() => handleUpdate({message: !nSetting?.message})} />
+			</Row>
+			<Row >	
+				<div>
+					<strong>Accept</strong>	
+					<div><small>When your conversation request has been accepted</small></div>
+				</div>	
+				<Switch checked={nSetting?.accept} onChange={() => handleUpdate({accept: !nSetting?.accept})} />
+			</Row>
+			<Row>	
+				<div>
+					<strong>Online</strong>
+					<div>
+						<small>When connection is online</small>
+					</div>
+				</div>
+				<Switch checked={nSetting?.online} onChange={() => handleUpdate({online: !nSetting?.online})} />
+			</Row>
+		</div>
+	)
+}
+
+const Row = styled.div`
+	display: flex;
+	justify-content: space-between;
+	border-bottom: 1px solid #CCC;
+	padding: 15px 0;
+	small {
+		color: #666;
+	}
+`;
+
+const mapState = ({ auth }: AppState) => ({ user: auth.user });
+const mapDispatch = (dispatch: Dispatch) => ({ dispatch });
+export default connect(mapState, mapDispatch)(Notifications);
