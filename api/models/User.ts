@@ -85,7 +85,7 @@ export default class User {
     }
     
     get isConnected() {
-        return io.sockets.adapter.rooms[this.id].length > 0;
+        return Boolean(io.sockets.adapter.rooms[this.id]);
     }
     
     async update(data: Record<string, any>) {

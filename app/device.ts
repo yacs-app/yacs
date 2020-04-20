@@ -15,3 +15,6 @@ const _isMobile = toMatch.some((toMatchItem) => {
 export const isMobile = () => {
 	return _isMobile;
 }
+export const isVisible = () => {
+	return document.visibilityState === "visible"
+}

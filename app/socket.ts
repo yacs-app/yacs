@@ -59,8 +59,10 @@ const handleNotification = (message: IMessage, state: AppState) => {
         body: message.text,
         uri: `/${message.conversationId}`
     });
+    
     store.dispatch(notifyPayload);
-    if (setting?.accept && message.type === "info") {
+    
+    if (!device.isVisible() && setting?.accept && message.type === "info") {
         notify.send({
             title: conversation?.user?.name ?? "User",
             body: message.text,
@@ -68,7 +70,7 @@ const handleNotification = (message: IMessage, state: AppState) => {
         });
         return;
     }
-    if (setting?.message) {
+    if (!device.isVisible() && setting?.message) {
         notify.send({
             title: conversation?.user?.name ?? "User",
             body: message.text,

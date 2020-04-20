@@ -32,5 +32,8 @@ export const send = async (notify: INotification): Promise<void> => {
         icon,
         badge,
         body: notify.body,
+        data: {
+            uri: notify.uri
+        }
     });
 };

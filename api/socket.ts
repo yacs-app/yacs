@@ -78,6 +78,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const receiverId = conversation.attributes.usersId.find( (id) => id.toString() !== socket.user._id.toString() )!;
     const user = await User.findById(receiverId);
     io.to(receiverId).emit("message", message);
+    console.log({connected: user?.isConnected});
     if (!user?.isConnected && user?.notification.setting.message) {
         await user?.notification.send({
             title: `${socket.user.name}`,
