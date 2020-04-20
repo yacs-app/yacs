@@ -1,6 +1,6 @@
 type Data = Record<string, any>;
 const data: Data = {};
-const prefix = "YACS_STORAGE_OPTIONS";
+const prefix = "YACS_STORAGE_";
 const save = (d: Data) => {
 	localStorage.setItem(prefix, JSON.stringify(d));
 }

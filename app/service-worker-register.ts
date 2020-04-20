@@ -17,12 +17,16 @@ const urlBase64ToUint8Array = (base64String: string) => {
 	  outputArray[i] = rawData.charCodeAt(i);
 	}
 	return outputArray;
-  }
+}
+
 export const register = async (subs?: PushSubscription) => {
 	if (isDev) {
 		return;
 	}
 	if (!('serviceWorker' in navigator)) {
+		return;
+	}
+	if (Notification.permission !== "granted") {
 		return;
 	}
 	await navigator.serviceWorker.register('/service-worker.js');
@@ -40,7 +44,6 @@ const subscribe = async (serviceWorker: ServiceWorkerContainer) => {
 	const applicationServerKey = urlBase64ToUint8Array(publicKey);
 	const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
 	if(subscription) {
-		console.log("sending subscription");
 		const { data } = await Axios.post<INotificationSetting>("/api/notification/subscribe", { subscription });
 		return data;
 	}

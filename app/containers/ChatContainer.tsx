@@ -1,6 +1,6 @@
 import React from "react";
 import { connect } from "react-redux";
-import { Dispatch, AnyAction } from "redux";
+import { RouteComponentProps } from "react-router-dom";
 import Chat from "../components/Chat";
 import {sendMessage} from "../store/conversation/action";
 import { History } from "history";
@@ -13,20 +13,25 @@ import Error from "../components/Error";
 import { IHeader } from "../components/App";
 import Time from "../libs/Time";
 import App from "../components/layouts/App";
+import Wait from "../components/Wait";
+import Loading, { Center } from "../components/Loading";
+import Alert from "@material-ui/lab/Alert";
 
-interface IProps {
+interface IProps extends RouteComponentProps<{conversation: string}> {
     dispatch?: any;
+    isConversationReady: boolean;
     history: History;
     conversation?: IConversation;
-    match: any;
     setHeader(header: IHeader): void;
 }
 
 interface IState {
-    conversation?: IConversation;
+    isInvalid: boolean;
 }
 class ChatContainer extends React.Component<IProps, IState> {
-    public state: IState = {};
+    public state: IState = {
+        isInvalid: false
+    };
     originalTitle?: string;
     public handleSend = (message: string) => {
         if (this.props.conversation) {
@@ -39,27 +44,48 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
 
     public async loadConversation() {
-        if (!this.props.conversation || !this.props.conversation.isFetched) {
-            this.props.dispatch(conversationAction.fetch(this.props.match.params.conversation));
+        const id = this.props.match.params.conversation;
+        if (!this.props.isConversationReady) {
+            return;
+        }
+        if (this.props.conversation && this.props.conversation.isFetched) {
+            return;
+        }
+        try {
+            await this.props.dispatch(conversationAction.fetch(id));
+        } catch(err) {
+            this.setState({ isInvalid: true });
         }
     }
 
     public componentDidMount() {
         this.originalTitle = document.title;
-        this.setActiveConversation(this.props.match.params.conversation);
-        this.updateHeader();
+        const id = this.props.match.params.conversation;
+        this.setActiveConversation(id);
         this.loadConversation();
     }
     
+    updateSeen() {
+        if (this.props.conversation?.isFetched) {
+            this.props.dispatch(
+                conversationAction.updateSeen(this.props.conversation.messages)
+            );
+        }
+    }
+    
     componentDidUpdate(prev: IProps) {
-        console.log('updated', this.props.match.params, prev.match.params);
-        if (this.props.match.params.conversation !== prev.match.params.conversation) {
-            this.setActiveConversation(this.props.match.params.conversation);
+        const id = this.props.match.params.conversation;
+        if (this.props.isConversationReady !== prev.isConversationReady) {
+            this.loadConversation();
+        }
+        if (id !== prev.match.params.conversation) {
+            this.loadConversation();
+            this.setActiveConversation(id);
         }
     }
     
     setActiveConversation(id: string) {
-        console.log("setting active", id);
+        console.log("Setting active", id);
         this.props.dispatch(conversationAction.setActive(id));
         this.props.dispatch(notificationAction.clearByRef(id));
     }
@@ -69,13 +95,9 @@ class ChatContainer extends React.Component<IProps, IState> {
         if (user) {
             document.title = `${user.name} ${ user.isOnline ? 'Online' : 'seen at ' + Time.format(user.lastSeen) }`
         }
-        
-        this.props.setHeader({
-            back: "/",
-            content: this.headerContent()
-        });
     }
     headerContent() {
+        const conversation = this.props.conversation!;
         const user = this.props.conversation?.user;
         if (!user) {
             return null;
@@ -83,7 +105,12 @@ class ChatContainer extends React.Component<IProps, IState> {
         return (
             <div>
                 <div>{user.name}</div>
-                <div>{user.isOnline ? 'online' : <span>Seen <Time value={user.lastSeen} /></span>}</div>
+                <div>
+                    {
+                        conversation.isTyping ? <Wait style={{fontSize: "0.9em"}}>Typing</Wait> :
+                        (user.isOnline ? 'online' : <span>Last seen <Time value={user.lastSeen} /></span>)
+                    }
+                </div>
             </div>
         )
     }
@@ -95,13 +122,25 @@ class ChatContainer extends React.Component<IProps, IState> {
         if (this.originalTitle) {
             document.title  = this.originalTitle;
         }
-        this.props.dispatch(conversationAction.setActive(""));
+        this.setActiveConversation("");
     }
     
     public render() {
-        if (!this.props.conversation) {
-            return <Error centered message="Conversation has been destroyed or not valid url" />
+        if (this.state.isInvalid) {
+            return (
+                <App>
+                    <Center>
+                        <Alert severity="error">Conversation link is not valid or expired</Alert>
+                    </Center>
+                </App>
+            )
         }
+        if (!this.props.isConversationReady || !this.props.conversation) {
+            return (
+                <App><Loading /></App>
+            );
+        }
+      
         return (
             <App header={this.headerContent()}>
                 <Chat onSend={this.handleSend}
@@ -115,6 +154,7 @@ class ChatContainer extends React.Component<IProps, IState> {
 }
 
 const mapState = ({conversation}: AppState, props: IProps) => ({
+    isConversationReady: conversation.isFetched,
     conversation: conversation.data.find((c) => c._id === props.match.params.conversation)
 });
 

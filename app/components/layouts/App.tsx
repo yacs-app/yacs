@@ -46,15 +46,13 @@ const App = (props: IProps) => {
 	const classes = useStyles();
 	const handleNotification = (n: INotification) => {
 		if (n.uri) {
-			history.push(n.uri);
+			history.replace(n.uri);
 		}
 	}
+	
+	console.log(props.notifications);
 	const handleBack = () => {
-		if (history.length > 2) {
-			history.goBack();
-		} else {
-			history.replace("/");
-		}
+		history.replace("/");
 	}
 	
 	const btnAction = history.location.pathname === "/" ? <IconButton onClick={() => history.push("/setting")} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
@@ -71,7 +69,7 @@ const App = (props: IProps) => {
 					{props.header ? <div className={classes.title}>{props.header}</div> : <Typography variant="h6" className={classes.title}>
 					{props.title}
 				</Typography>}
-					<IconButton onClick={e => setNotifyEl(e.target)} aria-label="show 17 new notifications" color="inherit">
+					<IconButton onClick={e => setNotifyEl(e.target)} color="inherit">
 					<Badge badgeContent={props.notifications.length} color="secondary">
 						<NotificationsIcon />
 					</Badge>

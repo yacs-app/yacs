@@ -26,37 +26,22 @@ const Container = styled.div`
 `;
 
 interface IProps {
-    isLoading: boolean;
 }
-
 export interface IHeader {
     back?: string;
     content: React.ReactNode;
 }
 
-export default ({isLoading}: IProps) => {
-    const [ header, setHeader ] = useState<IHeader>({content: "YACS"});
-    if (typeof header.content === "string") {
-        header.content = <b>{header.content}</b>
-    }
+export default () => {
     return (
-    <BrowserRouter>
-        <Loading loading={isLoading}>
+        <BrowserRouter>
             <Container>
-                {/* <Header>
-                    <nav>{ header.back
-                        ? <Link to={header.back}><IconButton><ArrowBack style={{color: '#fff'}} /></IconButton></Link>
-                        : <Link to="/setting"><IconButton><MenuIcon style={{color: '#fff'}} /></IconButton></Link>
-                    }</nav>
-                    <div>{header.content}</div>
-                </Header> */}
                 <Switch>
-                    <Route exact path="/" render={props => <ConversationContainer {...props} setHeader={setHeader} />} />
-                    <Route path="/setting" render={props => <Setting {...props} setHeader={setHeader} />} />
-                    <Route exact path="/:conversation" render={props => <ChatContainer {...props} setHeader={setHeader} />} />
+                    <Route exact path="/" component={ConversationContainer} />
+                    <Route path="/setting" component={Setting} />
+                    <Route exact path="/:conversation" component={ChatContainer} />
                 </Switch>
             </Container>
-        </Loading>
-    </BrowserRouter>
-);
+        </BrowserRouter>
+    );
     }

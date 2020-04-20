@@ -35,9 +35,9 @@ const MessageFooter = styled.div`
 
 const ParentMessage = styled.div`
     padding: 10px;
-    box-shadow: inset 0px 0px 5px #00000069;
     border-radius: 5px;
-    border-top: 3px solid teal;
+    border-left: 2px solid teal;
+    background: #2b151512;
     margin-bottom: 10px;
 `;
 
@@ -76,7 +76,7 @@ const Message = ({message}: IMessageProps) => {
                 </div>
                 <MessageFooter>
                     <Time value={message.createdAt} />
-                    { message.isAuthor && message.status && <span>{" "}{message.status}</span> }
+                    { message.isAuthor && message.label && <span>{" "}{message.label}</span> }
                 </MessageFooter>
             </div>
         </SwipeableListItem>

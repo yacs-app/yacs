@@ -1,11 +1,12 @@
 import * as config from "../config";
+import icon from "../assets/logo-512.png";
+import badge from "../assets/logo-128.png";
 interface INotification {
     title: string;
     body?: string;
     uri?: string;
 }
 export const instances: Map<string, Notification[]> = new Map();
-
 export const addInstance = (key: string, n: Notification) => {
     if (instances.has(key)) {
         instances.get(key)!.push(n);
@@ -27,7 +28,7 @@ export const send = (notify: INotification): Notification | void => {
         return;
     }
     const notification = new Notification(notify.title, {
-        icon: `${config.app.url}/logo.png`,
+        icon, badge,
         body: notify.body,
     });
     
@@ -40,13 +41,3 @@ export const send = (notify: INotification): Notification | void => {
     }
     return notification;
 };
-// Browser notification.
-// request permission on page load
-document.addEventListener("DOMContentLoaded", () => {
-    if (typeof Notification === "undefined") {
-        return;
-    }
-    if (Notification.permission !== "granted") {
-        Notification.requestPermission();
-    }
-});

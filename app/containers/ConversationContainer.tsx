@@ -14,7 +14,6 @@ interface IProps {
     auth: IAuthState;
     dispatch: any;
     history: History;
-    setHeader(header: IHeader):void;
 }
 
 class ConversationContainer extends React.Component<IProps> {
@@ -29,16 +28,13 @@ class ConversationContainer extends React.Component<IProps> {
     }
     
     componentDidMount() {
-        console.log("Mounting again");
-        this.props.setHeader({
-            content: "Conversations"
-        })
     }
 
     public render() {
         return (
             <App title="YACS">
                 <Conversation
+                    isLoading={this.props.conversation.isLoading}
                     onAdd={this.handleAddConversation}
                     onSelect={this.handleSelectConversation}
                     conversations={this.props.conversation.data} />

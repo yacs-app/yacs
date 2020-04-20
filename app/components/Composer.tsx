@@ -4,6 +4,7 @@ import "./composer.scss";
 import SendIcon from "@material-ui/icons/Send"
 import CloseIcon from "@material-ui/icons/Close";
 import IconButton from "@material-ui/core/IconButton";
+import TextareaAutosize from "@material-ui/core/TextareaAutosize"
 import { isMobile } from "../device";
 import { IConversation } from "../store/conversation/types";
 import styled from "styled-components";
@@ -68,6 +69,7 @@ class Composer extends React.Component<IProps, IState> {
         e.preventDefault();
         e.stopPropagation();
         this.setState({ message: e.target.value });
+        conversationAction.sendTyping(this.props.conversation._id, Boolean(e.target.value));
     }
     
     public handleKeyDown = (e: any) => {
@@ -104,18 +106,13 @@ class Composer extends React.Component<IProps, IState> {
         return (
             <div>
                 {c.reply && <ReplyMessage conversation={c}>{c.reply}</ReplyMessage>}
-                { this.props.isTyping && <small style={{padding: '0 15px'}}>Typing ...</small> }
                 <div className="composer">
                     <div className="composer-input-container">
-                        <div className="composer-input-shadow">{this.state.message}<br /></div>
-                        <textarea
-                            ref={txt => textInput = txt}
-                            onChange={this.handleMessage}
-                            className="composer-input"
-                            value={this.state.message}
+                        <TextareaAutosize
+                            ref={e => textInput = e}
                             placeholder="Write your message"
-                            onKeyDown={this.handleKeyDown}
-                        />
+                            value={this.state.message}
+                            onChange={this.handleMessage} onKeyDown={this.handleKeyDown} rowsMax={5} />
                     </div>
                     <div className="composer-action-container">
                         <IconButton color="primary" onClick={this.handleSend}><SendIcon /></IconButton>

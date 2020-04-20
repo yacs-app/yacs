@@ -17,6 +17,8 @@ const defaultState: IConversationState = {
 
 export default (state = defaultState, action: ConversationActionTypes): IConversationState => {
     switch (action.type) {
+        case Types.UPDATE_STATE:
+            return { ...state, ...action.payload };
         case Types.SET_ACTIVE:
             return { ...state, active: action.payload };
             

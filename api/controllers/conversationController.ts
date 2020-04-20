@@ -123,7 +123,6 @@ export const updateMessage = async (ctx: Context) => {
         }
         return;
     }
-    console.log("updating message", ctx.request.body);
     await message.update(ctx.request.body);
     io.to(message.userId).emit("update message", message);
     ctx.body = message;

@@ -3,42 +3,34 @@
 .composer {
     display: flex;
     padding: 10px;
+    align-items: center;
     .composer-action-container {
         flex: 0 0 50px;
         display: flex;
         justify-content: center;
         align-items: center;
     }
-  
-    .btn-send {
-        background: $primary-color;
-        color: $primary-text-color;
-        border-radius: 50%;
-        height: 35px;
-        width: 35px;
-        line-height: 35px;
-        text-align: center;
-    }
-    .composer-input {
-        position: absolute;
-        top: 0; left: 0; right: 0; margin: 0;
-        width: 100%;
-        height: 100%;
-        outline: none;
-        border: border();
-        height: 100%;
-        overflow-y: auto;
-        resize: vertical;
-    }
     .composer-input-container {
         flex: 1;
         position: relative;
+        textarea {
+            font-family: inherit;
+            width: 100%;
+            font-size: 1em;
+            padding: 0;
+            resize: none;
+            outline: none;
+            background: #fff;
+            border: border();
+            border-radius: 3px;
+            border-radius: 20px;
+            padding: 10px 15px;
+        }
     }
     .composer-input, .composer-input-shadow {
         font-size: 1em;
         font-family: sans-serif;
-        border-radius: 20px;
-        padding: 10px;
+        padding: 0;
         word-wrap: break-word;
     }
     .composer-input-shadow {

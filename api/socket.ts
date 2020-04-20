@@ -10,6 +10,11 @@ export default () => {
     io.on("connect", handleConnect);
 };
 
+interface ITyping {
+    conversationId: string;
+    status: boolean;
+}
+
 const handleConnect = async (socket: Socket) => {
     socket.join(socket.user._id);
     await socket.user.connect();
@@ -34,6 +39,10 @@ const handleConnect = async (socket: Socket) => {
         }
         updateOnlineStatus(socket.user, active, false);
     })
+    
+    socket.on("typing", (payload: ITyping) => {
+        handleTyping(socket, payload);
+    });
 };
 
 const handleUpdateMessage = async (socket: Socket, payload: any) => {
@@ -44,9 +53,12 @@ const handleUpdateMessage = async (socket: Socket, payload: any) => {
     }
     await message.update(data);
     const userId = message.userId
-    console.log("sending update to", userId, payload);
     if (userId) {
         io.to(userId).emit("update message", message);
+    }
+    if (!socket.user.isOnline) {
+        await socket.user.connect();
+        updateOnlineStatus(socket.user, true, false);
     }
 }
 
@@ -102,4 +114,13 @@ const sendOnlineNotification = async (author: User, user: User) => {
             title: `${author.name} is online`,
         })
     }
+}
+
+const handleTyping = async (socket: Socket, payload: ITyping) => {
+    const conversation = await Conversation.findById(payload.conversationId);
+    const userId = conversation?.attributes.usersId.find(id => id.toString() !== socket.user.id);
+    if (!userId) {
+        return;
+    }
+    io.to(userId).emit("typing", payload);
 }

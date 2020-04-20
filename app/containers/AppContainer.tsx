@@ -30,16 +30,14 @@ class AppContainer extends React.Component<IProps> {
         const token = await this.props.dispatch(login());
         socket.connect(token);
         if (!this.props.conversation.isFetched) {
-            const a = await this.props.dispatch(conversationAction.fetchAll());
+            await this.props.dispatch(conversationAction.fetchAll());
         }
     }
 
     public render() {
-        return (
-          <ThemeProvider theme={theme}>
-                <App isLoading={!this.props.conversation.isFetched} />
-            </ThemeProvider>
-        );
+        return <ThemeProvider theme={theme}>
+                <App />
+            </ThemeProvider>;
     }
 }
 

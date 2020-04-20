@@ -9,7 +9,8 @@ import { ADD_MESSAGE,
     IUpdateUser,
     IUpdateMessage,
     Types,
-    MessageStatus
+    MessageStatus,
+    IConversationState
 } from "./types";
 
 import { Dispatch } from "redux";
@@ -17,8 +18,10 @@ import Axios from "axios";
 import { socket } from "../../socket";
 import * as notification from "../../libs/notification";
 
-export const renderMessageStatus = (status: MessageStatus) => {
-    switch(status) {
+export const typingTimeout = 5;
+
+export const renderMessageStatus = (message: IMessage) => {
+    switch(message.status as any as MessageStatus) {
         case MessageStatus.SENDING:
             return "sending...";
         case MessageStatus.SENT:
@@ -29,6 +32,10 @@ export const renderMessageStatus = (status: MessageStatus) => {
             return "seen";
     }
 }
+
+export const updateState = (payload: Partial<IConversationState>) => ({
+    type: Types.UPDATE_STATE, payload
+});
 
 export const setActive = (id: string) => {
     notification.closeInstances(id);
@@ -45,6 +52,7 @@ export const add = () => async (dispatch: Dispatch) => {
 
 export const fetchAll = () => async (dispatch: Dispatch) => {
     const { data } = await Axios.get<{rows: IConversation[]}>("/api/conversations");
+    dispatch(updateState({ isLoading: true }));
     data.rows.forEach(c => {
         c.isFetching = false;
         c.isFetched = false;
@@ -55,6 +63,7 @@ export const fetchAll = () => async (dispatch: Dispatch) => {
         c.updatedAt = new Date(c.updatedAt);
     });
     dispatch({type: FETCH_ALL, payload: data.rows});
+    dispatch(updateState({ isLoading: false }));
     return data.rows;
 };
 
@@ -63,7 +72,11 @@ export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
     const { data } = await Axios.get<IConversation>(`/api/conversations/${conversationId}`);
     data.messages.forEach(message => {
         message.key = message._id!;
-        message.status = renderMessageStatus(message.status as any);
+        message.label = renderMessageStatus(message);
+        if (!message.isAuthor && message.status !== MessageStatus.SEEN) {
+            socket.emit("update message", {_id: message._id, status: MessageStatus.SEEN});
+            message.status = MessageStatus.SEEN;
+        }
     });
     dispatch({ type: FETCH, payload: {...data, isFetching: false } });
     return data;
@@ -92,26 +105,33 @@ export const addReply = (message: IMessage) => {
         }
     }}
 }
+
+const scrollToBottom = () => {
+    const objDiv = document.querySelector(".chat-message")!;
+    objDiv.scrollTop = objDiv.scrollHeight;
+}
+
 export const sendMessage = (conversation: IConversation, text: string) => async (dispatch: Dispatch) => {
-    const key = (new Date()).getTime();
+    const key = (new Date()).getTime().toString();
+    const payload: IMessage = {
+        key,
+        text,
+        type: "message",
+        isAuthor: true,
+        conversationId: conversation._id,
+        createdAt: new Date(),
+        parent: conversation.reply,
+        status: MessageStatus.SENDING,
+    }
+    payload.label = renderMessageStatus(payload);
     dispatch({
         type: ADD_MESSAGE,
-        payload: {
-            key,
-            text,
-            isAuthor: true,
-            conversationId: conversation._id,
-            createdAt: new Date(),
-            parent: conversation.reply,
-            status: renderMessageStatus(MessageStatus.SENDING)
-        }
+        payload
     });
     if (conversation.reply) {
         dispatch({type: UPDATE, payload: {_id: conversation._id, reply: undefined}});
-        setTimeout(() => {
-           document.getElementById(key.toString())?.scrollIntoView({behavior: "smooth"});
-        }, 10);
     }
+    scrollToBottom();
     const message = await new Promise((res: (message: IMessage) => void, rej) => {
         socket.emit("message", {
             conversation_id: conversation._id, text, parent: conversation.reply
@@ -119,7 +139,7 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
     });
     dispatch({
         type: Types.UPDATE_MESSAGE_KEY,
-        payload: { ...message, key, status: renderMessageStatus(MessageStatus.SENT) }
+        payload: { ...message, key, label: renderMessageStatus(message) }
     });
     return message;
 };
@@ -131,7 +151,7 @@ export const addMessage = (message: IMessage): IAddMessage  => {
 
 export const updateMessage = (message: IMessage): IUpdateMessage => {
     if (message.status) {
-        message.status = renderMessageStatus(message.status as any);
+        message.label = renderMessageStatus(message);
     }
     console.log("updating")
     return { type: Types.UPDATE_MESSAGE, payload: message }
@@ -140,3 +160,37 @@ export const updateMessage = (message: IMessage): IUpdateMessage => {
 export const removeMessage = () => {
     // pass
 };
+
+export const updateSeen = (messages: IMessage[]) => (dispatch: Dispatch) => {
+    messages.forEach(message => {
+        if(!message.isAuthor && message.status !== MessageStatus.SEEN) {
+            socket.emit("update message", {_id: message._id, status: MessageStatus.SEEN});
+            dispatch({
+                type: Types.UPDATE_MESSAGE,
+                payload: {...message, status: MessageStatus.SEEN}
+            });
+        }
+    })
+}
+
+const conversationTyping: Map<string, { timer?: any, status: boolean }> = new Map(); 
+export const sendTyping = (conversationId: string, status: boolean) => {
+    if (conversationTyping.has(conversationId)) {
+        if (conversationTyping.get(conversationId)?.status === status) {
+            return;
+        }
+    }
+    socket.emit("typing", { conversationId, status});
+    conversationTyping.set(conversationId, {status});
+    clearTyping(conversationId);
+}
+
+const clearTyping = (id: string) => {
+    if (conversationTyping.get(id)?.timer) {
+        clearTimeout(conversationTyping.get(id)?.timer);
+        console.log("timeout clear");
+    }
+    conversationTyping.get(id)!.timer = setTimeout(() => {
+        conversationTyping.delete(id);
+    }, typingTimeout * 1000);
+}
