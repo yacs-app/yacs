@@ -11,7 +11,10 @@ import Notifications from "./setting/Notifications";
 
 
 const Profile = (props: {user?:IUser}) => {
-	const [ name, setName ] = useState(props.user?.name);
+	const [ name, setName ] = useState(props.user?.name ?? "");
+	useEffect(() => {
+		setName(props.user?.name!);
+	}, [ props.user ]);
 	const [ message, setMessage ] = useState("");
 	const dispatch = useDispatch();
 	const handleSubmit = async (e: React.FormEvent) => {
@@ -37,28 +40,27 @@ interface IProps {
 	user?: IUser;
 }
 
-
 const Setting = (props: IProps) => {
 	return (
 		<App title="Setting">
-		<div style={{padding: 15}}>
-			<AppInstall />
-			<br />
-			<Card>
-				<CardHeader title="Profile" />
-				<CardContent>
-					<Profile user={props.user} />
-				</CardContent>
-			</Card>
-			<br/>
-			<Card>
-				<CardHeader title="Notification" />
-				<CardContent>
-					<Notifications />
-				</CardContent>
-			</Card>
-		</div>
-			</App>
+			<div style={{padding: 15}}>
+				<AppInstall />
+				<br />
+				<Card>
+					<CardHeader title="Profile" />
+					<CardContent>
+						<Profile user={props.user} />
+					</CardContent>
+				</Card>
+				<br/>
+				<Card>
+					<CardHeader title="Notification" />
+					<CardContent>
+						<Notifications />
+					</CardContent>
+				</Card>
+			</div>
+		</App>
 	)
 };
 

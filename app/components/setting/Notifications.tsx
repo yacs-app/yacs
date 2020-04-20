@@ -24,11 +24,17 @@ const Notifications = ({ user, dispatch }: IProps) => {
 			<Alert severity="error">Notification is not supported in your browser.</Alert>
 		)
 	}
-	
 	const [ permission, setPermission ] = useState(Notification.permission);
-	
+	const handleReload = () => {
+		location.reload(true);
+	}
 	const handleRequestPermission = async  () => {
-		setPermission(await Notification.requestPermission());
+		const p = await Notification.requestPermission();
+		if (p === "granted") {
+			location.reload();
+			return;
+		}
+		setPermission(p);
 	}
 	
 	if (permission === "default") {
@@ -37,11 +43,16 @@ const Notifications = ({ user, dispatch }: IProps) => {
 				<Alert
 					severity="info"
 					action={
-						<Button color="inherit" onClick={handleRequestPermission}>ENABLE NOTIFICATION</Button>
+						<Button color="inherit" onClick={handleRequestPermission}>ENABLE</Button>
 					}
 					>
 						<AlertTitle>Notification is not enabled</AlertTitle>
-						Please enable notification, we won't let you miss important messages.
+						<div>You can enable notification to get following services.</div>
+						<ul>
+							<li>Background sync let you open your app quickly</li>
+							<li>Install as native app and feel more comfortable</li>
+							<li>Control your notification and don't miss any import message or person.</li>
+						</ul>
 					</Alert>
 			</div>
 		)
@@ -53,9 +64,6 @@ const Notifications = ({ user, dispatch }: IProps) => {
 		)
 	}
 	
-	const handleReload = () => {
-		location.reload(true);
-	}
 	const nSetting = user?.notificationSetting;
 	if (!nSetting?.subscription) {
 		return (

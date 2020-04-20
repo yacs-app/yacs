@@ -26,6 +26,9 @@ export const register = async (subs?: PushSubscription) => {
 	if (!('serviceWorker' in navigator)) {
 		return;
 	}
+	if (Notification.permission !== "granted") {
+		return;
+	}
 	await navigator.serviceWorker.register('/service-worker.js');
 	if (!subs) {
 		return subscribe(navigator.serviceWorker);
