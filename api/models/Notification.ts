@@ -9,8 +9,8 @@ webPush.setVapidDetails(
 
 export default class Notification {
 	static defaultSetting: INotificationSetting = {
-		message: false,
-		accept: false,
+		message: true,
+		accept: true,
 		online: false
 	}
 	constructor(private readonly user: User) {

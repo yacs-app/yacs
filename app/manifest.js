@@ -14,7 +14,8 @@ module.exports = {
 		{
 			"src": `${icon}/logo-256.png`,
 			"sizes": "256x256",
-			"type": "image/png"
+			"type": "image/png",
+			purpose: "maskable"
 		},
 		{
 			"src": `${icon}/logo-512.png`,

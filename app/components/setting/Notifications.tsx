@@ -10,11 +10,30 @@ import * as authAction from "../../store/auth/action";
 import Alert from "@material-ui/lab/Alert";
 import AlertTitle from "@material-ui/lab/AlertTitle";
 
+import imgAllowHint from "../../assets/allow-notification-hint.png";
+
 interface IProps {
 	user?: IUser;
 	dispatch: Dispatch;
 }
 
+const UList = styled.ul`
+	padding-left: 16px;
+	li {
+		padding: 5px 0;
+		color: #666;
+	}
+`;
+
+const Info = () => {
+	return (
+		<UList>
+			<li>Background sync let you open your app quickly.</li>
+			<li>Install as native app and feel more comfortable to chat.</li>
+			<li>Control your notification and don't miss any import message or person.</li>
+		</UList>
+	)
+}
 const Notifications = ({ user, dispatch }: IProps) => {
 	if (!user) {
 		return null;
@@ -40,27 +59,31 @@ const Notifications = ({ user, dispatch }: IProps) => {
 	if (permission === "default") {
 		return (
 			<div>
+				<div><strong>You can enable notification to get following services.</strong></div>
+				<Info />
 				<Alert
-					severity="info"
-					action={
-						<Button color="inherit" onClick={handleRequestPermission}>ENABLE</Button>
-					}
-					>
-						<AlertTitle>Notification is not enabled</AlertTitle>
-						<div>You can enable notification to get following services.</div>
-						<ul>
-							<li>Background sync let you open your app quickly</li>
-							<li>Install as native app and feel more comfortable</li>
-							<li>Control your notification and don't miss any import message or person.</li>
-						</ul>
-					</Alert>
+				severity="info"
+				action={
+					<Button color="inherit" onClick={handleRequestPermission}>ENABLE</Button>
+				}
+				>Notification is not enabled, enable now</Alert>
+				<blockquote>
+					Don't worry, you will get only notification what you need and can be disabled anytime.
+				</blockquote>
 			</div>
 		)
 	}
 	
 	if (permission === "denied") {
 		return (
-			<Alert severity="error">Notification permission is denied, you need allow in your browser setting</Alert>
+			<div>
+				<h4>Allow notification</h4>
+				<Info />
+				<Alert severity="error">Notification permission is denied, you need allow in your browser setting</Alert>
+				<br	/>
+				<div><b>How to allow: </b></div>
+				<img src={imgAllowHint} alt="Allow notification hint" />
+			</div>
 		)
 	}
 	
@@ -72,7 +95,7 @@ const Notifications = ({ user, dispatch }: IProps) => {
 				action={<Button onClick={handleReload} color="inherit">Reload</Button>}
 			>
 				<AlertTitle>Something wrong.</AlertTitle>
-				It seems you have not been subscribed to notifications, try to
+				It seems you have not been subscribed to notifications service, try to
 			</Alert>
 		)
 	}
