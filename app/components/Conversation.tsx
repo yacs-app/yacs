@@ -112,14 +112,14 @@ interface IProps {
 export default ({conversations, onAdd, onSelect, isLoading}: IProps) => {
     return (
         <Loading loading={isLoading}>
+            {conversations.length === 0 ? <Home /> : (
                 <div className="conversations">
-                {conversations.length === 0 ? <Home /> : (
-                    <List>{conversations.map((conversation) => <Conversation
-                        onSelect={() => onSelect(conversation)}
-                        key={conversation._id}
-                        conversation={conversation} />)}</List>
-                    )}<CreateConversationButton onClick={onAdd} />
-                </div>
+                <List>{conversations.map((conversation) => <Conversation
+                    onSelect={() => onSelect(conversation)}
+                    key={conversation._id}
+                    conversation={conversation} />)}</List>
+            </div>)}
+            <CreateConversationButton onClick={onAdd} />
         </Loading>
     );
 }

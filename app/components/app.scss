@@ -4,6 +4,7 @@ html, body {
 .notification-menu .MuiMenu-paper {
     min-width: 320px;
 }
+
 body {
     display: flex;
     align-items: center;
@@ -26,6 +27,9 @@ body {
     border-radius: 5px;
     overflow: hidden;
     box-shadow: 0 0 10px rgba(#000, .3);
+}
+.text-center {
+    text-align: center;
 }
 
 @media (max-width: 800px) {

@@ -16,6 +16,7 @@ module.exports = {
 		rules: [
 			{test: /\.mp3$/, loader: "file-loader"},
 			{test: /\.png$/, loader: "file-loader"},
+			{test: /\.svg$/, loader: "file-loader"},
 		]
 	},
 	plugins: [

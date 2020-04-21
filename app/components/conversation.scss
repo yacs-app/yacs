@@ -25,13 +25,11 @@
             border-bottom: border(1px, rgba(#555, .2));
         }
     }
-    .btn-create-conversation {
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        height: 50px;
-        width: 50px;
-        box-shadow: -2px -2px 5px rgba(#000, .3);
-        cursor: pointer;
-    }
+}
+.btn-create-conversation {
+    position: fixed !important;
+    bottom: 20px;
+    right: 20px;
+    box-shadow: -2px -2px 5px rgba(#000, .3);
+    cursor: pointer;
 }

@@ -56,9 +56,9 @@ const Notifications = ({ user, dispatch }: IProps) => {
 		const p = await Notification.requestPermission();
 		if (p === "granted") {
 			setIsEnable(true);
-			await serviceWorker.register();
-			location.reload();
-			return;
+			authAction.update({
+				notificationSetting: await serviceWorker.register()
+			});
 		}
 		setPermission(p);
 	}

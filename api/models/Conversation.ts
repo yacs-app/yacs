@@ -1,10 +1,12 @@
 import mongoose, { Document, Schema } from "mongoose";
 import User from "./User";
 import Message from "./Message";
+import _ from "lodash";
 
 export interface IConversationProps {
     usersId: string[];
     text: string;
+    code?: string;
 }
 
 export interface IConversation extends Document, IConversationProps {
@@ -14,6 +16,7 @@ export interface IConversation extends Document, IConversationProps {
 
 const schema = new Schema({
     usersId: [Schema.Types.ObjectId],
+    code: String
 }, {
     timestamps: true
 });
@@ -22,6 +25,14 @@ export default class Conversation {
     public static readonly model = mongoose.model<IConversation>("Conversation", schema);
     static async create(attributes: IConversationProps) {
         return new this(await this.model.create(attributes))
+    }
+    
+    static async findByCode(code: string) {
+        const c = await this.model.findOne({code});
+        if (!c) {
+            return null;
+        }
+        return new this(c);
     }
     
     static async findOne(...attributes: any[]) {
@@ -40,11 +51,52 @@ export default class Conversation {
         return (await this.model.find(...attributes)).map(conversation => new this(conversation));
     }
     
-    constructor(public readonly attributes: IConversation) {
+    public user?: User;
+    
+    constructor(public readonly attributes: IConversation, public messages?: Message[]) {
     }
     
     get id() {
         return this.attributes.id;
+    }
+    
+    get _id() {
+        return this.attributes._id;
+    }
+    
+    async accept(user: User) {
+        const message = await Message.model.create({
+            userId: user._id,
+            conversationId: this._id,
+            type: "info",
+            text: `Accepted`
+        });
+        this.attributes.usersId.push(user._id);
+        this.attributes.code = undefined;
+        await this.save();
+        return message;
+    }
+    
+    async getMessages(user: User) {
+        const rawMessages = await Message.model.find({conversationId: this._id}).sort("-createdAt");
+        return rawMessages.map((message) => {
+            if (message.userId.toString() === user.id) {
+                return new Message(message, true);
+            }
+            return new Message(message);
+        });
+    }
+    
+    async getUser(currentUser: User) {
+        for(const u of this.attributes.usersId) {
+            if (u.toString() !== currentUser.id) {
+                return User.findById(u);
+            }
+        }
+    }
+    
+    async withMessages(user: User) {
+        this.messages = await this.getMessages(user);
     }
     
     async remove(user: User) {
@@ -66,7 +118,22 @@ export default class Conversation {
         
     }
     
+    update(data: Partial<IConversationProps>, attrs = ["code"]) {
+        for (const k in _.pick(data, attrs)) {
+            this.attributes[k] = data[k];
+        }
+        return this.save();
+    }
+    
+    async save() {
+        await this.attributes.save();
+        return this; 
+    }
+    
     toJSON() {
-        return this.attributes.toJSON();
+        if (!this.messages) {
+            return this.attributes.toJSON();
+        }
+        return { messages: this.messages, user: this.user, ...this.attributes.toJSON() };
     }
 }

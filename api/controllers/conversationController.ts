@@ -4,6 +4,22 @@ import Conversation from "../models/Conversation";
 import Message from "../models/Message";
 import { io } from "../server";
 
+const acceptConversation = async (conversation: Conversation, currentUser: User) => {
+    const message = await conversation.accept(currentUser);
+    const user = conversation.user!;
+    io.to(user.id).emit("message", message, currentUser);
+    if (!user?.isConnected && user.notification.setting.accept) {
+        user.notification.send({
+            title: `${user.name}`,
+            body: `Hi, I have accepted your request`,
+            data: {
+                uri: "/" + conversation.id
+            }
+        });
+    }
+    return conversation;
+}
+
 export const index = async (ctx: Context) => {
     const user = ctx.state.user;
     const rawConversation = await Conversation.model.find({
@@ -34,22 +50,15 @@ export const join = async (ctx: Context) => {
 };
 
 export const find = async (ctx: Context) => {
-    const conversation = await Conversation.model.findById(ctx.params.conversation);
+    const conversation = await Conversation.findById(ctx.params.conversation);
     const userId = ctx.state.user._id.toString();
     if (!conversation) {
         return ctx.throw(422, {message: "Invalid conversation"});
     }
-    const rawMessages = await Message.model.find({conversationId: conversation._id}).sort("-createdAt");
-    const messages: any = rawMessages.map((message) => {
-        if (message.userId.toString() === userId) {
-            return { ...message.toObject(), isAuthor: true };
-        }
-        return message;
-    });
-
+    await conversation.withMessages(ctx.state.user);
     let recipientId : string | null = null;
     let authorId : string | null = null;
-    conversation.usersId.forEach((uId) => {
+    conversation.attributes.usersId.forEach((uId) => {
         if (uId.toString() === userId) {
             authorId = uId.toString();
         } else {
@@ -57,38 +66,22 @@ export const find = async (ctx: Context) => {
         }
     });
     if (!recipientId) {
-        return ctx.body = { ...conversation.toObject(), messages };
+        return ctx.body = conversation;
     }
+    const user = await conversation.getUser(ctx.state.user);
+    if (!user) {
+        return ctx.throw(422);
+    }
+    conversation.user = user;
     if (!authorId) {
-        if (conversation.usersId.length > 1) {
+        if (conversation.attributes.usersId.length > 1) {
             return ctx.throw(422);
         }
-        conversation.usersId.push(ctx.state.user._id);
-        await conversation.save();
-        const user = await User.findById(recipientId);
-        io.to(recipientId).emit("message", await createMessage(ctx.state.user, conversation._id), ctx.state.user);
-        if (!user?.isOnline && user?.notification.setting.accept) {
-            user.notification.send({
-                title: `${ctx.state.user.name}`,
-                body: `Hi, I have accepted your request`,
-                data: {
-                    uri: "/" + conversation.id
-                }
-            });
-        }
-        return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
+        return ctx.body = await acceptConversation(conversation, ctx.state.user);
     }
-    return ctx.body = { ...conversation.toObject(), user: await User.findById(recipientId), messages };
+    return ctx.body = conversation;
 };
 
-const createMessage = (user: User, conversationId: string) => {
-    return Message.model.create({
-        userId: user._id,
-        conversationId,
-        type: "info",
-        text: `Accepted`
-    });
-}
 
 export const remove = async (ctx: Context) => {
     const conversation = await Conversation.findById(ctx.params.conversation);
@@ -126,4 +119,36 @@ export const updateMessage = async (ctx: Context) => {
     await message.update(ctx.request.body);
     io.to(message.userId).emit("update message", message);
     ctx.body = message;
+}
+
+export const accept = async (ctx: Context) => {
+    const conversation = await Conversation.findByCode(ctx.request.body.code);
+    if (!conversation) {
+        return ctx.throw(422, "Invitation code is not valid or expired");
+    }
+    const currentUser = ctx.state.user;
+    conversation.withMessages(currentUser);
+    const user = await conversation.getUser(currentUser);
+    if (!user) {
+        ctx.throw(422, "You friend/stranger has been deactivated, Invitation can't be accepted");
+    }
+    conversation.user = user 
+    ctx.body = await acceptConversation(conversation, currentUser);
+}
+
+export const update = async (ctx: Context) => {
+    const conversation = await Conversation.findOne({
+        usersId: ctx.state.user._id,
+        _id: ctx.params.conversation
+    });
+    if (!conversation) {
+        return ctx.throw(422, "Conversation is not valid")
+    }
+    const body = ctx.request.body;
+    if (body.code) {
+        if (await Conversation.model.count({code: body.code})) {
+            ctx.throw(422, "This code can't assign, please choose another");
+        }
+    }
+    ctx.body = await conversation.update(ctx.request.body);
 }

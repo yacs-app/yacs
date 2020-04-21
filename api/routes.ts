@@ -20,9 +20,14 @@ app.post("/notification/subscribe", profileController.subscribeNotification);
 app.post("/profile/notifications/subscribe", profileController.subscribeNotification);
 app.post("/profile/notifications/setting", profileController.updateNotificationSetting);
 app.get("/", homeController.index);
+
+// Conversation
 app.get("/conversations", conversationController.index);
 app.post("/conversations", conversationController.create);
+app.post("/conversations/accept", conversationController.accept);
+app.put("/conversations/:conversation", conversationController.update);
 app.delete("/conversations/:conversation", conversationController.remove);
+
 app.get("/conversations/:conversation", conversationController.find);
 app.post("/conversations/:conversation/join", conversationController.join);
 app.put("/messages/:message", conversationController.updateMessage);

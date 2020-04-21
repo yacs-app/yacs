@@ -104,10 +104,10 @@ class ChatContainer extends React.Component<IProps, IState> {
         }
         return (
             <div>
-                <div>{user.name}</div>
-                <div>
+                <div><strong>{user.name}</strong></div>
+                <div style={{fontSize: "0.9em"}}>
                     {
-                        conversation.isTyping ? <Wait style={{fontSize: "0.9em"}}>Typing</Wait> :
+                        conversation.isTyping ? <Wait>typing</Wait> :
                         (user.isOnline ? 'online' : <span>Last seen <Time value={user.lastSeen} /></span>)
                     }
                 </div>
