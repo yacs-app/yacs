@@ -86,7 +86,7 @@ export default class Message {
     }
     
     toJSON() {
-        if (!this.isAuthor) {
+        if (this.isAuthor === undefined) {
             return this.attributes.toJSON();
         }
         return {

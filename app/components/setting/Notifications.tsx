@@ -12,6 +12,7 @@ import AlertTitle from "@material-ui/lab/AlertTitle";
 import Progress from "@material-ui/core/CircularProgress";
 import * as serviceWorker from "../../service-worker-register";
 import imgAllowHint from "../../assets/allow-notification-hint.png";
+import {UPDATE_USER} from "../../store/auth/types";
 
 interface IProps {
 	user?: IUser;
@@ -56,9 +57,13 @@ const Notifications = ({ user, dispatch }: IProps) => {
 		const p = await Notification.requestPermission();
 		if (p === "granted") {
 			setIsEnable(true);
-			authAction.update({
-				notificationSetting: await serviceWorker.register()
-			});
+			const notificationSetting = await serviceWorker.register();
+			if (notificationSetting) {
+				dispatch({
+					type: UPDATE_USER,
+					payload: { user: { notificationSetting } }
+				});
+			}
 		}
 		setPermission(p);
 	}
