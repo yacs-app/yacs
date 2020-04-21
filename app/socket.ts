@@ -46,7 +46,7 @@ const handleMessage = (message: IMessage, user?: IUser) => {
 const handleNotification = (message: IMessage, state: AppState) => {
     const setting = state.auth.user?.notificationSetting;
     const isActive = state.conversation.active === message.conversationId;
-    if (isActive) {
+    if (isActive && device.isVisible()) {
         tone.play();
         socket.emit("update message", {_id: message._id, status: MessageStatus.SEEN});
         return;
@@ -109,6 +109,24 @@ const handleTyping = (payload: ITyping) => {
     }
 }
 window.addEventListener("visibilitychange", () => {
-    console.log({visible: document.visibilityState === "visible"});
     socket.emit("user status", { active: document.visibilityState === "visible" });
+    if (device.isVisible()) {
+        handleWakeup();
+    }
 });
+
+const handleWakeup = () => {
+    const state = store.getState();
+    if (!state.conversation.active) {
+        return;
+    }
+    const conversation = state.conversation.data.find(a => a._id === state.conversation.active);
+    
+    if (!conversation) {
+        return;
+    }
+    console.log("waking", state.conversation.active);
+    
+    store.dispatch(notificationAction.clearByRef(conversation._id) as any);
+    store.dispatch(conversationAction.updateSeen(conversation.messages) as any);
+}

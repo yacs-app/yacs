@@ -13,7 +13,12 @@ module.exports = {
 		},
 		{
 			"src": `${icon}/logo-256.png`,
-			"sizes": "266x266",
+			"sizes": "256x256",
+			"type": "image/png",
+		},
+		{
+			"src": `${icon}/logo-256-maskable.png`,
+			"sizes": "256x256",
 			"type": "image/png",
 			purpose: "maskable"
 		},

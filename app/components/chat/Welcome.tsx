@@ -1,6 +1,5 @@
 import React, {useState} from "react";
 import { IConversation } from "../../store/conversation/types";
-import Input from "@material-ui/core/Input";
 import IconButton from "@material-ui/core/IconButton";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import Card from "@material-ui/core/Card";
@@ -12,14 +11,7 @@ import Axios from "axios";
 
 import styled from "styled-components";
 import { Button, Divider, TextField } from "@material-ui/core";
-
-const Center = styled.div`
-	height: 100%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-    text-align: center;
-`;
+import { Center } from "../Loading";
 
 
 interface IProps {
@@ -50,7 +42,8 @@ const AssignCode = (props: IProps) => {
 	return (
 		<Card>
 			<CardContent>
-			<div style={{color: "#444"}}>Alternatively you can set your own invitation code.</div>
+			<div style={{color: "#444",marginBottom: 10}}>Alternatively you can set your own invitation code.</div>
+			<Divider />
 			<form style={{display: "flex", justifyContent:"space-between"}} onSubmit={handleSave}>
 				<TextField
 					label="Set your code"

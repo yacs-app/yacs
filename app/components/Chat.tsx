@@ -91,11 +91,7 @@ interface IMessageListProps {
 }
 
 const MessageList = ({messages, conversation}: IMessageListProps) => {
-    if (!conversation.user) {
-       return (
-           <Welcome conversation={conversation} />
-       )
-    }
+  
     if (conversation.isFetching) {
         return (
             <Loading />
@@ -117,9 +113,15 @@ interface IProps {
 }
 
 
-export default ({ onSend, conversation }: IProps) => (
-    <div className="chat">
+export default ({ onSend, conversation }: IProps) => {
+    if (!conversation.user) {
+        return (
+            <Welcome conversation={conversation} />
+        )
+    }
+    return (<div className="chat">
         <MessageList conversation={conversation} messages={conversation.messages} />
         <div className="chat-footer"><Composer conversation={conversation} isTyping={conversation.isTyping} onSend={onSend} /></div>
     </div>
-);
+)
+};
