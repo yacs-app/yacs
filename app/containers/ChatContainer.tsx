@@ -4,7 +4,7 @@ import { RouteComponentProps } from "react-router-dom";
 import Chat from "../components/Chat";
 import {sendMessage} from "../store/conversation/action";
 import { History } from "history";
-import { IConversation } from "../store/conversation/types";
+import { IConversation, IMessage } from "../store/conversation/types";
 import { AppState } from "../store";
 import * as conversationAction from "../store/conversation/action";
 import * as notificationAction from "../store/notification/action";
@@ -49,10 +49,12 @@ class ChatContainer extends React.Component<IProps, IState> {
             return;
         }
         if (this.props.conversation && this.props.conversation.isFetched) {
+            this.updateSeen(this.props.conversation.messages);
             return;
         }
         try {
-            await this.props.dispatch(conversationAction.fetch(id));
+            const conversation = await this.props.dispatch(conversationAction.fetch(id));
+            this.updateSeen(conversation.messages);
         } catch(err) {
             this.setState({ isInvalid: true });
         }
@@ -65,12 +67,11 @@ class ChatContainer extends React.Component<IProps, IState> {
         this.loadConversation();
     }
     
-    updateSeen() {
-        if (this.props.conversation?.isFetched) {
-            this.props.dispatch(
-                conversationAction.updateSeen(this.props.conversation.messages)
-            );
-        }
+    updateSeen(messages: IMessage[]) {
+        console.log("Updating seen", messages);
+        this.props.dispatch(
+            conversationAction.updateSeen(messages)
+        );
     }
     
     componentDidUpdate(prev: IProps) {

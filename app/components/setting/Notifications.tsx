@@ -61,7 +61,7 @@ const Notifications = ({ user, dispatch }: IProps) => {
 			if (notificationSetting) {
 				dispatch({
 					type: UPDATE_USER,
-					payload: { user: { notificationSetting } }
+					payload: { notificationSetting }
 				});
 			}
 		}
@@ -98,8 +98,8 @@ const Notifications = ({ user, dispatch }: IProps) => {
 			</div>
 		)
 	}
-	
 	const nSetting = user?.notificationSetting;
+	console.log(nSetting);
 	if (!nSetting?.subscription) {
 		return (
 			<Alert
