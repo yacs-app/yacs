@@ -1,4 +1,18 @@
 @import "./variables.scss";
+.tr-reply-enter {
+    max-height: 0px;
+}
+.tr-reply-enter-active {
+    max-height: 100px;
+    transition: all .3s;
+}
+.tr-reply-exit {
+    max-height: 100px;
+}
+.tr-reply-exit-active {
+    max-height: 0px;
+    transition: all .3s;
+}
 
 .composer {
     display: flex;
@@ -26,15 +40,5 @@
             border-radius: 20px;
             padding: 10px 15px;
         }
-    }
-    .composer-input, .composer-input-shadow {
-        font-size: 1em;
-        font-family: sans-serif;
-        padding: 0;
-        word-wrap: break-word;
-    }
-    .composer-input-shadow {
-        white-space: pre-wrap;
-        position: relative
     }
 }

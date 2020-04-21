@@ -6,8 +6,7 @@ import { IUser } from "../store/user/types";
 import * as conversationAction from "../store/conversation/action";
 import Time from "../libs/Time";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import { IconButton, Menu, MenuItem, CircularProgress } from "@material-ui/core";
+import {TransitionGroup, CSSTransition} from 'react-transition-group';
 import styled from "styled-components";
 import "./message-swipeable.scss";
 import ReplyIcon from "@material-ui/icons/Reply";
@@ -15,6 +14,7 @@ import ReplyIcon from "@material-ui/icons/Reply";
 import { useDispatch } from "react-redux";
 import Loading from "./Loading";
 import Welcome from "./chat/Welcome";
+
 
 interface IMessageProps {
     message: IMessage;
@@ -99,10 +99,11 @@ const MessageList = ({messages, conversation}: IMessageListProps) => {
     }
     
     return (
-        <div className="chat-message">
-            { messages.map((message) => <Message key={message.key} message={message} /> ) }
-        </div>
-    )  
+        <TransitionGroup className="chat-message">
+        {messages.map((message) => (
+            <CSSTransition timeout={300} classNames="tr-message" key={message.key}><Message key={message.key} message={message} /></CSSTransition>
+        ))}</TransitionGroup>
+    );
 };
 
 interface IProps {

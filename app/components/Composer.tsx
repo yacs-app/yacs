@@ -10,12 +10,11 @@ import { IConversation } from "../store/conversation/types";
 import styled from "styled-components";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
+import { CSSTransition } from "react-transition-group";
 
 interface IState {
     message: string;
 }
-
-
 
 let textInput:any = null;
 export const focusInput = () => {
@@ -46,15 +45,28 @@ const CloseButton = styled(IconButton)`
 
 
 const ReplyMessage = (props: any) => {
+    const c = props.conversation;
     const dispatch = useDispatch();
-    const handleClose = () => {
+    const [ isOpen, setOpen ] = React.useState(false);
+    React.useEffect(() => {
+        setOpen(Boolean(c.reply));
+    }, [c.reply]);
+    const removeReply = () => {
         dispatch(conversationAction.update({_id: props.conversation._id, reply: undefined}))
-    } 
+    }
+    const handleClose = () => {
+        setOpen(false);
+    }
     return (
-        <MessageBox>
-            <CloseButton onClick={handleClose}><CloseIcon /></CloseButton>
-            {props.children.text}
-        </MessageBox>
+        <CSSTransition timeout={300} onExited={removeReply} unmountOnExit classNames="tr-reply" in={isOpen}>
+            <div style={{overflow: "hidden"}}>
+                <MessageBox>
+                    <CloseButton onClick={handleClose}><CloseIcon /></CloseButton>
+                    {c.reply?.text}
+                </MessageBox>
+            </div>
+        </CSSTransition>
+        
     )
 }
 
@@ -105,7 +117,7 @@ class Composer extends React.Component<IProps, IState> {
         const c = this.props.conversation;
         return (
             <div>
-                {c.reply && <ReplyMessage conversation={c}>{c.reply}</ReplyMessage>}
+                <ReplyMessage conversation={c} />
                 <div className="composer">
                     <div className="composer-input-container">
                         <TextareaAutosize
