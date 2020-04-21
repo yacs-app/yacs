@@ -43,7 +43,7 @@ export enum MessageStatus {
 export default class Message {
     public static readonly model = model<IMessage>("Message", schema);
     static status = MessageStatus;
-    constructor(public readonly attributes: IMessage, public isAuthor = false) {
+    constructor(public readonly attributes: IMessage, public isAuthor?: boolean) {
     }
     get text() {
         return this.attributes.text;
@@ -86,6 +86,9 @@ export default class Message {
     }
     
     toJSON() {
+        if (!this.isAuthor) {
+            return this.attributes.toJSON();
+        }
         return {
             isAuthor: this.isAuthor,
             ...this.attributes.toJSON()
