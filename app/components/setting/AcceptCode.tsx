@@ -31,9 +31,9 @@ export default () => {
 				label="Do you have invitation code ?"
 				onChange={e => setCode(e.target.value)}
 				value={code}
-				style={{flex: 1}} 
-				placeholder="please enter your invitation code" />
-			<Button type="submit">Accept &nbsp;{ isLoading && <Progress size={16} thickness={5} />}</Button>
+				style={{flex: 1}}
+				placeholder="Enter your invitation code" />
+			<Button type="submit" disabled={!code}>Accept &nbsp;{ isLoading && <Progress size={16} thickness={5} />}</Button>
 		</form>
 	)
 }
