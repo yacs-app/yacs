@@ -22,6 +22,7 @@
         bottom: 0px;
     }
     textarea {
+        display: block;
         border: none;
         font-family: inherit;
         width: 100%;
@@ -34,7 +35,7 @@
         padding-right: 48px;
         &:first-child {
             display: block;
-            transition: all .3s;
+            transition: background .3s, height .1s;
             background: #eeeeee;
         }
         &:focus {
