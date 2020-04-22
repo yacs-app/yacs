@@ -2,24 +2,20 @@ import React, {useState} from "react";
 import { IConversation } from "../../store/conversation/types";
 import IconButton from "@material-ui/core/IconButton";
 import CircularProgress from "@material-ui/core/CircularProgress";
-import Card from "@material-ui/core/Card";
-import CardContent from "@material-ui/core/CardContent";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 
 import ShareIcon from "@material-ui/icons/Share";
 import CopyIcon from "@material-ui/icons/FileCopy";
 import documentCopy from "../../libs/documentCopy";
 import Axios from "axios";
-import { Button, Divider, TextField, ExpansionPanel, ExpansionPanelSummary, ExpansionPanelDetails, Typography } from "@material-ui/core";
+import { Button, TextField, ExpansionPanel, ExpansionPanelSummary, ExpansionPanelDetails, Typography } from "@material-ui/core";
 import { Center } from "../Loading";
 import Alert from "@material-ui/lab/Alert";
 import styled from "styled-components";
 
-
 interface IProps {
 	conversation: IConversation;
 }
-
 
 const AssignCode = (props: IProps) => {
 	const [ code, setCode ] = useState("");
@@ -52,13 +48,13 @@ const AssignCode = (props: IProps) => {
 					label="Set your invitation code"
 					value={code}
 					onChange={e => setCode(e.target.value)}
-					style={{flex: 1}} name="code" placeholder="Enter your code here."
+					style={{flex: 1}} name="code"
 				/>
 				<Button type="submit" disabled={!code}>Save &nbsp;{ loading && <CircularProgress size={16} thickness={4} /> }</Button>
 			</form>
 			<br	/>
 			{ success && (
-				<Alert severity="success">Share your invitation code <strong>{success}</strong> with your friend / stranger</Alert>
+				<Alert severity="success">Share your invitation code <strong>{success}</strong> with your friend / stranger to connect</Alert>
 			) }
 			{ error && (
 				<Alert severity="error">
@@ -76,6 +72,7 @@ const Code = styled.div`
 	border-radius: 3px;
 	display: flex;
 	align-items: center;
+	word-break: break-word;
 `
 
 const ShareCode = (props: IProps) => {
@@ -139,7 +136,7 @@ export default (props: IProps) => {
 				<ExpansionPanelSummary
 				expandIcon={<ExpandMoreIcon />}
 				>
-					<Typography>Or send invitation code</Typography>
+					<Typography>Send invitation code instead</Typography>
 				</ExpansionPanelSummary>
 				<ExpansionPanelDetails>
 					<AssignCode {...props} />
