@@ -120,7 +120,7 @@ export default ({conversations, onAdd, onSelect, isLoading}: IProps) => {
                     conversation={conversation} />)}</List>
             </div>)}
             <div style={{height: 60}}> 
-            <CreateConversationButton onClick={onAdd} />
+                <CreateConversationButton onClick={onAdd} />
             </div>
         </Loading>
     );

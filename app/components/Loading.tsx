@@ -4,7 +4,8 @@ import CircularProgress from "@material-ui/core/CircularProgress";
 
 export const Center = styled.div`
 	height: calc(100% - 64px);
-	display: flex;
+    display: flex;
+    flex: 1;
 	align-items: center;
 	justify-content: center;
     text-align: center;

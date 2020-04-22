@@ -91,7 +91,6 @@ interface IMessageListProps {
 }
 
 const MessageList = ({messages, conversation}: IMessageListProps) => {
-  
     if (conversation.isFetching) {
         return (
             <Loading />

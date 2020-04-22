@@ -15,30 +15,30 @@
 }
 
 .composer {
-    display: flex;
-    padding: 10px;
-    align-items: center;
+    position: relative;
     .composer-action-container {
-        flex: 0 0 50px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+        position: absolute;
+        right: 0px;
+        bottom: 0px;
     }
-    .composer-input-container {
-        flex: 1;
-        position: relative;
-        textarea {
-            font-family: inherit;
-            width: 100%;
-            font-size: 1em;
-            padding: 0;
-            resize: none;
-            outline: none;
+    textarea {
+        border: none;
+        font-family: inherit;
+        width: 100%;
+        font-size: 1em;
+        padding: 0;
+        resize: none;
+        outline: none;
+        background: none;
+        padding: 16px 15px;
+        padding-right: 48px;
+        &:first-child {
+            display: block;
+            transition: all .3s;
+            background: #eeeeee;
+        }
+        &:focus {
             background: #fff;
-            border: border();
-            border-radius: 3px;
-            border-radius: 20px;
-            padding: 10px 15px;
         }
     }
 }

@@ -1,6 +1,5 @@
 import * as React from "react";
 import "./composer.scss";
-
 import SendIcon from "@material-ui/icons/Send"
 import CloseIcon from "@material-ui/icons/Close";
 import IconButton from "@material-ui/core/IconButton";
@@ -35,6 +34,7 @@ const MessageBox = styled.div`
     border-top: 2px solid teal;
     position: relative;
     padding-right: 30px;
+    background: #2b151512;
 `;
 
 const CloseButton = styled(IconButton)`
@@ -75,8 +75,6 @@ class Composer extends React.Component<IProps, IState> {
     public state = {
         message: "",
     };
-
-    private txtInput: HTMLTextAreaElement | null = null;
 
     public handleMessage = (e: any) => {
         e.preventDefault();
@@ -120,13 +118,11 @@ class Composer extends React.Component<IProps, IState> {
             <div>
                 <ReplyMessage conversation={c} />
                 <div className="composer">
-                    <div className="composer-input-container">
                         <TextareaAutosize
                             ref={e => textInput = e}
                             placeholder="Write your message"
                             value={this.state.message}
                             onChange={this.handleMessage} onKeyDown={this.handleKeyDown} rowsMax={5} />
-                    </div>
                     <div className="composer-action-container">
                         <IconButton color="primary" onClick={this.handleSend}><SendIcon /></IconButton>
                     </div>
