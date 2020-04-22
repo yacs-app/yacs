@@ -57,7 +57,12 @@
         .tr-message-enter-active {
             transition: all .3s;
             transform: scaleY(1);    
-            
         }
     }
 }
+
+@media only screen and (max-width: 800px) {
+    .chat {
+        height: calc(100% - 56px);
+    }
+  }
