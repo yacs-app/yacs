@@ -50,10 +50,10 @@ const handleUpdateMessage = async (socket: Socket, payload: any) => {
     if (!message) {
         return;
     }
-    await message.update(data);
+    const updated = await message.update(data);
     const userId = message.userId
     if (userId) {
-        io.to(userId).emit("update message", message);
+        io.to(userId).emit("update message", updated);
     }
     if (!socket.user.isOnline) {
         await socket.user.online();

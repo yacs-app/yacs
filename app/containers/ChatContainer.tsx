@@ -68,7 +68,6 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
     
     updateSeen(messages: IMessage[]) {
-        console.log("Updating seen", messages);
         this.props.dispatch(
             conversationAction.updateSeen(messages)
         );

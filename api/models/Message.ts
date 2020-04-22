@@ -77,7 +77,9 @@ export default class Message {
             this.attributes[d] = data[d];
         }
         await this.attributes.save();
-        return this;
+        data._id = this.attributes._id;
+        data.conversationId = this.attributes.conversationId;
+        return data;
     }
     
     async getConnectionId(user: User) {

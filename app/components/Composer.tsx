@@ -55,6 +55,7 @@ const ReplyMessage = (props: any) => {
         dispatch(conversationAction.update({_id: props.conversation._id, reply: undefined}))
     }
     const handleClose = () => {
+        focusInput();
         setOpen(false);
     }
     return (

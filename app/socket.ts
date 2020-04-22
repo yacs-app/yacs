@@ -30,7 +30,7 @@ const handleConnect = () => {
 };
 
 const handleUpdateMessage = (message: IMessage) => {
-    store.dispatch(conversationAction.updateMessage({...message, key: message._id!}));
+    store.dispatch(conversationAction.updateMessage(message));
 }
 
 const handleMessage = (message: IMessage, user?: IUser) => {
@@ -121,11 +121,9 @@ const handleWakeup = () => {
         return;
     }
     const conversation = state.conversation.data.find(a => a._id === state.conversation.active);
-    
     if (!conversation) {
         return;
     }
-    console.log("waking", state.conversation.active);
     
     store.dispatch(notificationAction.clearByRef(conversation._id) as any);
     store.dispatch(conversationAction.updateSeen(conversation.messages) as any);

@@ -153,7 +153,7 @@ export const updateMessage = (message: IMessage): IUpdateMessage => {
     if (message.status) {
         message.label = renderMessageStatus(message);
     }
-    console.log("updating")
+    console.log("updating", message)
     return { type: Types.UPDATE_MESSAGE, payload: message }
 };
 
