@@ -3,6 +3,7 @@ import sound from "./assets/notification-sound.mp3";
 import icon from "./assets/logo-512.png";
 import badge from "./assets/logo-128.png";
 precacheAndRoute(self.__WB_MANIFEST);
+const appURL = "https://yacs.ga";
 
 self.addEventListener('push', function(event) {
 	var payload = event.data ? event.data.text() : null;
@@ -76,6 +77,6 @@ const openURL = async (data) => {
 		client.postMessage({ type: "redirect", uri });
 		return;
 	}
-	await clients.openWindow(uri);
+	await clients.openWindow(appURL + uri);
 	return;
 }
