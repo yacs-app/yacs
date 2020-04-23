@@ -3,6 +3,7 @@ import ReactDOM from "react-dom";
 import AppContainer from "./containers/AppContainer";
 import { setConfig } from 'react-hot-loader';
 import { Provider } from "react-redux";
+import {BrowserRouter} from "react-router-dom"
 
 import "./libs/notification";
 import store from "./store";
@@ -18,7 +19,11 @@ setConfig({
 
 const render = (App: any, app: HTMLDivElement) => {
     return ReactDOM.render(
-        <Provider store={store}><App /></Provider>,
+        <Provider store={store}>
+            <BrowserRouter>
+                <App />
+            </BrowserRouter>
+        </Provider>,
     app);
 }
 

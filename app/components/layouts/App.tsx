@@ -50,7 +50,6 @@ const App = (props: IProps) => {
 		}
 	}
 	
-	console.log(props.notifications);
 	const handleBack = () => {
 		history.replace("/");
 	}

@@ -34,14 +34,12 @@ export interface IHeader {
 
 export default () => {
     return (
-        <BrowserRouter>
-            <Container>
-                <Switch>
-                    <Route exact path="/" component={ConversationContainer} />
-                    <Route path="/setting" component={Setting} />
-                    <Route exact path="/:conversation" component={ChatContainer} />
-                </Switch>
-            </Container>
-        </BrowserRouter>
+        <Container>
+            <Switch>
+                <Route exact path="/" component={ConversationContainer} />
+                <Route path="/setting" component={Setting} />
+                <Route exact path="/:conversation" component={ChatContainer} />
+            </Switch>
+        </Container>
     );
-    }
+}

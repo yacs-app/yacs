@@ -2,7 +2,6 @@ import { precacheAndRoute } from 'workbox-precaching';
 import sound from "./assets/notification-sound.mp3";
 import icon from "./assets/logo-512.png";
 import badge from "./assets/logo-128.png";
-const appUrl = "https://yacs.ga";
 precacheAndRoute(self.__WB_MANIFEST);
 
 self.addEventListener('push', function(event) {
@@ -64,10 +63,19 @@ self.addEventListener("notificationclick", function(e) {
 		return;
 	}
 	const data = notification.data;
-	if (data && data.uri) {
-		clients.openWindow(`${appUrl}${data.uri}`);
-	} else {
-		clients.openWindow(`${appUrl}`);
-	}
+	e.waitUntil(openURL(data));
 	notification.close();
 });
+
+
+const openURL = async (data) => {
+	const allClients = await self.clients.matchAll({ includeUncontrolled: true });
+	const uri = data.uri || '/';
+	for (const client of allClients) {
+		client.focus();
+		client.postMessage({ type: "redirect", uri });
+		return;
+	}
+	await clients.openWindow(uri);
+	return;
+}

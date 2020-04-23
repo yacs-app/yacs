@@ -73,6 +73,9 @@ const Code = styled.div`
 	display: flex;
 	align-items: center;
 	word-break: break-word;
+	span: {
+		flex: 1;
+	}
 `
 
 const ShareCode = (props: IProps) => {
