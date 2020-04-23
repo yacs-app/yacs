@@ -56,16 +56,16 @@ const sendNotification = (payload) => {
 	});
 }
 
-self.addEventListener("notificationclick", async function(e) {
+self.addEventListener("notificationclick", function(e) {
 	const notification = e.notification;
 	const action = e.action;
 	if (action === 'close') {
 		notification.close();
 		return;
 	}
-	const data = notification.data;
-	await openURL(data || {})
 	notification.close();
+	const data = notification.data;
+	e.waitUntil(openURL(data || {}));
 });
 
 
