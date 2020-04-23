@@ -56,7 +56,7 @@ const sendNotification = (payload) => {
 	});
 }
 
-self.addEventListener("notificationclick", function(e) {
+self.addEventListener("notificationclick", async function(e) {
 	const notification = e.notification;
 	const action = e.action;
 	if (action === 'close') {
@@ -64,7 +64,7 @@ self.addEventListener("notificationclick", function(e) {
 		return;
 	}
 	const data = notification.data;
-	e.waitUntil(openURL(data));
+	await openURL(data)
 	notification.close();
 });
 
@@ -80,7 +80,8 @@ const openURL = async (data) => {
 		return;
 	}
 	const url = appURL + uri;
+	console.log("opening new window on: ", url);
 	await clients.openWindow(url);
-	console.log("open new window url", url);
+	console.log("opened new window on: ", url);
 	return;
 }
