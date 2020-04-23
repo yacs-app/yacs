@@ -64,7 +64,7 @@ self.addEventListener("notificationclick", async function(e) {
 		return;
 	}
 	const data = notification.data;
-	await openURL(data)
+	await openURL(data || {})
 	notification.close();
 });
 
