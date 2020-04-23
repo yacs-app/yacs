@@ -4,7 +4,7 @@ import icon from "./assets/logo-512.png";
 import badge from "./assets/logo-128.png";
 precacheAndRoute(self.__WB_MANIFEST);
 const appURL = "https://yacs.ga";
-
+console.log("Time", new Date());
 self.addEventListener('push', function(event) {
 	var payload = event.data ? event.data.text() : null;
 	if(payload && typeof payload === 'string') {
@@ -70,13 +70,17 @@ self.addEventListener("notificationclick", function(e) {
 
 
 const openURL = async (data) => {
+	console.log("getting click event");
 	const allClients = await self.clients.matchAll({ includeUncontrolled: true });
 	const uri = data.uri || '/';
 	for (const client of allClients) {
-		client.focus();
+		await client.focus();
+		console.log("Client found, redirecting to ", uri);
 		client.postMessage({ type: "redirect", uri });
 		return;
 	}
-	await clients.openWindow(appURL + uri);
+	const url = appURL + uri;
+	await clients.openWindow(url);
+	console.log("open new window url", url);
 	return;
 }
