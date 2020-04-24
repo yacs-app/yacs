@@ -222,7 +222,6 @@ export const sendFile = (conversation: IConversation, file: File) => async (disp
     }
     scrollToBottom();
     const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
-    console.log("SEnt", message);
     dispatch({
         type: Types.UPDATE_MESSAGE_KEY,
         payload: { ...message, key, label: renderMessageStatus(message) }

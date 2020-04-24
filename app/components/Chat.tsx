@@ -63,8 +63,10 @@ const MessageContent = ({message}: {message: IMessage}) => {
             <div>
                 <img onClick={() => setOpen(true)} src={message.thumb} />
                 <Dialog open={open} fullScreen onClose={() => setOpen(false)}>
+                    <div style={{display: "flex", flex: 1, alignItems: "center", justifyContent: "center"}}> 
                     <IconButton onClick={() => setOpen(false)} style={{position: "fixed", top: 20, right: 20}}><IconClose /></IconButton>
-                    <img src={message.file} />
+                    <img style={{maxWidth: "100%"}} src={message.file} />
+                    </div>
                 </Dialog>
             </div>
         ) 
