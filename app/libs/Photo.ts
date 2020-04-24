@@ -77,8 +77,9 @@ export default class Photo {
 			this.image.naturalHeight,
 			width, height, fit
 		)
-		this.canvas.width = scale.width;
-		this.canvas.height = scale.height;
+		console.log({fit});
+		this.canvas.width = width;
+		this.canvas.height = height;
 		this.canvas.getContext("2d")?.drawImage(
 			this.image, scale.left, scale.top, scale.width, scale.height
 		);
