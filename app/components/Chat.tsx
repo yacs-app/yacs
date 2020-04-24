@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import Composer, {focusInput} from "./Composer";
 import "./chat.scss";
-import { IMessage, IConversation } from "../store/conversation/types";
+import { IMessage, IConversation, MessageStatus } from "../store/conversation/types";
 import { IUser } from "../store/user/types";
 import * as conversationAction from "../store/conversation/action";
 import Time from "../libs/Time";
@@ -58,14 +58,20 @@ const handleFocusMessage = (id?: string) => {
 
 const MessageContent = ({message}: {message: IMessage}) => {
     const [ open, setOpen ] = useState(false);
+    const handleOpen = () => {
+        if (message.status === MessageStatus.SENDING) {
+            return;
+        }
+        setOpen(true);
+    }
     if (message.type === "image") {
         return (
             <div>
-                <img onClick={() => setOpen(true)} src={message.thumb} />
+                <img onClick={handleOpen} src={message.thumb} />
                 <Dialog open={open} fullScreen onClose={() => setOpen(false)}>
                     <div style={{display: "flex", flex: 1, alignItems: "center", justifyContent: "center"}}> 
                     <IconButton onClick={() => setOpen(false)} style={{position: "fixed", top: 20, right: 20}}><IconClose /></IconButton>
-                    <img style={{maxWidth: "100%"}} src={message.file} />
+                        <img style={{maxWidth: "100%"}} src={message.file} />
                     </div>
                 </Dialog>
             </div>

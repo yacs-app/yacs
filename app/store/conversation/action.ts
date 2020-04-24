@@ -203,7 +203,7 @@ export const sendFile = (conversation: IConversation, file: File) => async (disp
     const key = (new Date()).getTime().toString();
     const payload: IMessage = {
         key,
-        text: "",
+        text: "Photo",
         type: "image",
         isAuthor: true,
         conversationId: conversation._id,
