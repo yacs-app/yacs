@@ -93,6 +93,7 @@ export default class Conversation {
                 return User.findById(u);
             }
         }
+        return null;
     }
     
     async withMessages(user: User) {

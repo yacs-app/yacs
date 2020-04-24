@@ -5,12 +5,16 @@ import * as profileController from "./controllers/profileController";
 import auth from "./middlewares/auth";
 import bodyParser from "koa-bodyparser";
 import testController from "./controllers/testController";
+import multer from "koa-multer";
+
+const upload = multer();
 
 const app = new Router({
     prefix: "/api"
 });
 
 app.use(bodyParser());
+
 app.get("/init", homeController.init);
 app.get("/authenticate/:user", homeController.auth);
 app.use(auth());
@@ -29,8 +33,8 @@ app.put("/conversations/:conversation", conversationController.update);
 app.delete("/conversations/:conversation", conversationController.remove);
 
 app.get("/conversations/:conversation", conversationController.find);
+app.post("/conversations/:conversation/send-file", upload.single("file"),  conversationController.sendFile);
 app.post("/conversations/:conversation/join", conversationController.join);
 app.put("/messages/:message", conversationController.updateMessage);
-
 app.get("/test", testController.index)
 export default app;

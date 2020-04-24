@@ -3,7 +3,6 @@ import sound from "./assets/notification-sound.mp3";
 import icon from "./assets/logo-512.png";
 import badge from "./assets/logo-128.png";
 precacheAndRoute(self.__WB_MANIFEST);
-const appURL = "https://yacs.ga";
 console.log("Time", new Date());
 self.addEventListener('push', function(event) {
 	var payload = event.data ? event.data.text() : null;
@@ -79,7 +78,7 @@ const openURL = async (data) => {
 		client.postMessage({ type: "redirect", uri });
 		return;
 	}
-	const url = appURL + uri;
+	const url = (new URL(uri, location)).href;
 	console.log("opening new window on: ", url);
 	await clients.openWindow(url);
 	console.log("opened new window on: ", url);

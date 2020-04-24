@@ -1,8 +1,12 @@
 import { Context } from "../koa";
 import User, { IUser } from "../models/User";
 import Conversation from "../models/Conversation";
-import Message from "../models/Message";
+import Message, { MessageStatus } from "../models/Message";
 import { io } from "../server";
+import fs from "fs";
+import uuid from "uuid/v1";
+import { paths } from "../config";
+import sharp from "sharp";
 
 const acceptConversation = async (conversation: Conversation, currentUser: User) => {
     const message = await conversation.accept(currentUser);
@@ -127,7 +131,7 @@ export const accept = async (ctx: Context) => {
         return ctx.throw(422, "Invitation code is not valid or expired");
     }
     const currentUser = ctx.state.user;
-    conversation.withMessages(currentUser);
+    await conversation.withMessages(currentUser);
     const user = await conversation.getUser(currentUser);
     if (!user) {
         ctx.throw(422, "You friend/stranger has been deactivated, Invitation can't be accepted");
@@ -151,4 +155,35 @@ export const update = async (ctx: Context) => {
         }
     }
     ctx.body = await conversation.update(ctx.request.body);
+}
+
+
+export const sendFile = async (ctx: any) => {
+    const user: User = ctx.state.user;
+    const conversation = await Conversation.findOne({
+        usersId: ctx.state.user._id,
+        _id: ctx.params.conversation
+    });
+    if (!conversation) {
+        return ctx.throw(422, "Invalid conversation");
+    }
+    const file = ctx.req.file;
+    const ext = file.originalname.split(".").pop();
+    const name = `${uuid()}.${ext}`;
+    const type = file.mimetype.split("/").shift();
+    await fs.promises.writeFile(`${paths.public}/media/${name}`, file.buffer);
+    await sharp(file.buffer).resize(250, 200).toFile(`${paths.public}/media/thumb/${name}`);
+    const message = await Message.model.create({
+        userId: user._id,
+        conversationId: conversation._id,
+        type,
+        text: "",
+        mimetype: file.mimetype,
+        thumb: `/media/thumb/${name}`,
+        file: `/media/${name}`,
+        status: MessageStatus.SENT
+    });
+    const recipient = await conversation.getUser(user);
+    io.to(recipient!._id).emit("message", message);
+    ctx.body = message
 }

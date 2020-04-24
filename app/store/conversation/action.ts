@@ -17,6 +17,7 @@ import { Dispatch } from "redux";
 import Axios from "axios";
 import { socket } from "../../socket";
 import * as notification from "../../libs/notification";
+import Photo from "../../libs/Photo";
 
 export const typingTimeout = 5;
 
@@ -108,7 +109,9 @@ export const addReply = (message: IMessage) => {
 
 const scrollToBottom = () => {
     const objDiv = document.querySelector(".chat-message")!;
-    objDiv.scrollTop = objDiv.scrollHeight;
+    setTimeout(() => {
+        objDiv.scrollTop = objDiv.scrollHeight;
+    }, 100);
 }
 
 export const sendMessage = (conversation: IConversation, text: string) => async (dispatch: Dispatch) => {
@@ -148,12 +151,10 @@ export const addMessage = (message: IMessage): IAddMessage  => {
     return { type: ADD_MESSAGE, payload: message }
 };
 
-
 export const updateMessage = (message: IMessage): IUpdateMessage => {
     if (message.status) {
         message.label = renderMessageStatus(message);
     }
-    console.log("updating", message)
     return { type: Types.UPDATE_MESSAGE, payload: message }
 };
 
@@ -193,4 +194,38 @@ const clearTyping = (id: string) => {
     conversationTyping.get(id)!.timer = setTimeout(() => {
         conversationTyping.delete(id);
     }, typingTimeout * 1000);
+}
+
+export const sendFile = (conversation: IConversation, file: File) => async (dispatch: Dispatch) => {
+    const photo = await Photo.createFromFile(file);
+    const formData = new FormData();
+    formData.append("file", (await photo?.blob(80))!, photo?.name);
+    const key = (new Date()).getTime().toString();
+    const payload: IMessage = {
+        key,
+        text: "",
+        type: "image",
+        isAuthor: true,
+        conversationId: conversation._id,
+        createdAt: new Date(),
+        parent: conversation.reply,
+        status: MessageStatus.SENDING,
+        thumb: photo?.resize(250, 200).url(80)!
+    }
+    payload.label = renderMessageStatus(payload);
+    dispatch({
+        type: ADD_MESSAGE,
+        payload
+    });
+    if (conversation.reply) {
+        dispatch({type: UPDATE, payload: {_id: conversation._id, reply: undefined}});
+    }
+    scrollToBottom();
+    const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
+    console.log("SEnt", message);
+    dispatch({
+        type: Types.UPDATE_MESSAGE_KEY,
+        payload: { ...message, key, label: renderMessageStatus(message) }
+    });
+    return message;
 }

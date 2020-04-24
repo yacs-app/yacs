@@ -10,10 +10,13 @@ import {TransitionGroup, CSSTransition} from 'react-transition-group';
 import styled from "styled-components";
 import "./message-swipeable.scss";
 import ReplyIcon from "@material-ui/icons/Reply";
+import Dialog from "@material-ui/core/Dialog";
 
 import { useDispatch } from "react-redux";
 import Loading from "./Loading";
 import Welcome from "./chat/Welcome";
+import { IconButton } from "@material-ui/core";
+import IconClose from "@material-ui/icons/Close";
 
 
 interface IMessageProps {
@@ -53,6 +56,24 @@ const handleFocusMessage = (id?: string) => {
     }, 1000);
 }
 
+const MessageContent = ({message}: {message: IMessage}) => {
+    const [ open, setOpen ] = useState(false);
+    if (message.type === "image") {
+        return (
+            <div>
+                <img onClick={() => setOpen(true)} src={message.thumb} />
+                <Dialog open={open} fullScreen onClose={() => setOpen(false)}>
+                    <IconButton onClick={() => setOpen(false)} style={{position: "fixed", top: 20, right: 20}}><IconClose /></IconButton>
+                    <img src={message.file} />
+                </Dialog>
+            </div>
+        ) 
+    }
+    return (
+        <div>{message.text}</div> 
+    )
+}
+
 const Message = ({message}: IMessageProps) => {
     const dispatch = useDispatch();
     const handleReply = () => {
@@ -72,7 +93,7 @@ const Message = ({message}: IMessageProps) => {
             <div id={message._id} className={`${message.type || 'text'} chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
                 <div className="chat-message-text">
                     {message.parent && <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>}
-                    {message.text}
+                    <MessageContent message={message} />
                 </div>
                 <MessageFooter>
                     <Time value={message.createdAt} />

@@ -40,7 +40,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             return { ...state, data: [ action.payload ].concat(state.data) };
 
         case ADD:
-            return { ...state, data: state.data.concat(action.payload) };
+            return { ...state, data: [action.payload, ...state.data] };
 
         case Types.REMOVE:
             return { ...state, data: state.data.filter((c) => c._id !== action.payload._id) };

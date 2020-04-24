@@ -2,7 +2,8 @@ import { Document, Schema, model } from "mongoose";
 import Notification from "./Notification";
 import { io } from "../server";
 import Conversation from "./Conversation";
-import {PushSubscription} from "web-push";
+import { PushSubscription } from "web-push";
+import {UAParser} from "ua-parser-js";
 export interface INotificationSetting {
     subscription?: PushSubscription;
     message: boolean;
@@ -17,7 +18,11 @@ export interface IUser extends Document {
     createdAt: Date;
     updatedAt: Date;
     notificationSetting?: INotificationSetting;
-    webPush: any;
+    isInstalled: boolean;
+    device: {
+        os: IUAParser.OS,
+        browser: IUAParser.BROWSER
+    }
 }
 
 const schema = new Schema({
@@ -27,7 +32,9 @@ const schema = new Schema({
         type: Date,
         default: Date.now
     },
-    notificationSetting: Object
+    notificationSetting: Object,
+    device: Object,
+    isInstalled: Boolean
 }, {
     timestamps: true
 });
@@ -39,7 +46,20 @@ export default class User {
         this.notification = new Notification(this);
     }
     
+    static parseUserAgent(agent: string) {
+        const a = new UAParser(agent);
+        const result = a.getResult()
+        return {
+            os: result.os,
+            browser: result.browser
+        }
+    }
+    
     static async create(args: Record<string, any>) {
+        if (args.userAgent) {
+            args.device = User.parseUserAgent(args.userAgent);
+            delete args.userAgent;
+        }
         const user = await this.model.create(args);
         return new this(user);
     }

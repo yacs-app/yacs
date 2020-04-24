@@ -26,12 +26,10 @@
         font-family: inherit;
         width: 100%;
         font-size: 1em;
-        padding: 0;
         resize: none;
         outline: none;
         background: none;
-        padding: 16px 15px;
-        padding-right: 48px;
+        padding: 16px 48px;
         &:first-child {
             display: block;
             transition: background .3s, height .1s;

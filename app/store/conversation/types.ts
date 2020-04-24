@@ -79,7 +79,7 @@ export interface IUpdateUser {
     type: Types.UPDATE_USER;
     payload: Partial<IUser>;
 }
-export type MessageTypes = "message" | "info";
+export type MessageTypes = "message" | "info" | "image";
 export interface IParentMessage {
     _id: string;
     text: string;
@@ -95,6 +95,8 @@ export interface IMessage {
     type: MessageTypes;
     createdAt: Date;
     parent?: IParentMessage;
+    file?: string;
+    thumb?: string;
 }
 
 export interface IConversation {

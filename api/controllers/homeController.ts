@@ -29,8 +29,10 @@ export const init = async (ctx: Context) => {
         ctx.body = { token, user };
         return;
     }
+    
     user = await User.create({
-        name: faker.name.findName()
+        name: faker.name.findName(),
+        userAgent: ctx.request.headers["user-agent"]
     });
     token = jwt.sign({sub: user._id, iat: Date.now()});
     ctx.cookies.set(sessionKey, token || "", {

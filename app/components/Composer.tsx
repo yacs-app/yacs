@@ -2,6 +2,7 @@ import * as React from "react";
 import "./composer.scss";
 import SendIcon from "@material-ui/icons/Send"
 import CloseIcon from "@material-ui/icons/Close";
+import ImageIcon from "@material-ui/icons/Image";
 import IconButton from "@material-ui/core/IconButton";
 import TextareaAutosize from "@material-ui/core/TextareaAutosize"
 import { isMobile } from "../device";
@@ -10,6 +11,7 @@ import styled from "styled-components";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
 import { CSSTransition } from "react-transition-group";
+import FileUpload from "./composer/FileUpload";
 
 interface IState {
     message: string;
@@ -118,11 +120,12 @@ class Composer extends React.Component<IProps, IState> {
             <div>
                 <ReplyMessage conversation={c} />
                 <div className="composer">
-                        <TextareaAutosize
-                            ref={e => textInput = e}
-                            placeholder="Write your message"
-                            value={this.state.message}
-                            onChange={this.handleMessage} onKeyDown={this.handleKeyDown} rowsMax={5} />
+                    <FileUpload conversation={c} />
+                    <TextareaAutosize
+                        ref={e => textInput = e}
+                        placeholder="Write your message"
+                        value={this.state.message}
+                        onChange={this.handleMessage} onKeyDown={this.handleKeyDown} rowsMax={5} />
                     <div className="composer-action-container">
                         <IconButton color="primary" onClick={this.handleSend}><SendIcon /></IconButton>
                     </div>

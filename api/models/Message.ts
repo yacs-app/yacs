@@ -9,11 +9,14 @@ interface IParentMessage {
 interface IMessage extends Document {
     text: string;
     userId: string;
-    type: "message" | "info";
+    type: "message" | "info" | "image";
     createdAt: Date;
     updatedAt: Date;
     conversationId: string;
-    statusexport : MessageStatus;
+    status: MessageStatus;
+    thumb?: string;
+    file?: string;
+    parent?: IParentMessage
 }
 
 const schema = new Schema({
@@ -22,13 +25,15 @@ const schema = new Schema({
     userId: Schema.Types.ObjectId,
     type: {
         type: String,
-        enum: ["message", "info"]
+        enum: ["message", "info", "image"]
     },
     parent: {
         _id: Schema.Types.ObjectId,
         text: String
     },
-    status: Number
+    status: Number,
+    thumb: String,
+    file: String
 }, {
     timestamps: true,
 });
