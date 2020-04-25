@@ -1,9 +1,13 @@
-import { Document, Schema, model } from "mongoose";
+import { Document, Schema, model, Types } from "mongoose";
 import Notification from "./Notification";
 import { io } from "../server";
 import Conversation from "./Conversation";
 import { PushSubscription } from "web-push";
-import {UAParser} from "ua-parser-js";
+import { UAParser } from "ua-parser-js";
+import * as jwt from "../libs/jwt";
+import { AuthenticationError } from "../errors";
+
+
 export interface INotificationSetting {
     subscription?: PushSubscription;
     message: boolean;
@@ -11,8 +15,13 @@ export interface INotificationSetting {
     accept: boolean;
 }
 
+export interface ISession extends Document {
+    
+}
+
 export interface IUser extends Document {
     name: string;
+    password?: string;
     isOnline: boolean;
     lastSeen: Date;
     createdAt: Date;
@@ -23,10 +32,12 @@ export interface IUser extends Document {
         os: IUAParser.OS,
         browser: IUAParser.BROWSER
     }
+    sessions: Types.DocumentArray<ISession>;
 }
 
 const schema = new Schema({
     name: String,
+    password: String,
     isOnline: Boolean,
     lastSeen: {
         type: Date,
@@ -34,18 +45,15 @@ const schema = new Schema({
     },
     notificationSetting: Object,
     device: Object,
-    isInstalled: Boolean
+    isInstalled: Boolean,
 }, {
     timestamps: true
 });
 
 export default class User {
     public static readonly model = model<IUser>("User", schema);
-    public readonly notification: Notification
-    constructor(public readonly attributes: IUser) {
-        this.notification = new Notification(this);
-    }
-    
+    public readonly notification: Notification;
+  
     static parseUserAgent(agent: string) {
         const a = new UAParser(agent);
         const result = a.getResult()
@@ -83,6 +91,26 @@ export default class User {
     static async find(...args: any[]) {
         const users = await this.model.find(...args);
         return users.map(user => new this(user));
+    }
+    
+    static async authenticate(token: string) {
+        const payload = jwt.verify(token);
+        if (!payload) {
+            throw new AuthenticationError("Invalid token");
+        }
+        const user = await this.model.findOne({"session._id": payload.sub});
+        if (!user) {
+            throw new AuthenticationError("Invalid user");
+        }
+        return new this(user, user.sessions.id(payload.sub));
+    }
+    
+    static async login(token: string) {
+        
+    }
+    
+    constructor(public readonly attributes: IUser, public readonly session?: ISession) {
+        this.notification = new Notification(this, session);
     }
     
     get _id() {

@@ -1,5 +1,5 @@
 import * as config from "../config";
-import User, { INotificationSetting } from "./User";
+import User, { INotificationSetting, ISession } from "./User";
 import webPush, { PushSubscription } from "web-push"
 import Conversation from "./Conversation";
 webPush.setVapidDetails(
@@ -14,7 +14,7 @@ export default class Notification {
 		accept: true,
 		online: false
 	}
-	constructor(private readonly user: User) {
+	constructor(private readonly user: User, private readonly session?: ISession) {
 	}
 
 	get isSubscribed () {

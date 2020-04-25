@@ -5,7 +5,7 @@ import User from "../models/User";
 export default () => async (ctx: Context, next: () => void) => {
     const token = ctx.cookies.get("YACSSESSION");
     if (!token) {
-        return ctx.throw(422, {message: "Not authorized"});
+        return ctx.throw(422, "Not authorized");
     }
     const payload = jwt.verify(token);
     if (!payload.sub) {
