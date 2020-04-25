@@ -231,10 +231,10 @@ export const sendFile = (conversation: IConversation, file: File) => async (disp
 
 export const removeMessages = (conversationId: string, id: Map<string, boolean>) => async (dispatch: Dispatch) => {
     const ids = [ ...id.keys() ];
-    await Axios.post(`/api/conversations/${conversationId}/messages/remove`, ids);
     dispatch({
         type: Types.REMOVE_MESSAGES,
         conversationId,
         payload: ids
     });
+    await Axios.post(`/api/conversations/${conversationId}/messages/remove`, ids);
 }

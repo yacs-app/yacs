@@ -146,12 +146,12 @@ class ChatContainer extends React.Component<IProps, IState> {
         if (this.state.selected.size) {
             return (
                 <div style={{display: "flex", justifyContent: "space-between", alignItems: "center"}}>
-                    <IconButton style={{color: "#fff"}} onClick={this.handleClearSelection}><CloseIcon /></IconButton>
+                    <IconButton size="small" style={{color: "#fff"}} onClick={this.handleClearSelection}><CloseIcon fontSize="small" /></IconButton>
                     <span>{this.state.selected.size} Items</span>
                     <div>
-                        <IconButton style={{color: "#fff"}} onClick={this.handleDeleteSelected} title="Delete"><DeleteIcon /></IconButton>
-                        <IconButton style={{color: "#fff"}} onClick={this.handleCopySelected} title="Copy"><CopyIcon /></IconButton>
-                        <IconButton style={{color: "#fff"}} onClick={this.handleSelectAll} title="Select All"><SelectAllIcon /></IconButton>
+                        <IconButton size="small" style={{color: "#fff"}} onClick={this.handleDeleteSelected} title="Delete"><DeleteIcon fontSize="small" /></IconButton>
+                        <IconButton size="small" style={{color: "#fff"}} onClick={this.handleCopySelected} title="Copy"><CopyIcon fontSize="small" /></IconButton>
+                        <IconButton size="small" style={{color: "#fff"}} onClick={this.handleSelectAll} title="Select All"><SelectAllIcon fontSize="small" /></IconButton>
                     </div>
                 </div>
             )

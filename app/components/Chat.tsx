@@ -11,6 +11,7 @@ import styled from "styled-components";
 import "./message-swipeable.scss";
 import ReplyIcon from "@material-ui/icons/Reply";
 import Dialog from "@material-ui/core/Dialog";
+import DialogTitle from "@material-ui/core/DialogTitle";
 import classnames from "classnames";
 
 import { useDispatch } from "react-redux";
@@ -66,11 +67,9 @@ const MessageContent = ({message}: {message: IMessage}) => {
         return (
             <div>
                 <img onClick={handleOpen} src={message.thumb} />
-                <Dialog open={open} fullScreen onClose={() => setOpen(false)}>
-                    <div style={{display: "flex", flex: 1, alignItems: "center", justifyContent: "center"}}> 
-                    <IconButton onClick={() => setOpen(false)} style={{position: "fixed", top: 20, right: 20}}><IconClose /></IconButton>
-                        <img style={{maxWidth: "100%"}} src={message.file} />
-                    </div>
+                <Dialog fullWidth PaperProps={{style: {width: "100%",margin:0}}} open={open} onClose={() => setOpen(false)}>
+                    <IconButton style={{background: "#00000055", color: "#fff", position: "fixed", top: 20, right: 20}} onClick={() => setOpen(false)}><IconClose /></IconButton>
+                    <img style={{maxWidth: "100%"}} src={message.file} />
                 </Dialog>
             </div>
         ) 
