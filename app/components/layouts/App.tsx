@@ -1,9 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { makeStyles } from '@material-ui/core/styles';
 import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
 import Typography from '@material-ui/core/Typography';
-import Button from '@material-ui/core/Button';
 import IconButton from '@material-ui/core/IconButton';
 import MenuIcon from '@material-ui/icons/Menu';
 import Badge from '@material-ui/core/Badge';
@@ -39,67 +38,69 @@ interface IProps {
 	notifications: INotification[],
 	dispatch: any;
 	header?: React.ReactNode;
+	noControls?: boolean
 }
+
+const handleNotification = (history: any, n: INotification) => {
+	if (!n.uri) {
+		return;
+	}
+	history.replace(n.uri);
+}
+
 const App = (props: IProps) => {
 	const [ notifyEl, setNotifyEl ] = useState<any>(null);
 	const history = useHistory();
 	const classes = useStyles();
-	const handleNotification = (n: INotification) => {
-		if (n.uri) {
-			history.replace(n.uri);
-		}
-	}
-	
 	const handleBack = () => {
 		history.replace("/");
 	}
 	
-	const btnAction = history.location.pathname === "/" ? <IconButton onClick={() => history.push("/setting")} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
-			<MenuIcon />
+	const btnAction = !props.noControls && (history.location.pathname === "/" ? <IconButton onClick={() => history.push("/setting")} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
+	<MenuIcon />
 		</IconButton> : <IconButton onClick={handleBack} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
 			<BackIcon />
-		</IconButton>;
-	
+	</IconButton>);
 	return (
-		<section style={{flex: 1, overflow: 'auto'}}>
-		<AppBar position="sticky">
-			<Toolbar>
-				{btnAction}
+		<section style={{height: "100%", display: "flex", flexDirection:"column"}}>
+			<AppBar position="static">
+				<Toolbar>
+					{ btnAction }
 					{props.header ? <div className={classes.title}>{props.header}</div> : <Typography variant="h6" className={classes.title}>
 					{props.title}
-				</Typography>}
-					<IconButton onClick={e => setNotifyEl(e.target)} color="inherit">
-					<Badge badgeContent={props.notifications.length} color="secondary">
-						<NotificationsIcon />
-					</Badge>
-				</IconButton>
-			</Toolbar>
-			{props.notifications.length > 0 && <Menu
-				transformOrigin={{
-					vertical: 'bottom',
-					horizontal: 'right',
-				  }}
-				anchorEl={notifyEl}
-				keepMounted
-				className="notification-menu"
-				open={Boolean(notifyEl)}
-				onClose={() =>setNotifyEl(null)}
-				>
-					{ props.notifications.map(n => (
-						<div key={n.id}><ListItem button onClick={() => handleNotification(n)} >
-							<ListItemText primary={n.title} secondary={renderNotificationContent(n)} />
-							<ListItemSecondaryAction>
-							<IconButton onClick={() => props.dispatch(notificationAction.remove(n))} edge="end" aria-label="Close">
-								<CloseIcon />
-							</IconButton>
-							</ListItemSecondaryAction>
-						</ListItem>
-						<Divider />
-						</div>
-					)) }
-				<MenuItem onClick={() => props.dispatch(notificationAction.clear())}>Clear</MenuItem>
-			</Menu> }
-		</AppBar>
+					</Typography>}
+						<IconButton onClick={e => setNotifyEl(e.target)} color="inherit">
+							<Badge badgeContent={props.notifications.length} color="secondary">
+								<NotificationsIcon />
+							</Badge>
+						</IconButton>
+				</Toolbar>
+				{props.notifications.length > 0 && <Menu
+					transformOrigin={{
+						vertical: 'bottom',
+						horizontal: 'right',
+					}}
+					anchorEl={notifyEl}
+					keepMounted
+					className="notification-menu"
+					open={Boolean(notifyEl)}
+					onClose={() =>setNotifyEl(null)}
+					>
+						{ props.notifications.map(n => (
+							<div key={n.id}><ListItem button onClick={() => handleNotification(history, n)} >
+								<ListItemText primary={n.title} secondary={renderNotificationContent(n)} />
+								<ListItemSecondaryAction>
+								<IconButton onClick={() => props.dispatch(notificationAction.remove(n))} edge="end" aria-label="Close">
+									<CloseIcon />
+								</IconButton>
+								</ListItemSecondaryAction>
+							</ListItem>
+							<Divider />
+							</div>
+						)) }
+					<MenuItem onClick={() => props.dispatch(notificationAction.clear())}>Clear</MenuItem>
+				</Menu> }
+			</AppBar>
 			{props.children}
 		</section>
 	)
@@ -114,6 +115,5 @@ const renderNotificationContent = (n : INotification) => {
 	)
 }
 export default connect(
-	({notifications}: AppState,
-	dispatch: any
-) => ({notifications}))(App);
+	({ notifications }: AppState,
+) => ({ notifications }))(React.memo(App));

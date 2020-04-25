@@ -30,7 +30,7 @@
         outline: none;
         background: none;
         padding: 16px 48px;
-        &:first-child {
+        &:nth-child(2) {
             display: block;
             transition: background .3s, height .1s;
             background: #eeeeee;
