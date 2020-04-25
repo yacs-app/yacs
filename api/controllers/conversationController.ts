@@ -177,7 +177,7 @@ export const sendFile = async (ctx: any) => {
         userId: user._id,
         conversationId: conversation._id,
         type,
-        text: "",
+        text: "Photo",
         mimetype: file.mimetype,
         thumb: `/media/thumb/${name}`,
         file: `/media/${name}`,
@@ -186,4 +186,44 @@ export const sendFile = async (ctx: any) => {
     const recipient = await conversation.getUser(user);
     io.to(recipient!._id).emit("message", message);
     ctx.body = message
+}
+
+export const removeMessages = async (ctx: Context) => {
+    const conversation = await Conversation.findById(ctx.params.conversation);
+    if (!conversation) {
+        return ctx.throw(422, "Invalid conversation");
+    }
+    const user = await conversation.getUser(ctx.state.user);
+    if (!user) {
+        return ctx.throw(422, "No valid user");
+    }
+    const messagesWithFile = await Message.model.find({
+        conversationId: conversation._id,
+        _id: { $in: ctx.request.body },
+        type: "image"
+    });
+    
+    for(const message of messagesWithFile) {
+        if (!message.file) {
+            continue;
+        }
+        try {
+            await fs.promises.unlink(`${paths.public}${message.file}`);
+            await fs.promises.unlink(`${paths.public}${message.thumb}`);
+        } catch(err) {
+            // let it go
+        }
+    }
+    
+    await Message.model.deleteMany({
+        conversationId: conversation._id,
+        _id: { $in: ctx.request.body }
+    });
+    io.to(user.id).emit("remove messages", {
+        conversationId: conversation.id,
+        messages: ctx.request.body
+    });
+    ctx.body = {
+        status: "ok"
+    }
 }

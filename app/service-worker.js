@@ -80,7 +80,7 @@ const openURL = async (data) => {
 	}
 	const url = (new URL(uri, location)).href;
 	console.log("opening new window on: ", url);
-	await clients.openWindow(url);
+	clients.openWindow(url);
 	console.log("opened new window on: ", url);
 	return;
 }

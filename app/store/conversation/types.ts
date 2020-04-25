@@ -14,6 +14,7 @@ export enum Types {
     UPDATE_USER = "@@conversation/user/update",
     REMOVE_MESSAGE = "@@conversation/message/remove",
     REMOVE = "@@conversation/remove",
+    REMOVE_MESSAGES = "@@conversations/message/remove_all",
     UPDATE_MESSAGE = "@@conversation/message/update",
     UPDATE_MESSAGE_KEY =  "@@conversation/message/key_update"
 }
@@ -121,9 +122,15 @@ interface ISetActive {
     type: Types.SET_ACTIVE;
     payload?: string;
 }
+
+interface IRemoveMessages {
+    type: Types.REMOVE_MESSAGES;
+    conversationId: string;
+    payload: string[];
+}
 export type ConversationActionTypes = IAdd
     | IRemove | IUpdate
-    | IAddMessage | IRemoveMessage
+    | IAddMessage | IRemoveMessage | IRemoveMessages
     | IFetchAll
     | IFetch
     | IUpdateUser

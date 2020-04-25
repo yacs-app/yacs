@@ -82,6 +82,15 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             conversation.messages = conversation.messages.map(m => m._id === action.payload._id ? ({ ...m, ...action.payload }) : m);
             return { ...state };
         }
+        
+        case Types.REMOVE_MESSAGES: {
+            const conversation = state.data.find(c => c._id === action.conversationId);
+            if (!conversation) {
+                return state;
+            }
+            conversation.messages = conversation.messages.filter(m => !action.payload.includes(m._id!));
+            return { ...state };
+        }
 
         case Types.UPDATE_USER:
             const data = state.data.map(conversation => {

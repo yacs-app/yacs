@@ -1,5 +1,5 @@
 import io from "socket.io-client";
-import { IMessage, MessageStatus, UPDATE } from "./store/conversation/types";
+import { IMessage, MessageStatus, UPDATE, Types as ConversationTypes} from "./store/conversation/types";
 import store, { AppState } from "./store";
 import * as conversationAction from "./store/conversation/action";
 import { IUser } from "./store/user/types";
@@ -23,7 +23,16 @@ export const connect = (token: string) => {
     socket.on("update user", handleUpdateUser);
     socket.on("update message", handleUpdateMessage);
     socket.on("typing", handleTyping);
+    socket.on("remove messages", handleRemoveMessages);
 };
+
+const handleRemoveMessages = (data: any) => {
+    store.dispatch({
+        type: ConversationTypes.REMOVE_MESSAGES,
+        conversationId: data.conversationId,
+        payload: data.messages
+    });
+}
 
 const handleConnect = () => {
     // pass

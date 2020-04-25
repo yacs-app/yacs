@@ -14,12 +14,14 @@
         overflow-y: auto;
         .chat-message-item {
             position: relative;
-            transition: background 1s;
             padding: 10px;
             padding-bottom: 20px;
             border-radius: 3px;
             white-space: pre-wrap;
-            &.highlight {
+            &:not(.selected) {
+                transition: background 1s;
+            }
+            &.highlight, &.selected {
                 background: #9ac7ab82;
             }
             time {

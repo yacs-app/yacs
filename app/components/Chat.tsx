@@ -11,6 +11,7 @@ import styled from "styled-components";
 import "./message-swipeable.scss";
 import ReplyIcon from "@material-ui/icons/Reply";
 import Dialog from "@material-ui/core/Dialog";
+import classnames from "classnames";
 
 import { useDispatch } from "react-redux";
 import Loading from "./Loading";
@@ -19,9 +20,6 @@ import { IconButton } from "@material-ui/core";
 import IconClose from "@material-ui/icons/Close";
 
 
-interface IMessageProps {
-    message: IMessage;
-}
 
 interface IMessageOptionProps {
     message: IMessage;
@@ -82,11 +80,34 @@ const MessageContent = ({message}: {message: IMessage}) => {
     )
 }
 
-const Message = ({message}: IMessageProps) => {
+interface IMessageProps {
+    message: IMessage;
+    selected: Map<string, boolean>;
+    onSelect:(id: string, is: boolean) => void;
+}
+
+const Message = ({message, selected, onSelect}: IMessageProps) => {
     const dispatch = useDispatch();
+    const hasSelection = Boolean(selected.size);
+    const isSelected = message._id && selected.has(message._id);
     const handleReply = () => {
         dispatch(conversationAction.addReply(message));
         focusInput();
+    }
+    
+    const className = classnames(
+        message.type || 'text',
+        'chat-message-item',
+        {
+            'is-author': message.isAuthor,
+            'selected': isSelected
+        }
+    );
+    
+    const handleSelect = (e: any) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onSelect(message._id!, !isSelected);
     }
 
     return (
@@ -98,7 +119,12 @@ const Message = ({message}: IMessageProps) => {
             action: (handleReply)
         }}
         >
-            <div id={message._id} className={`${message.type || 'text'} chat-message-item ${message.isAuthor ? "is-author" : ""}`}>
+            <div
+                style={{userSelect: "none"}}
+                id={message._id}
+                onDoubleClickCapture={handleSelect}
+                onClick={hasSelection ? handleSelect : undefined}
+                className={className}>
                 <div className="chat-message-text">
                     {message.parent && <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>}
                     <MessageContent message={message} />
@@ -117,9 +143,11 @@ const Message = ({message}: IMessageProps) => {
 interface IMessageListProps {
     messages: IMessage[];
     conversation: IConversation;
+    selected: Map<string, boolean>;
+    onSelect: (id: string, sel: boolean) => void;
 }
 
-const MessageList = ({messages, conversation}: IMessageListProps) => {
+const MessageList = ({messages, conversation, selected, onSelect}: IMessageListProps) => {
     if (conversation.isFetching) {
         return (
             <Loading />
@@ -129,7 +157,7 @@ const MessageList = ({messages, conversation}: IMessageListProps) => {
     return (
         <TransitionGroup className="chat-message">
         {messages.map((message) => (
-            <CSSTransition timeout={300} classNames="tr-message" key={message.key}><Message key={message.key} message={message} /></CSSTransition>
+            <CSSTransition timeout={300} classNames="tr-message" key={message.key}><Message onSelect={onSelect} selected={selected} key={message.key} message={message} /></CSSTransition>
         ))}</TransitionGroup>
     );
 };
@@ -139,18 +167,24 @@ interface IProps {
     onBack: any;
     conversation: IConversation;
     onUserDetail: (user: IUser) => void;
+    onSelect: (id: string, selected: boolean) => void;
+    selected: Map<string, boolean>;
 }
 
 
-export default ({ onSend, conversation }: IProps) => {
+export default ({ onSend, conversation, ...props }: IProps) => {
     if (!conversation.user) {
         return (
             <Welcome conversation={conversation} />
         )
     }
-    return (<div className="chat">
-        <MessageList conversation={conversation} messages={conversation.messages} />
-        <div className="chat-footer"><Composer conversation={conversation} isTyping={conversation.isTyping} onSend={onSend} /></div>
-    </div>
-)
+    return (
+        <div className="chat">
+            <MessageList
+                onSelect={props.onSelect}
+                selected={props.selected}
+                conversation={conversation} messages={conversation.messages} />
+            <div className="chat-footer"><Composer conversation={conversation} isTyping={conversation.isTyping} onSend={onSend} /></div>
+        </div>
+    )
 };

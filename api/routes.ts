@@ -28,6 +28,7 @@ app.get("/", homeController.index);
 // Conversation
 app.get("/conversations", conversationController.index);
 app.post("/conversations", conversationController.create);
+app.post("/conversations/:conversation/messages/remove", conversationController.removeMessages);
 app.post("/conversations/accept", conversationController.accept);
 app.put("/conversations/:conversation", conversationController.update);
 app.delete("/conversations/:conversation", conversationController.remove);
