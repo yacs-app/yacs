@@ -123,7 +123,7 @@ const ShareCode = (props: IProps) => {
 export default (props: IProps) => {
 	const [ mode, setMode ] = useState("link")
 	return (
-		<Center>
+		<Center style={{flex: "1 1 auto", overflow: "auto"}}>
 			<div style={{width: 600, maxWidth: "95%"}}>
 			<ExpansionPanel expanded={mode==="link"} onChange={() => setMode("link")}>
 				<ExpansionPanelSummary

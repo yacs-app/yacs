@@ -12,6 +12,8 @@ const Container = styled.div`
 	color: #444;
 	padding: 0 15px;
 	line-height: 2em;
+	flex: 1 1 auto;
+	overflow: auto;
 `;
 
 const Content = styled.div`
