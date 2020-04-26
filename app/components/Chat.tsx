@@ -23,11 +23,15 @@ const MessageList = ({messages, conversation, selected, onSelect}: IMessageListP
         )
     }
     
+    const renderMessage = (message: IMessage) => {
+        return (
+            <Message key={message.key} onSelect={onSelect} selected={selected} message={message} />
+        );
+    }
+    
     return (
-        <div className="chat">
-            {messages.map((message) => (
-                <Message key={message.key} onSelect={onSelect} selected={selected} message={message} />
-            ))}
+        <div className="chat chat-message">
+            {messages.map(renderMessage)}
         </div>
     );
 };

@@ -138,7 +138,12 @@ class ChatContainer extends React.Component<IProps, IState> {
     
     handleSelectAll = () => {
         const d: Map<string, boolean> = new Map();
-        this.props.conversation?.messages.forEach(m => d.set(m._id!, true));
+        this.props.conversation?.messages.forEach(m => {
+            if (m.type === "info") {
+                return;
+            }
+            d.set(m._id!, true)
+        });
         this.setState({selected: d});
     }
     

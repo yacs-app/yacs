@@ -11,6 +11,7 @@ import styled from "styled-components";
 import Time from "../../libs/Time";
 import { IconButton } from "@material-ui/core";
 import { focusInput } from "../Composer";
+import LongPress from "../../libs/LongPress";
 
 
 interface IMessageOptionProps {
@@ -95,8 +96,6 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
     );
     
     const handleSelect = (e: any) => {
-        e.preventDefault();
-        e.stopPropagation();
         onSelect(message._id!, !isSelected);
     }
 
@@ -109,11 +108,13 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
             action: (handleReply)
         }}
         >
+            <LongPress
+                onClick={hasSelection ? handleSelect : undefined}
+                onLongPress={handleSelect}>
             <div
                 style={{userSelect: "none"}}
                 id={message._id}
-                onDoubleClickCapture={handleSelect}
-                onClick={hasSelection ? handleSelect : undefined}
+                onDoubleClick={handleSelect}
                 className={className}>
                 <div className="chat-message-text">
                     {message.parent && <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>}
@@ -124,6 +125,7 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
                     { message.isAuthor && message.label && <span>{" "}{message.label}</span> }
                 </MessageFooter>
             </div>
+            </LongPress>
         </SwipeableListItem>
     );
 }
