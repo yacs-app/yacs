@@ -24,7 +24,15 @@ export const connect = (token: string) => {
     socket.on("update message", handleUpdateMessage);
     socket.on("typing", handleTyping);
     socket.on("remove messages", handleRemoveMessages);
+    socket.on("remove conversation", handleRemoveConversation);
 };
+
+const handleRemoveConversation = (payload: any) => {
+    store.dispatch({
+        type: ConversationTypes.REMOVE,
+        payload
+    });
+}
 
 const handleRemoveMessages = (data: any) => {
     store.dispatch({

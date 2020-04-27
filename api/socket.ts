@@ -30,14 +30,20 @@ const handleConnect = async (socket: Socket) => {
         handleUpdateMessage(socket, message);
     });
     
-    socket.on("user status", async ({active}) => {
+    socket.on("user status", async ({ active }) => {
+        if (active === socket.user.isOnline) {
+            debug(`Already ${active ? 'online' : 'offline'} skipping`);
+            return;
+        }
+        debug("%s from status", active);
+        
         if (active) {
             await socket.user.online();
         } else {
             await socket.user.offline();
         }
         updateOnlineStatus(socket.user, active, false);
-    })
+    });
     
     socket.on("typing", (payload: ITyping) => {
         handleTyping(socket, payload);
@@ -92,7 +98,10 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
 };
 
 const handleDisconnect = async (socket: Socket) => {
-    await socket.user.offline()
+    if (!socket.user.isOnline) {
+        return;
+    }
+    await socket.user.offline();
     updateOnlineStatus(socket.user, false);
 };
 

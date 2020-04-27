@@ -26,20 +26,24 @@ export const init = async (ctx: Context) => {
     let user: User | null;
     user = await findUser(token);
     if (user) {
-        ctx.body = { token, user };
+        ctx.body = { token, user: user.payload() };
         return;
     }
     
     user = await User.create({
         name: faker.name.findName(),
-        userAgent: ctx.request.headers["user-agent"]
+        device: {
+            ip: ctx.ip,
+            ...User.parseUserAgent(ctx.request.headers["user-agent"])
+        }
     });
     token = jwt.sign({sub: user._id, iat: Date.now()});
     ctx.cookies.set(sessionKey, token || "", {
         expires: moment().add(1, "year").toDate(),
         path: "/"
     });
-    ctx.body = { user, token };
+    
+    ctx.body = { user: user.payload(), token };
 };
 
 export const auth = async (ctx: Context) => {

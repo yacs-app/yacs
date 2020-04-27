@@ -21,6 +21,8 @@ import CloseIcon from "@material-ui/icons/Close";
 import DeleteIcon from "@material-ui/icons/Delete";
 import CopyIcon from "@material-ui/icons/FileCopy";
 import SelectAllIcon from "@material-ui/icons/SelectAll";
+import { socket } from "../socket";
+import AlertTitle from "@material-ui/lab/AlertTitle";
 
 interface IProps extends RouteComponentProps<{conversation: string}> {
     dispatch?: any;
@@ -88,6 +90,10 @@ class ChatContainer extends React.Component<IProps, IState> {
         if (id !== prev.match.params.conversation) {
             this.loadConversation();
             this.setActiveConversation(id);
+        }
+        // Check if conversation has been removed while chatting
+        if (this.props.conversation !== prev.conversation && !this.props.conversation) {
+            this.setState({ isInvalid: true });
         }
     }
     
@@ -210,7 +216,10 @@ class ChatContainer extends React.Component<IProps, IState> {
             return (
                 <App>
                     <Center>
-                        <Alert severity="error">Conversation link is not valid or expired</Alert>
+                        <Alert style={{textAlign: "left"}} severity="error">
+                            <AlertTitle>Chat not found.</AlertTitle>  
+                            Chat link is not valid, expired or deleted.
+                        </Alert>
                     </Center>
                 </App>
             )

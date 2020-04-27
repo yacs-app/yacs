@@ -7,6 +7,8 @@ import fs from "fs";
 import uuid from "uuid/v1";
 import { paths } from "../config";
 import sharp from "sharp";
+import Debug from "debug";
+const debug = Debug("app:controllers:conversation");
 
 const acceptConversation = async (conversation: Conversation, currentUser: User) => {
     const message = await conversation.accept(currentUser);
@@ -57,7 +59,7 @@ export const find = async (ctx: Context) => {
     const conversation = await Conversation.findById(ctx.params.conversation);
     const userId = ctx.state.user._id.toString();
     if (!conversation) {
-        return ctx.throw(422, {message: "Invalid conversation"});
+        return ctx.throw(422, "Invalid conversation");
     }
     await conversation.withMessages(ctx.state.user);
     let recipientId : string | null = null;
@@ -92,7 +94,9 @@ export const remove = async (ctx: Context) => {
     if (!conversation) {
         return ctx.throw(422);
     }
+    const user = await conversation.getUser(ctx.state.user);
     await conversation.remove(ctx.state.user);
+    io.to(user?.id).emit("remove conversation", { _id: conversation.id })
     ctx.body = {
         status: "ok",
         message: "Conversation has been removed successfully"
@@ -157,7 +161,6 @@ export const update = async (ctx: Context) => {
     ctx.body = await conversation.update(ctx.request.body);
 }
 
-
 export const sendFile = async (ctx: any) => {
     const user: User = ctx.state.user;
     const conversation = await Conversation.findOne({
@@ -168,6 +171,9 @@ export const sendFile = async (ctx: any) => {
         return ctx.throw(422, "Invalid conversation");
     }
     const file = ctx.req.file;
+    if (!await isValidImage(file?.buffer)) {
+        return ctx.throw(422, "Image file is not valid");
+    }
     const ext = file.originalname.split(".").pop();
     const name = `${uuid()}.${ext}`;
     const type = file.mimetype.split("/").shift();
@@ -211,6 +217,7 @@ export const removeMessages = async (ctx: Context) => {
             await fs.promises.unlink(`${paths.public}${message.file}`);
             await fs.promises.unlink(`${paths.public}${message.thumb}`);
         } catch(err) {
+            debug("Error %s", err.message);
             // let it go
         }
     }
@@ -226,4 +233,23 @@ export const removeMessages = async (ctx: Context) => {
     ctx.body = {
         status: "ok"
     }
+}
+
+const isValidImage = async (file: Buffer) => {
+    if (!file) {
+        return false;
+    }
+    try {
+        const meta = await sharp(file).metadata();
+        if (!meta.size) {
+            return false;
+        }
+        if (meta.size > (1024 * 1024 * 1.5)) {
+            debug("File size too large");
+            return false;
+        }
+    } catch(err) {
+        return false;
+    }
+    return true;
 }

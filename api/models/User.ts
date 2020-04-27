@@ -3,7 +3,7 @@ import Notification from "./Notification";
 import { io } from "../server";
 import Conversation from "./Conversation";
 import { PushSubscription } from "web-push";
-import {UAParser} from "ua-parser-js";
+import { UAParser } from "ua-parser-js";
 export interface INotificationSetting {
     subscription?: PushSubscription;
     message: boolean;
@@ -11,18 +11,21 @@ export interface INotificationSetting {
     accept: boolean;
 }
 
-export interface IUser extends Document {
+export interface IUserProps {
     name: string;
     isOnline: boolean;
     lastSeen: Date;
-    createdAt: Date;
-    updatedAt: Date;
     notificationSetting?: INotificationSetting;
     isInstalled: boolean;
     device: {
-        os: IUAParser.OS,
-        browser: IUAParser.BROWSER
+        ip: string,
+        os: IUAParser.IOS,
+        browser: IUAParser.IBrowser
     }
+}
+export interface IUser extends Document, IUserProps {
+    createdAt: Date;
+    updatedAt: Date;
 }
 
 const schema = new Schema({
@@ -38,6 +41,12 @@ const schema = new Schema({
 }, {
     timestamps: true
 });
+
+interface ICreateUserProps {
+    name: string;
+    userAgent: string;
+    ip: string;
+}
 
 export default class User {
     public static readonly model = model<IUser>("User", schema);
@@ -55,11 +64,7 @@ export default class User {
         }
     }
     
-    static async create(args: Record<string, any>) {
-        if (args.userAgent) {
-            args.device = User.parseUserAgent(args.userAgent);
-            delete args.userAgent;
-        }
+    static async create(args: Partial<IUserProps>) {
         const user = await this.model.create(args);
         return new this(user);
     }
@@ -150,6 +155,11 @@ export default class User {
         return User.find({ _id: { $in: await this.getConnectionsId() }});
     }
     
+    payload() {
+        const json = this.attributes.toJSON();
+        delete json.device;
+        return json;
+    }
     toJSON() {
         return this.attributes.toJSON();
     }
