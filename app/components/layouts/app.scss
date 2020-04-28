@@ -6,6 +6,7 @@ section.main {
 	height: 100%;
 	width: 100%;
 	z-index: 100;
+	will-change: opacity, transform;
 	&.tr-route-enter {
 		opacity: 0;
 		transform: translateY(100%);
