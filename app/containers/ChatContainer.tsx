@@ -10,7 +10,6 @@ import * as conversationAction from "../store/conversation/action";
 import * as notificationAction from "../store/notification/action";
 import { IUser } from "../store/user/types";
 import Error from "../components/Error";
-import { IHeader } from "../components/App";
 import Time from "../libs/Time";
 import App from "../components/layouts/App";
 import Wait from "../components/Wait";
@@ -29,7 +28,6 @@ interface IProps extends RouteComponentProps<{conversation: string}> {
     isConversationReady: boolean;
     history: History;
     conversation?: IConversation;
-    setHeader(header: IHeader): void;
 }
 
 interface IState {

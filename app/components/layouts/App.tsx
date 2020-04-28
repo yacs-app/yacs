@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { makeStyles } from '@material-ui/core/styles';
 import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
@@ -20,6 +20,7 @@ import { useHistory } from "react-router-dom";
 import { Divider, ListItem } from "@material-ui/core";
 import BackIcon from "@material-ui/icons/ArrowBack";
 import Time from "../../libs/Time";
+import "./app.scss";
 const useStyles = makeStyles((theme) => ({
 	root: {
 	  flexGrow: 1,
@@ -38,7 +39,9 @@ interface IProps {
 	notifications: INotification[],
 	dispatch: any;
 	header?: React.ReactNode;
-	noControls?: boolean
+	noControls?: boolean;
+	root?: boolean;
+	className?: string;
 }
 
 const handleNotification = (history: any, n: INotification) => {
@@ -50,19 +53,19 @@ const handleNotification = (history: any, n: INotification) => {
 
 const App = (props: IProps) => {
 	const [ notifyEl, setNotifyEl ] = useState<any>(null);
+	const [ className, setClassName ] = useState("app-enter");
 	const history = useHistory();
 	const classes = useStyles();
 	const handleBack = () => {
 		history.replace("/");
 	}
-	
-	const btnAction = !props.noControls && (history.location.pathname === "/" ? <IconButton onClick={() => history.push("/setting")} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
+	const btnAction = !props.noControls && (props.root ? <IconButton onClick={() => history.push("/setting")} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
 	<MenuIcon />
 		</IconButton> : <IconButton onClick={handleBack} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
 			<BackIcon />
 	</IconButton>);
 	return (
-		<section style={{height: "100%", display: "flex", flexDirection:"column"}}>
+		<section className="main">
 			<AppBar position="static">
 				<Toolbar>
 					{ btnAction }

@@ -3,7 +3,7 @@ import styled from "styled-components";
 import CircularProgress from "@material-ui/core/CircularProgress"; 
 
 export const Center = styled.div`
-	height: calc(100% - 64px);
+	height: 100%;
     display: flex;
     flex: 1;
 	align-items: center;

@@ -33,6 +33,7 @@ const CreateConversationButton = (props: any) => {
     const handleAdd = async () => {
         setLoader(true);
         await props.onClick();
+        setLoader(false);
     }
     return (
         <Fab className="btn-create-conversation" color="primary" aria-label="add" onClick={handleAdd}>

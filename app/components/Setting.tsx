@@ -71,7 +71,7 @@ export const SettingScreen = connect((state: AppState) => ({
 	user: state.auth.user
 }))(Setting);
 
-export default () => {
+export default (props: any) => {
 	const [ updating, setUpdating ] = useState(false);
 	const handleUpdate = async () => {
 		if (updating) {return;}

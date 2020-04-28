@@ -7,7 +7,7 @@ import { withRouter, RouteComponentProps } from "react-router-dom";
 import { login } from "../store/auth/action";
 import * as socket from "../socket";
 import { AppState } from "../store";
-import App from "../components/App";
+import App from "../components/Routes";
 interface IPushMessageProps {
     data?: {
         type: "redirect";
@@ -49,7 +49,6 @@ class AppContainer extends React.Component<IProps> {
             if (!data) {
                 return;
             }
-            console.log("data recieved");
             if (data.type === "redirect") {
                 this.props.history.replace(data.uri);
             }

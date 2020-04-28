@@ -1,0 +1,27 @@
+section.main {
+	background: #fff;
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	width: 100%;
+	z-index: 100;
+	&.tr-route-enter {
+		opacity: 0;
+		transform: translateY(100%);
+	}
+	&.tr-route-enter-active {
+		transition: all .3s ease-out;
+		transform: translateY(0%);
+		opacity: 1;
+	}
+	&.tr-route-exit {
+		opacity: 1;
+		transform: translateY(0%);
+	}
+	&.tr-route-exit-active {
+		transition: all .3s ease-in;
+		transform: translateY(100%);
+		opacity: 0;
+	}
+}

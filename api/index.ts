@@ -1,5 +1,7 @@
 // Connecting to mongodb
 import dotenv from "dotenv";
+dotenv.config();
+
 import koaStatic from "koa-static";
 import Debug from "debug";
 import historyApiFallback from "koa-history-api-fallback";
@@ -10,7 +12,6 @@ import * as config from "./config";
 import "./models/connection";
 import authSocket from "./middlewares/socket-auth";
 
-dotenv.config();
 
 const debug = Debug("app:server");
 io.use(authSocket());

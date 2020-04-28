@@ -6,7 +6,6 @@ import { IConversationState, IConversation } from "../store/conversation/types";
 import * as conversation from "../store/conversation/action";
 import { History } from "history";
 import { IAuthState } from "../store/auth/types";
-import { IHeader } from "../components/App";
 import App from "../components/layouts/App";
 
 interface IProps {
@@ -32,7 +31,7 @@ class ConversationContainer extends React.Component<IProps> {
 
     public render() {
         return (
-            <App title="YACS">
+            <App title="YACS" root>
                 <Conversation
                     isLoading={this.props.conversation.isLoading}
                     onAdd={this.handleAddConversation}
