@@ -23,7 +23,7 @@ export default () => {
         <>
             <Route path="/" component={ConversationContainer} />
             <TransitionGroup className="app">
-                <CSSTransition timeout={300} key={location.key} classNames="tr-route">
+                <CSSTransition timeout={200} key={location.key} classNames="tr-route">
                 <Switch location={location}>
                     <Route path="/setting" component={Setting} />
                     <Route path="/:conversation" component={ChatContainer} />

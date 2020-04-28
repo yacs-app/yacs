@@ -57,8 +57,11 @@ export default ({ onSend, conversation, ...props }: IProps) => {
             <MessageList
                 onSelect={props.onSelect}
                 selected={props.selected}
-                conversation={conversation} messages={conversation.messages} />
-            <div style={{flex: 'none'}} className="chat-footer"><Composer conversation={conversation} isTyping={conversation.isTyping} onSend={onSend} /></div>
+                conversation={conversation} messages={conversation.messages}
+            />
+            <div style={{flex: 'none'}} className="chat-footer">
+                <Composer conversation={conversation} isTyping={conversation.isTyping} onSend={onSend} />
+            </div>
         </>
     )
 };

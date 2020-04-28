@@ -47,6 +47,15 @@ const handleFocusMessage = (id?: string) => {
     }, 1000);
 }
 
+const styles = {
+    imageContainer: {
+        boxShadow: 'none',
+        background: 'none',
+        alignItems: 'center',
+        justifyContent: 'center'
+    }
+}
+
 const MessageContent = ({message}: {message: IMessage}) => {
     const [ open, setOpen ] = useState(false);
     const handleOpen = () => {
@@ -58,10 +67,10 @@ const MessageContent = ({message}: {message: IMessage}) => {
     if (message.type === "image") {
         return (
             <div>
-                <img onClick={handleOpen} src={message.thumb} />
-                <Dialog fullWidth PaperProps={{style: {width: "100%",margin:0}}} open={open} onClose={() => setOpen(false)}>
+                <img style={{maxWidth: "100%"}} onClick={handleOpen} src={message.thumb} />
+                <Dialog fullScreen PaperProps={{style: styles.imageContainer}} open={open} onClose={() => setOpen(false)}>
                     <IconButton style={{background: "#00000055", color: "#fff", position: "fixed", top: 20, right: 20}} onClick={() => setOpen(false)}><IconClose /></IconButton>
-                    <img style={{maxWidth: "100%"}} src={message.file} />
+                        <img style={{maxWidth: "100%"}} src={message.file} />
                 </Dialog>
             </div>
         ) 
