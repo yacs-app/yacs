@@ -1,7 +1,7 @@
 // * Only register a service worker if it's supported */
 import Axios from "axios";
 import { INotificationSetting } from "./store/user/types";
-import {Route} from "react-router-dom";
+import { Route } from "react-router-dom";
 const isDev = process.env.NODE_ENV === "development";
 
 const urlBase64ToUint8Array = (base64String: string) => {
@@ -21,7 +21,7 @@ const urlBase64ToUint8Array = (base64String: string) => {
 
 export const register = async (subs?: PushSubscription) => {
 	if (isDev) {
-		// return;
+		return;
 	}
 	if (!('serviceWorker' in navigator)) {
 		return;

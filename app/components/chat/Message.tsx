@@ -12,6 +12,7 @@ import Time from "../../libs/Time";
 import { IconButton } from "@material-ui/core";
 import { focusInput } from "../Composer";
 import LongPress from "../../libs/LongPress";
+import { useHistory } from "react-router-dom";
 
 
 interface IMessageOptionProps {
@@ -57,21 +58,17 @@ const styles = {
 }
 
 const MessageContent = ({message}: {message: IMessage}) => {
-    const [ open, setOpen ] = useState(false);
+    const history = useHistory();
     const handleOpen = () => {
         if (message.status === MessageStatus.SENDING) {
             return;
         }
-        setOpen(true);
+        history.push(`/${message.conversationId}/photos?path=${message.file}`)
     }
     if (message.type === "image") {
         return (
             <div>
                 <img style={{maxWidth: "100%"}} onClick={handleOpen} src={message.thumb} />
-                <Dialog fullScreen PaperProps={{style: styles.imageContainer}} open={open} onClose={() => setOpen(false)}>
-                    <IconButton style={{background: "#00000055", color: "#fff", position: "fixed", top: 20, right: 20}} onClick={() => setOpen(false)}><IconClose /></IconButton>
-                        <img style={{maxWidth: "100%"}} src={message.file} />
-                </Dialog>
             </div>
         ) 
     }
@@ -83,7 +80,7 @@ const MessageContent = ({message}: {message: IMessage}) => {
 interface IMessageProps {
     message: IMessage;
     selected: Map<string, boolean>;
-    onSelect:(id: string, is: boolean) => void;
+    onSelect: (id: string, is: boolean) => void;
 }
 
 const Message = ({message, selected, onSelect}: IMessageProps) => {

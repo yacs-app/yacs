@@ -14,7 +14,7 @@ export const update = async (ctx: Context) => {
 	
 	ctx.body = {
 		message: "Updated successfully"
-	}
+	};
 }
 
 export const subscribeNotification = async (ctx: Context) => {

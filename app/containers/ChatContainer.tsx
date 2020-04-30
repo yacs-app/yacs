@@ -1,8 +1,8 @@
 import React from "react";
 import { connect } from "react-redux";
-import { RouteComponentProps } from "react-router-dom";
+import { RouteComponentProps, Route } from "react-router-dom";
 import Chat from "../components/Chat";
-import {sendMessage} from "../store/conversation/action";
+import { sendMessage } from "../store/conversation/action";
 import { History } from "history";
 import { IConversation, IMessage } from "../store/conversation/types";
 import { AppState } from "../store";
@@ -22,6 +22,7 @@ import CopyIcon from "@material-ui/icons/FileCopy";
 import SelectAllIcon from "@material-ui/icons/SelectAll";
 import { socket } from "../socket";
 import AlertTitle from "@material-ui/lab/AlertTitle";
+import PhotoComponent from "../components/chat/Photo";
 
 interface IProps extends RouteComponentProps<{conversation: string}> {
     dispatch?: any;
@@ -70,8 +71,10 @@ class ChatContainer extends React.Component<IProps, IState> {
     public componentDidMount() {
         this.originalTitle = document.title;
         const id = this.props.match.params.conversation;
-        this.setActiveConversation(id);
         this.loadConversation();
+        setTimeout(() => {
+            this.setActiveConversation(id);
+        }, 500);
     }
     
     updateSeen(messages: IMessage[]) {
@@ -95,9 +98,12 @@ class ChatContainer extends React.Component<IProps, IState> {
         }
     }
     
-    setActiveConversation(id: string) {
-        this.props.dispatch(conversationAction.setActive(id));
-        this.props.dispatch(notificationAction.clearByRef(id));
+    setActiveConversation(id?: string) {
+        console.log("Setting active: ", {id});
+        this.props.dispatch(conversationAction.setActive(id!));
+        if (id) {
+            this.props.dispatch(notificationAction.clearByRef(id));
+        }
     }
     
     updateHeader() {
@@ -190,7 +196,8 @@ class ChatContainer extends React.Component<IProps, IState> {
         if (this.originalTitle) {
             document.title  = this.originalTitle;
         }
-        this.setActiveConversation("");
+        console.log("unmounting");
+        this.setActiveConversation();
     }
     
     handleSelect = (id: string, isSelected: boolean) => {

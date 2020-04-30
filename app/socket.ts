@@ -62,10 +62,12 @@ const handleMessage = (message: IMessage, user?: IUser) => {
 
 const handleNotification = (message: IMessage, state: AppState) => {
     const setting = state.auth.user?.notificationSetting;
+    console.log("active", state.conversation.active);
     const isActive = state.conversation.active === message.conversationId;
+    console.log({ isActive });
     if (isActive && device.isVisible()) {
         tone.play();
-        socket.emit("update message", {_id: message._id, status: MessageStatus.SEEN});
+        socket.emit("update message", { _id: message._id, status: MessageStatus.SEEN });
         return;
     }
     socket.emit("update message", {_id: message._id, status: MessageStatus.DELIVERED});

@@ -7,24 +7,24 @@ section.main {
 	width: 100%;
 	z-index: 100;
 	bottom: 0;
-	&.tr-route-enter {
-		will-change: opacity, transform;
-		opacity: 0;
-		transform: translateX(20%);
-	}
-	&.tr-route-enter-active {
-		transition: all .2s;
-		opacity: 1;
-		transform: translateX(0);
-	}
-	&.tr-route-exit {
-		will-change: opacity, transform;
-		opacity: 1;
-		transform: translateX(0);
-	}
-	&.tr-route-exit-active {
-		transition: all .2s;
-		opacity: 0;
-		transform: translateX(20%);
-	}
+}
+.tr-route-enter {
+	will-change: opacity, transform;
+	opacity: 0;
+	transform: translateX(20%);
+}
+.tr-route-enter-active {
+	transition: all .2s;
+	opacity: 1;
+	transform: translateX(0);
+}
+.tr-route-exit {
+	will-change: opacity, transform;
+	opacity: 1;
+	transform: translateX(0);
+}
+.tr-route-exit-active {
+	transition: all .2s;
+	opacity: 0;
+	transform: translateX(20%);
 }
