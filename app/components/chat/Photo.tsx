@@ -3,7 +3,6 @@ import { RouteComponentProps } from "react-router-dom";
 import IconButton from "@material-ui/core/IconButton";
 import IconBack from "@material-ui/icons/ArrowBack";
 import "./photo.scss";
-import Image from "material-ui-image";
 import qs from "qs";
 
 interface IProps extends RouteComponentProps {
