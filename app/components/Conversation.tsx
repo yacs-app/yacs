@@ -13,20 +13,19 @@ import IconButton from "@material-ui/core/IconButton";
 import AddIcon from "@material-ui/icons/Add";
 import Progress from "@material-ui/core/CircularProgress";
 import MoreVertIcon from "@material-ui/icons/MoreVert";
-import {List, ListItem, ListItemText, ListItemSecondaryAction, ListItemAvatar, Avatar} from "@material-ui/core";
+import { List, ListItem, ListItemText, ListItemSecondaryAction, ListItemAvatar, Avatar } from "@material-ui/core";
 import StyledBadge from "./StyleBadge";
 import {toThumb, colors} from "./name"
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
 import Loading from "./Loading";
 import Home from "./Home";
-
+import { truncate } from "../libs/string";
 
 interface IConversationProps {
     conversation: IConversation;
     onSelect: () => void;
 }
-
 
 const CreateConversationButton = (props: any) => {
     const [ loading, setLoader ] = useState(false);
@@ -44,8 +43,8 @@ const CreateConversationButton = (props: any) => {
 
 const renderMessage = (message: IMessage) => {
     return (
-        <span style={{ display: "flex", justifyContent: "space-between", marginRight: 15 }}>
-            <span>{message.text}</span>
+        <span style={{ display: "flex", justifyContent: "space-between", marginRight: 15, wordBreak: "break-word" }}>
+            <span>{truncate(message.text, 40)}</span>
             <span><Time value={message.createdAt} /></span>
         </span>
     );

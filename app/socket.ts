@@ -62,7 +62,6 @@ const handleMessage = (message: IMessage, user?: IUser) => {
 
 const handleNotification = (message: IMessage, state: AppState) => {
     const setting = state.auth.user?.notificationSetting;
-    console.log("active", state.conversation.active);
     const isActive = state.conversation.active === message.conversationId;
     console.log({ isActive });
     if (isActive && device.isVisible()) {

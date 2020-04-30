@@ -1,5 +1,5 @@
 export default (element: HTMLElement) => {
-    //Before we copy, we are going to select the text.
+    // Before we copy, we are going to select the text.
 	var selection = window.getSelection();
 	if (!selection) {
 		return false;

@@ -1,3 +1,4 @@
+declare module "react-long";
 declare module "*.mp3" {
 	const value: string;
 	export = value;

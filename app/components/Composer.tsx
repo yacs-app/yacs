@@ -35,7 +35,8 @@ const MessageBox = styled.div`
     padding: 15px;
     border-top: 2px solid teal;
     position: relative;
-    padding-right: 30px;
+    padding-right: 48px;
+    word-wrap: break-word;
     background: #2b151512;
 `;
 

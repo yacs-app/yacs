@@ -5,7 +5,7 @@ import { IUser, INotificationSetting } from "../user/types";
 import * as serviceWorker from "../../service-worker-register";
 
 export const login = () => async (dispatch: Dispatch) => {
-    dispatch({type: AUTHENTICATING});
+    dispatch({ type: AUTHENTICATING });
     const { data } = await Axios.get<{user: IUser, token: string}>("/api/init");
     dispatch({type: LOGIN, payload: data.user});
     serviceWorker.register(data.user.notificationSetting?.subscription)

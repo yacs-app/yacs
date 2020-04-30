@@ -44,6 +44,7 @@
     "nodemon": "^2.0.3",
     "react": "^16.13.1",
     "react-dom": "npm:@hot-loader/react-dom",
+    "react-long": "^1.1.9",
     "react-redux": "^7.2.0",
     "react-router-dom": "^5.1.2",
     "react-transition-group": "^4.3.0",

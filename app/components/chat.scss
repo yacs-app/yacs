@@ -13,25 +13,27 @@
         .chat-message-item {
             position: relative;
             padding: 10px;
-            padding-bottom: 20px;
+            padding-bottom: 15px;
             border-radius: 3px;
             white-space: pre-wrap;
-            transition: background .2s;
+            word-wrap: break-word;
+            transition: background-color .2s;
             &.highlight, &.selected {
-                background: #9ac7ab82;
+                background-color: #9ac7ab82;
             }
             time {
                 font-size: 0.8em;
                 color: rgba(#333, .5);
             }
         }
+       
         .chat-message-item.info {
             text-align: center;
             color: rgba(#000, .3);
         }
         .chat-message-item:not(.info) {
             .chat-message-text {
-                padding: 15px;
+                padding: 8px 12px;
                 color: #333;
                 border-radius: 15px;
                 border-bottom-left-radius: 0;
@@ -46,6 +48,14 @@
                     border-bottom-left-radius: 15px;
                     background: #e4e4e4;
                 }
+            }
+        }
+        .chat-message-item.image {
+            img {
+                border-radius: 12px;
+            }
+            .chat-message-text {
+                padding: 10px;
             }
         }
         .tr-message-enter {

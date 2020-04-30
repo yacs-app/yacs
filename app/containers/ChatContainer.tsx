@@ -249,7 +249,7 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
 }
 
-const mapState = ({conversation}: AppState, props: IProps) => ({
+const mapState = ({ conversation }: AppState, props: IProps) => ({
     isConversationReady: conversation.isFetched,
     conversation: conversation.data.find((c) => c._id === props.match.params.conversation)
 });

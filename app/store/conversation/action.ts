@@ -18,6 +18,7 @@ import Axios from "axios";
 import { socket } from "../../socket";
 import * as notification from "../../libs/notification";
 import Photo from "../../libs/Photo";
+import { truncate } from "../../libs/string";
 
 export const typingTimeout = 5;
 
@@ -93,9 +94,6 @@ export const update = (payload: any): IUpdate => {
     return { type: UPDATE, payload };
 };
 
-const truncate = (text: string, length: number) => {
-    return (text.length > length) ? text.substr(0, length - 1) + "..." : text;
-}
 
 export const addReply = (message: IMessage) => {
     return { type: UPDATE, payload: {

@@ -11,7 +11,7 @@ import styled from "styled-components";
 import Time from "../../libs/Time";
 import { IconButton } from "@material-ui/core";
 import { focusInput } from "../Composer";
-import LongPress from "../../libs/LongPress";
+import LongPress from "react-long";
 import { useHistory } from "react-router-dom";
 
 
@@ -83,6 +83,20 @@ interface IMessageProps {
     onSelect: (id: string, is: boolean) => void;
 }
 
+let hasTouch = false;
+try {
+    document.createEvent("TouchEvent");
+    hasTouch = true;
+} catch(err) {
+
+}
+
+const MessageContainer = () => {
+    return (
+        <div />
+    );
+}
+
 const Message = ({message, selected, onSelect}: IMessageProps) => {
     const dispatch = useDispatch();
     const hasSelection = Boolean(selected.size);
@@ -115,10 +129,11 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
         }}
         >
             <LongPress
-                onClick={hasSelection ? handleSelect : undefined}
+                onPress={hasSelection ? handleSelect : undefined}
                 onLongPress={handleSelect}>
             <div
                 style={{userSelect: "none"}}
+                // onClick={hasSelection ? handleSelect : undefined}
                 id={message._id}
                 onDoubleClick={handleSelect}
                 className={className}>
