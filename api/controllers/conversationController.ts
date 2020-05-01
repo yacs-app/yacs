@@ -88,6 +88,16 @@ export const find = async (ctx: Context) => {
     return ctx.body = conversation;
 };
 
+export const messages = async (ctx: Context) => {
+    const conversation = await Conversation.findOne({
+        usersId: ctx.state.user._id,
+        _id: ctx.params.conversation
+    });
+    if (!conversation) {
+        return ctx.throw(422, "Invalid conversation");
+    }
+    ctx.body = await conversation.getMessages(ctx.state.user, { createdAt: { $lt: ctx.query.before }});
+}
 
 export const remove = async (ctx: Context) => {
     const conversation = await Conversation.findById(ctx.params.conversation);

@@ -109,7 +109,7 @@ interface IProps {
     onSelect: (c: IConversation) => void;
 }
 
-export default ({conversations, onAdd, onSelect, isLoading}: IProps) => {
+export default function ConversationList ({conversations, onAdd, onSelect, isLoading}: IProps) {
     return (
         <Loading loading={isLoading}>
             {conversations.length === 0 ? <Home /> : (

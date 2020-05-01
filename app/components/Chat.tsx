@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import Composer from "./Composer";
 import "./chat.scss";
 import { IConversation } from "../store/conversation/types";
@@ -8,6 +8,8 @@ import "./message-swipeable.scss";
 import Loading from "./Loading";
 import Welcome from "./chat/Welcome";
 import Message from "./chat/Message";
+import { CircularProgress } from "@material-ui/core";
+import styled from "styled-components";
 
 interface IProps {
     onSend: (message: string) => void;
@@ -16,9 +18,20 @@ interface IProps {
     onUserDetail: (user: IUser) => void;
     onSelect: (id: string, selected: boolean) => void;
     selected: Map<string, boolean>;
+    onScroll: (e: any) => void;
+    isPaging: boolean;
 }
 
-export default ({ onSend, conversation, ...props }: IProps) => {
+const LoadingNext = styled.div`
+    height: 48px;
+    display: flex;
+    overflow: hidden;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+`;
+
+export default function Chat ({ onSend, conversation, ...props }: IProps) {
     if (!conversation.user) {
         return (
             <Welcome conversation={conversation} />
@@ -29,9 +42,10 @@ export default ({ onSend, conversation, ...props }: IProps) => {
             <Loading />
         )
     }
+
     return (
         <>
-            <div className="chat chat-message">
+            <div onScroll={props.onScroll} className="chat chat-message">
                 { conversation.messages.map((message) => <Message
                     key={message.key}
                     onSelect={props.onSelect}
@@ -39,6 +53,7 @@ export default ({ onSend, conversation, ...props }: IProps) => {
                     message={message}
                     />
                 )}
+                { props.isPaging && <LoadingNext><CircularProgress size={16} thickness={5} /></LoadingNext> }
             </div>
             <div style={{flex: 'none'}} className="chat-footer">
                 <Composer conversation={conversation} isTyping={conversation.isTyping} onSend={onSend} />

@@ -83,8 +83,10 @@ export default class Conversation {
         return message;
     }
 
-    async getMessages(user: User) {
-        const rawMessages = await Message.model.find({conversationId: this._id}).sort("-createdAt");
+    async getMessages(user: User, query: Record<string, any> = {}, take = 20) {
+        const rawMessages = await Message.model.find({...query, conversationId: this._id})
+            .sort("-createdAt")
+            .limit(take);
         return rawMessages.map((message) => {
             if (message.userId.toString() === user.id) {
                 return new Message(message, true);

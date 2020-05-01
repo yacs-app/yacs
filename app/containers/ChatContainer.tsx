@@ -15,7 +15,7 @@ import App from "../components/layouts/App";
 import Wait from "../components/Wait";
 import Loading, { Center } from "../components/Loading";
 import Alert from "@material-ui/lab/Alert";
-import { IconButton } from "@material-ui/core";
+import { IconButton, CircularProgress } from "@material-ui/core";
 import CloseIcon from "@material-ui/icons/Close";
 import DeleteIcon from "@material-ui/icons/Delete";
 import CopyIcon from "@material-ui/icons/FileCopy";
@@ -33,14 +33,17 @@ interface IProps extends RouteComponentProps<{conversation: string}> {
 
 interface IState {
     isInvalid: boolean;
+    isPaging: boolean;
     selected: Map<string, boolean>;
 }
 class ChatContainer extends React.Component<IProps, IState> {
     public state: IState = {
         isInvalid: false,
+        isPaging: false,
         selected: new Map()
     };
     originalTitle?: string;
+    private hasFinishedMessage = false;
     public handleSend = (message: string) => {
         if (this.props.conversation) {
             this.props.dispatch(sendMessage(this.props.conversation, message));
@@ -215,6 +218,26 @@ class ChatContainer extends React.Component<IProps, IState> {
             });
         }
     }
+
+    handleScroll = async (e: any) => {
+        if (this.hasFinishedMessage) {
+            return;
+        }
+        if (this.state.isPaging) {
+            return;
+        }
+        if (e.target.scrollTop > 5) {
+            return;
+        }
+        this.setState({isPaging: true});
+        const updated = await this.props.dispatch(
+            conversationAction.fetchNextMessages(this.props.conversation!)
+        );
+        if (updated.length < 20) {
+            this.hasFinishedMessage = true;
+        }
+        this.setState({ isPaging: false });
+    }
     
     public render() {
         if (this.state.isInvalid) {
@@ -238,6 +261,8 @@ class ChatContainer extends React.Component<IProps, IState> {
         return (
             <App noControls={Boolean(this.state.selected.size)} header={this.headerContent()}>
                 <Chat onSend={this.handleSend}
+                    onScroll={this.handleScroll}
+                    isPaging={this.state.isPaging}
                     selected={this.state.selected}
                     onSelect={this.handleSelect}
                     onBack={this.handleBack}

@@ -36,6 +36,7 @@ app.delete("/conversations/:conversation", conversationController.remove);
 app.get("/conversations/:conversation", conversationController.find);
 app.post("/conversations/:conversation/send-file", upload.single("file"),  conversationController.sendFile);
 app.post("/conversations/:conversation/join", conversationController.join);
+app.get("/conversations/:conversation/messages", conversationController.messages);
 app.put("/messages/:message", conversationController.updateMessage);
 app.get("/test", testController.index)
 export default app;

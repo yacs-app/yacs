@@ -41,6 +41,15 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
 
         case ADD:
             return { ...state, data: [action.payload, ...state.data] };
+        case Types.PREPEND_MESSAGES:
+            return {
+                ...state, data: state.data.map(c => {
+                    if (c._id !== action.conversationId) {
+                        return c;
+                    }
+                    return { ...c, messages: [ ...c.messages, ...action.payload ] }
+                })
+            }
 
         case Types.REMOVE:
             return { ...state, data: state.data.filter((c) => c._id !== action.payload._id) };

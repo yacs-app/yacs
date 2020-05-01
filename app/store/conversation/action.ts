@@ -236,3 +236,17 @@ export const removeMessages = (conversationId: string, id: Map<string, boolean>)
     });
     await Axios.post(`/api/conversations/${conversationId}/messages/remove`, ids);
 }
+
+export const fetchNextMessages = (conversation: IConversation) => async (dispatch: Dispatch) => {
+    const message = conversation.messages[conversation.messages.length - 1];
+    if (!message) {
+        return;
+    }
+    const { data } = await Axios.get<IMessage[]>(`/api/conversations/${conversation._id}/messages?before=${message.createdAt}`)
+    dispatch({
+        type: Types.PREPEND_MESSAGES,
+        conversationId: conversation._id,
+        payload: data.map(message => ({...message, label: renderMessageStatus(message)}))
+    })
+    return data;
+}
