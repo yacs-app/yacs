@@ -1,8 +1,16 @@
 import { precacheAndRoute } from 'workbox-precaching';
+import { registerRoute } from 'workbox-routing';
+import { CacheFirst } from 'workbox-strategies';
 import sound from "./assets/notification-sound.mp3";
 import icon from "./assets/logo-512.png";
 import badge from "./assets/logo-128.png";
+
 precacheAndRoute(self.__WB_MANIFEST);
+registerRoute(
+	new RegExp('/media/'),
+	new CacheFirst()
+);
+
 console.log("Time", new Date());
 self.addEventListener('push', function(event) {
 	var payload = event.data ? event.data.text() : null;

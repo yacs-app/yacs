@@ -12,9 +12,7 @@
         padding: 20px 0;
         .chat-message-item {
             position: relative;
-            padding: 10px;
-            padding-bottom: 15px;
-            border-radius: 3px;
+            padding: 7px 10px;
             white-space: pre-wrap;
             word-wrap: break-word;
             transition: background-color .2s;
@@ -68,8 +66,9 @@
         }
 }
 
-@media only screen and (max-width: 800px) {
-    .chat {
-        height: calc(100% - 56px);
-    }
-  }
+// @media only screen and (max-width: 800px) {
+//     .chat {
+//         height: calc(100% - 56px);
+//     }
+//   }
+
