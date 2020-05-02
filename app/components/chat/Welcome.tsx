@@ -105,7 +105,7 @@ const ShareCode = (props: IProps) => {
                     Share this link to your friend / stranger to start conversation.
                 </p>
                 <Code>
-					<span onClick={handleCopy}>{url}</span>
+					<span style={{flex: 1}} onClick={handleCopy}>{url}</span>
 					{ share 
 						? <IconButton onClick={handleShare}><ShareIcon /></IconButton>
 						: <IconButton onClick={handleCopy}><CopyIcon /></IconButton>
@@ -120,7 +120,7 @@ const ShareCode = (props: IProps) => {
 }
 
 
-export default (props: IProps) => {
+export default function Welcome (props: IProps) {
 	const [ mode, setMode ] = useState("link")
 	return (
 		<Center style={{flex: "1 1 auto", overflow: "auto",background: "#eee"}}>

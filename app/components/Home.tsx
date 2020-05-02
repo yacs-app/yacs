@@ -13,6 +13,9 @@ const Container = styled.div`
 	padding: 0 15px;
 	line-height: 2em;
 	flex: 1 1 auto;
+	align-items: center;
+	display: flex;
+	justify-content: center;
 	overflow: auto;
 `;
 
@@ -37,9 +40,11 @@ export default () => {
 					Welcome to YACS
 					<div><small>(Yet another chatting software)</small></div>
 				</h3>
-				<div className="text-center">Chat with your friends or strangers without sharing your contacts.</div>
+				<div className="text-center">
+					Chat with your friends or strangers without sharing your contacts.
+					<p>Let's start with taping on little plus button sitting in the corner.</p>
+				</div>
 			</Content>
-			<SettingScreen />
 		</Container>
 	)
 }
