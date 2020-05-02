@@ -8,8 +8,9 @@ import qs from "qs";
 interface IProps extends RouteComponentProps {
     
 }
-export default (props: IProps) => {
+function Photo (props: IProps) {
     const [path, setPath] = useState<string>("");
+    const [ isHeader, setHeader ] = useState(true);
     useEffect(() => {
         const q = qs.parse(props.location.search.substr(1));
         setPath(q.path);
@@ -19,10 +20,12 @@ export default (props: IProps) => {
     }
     return (
         <div className="pages-photo">
-            <header className="photo-header">
+            { isHeader && <header className="photo-header">
                 <IconButton style={{color: "#fff"}} onClick={handleBack}><IconBack /></IconButton>
-            </header>
-            <img style={{maxWidth: "100%"}} src={path} />
+            </header> }
+            <img onClick={() => setHeader(!isHeader)} style={{maxWidth: "100%"}} src={path} />
         </div>
     )
 }
+
+export default React.memo(Photo);

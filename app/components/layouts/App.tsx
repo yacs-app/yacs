@@ -51,9 +51,8 @@ const handleNotification = (history: any, n: INotification) => {
 	history.replace(n.uri);
 }
 
-const App = (props: IProps) => {
+function App (props: IProps) {
 	const [ notifyEl, setNotifyEl ] = useState<any>(null);
-	const [ className, setClassName ] = useState("app-enter");
 	const history = useHistory();
 	const classes = useStyles();
 	const handleBack = () => {

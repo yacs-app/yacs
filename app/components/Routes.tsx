@@ -1,10 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useMemo } from "react";
 import ConversationContainer from "../containers/ConversationContainer";
 import ChatContainer from "../containers/ChatContainer";
 import { Route, Switch, useLocation } from "react-router-dom";
-import { colors } from "../theme";
 import Setting from "./Setting";
-import IconButton from "@material-ui/core/IconButton";
 import "./main.scss";
 import { TransitionGroup, CSSTransition } from "react-transition-group";
 import PhotoComponent from "./chat/Photo";
@@ -17,11 +15,12 @@ export interface IHeader {
 
 const Routes = () => {
     const location = useLocation();
+    const key = useMemo(() => location.pathname.split("/")[1], [location.pathname]);
     return (
         <>
             <Route path="/" component={ConversationContainer} />
             <TransitionGroup className="app">
-                <CSSTransition timeout={200} key={location.pathname.split("/")[1]} classNames="tr-route">
+                <CSSTransition timeout={200} key={key} classNames="tr-route">
                 <Switch location={location}>
                     <Route path="/setting" component={Setting} />
                     <Route path="/:conversation" component={ChatContainer} />
