@@ -8,6 +8,7 @@ import { IConversationState,
     UPDATE,
     Types
 } from "./types";
+import arrayMove from "array-move";
 
 const defaultState: IConversationState = {
     isLoading: true,
@@ -58,19 +59,20 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             return { ...state, data: state.data.map((c) => c._id === action.payload._id ? { ...c, ...action.payload } : c) };
 
         case ADD_MESSAGE: {
-            const conversations = state.data.map((conv) => {
+            let index = 0;
+            const conversations = state.data.map((conv, i) => {
                 if (conv._id === action.payload.conversationId) {
+                    index = i;
                     conv.updatedAt = new Date();
                     conv.messages.unshift(action.payload);
                     return conv;
                 }
                 return conv;
             });
-            return {
-                ...state,
-                data: sortByDate(conversations)
-            };
-            
+            if (index === 0) {
+                return { ...state, data: conversations };
+            }
+            return { ...state, data: arrayMove(conversations, index, 0) };
         }
         case Types.UPDATE_MESSAGE_KEY: {
             const conversation = state.data.find(c => c._id === action.payload.conversationId);
@@ -113,7 +115,3 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             return state;
     }
 };
-
-const sortByDate = (data: IConversation[]) => {
-    return data.sort((a: any, b: any) => b.updatedAt - a.updatedAt)
-}
