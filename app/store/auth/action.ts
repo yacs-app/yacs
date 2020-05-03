@@ -8,17 +8,19 @@ export const login = () => async (dispatch: Dispatch) => {
     dispatch({ type: AUTHENTICATING });
     const { data } = await Axios.get<{user: IUser, token: string}>("/api/init");
     dispatch({type: LOGIN, payload: data.user});
-    serviceWorker.register(data.user.notificationSetting?.subscription)
-    .then(notificationSetting => {
-        if (notificationSetting) {
-            dispatch({
-                type: UPDATE_USER, payload: { notificationSetting }
-            });
-        }
-    })
-    .catch(err => {
-        console.error("Couldn't register service worker", err);
-    });
+    if (!data.user.notificationSetting?.subscription) {
+        serviceWorker.subscribe()
+        .then(notificationSetting => {
+            if (notificationSetting) {
+                dispatch({
+                    type: UPDATE_USER, payload: { notificationSetting }
+                });
+            }
+        })
+        .catch(err => {
+            console.error("Couldn't register service worker", err);
+        });
+    }
     return data.token;
 };
 

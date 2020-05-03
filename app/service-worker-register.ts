@@ -1,7 +1,6 @@
 // * Only register a service worker if it's supported */
 import Axios from "axios";
 import { INotificationSetting } from "./store/user/types";
-import { Route } from "react-router-dom";
 const isDev = process.env.NODE_ENV === "development";
 
 const urlBase64ToUint8Array = (base64String: string) => {
@@ -19,23 +18,24 @@ const urlBase64ToUint8Array = (base64String: string) => {
 	return outputArray;
 }
 
-export const register = async (subs?: PushSubscription) => {
+export const register = async () => {
 	if (isDev) {
+		// return;
+	}
+	if (!('serviceWorker' in navigator)) {
 		return;
 	}
+	await navigator.serviceWorker.register('/service-worker.js');
+}
+
+export const subscribe = async () => {
 	if (!('serviceWorker' in navigator)) {
 		return;
 	}
 	if (Notification.permission !== "granted") {
 		return;
 	}
-	await navigator.serviceWorker.register('/service-worker.js');
-	if (!subs) {
-		return subscribe(navigator.serviceWorker);
-	}
-}
-
-const subscribe = async (serviceWorker: ServiceWorkerContainer) => {
+	const serviceWorker = navigator.serviceWorker;
 	const publicKey = process.env.WEBPUSH_PUBLIC_KEY || "BDyB9sRDgyanAQH06gCnTCjrHJmpuZUd7fUxXHgjRpnyTvWnQZxqK3kGlC8tcufLUZj659beeus_qNDOOkc1BNU";
 	if (!publicKey) {
 		return;
@@ -48,3 +48,5 @@ const subscribe = async (serviceWorker: ServiceWorkerContainer) => {
 		return data;
 	}
 }
+
+register();

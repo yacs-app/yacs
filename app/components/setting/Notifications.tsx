@@ -19,23 +19,6 @@ interface IProps {
 	dispatch: Dispatch;
 }
 
-const UList = styled.ul`
-	padding-left: 16px;
-	li {
-		padding: 5px 0;
-		color: #666;
-	}
-`;
-
-const Info = () => {
-	return (
-		<UList>
-			<li>Background sync let you open your app quickly.</li>
-			<li>Install as native app and feel more comfortable to chat.</li>
-			<li>Control your notification and don't miss any import message or person.</li>
-		</UList>
-	)
-}
 const Notifications = ({ user, dispatch }: IProps) => {
 	if (!user) {
 		return null;
@@ -57,7 +40,7 @@ const Notifications = ({ user, dispatch }: IProps) => {
 		const p = await Notification.requestPermission();
 		if (p === "granted") {
 			setIsEnable(true);
-			const notificationSetting = await serviceWorker.register();
+			const notificationSetting = await serviceWorker.subscribe();
 			if (notificationSetting) {
 				dispatch({
 					type: UPDATE_USER,
@@ -71,8 +54,6 @@ const Notifications = ({ user, dispatch }: IProps) => {
 	if (permission === "default") {
 		return (
 			<div>
-				<div><strong>You can enable notification to get following services.</strong></div>
-				<Info />
 				<Alert
 				severity="info"
 				action={
@@ -90,7 +71,6 @@ const Notifications = ({ user, dispatch }: IProps) => {
 		return (
 			<div>
 				<h4>Allow notification</h4>
-				<Info />
 				<Alert severity="error">Notification permission is denied, you need allow in your browser setting</Alert>
 				<br	/>
 				<div><b>How to allow: </b></div>
