@@ -45,6 +45,12 @@ export enum MessageStatus {
     SEEN = 3
 }
 
+interface IUpdateResponse {
+    _id: string;
+    conversationId: string;
+    [key: string]: any;
+}
+
 export default class Message {
     public static readonly model = model<IMessage>("Message", schema);
     static status = MessageStatus;
@@ -74,17 +80,23 @@ export default class Message {
         return Conversation.findById(this.attributes.conversationId);
     }
     
-    async update(data: Record<string, any>) {
+    async update(data: Record<string, any>): Promise<IUpdateResponse | void> {
+        let isDirty = false;
         for (const d in data) {
             if (!data.hasOwnProperty(d)) {
                 continue;
             }
+            if (d === "status" && data.status <= this.attributes.status) {
+                continue;
+            }
+            isDirty = true;
             this.attributes[d] = data[d];
         }
+        if (!isDirty) {
+            return;
+        }
         await this.attributes.save();
-        data._id = this.attributes._id;
-        data.conversationId = this.attributes.conversationId;
-        return data;
+        return {...data, _id: this.attributes._id, conversationId: this.attributes.conversationId };
     }
     
     async getConnectionId(user: User) {
