@@ -63,9 +63,8 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             const conversations = state.data.map((conv, i) => {
                 if (conv._id === action.payload.conversationId) {
                     index = i;
-                    conv.updatedAt = new Date();
                     conv.messages.unshift(action.payload);
-                    return conv;
+                    return {...conv, updatedAt: new Date() };
                 }
                 return conv;
             });

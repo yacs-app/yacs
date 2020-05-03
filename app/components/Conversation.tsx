@@ -1,6 +1,5 @@
-import React, {useState} from "react";
+import React, { useState, useMemo } from "react";
 import "./conversation.scss";
-import Thumbnail from "./Thumbnail";
 import { IUser } from "../store/user/types";
 import { IConversation, IMessage } from "../store/conversation/types";
 import Time from "../libs/Time";
@@ -60,22 +59,23 @@ const ConversationAction = ({conversation}: {conversation: IConversation}) => {
     
     return (
         <>
-        <Menu open={Boolean(el)} anchorEl={el} onClose={() =>setEl(null)}>
-            <MenuItem onClick={handleDelete}>Delete</MenuItem>
-        </Menu>
-        <IconButton onClick={e => setEl(e.target)}><MoreVertIcon /></IconButton>
+            <Menu open={Boolean(el)} anchorEl={el} onClose={() =>setEl(null)}>
+                <MenuItem onClick={handleDelete}>Delete</MenuItem>
+            </Menu>
+            <IconButton onClick={e => setEl(e.target)}><MoreVertIcon /></IconButton>
         </>
     )
 }
 
-const Conversation = ({conversation, onSelect}: IConversationProps) => {
-    const user = conversation.user || { _id: "0000", name: "Waiting...", isOnline: false };
-    const color = '#' + colors[parseInt(user._id[user._id.length - 1], 16)];
+const Conversation = ({ conversation, onSelect }: IConversationProps) => {
+    const user = conversation.user || { _id: "0000", name: "Unnamed", isOnline: false };
+    const color = useMemo(() => '#' + colors[parseInt(user._id[user._id.length - 1], 16)], [ user._id ]);
     const secondary = (
         <span className="conversation-message">
             {conversation.messages.length > 0 ? renderMessage(conversation.messages[0]) : "No Message"}
         </span>
-    )
+    );
+    console.log("rendering conversation", conversation._id);
     return (
         <ListItem button onClick={onSelect}>
             <ListItemAvatar>
@@ -102,6 +102,11 @@ const Conversation = ({conversation, onSelect}: IConversationProps) => {
         </ListItem>
     );
 }
+
+const ConversationMemo = React.memo(Conversation, (prev: any, next: any) => {
+    return prev.conversation === next.conversation;
+});
+
 interface IProps {
     conversations: IConversation[];
     isLoading: boolean;
@@ -109,15 +114,18 @@ interface IProps {
     onSelect: (c: IConversation) => void;
 }
 
-export default function ConversationList ({conversations, onAdd, onSelect, isLoading}: IProps) {
+export default function ConversationList ({ conversations, onAdd, onSelect, isLoading }: IProps) {
+    console.log("conversation list");
     return (
         <Loading loading={isLoading}>
             {conversations.length === 0 ? <Home /> : (
                 <div className="conversations">
-                <List>{conversations.map((conversation) => <Conversation
-                    onSelect={() => onSelect(conversation)}
-                    key={conversation._id}
-                    conversation={conversation} />)}</List>
+                <List>
+                    {conversations.map((conversation) => <ConversationMemo
+                        onSelect={() => onSelect(conversation)}
+                        key={conversation._id}
+                        conversation={conversation} />)
+                }</List>
             </div>)}
             <div style={{height: 60}}> 
                 <CreateConversationButton onClick={onAdd} />
