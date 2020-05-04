@@ -1,4 +1,5 @@
 declare module "react-long";
+declare module "peer-file";
 declare module "*.mp3" {
 	const value: string;
 	export = value;

@@ -115,7 +115,6 @@ interface IProps {
 }
 
 export default function ConversationList ({ conversations, onAdd, onSelect, isLoading }: IProps) {
-    console.log("conversation list");
     return (
         <Loading loading={isLoading}>
             {conversations.length === 0 ? <Home /> : (

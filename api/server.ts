@@ -1,8 +1,9 @@
 import http from "http";
-import Koa, { Context } from "koa";
+import Koa, { Context, Next } from "koa";
 import socket from "socket.io";
 import Redis from "ioredis";
 import ratelimit from "koa-ratelimit";
+import { PeerServer } from "peer";
 
 export const app = new Koa();
 app.proxy = true;
@@ -24,3 +25,14 @@ app.use(ratelimit({
 
 export const server = http.createServer(app.callback());
 export const io = socket(server);
+
+
+export const peerServer = PeerServer({
+	port: 4000,
+	path: '/app',
+	proxied: true
+});
+
+peerServer.on('connection', (client) => { 
+	console.log("Connected client", client.getId());
+});

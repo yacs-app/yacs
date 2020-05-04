@@ -57,7 +57,6 @@ const handleUpdateMessage = async (socket: Socket, payload: any) => {
         return;
     }
     const updated = await message.update(data);
-    console.log({updated});
     if (!updated) {
         return;
     }
