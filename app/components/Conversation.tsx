@@ -117,7 +117,10 @@ interface IProps {
 export default function ConversationList ({ conversations, onAdd, onSelect, isLoading }: IProps) {
     return (
         <Loading loading={isLoading}>
-            {conversations.length === 0 ? <Home /> : (
+            {conversations.length === 0 ? <>
+                <Home />
+                <CreateConversationButton onClick={onAdd} />
+            </> : (
                 <div className="conversations">
                     <List>
                         {conversations.map((conversation) => <ConversationMemo
