@@ -21,8 +21,8 @@ export default function Profile (props: { user?:IUser }) {
 			<div>
 				<TextField label="Your name" style={{width: '100%'}} type="text" placeholder="Enter your name" value={name ?? ""} onChange={e => setName(e.target.value)} />
 			</div>
-			<div style={{textAlign: "right"}}>
-				<Button type="submit">Save</Button>
+			<div style={{textAlign: "right", paddingTop: 10}}>
+				<Button type="submit" color="primary">Save</Button>
 			</div>
 			<Snackbar message={message} open={Boolean(message)} onClose={() => setMessage("")} />
 		</form>

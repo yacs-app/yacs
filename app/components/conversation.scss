@@ -1,30 +1,9 @@
 @import "./variables.scss";
 
 .conversations {
-    // height: 100%;
     overflow: auto;
-    .header {
-        background: $primary-color;
-        color: $primary-text-color;
-        padding: 20px;
-    }
-    .conversation-list {
-        .conversation-list-item {
-            .thumbnail {
-                margin-right: 10px;
-            }
-            .conversation-user {
-                color: #666;
-            }
-            .conversation-message {
-                font-size: .9em;
-                color: #444;
-            }
-            display: flex;
-            padding: 10px;
-            border-bottom: border(1px, rgba(#555, .2));
-        }
-    }
+    min-height: 100%;
+    background-color: #fff;
 }
 .btn-create-conversation {
     position: absolute !important;

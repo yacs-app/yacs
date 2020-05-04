@@ -78,10 +78,12 @@ export default (props: any) => {
 		location.reload();
 	}
 	return <App title="Setting">
-	<div style={{flex: "1 1 auto", overflow:"auto", padding: 15}}>
+	<div style={{flex: "1 1 auto", overflow:"auto", padding: "15px 0"}}>
 		<SettingScreen />
-		<br />	
-		<Button onClick={handleUpdate}>Update &nbsp;{updating && <CircularProgress size={14} />}</Button>	
+		<br />
+		<div style={{textAlign: "right", padding: 15}}>
+			<Button color="primary" variant="contained" onClick={handleUpdate}>Update &nbsp;{updating && <CircularProgress size={14} />}</Button>	
+		</div>
 	</div>
 </App>
 } 

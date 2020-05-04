@@ -21,7 +21,7 @@ export default function Account() {
     }, []);
     return (
         <div>
-            <Button onClick={handleDelete}>Delete &nbsp;{ isPending && <Progress size={14} thickness={4} /> }</Button>
+            <Button variant="contained" color="secondary" onClick={handleDelete}>Delete{ isPending && <Progress style={{marginLeft: 10, color: "#fff"}} size={14} thickness={4} /> }</Button>
             <p>You can delete your account with along with conversations</p>
         </div>
     )
