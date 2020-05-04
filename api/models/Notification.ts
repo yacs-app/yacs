@@ -1,7 +1,6 @@
 import * as config from "../config";
 import User, { INotificationSetting } from "./User";
 import webPush, { PushSubscription } from "web-push"
-import Conversation from "./Conversation";
 webPush.setVapidDetails(
   'mailto:adil.sudo@gmail.com',
   config.webPush.publicKey!,
@@ -66,6 +65,4 @@ export default class Notification {
 		await this.user.attributes.save();
 		return this.user.attributes.notificationSetting
 	}
-	
-	
 }

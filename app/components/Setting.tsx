@@ -71,11 +71,13 @@ export const SettingScreen = connect((state: AppState) => ({
 export default (props: any) => {
 	const [ updating, setUpdating ] = useState(false);
 	const handleUpdate = async () => {
-		if (updating) {return;}
+		if (updating) {
+			return;
+		}
 		setUpdating(true);
 		const r = await navigator.serviceWorker.getRegistration();
 		await r?.update();
-		location.reload();
+		location.reload(true);
 	}
 	return <App title="Setting">
 	<div style={{flex: "1 1 auto", overflow:"auto", padding: "15px 0"}}>
