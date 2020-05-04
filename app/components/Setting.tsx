@@ -1,39 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { useDispatch, connect } from "react-redux";
-import { Card, CardHeader, CircularProgress, CardContent, Button, TextField, Snackbar } from "@material-ui/core";
+import { connect } from "react-redux";
+import { Card, CardHeader, CircularProgress, CardContent, Button, ExpansionPanel, ExpansionPanelSummary, Typography, ExpansionPanelDetails } from "@material-ui/core";
+import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import * as authAction from "../store/auth/action";
 import { IUser } from "../store/user/types";
-import { AppState } from "../store";
+import type { AppState } from "../store";
 import App from "./layouts/App";
 import AppInstall from "./AppInstall";
 import Notifications from "./setting/Notifications";
 import AcceptCode from "./setting/AcceptCode";
-
-
-const Profile = (props: {user?:IUser}) => {
-	const [ name, setName ] = useState(props.user?.name);
-	useEffect(() => {
-		setName(props.user?.name!);
-	}, [ props.user ]);
-	const [ message, setMessage ] = useState("");
-	const dispatch = useDispatch();
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
-		await dispatch(authAction.update({ name }));
-		setMessage("Updated successfully")
-	}
-	return (
-		<form onSubmit={handleSubmit}>
-			<div>
-				<TextField label="Your name" style={{width: '100%'}} type="text" placeholder="Enter your name" value={name ?? ""} onChange={e => setName(e.target.value)} />
-			</div>
-			<div style={{textAlign: "right"}}>
-				<Button type="submit">Save</Button>
-			</div>
-			<Snackbar message={message} open={Boolean(message)} onClose={() => setMessage("")} />
-		</form>
-	)
-}
+import Profile from "./setting/Profile";
+import Account from "./setting/Account";
 
 interface IProps {
 	user?: IUser;
@@ -43,26 +20,46 @@ const Setting = (props: IProps) => {
 	return (
 		<>
 			<AppInstall />
-			<br />
-			<Card>
-				<CardHeader title="Profile" />
-				<CardContent>
-					<Profile user={props.user} />
-				</CardContent>
-			</Card>
-			<br />
-			<Card>
-				<CardContent>
+			<ExpansionPanel defaultExpanded={true}>
+				<ExpansionPanelSummary
+					expandIcon={<ExpandMoreIcon />}
+				>
+					<Typography>Profile</Typography>
+				</ExpansionPanelSummary>
+				<ExpansionPanelDetails style={{flexDirection: "column"}}>
+					<Profile {...props} />
+				</ExpansionPanelDetails>
+			</ExpansionPanel>
+			<ExpansionPanel>
+				<ExpansionPanelSummary
+					expandIcon={<ExpandMoreIcon />}
+				>
+					<Typography>Accept Invitation</Typography>
+				</ExpansionPanelSummary>
+				<ExpansionPanelDetails style={{flexDirection: "column"}}>
 					<AcceptCode />
-				</CardContent>
-			</Card>
-			<br/>
-			<Card>
-				<CardHeader title="Notification" />
-				<CardContent>
+				</ExpansionPanelDetails>
+			</ExpansionPanel>
+			<ExpansionPanel>
+				<ExpansionPanelSummary
+					expandIcon={<ExpandMoreIcon />}
+				>
+					<Typography>Notifications</Typography>
+				</ExpansionPanelSummary>
+				<ExpansionPanelDetails style={{flexDirection: "column"}}>
 					<Notifications />
-				</CardContent>
-			</Card>
+				</ExpansionPanelDetails>
+			</ExpansionPanel>
+			<ExpansionPanel>
+				<ExpansionPanelSummary
+					expandIcon={<ExpandMoreIcon />}
+				>
+					<Typography>Account</Typography>
+				</ExpansionPanelSummary>
+				<ExpansionPanelDetails style={{flexDirection: "column"}}>
+					<Account />
+				</ExpansionPanelDetails>
+			</ExpansionPanel>
 		</>
 	)
 };
@@ -81,10 +78,12 @@ export default (props: any) => {
 		location.reload();
 	}
 	return <App title="Setting">
-	<div style={{flex: "1 1 auto", overflow:"auto", padding: 15}}>
+	<div style={{flex: "1 1 auto", overflow:"auto", padding: "15px 0"}}>
 		<SettingScreen />
-		<br />	
-		<Button onClick={handleUpdate}>Update &nbsp;{updating && <CircularProgress size={14} />}</Button>	
+		<br />
+		<div style={{textAlign: "right", padding: 15}}>
+			<Button color="primary" variant="contained" onClick={handleUpdate}>Update &nbsp;{updating && <CircularProgress size={14} />}</Button>	
+		</div>
 	</div>
 </App>
 } 

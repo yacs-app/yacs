@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import ReplyIcon from "@material-ui/icons/Reply";
-import Dialog from "@material-ui/core/Dialog";
+import Box from "@material-ui/core/Box";
 import classnames from "classnames";
 import { useDispatch } from "react-redux";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
@@ -14,7 +14,6 @@ import { focusInput } from "../Composer";
 import LongPress from "react-long";
 import { useHistory } from "react-router-dom";
 
-
 interface IMessageOptionProps {
     message: IMessage;
     onEdit(message: IMessage): void;
@@ -26,6 +25,7 @@ const MessageFooter = styled.div`
     font-size: 0.8em;
     color: rgba(0,0,0,.5);
     font-weight: bold;
+    margin-top: 2px;
 `;
 
 const ParentMessage = styled.div`
@@ -46,15 +46,6 @@ const handleFocusMessage = (id?: string) => {
     setTimeout(() => {
         el.classList.remove("highlight");
     }, 1000);
-}
-
-const styles = {
-    imageContainer: {
-        boxShadow: 'none',
-        background: 'none',
-        alignItems: 'center',
-        justifyContent: 'center'
-    }
 }
 
 const MessageContent = ({message}: {message: IMessage}) => {
@@ -137,10 +128,10 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
                 id={message._id}
                 onDoubleClick={handleSelect}
                 className={className}>
-                <div className="chat-message-text">
+                <Box boxShadow={1} className="chat-message-text">
                     {message.parent && <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>}
                     <MessageContent message={message} />
-                </div>
+                </Box>
                 <MessageFooter>
                     <Time value={message.createdAt} />
                     { message.isAuthor && message.label && <span>{" "}{message.label}</span> }

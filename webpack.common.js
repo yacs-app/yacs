@@ -17,6 +17,7 @@ module.exports = {
 			{test: /\.mp3$/, loader: "file-loader"},
 			{test: /\.png$/, loader: "file-loader"},
 			{test: /\.svg$/, loader: "file-loader"},
+			{test: /\.jpe?g$/, loader: "file-loader"},
 		]
 	},
 	plugins: [

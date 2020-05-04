@@ -140,6 +140,19 @@ export const updateMessage = async (ctx: Context) => {
 }
 
 export const accept = async (ctx: Context) => {
+    const code = ctx.request.body.code;
+    if (!code) {
+        return ctx.throw(422, "Invitation code is required");
+    }
+    if (code.toLowerCase() === "help") {
+        try {
+            ctx.body = await acceptHelp(ctx.state.user);
+            return;
+        } catch(err) {
+            return ctx.throw(422, err.message);
+        }
+    }
+
     const conversation = await Conversation.findByCode(ctx.request.body.code);
     if (!conversation) {
         return ctx.throw(422, "Invitation code is not valid or expired");
@@ -152,6 +165,27 @@ export const accept = async (ctx: Context) => {
     }
     conversation.user = user 
     ctx.body = await acceptConversation(conversation, currentUser);
+}
+
+const acceptHelp = async (user: User) => {
+    const admin = await User.findOne({username: "admin"});
+    if (!admin) {
+        throw new Error("We are not available at this moment, please try later.");
+    }
+    const active = await Conversation.model.count({$and: [ { usersId: admin._id }, { usersId: user._id } ]});
+    if (active) {
+        throw new Error("It seems you already have active with the developer.");
+    }
+
+    const conversation = await Conversation.create({
+        usersId: [ user._id ]
+    });
+
+    const message = await conversation.accept(admin);
+    conversation.messages = [ new Message(message) ];
+    io.to(admin.id).emit("conversation", { ...conversation.toJSON(), user });
+    conversation.user = admin;
+    return conversation;
 }
 
 export const update = async (ctx: Context) => {

@@ -13,6 +13,7 @@ export interface INotificationSetting {
 
 export interface IUserProps {
     name: string;
+    username: string;
     isOnline: boolean;
     lastSeen: Date;
     notificationSetting?: INotificationSetting;
@@ -30,6 +31,7 @@ export interface IUser extends Document, IUserProps {
 
 const schema = new Schema({
     name: String,
+    username: String,
     isOnline: Boolean,
     lastSeen: {
         type: Date,
@@ -160,6 +162,15 @@ export default class User {
         delete json.device;
         return json;
     }
+
+    async destroy() {
+        const conversations = await Conversation.find({ usersId: this._id });
+        for(const c of conversations) {
+            await c.remove(this);
+        }
+        await this.attributes.remove();
+    }
+
     toJSON() {
         return this.attributes.toJSON();
     }
