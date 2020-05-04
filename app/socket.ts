@@ -1,5 +1,5 @@
 import io from "socket.io-client";
-import { IMessage, MessageStatus, UPDATE, Types as ConversationTypes} from "./store/conversation/types";
+import { IMessage, MessageStatus, UPDATE, Types as ConversationTypes, IConversation, ADD} from "./store/conversation/types";
 import store, { AppState } from "./store";
 import * as conversationAction from "./store/conversation/action";
 import { IUser } from "./store/user/types";
@@ -20,12 +20,25 @@ export const connect = (token: string) => {
     socket = io(`?token=${token}`);
     socket.on("connect", handleConnect);
     socket.on("message", handleMessage);
+    socket.on("conversation", handleConversation);
     socket.on("update user", handleUpdateUser);
     socket.on("update message", handleUpdateMessage);
     socket.on("typing", handleTyping);
     socket.on("remove messages", handleRemoveMessages);
     socket.on("remove conversation", handleRemoveConversation);
 };
+
+const handleConversation = (payload: IConversation) => {
+    store.dispatch({
+        type: ADD,
+        payload
+    });
+    notify.send({
+        title: payload.user?.name ?? "User",
+        body: "New conversation",
+        uri: `/${payload._id}`
+    });
+}
 
 const handleRemoveConversation = (payload: any) => {
     store.dispatch({

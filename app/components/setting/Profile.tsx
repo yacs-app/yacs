@@ -1,0 +1,30 @@
+import React, { useState, useEffect } from "react";
+import * as authAction from "../../store/auth/action";
+import { useDispatch } from "react-redux";
+import { TextField, Snackbar, Button } from "@material-ui/core";
+
+import { IUser } from "../../store/user/types";
+export default function Profile (props: { user?:IUser }) {
+	const [ name, setName ] = useState(props.user?.name);
+	useEffect(() => {
+		setName(props.user?.name!);
+	}, [ props.user ]);
+	const [ message, setMessage ] = useState("");
+	const dispatch = useDispatch();
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault();
+		await dispatch(authAction.update({ name }));
+		setMessage("Updated successfully")
+	}
+	return (
+		<form onSubmit={handleSubmit}>
+			<div>
+				<TextField label="Your name" style={{width: '100%'}} type="text" placeholder="Enter your name" value={name ?? ""} onChange={e => setName(e.target.value)} />
+			</div>
+			<div style={{textAlign: "right"}}>
+				<Button type="submit">Save</Button>
+			</div>
+			<Snackbar message={message} open={Boolean(message)} onClose={() => setMessage("")} />
+		</form>
+	)
+}

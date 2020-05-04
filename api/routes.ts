@@ -19,6 +19,7 @@ app.get("/init", homeController.init);
 app.get("/authenticate/:user", homeController.auth);
 app.use(auth());
 app.get("/profile", profileController.profile);
+app.delete("/account", profileController.destroy);
 app.put("/profile", profileController.update);
 app.post("/notification/subscribe", profileController.subscribeNotification);
 app.post("/profile/notifications/subscribe", profileController.subscribeNotification);

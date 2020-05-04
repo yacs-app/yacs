@@ -10,7 +10,7 @@ const debug = Debug("app:model:conversation");
 
 export interface IConversationProps {
     usersId: string[];
-    text: string;
+    text?: string;
     code?: string;
 }
 

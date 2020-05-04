@@ -28,3 +28,12 @@ export const updateNotificationSetting = async(ctx: Context) => {
 		message: "Notification updated"
 	}
 }
+
+
+export const destroy = async (ctx: Context) => {
+	await ctx.state.user.destroy();
+	ctx.body = {
+		status: "ok",
+		message: "Account has been deleted successfully"
+	};
+}
