@@ -32,11 +32,12 @@
         padding: 16px 48px;
         &:nth-child(2) {
             display: block;
-            transition: background .3s, height .1s;
-            background: #eeeeee;
+            transition: background-color .3s, height .1s;
+            background-color: #eeeeee;
+            margin: 0;
         }
         &:focus {
-            background: #fff;
+            background-color: #fff;
         }
     }
 }

@@ -4,15 +4,12 @@
     z-index: 10;
 }
 .chat {
-    position: relative;
-    background: linear-gradient(rgba(#fff, 0.9), rgba(#fff, 0.9)), url("../assets/chat-bg.jpeg");
-    // background-color: #fff;
+    background-color: rgba(#fff, 0.9);
     flex: 1 1 auto;
     min-height: 50px;
     overflow-y: auto;
     display: flex;
     flex-direction: column-reverse;
-    min-height: 0;
     padding: 20px 0;
     .chat-message-item {
         position: relative;

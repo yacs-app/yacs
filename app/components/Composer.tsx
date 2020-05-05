@@ -37,7 +37,7 @@ const MessageBox = styled.div`
     position: relative;
     padding-right: 48px;
     word-wrap: break-word;
-    background: #2b151512;
+    background: #e0e0e0;
 `;
 
 const CloseButton = styled(IconButton)`
