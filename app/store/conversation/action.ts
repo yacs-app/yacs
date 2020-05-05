@@ -19,11 +19,26 @@ import { socket } from "../../socket";
 import * as notification from "../../libs/notification";
 import Photo from "../../libs/Photo";
 import { truncate } from "../../libs/string";
+import shortid from "shortid";
 
 export const typingTimeout = 5;
 
 export const renderMessageStatus = (message: IMessage) => {
-    switch(message.status as any as MessageStatus) {
+    if (message.type === "file") {
+        switch(message.status) {
+            case MessageStatus.SENDING:
+                return "requesting...";
+            case MessageStatus.SENT:
+                return "request sent";
+            case MessageStatus.DELIVERED:
+                return "request delivered";
+            case MessageStatus.SEEN:
+                return "request seen";
+            case MessageStatus.ACCEPTED:
+                return "downloading";
+        }
+    }
+    switch(message.status) {
         case MessageStatus.SENDING:
             return "sending...";
         case MessageStatus.SENT:
@@ -93,7 +108,6 @@ export const updateUser = (payload: any): IUpdateUser => ({ type: Types.UPDATE_U
 export const update = (payload: any): IUpdate => {
     return { type: UPDATE, payload };
 };
-
 
 export const addReply = (message: IMessage) => {
     return { type: UPDATE, payload: {
@@ -194,7 +208,7 @@ const clearTyping = (id: string) => {
     }, typingTimeout * 1000);
 }
 
-export const sendFile = (conversation: IConversation, file: File) => async (dispatch: Dispatch) => {
+export const sendImage = (conversation: IConversation, file: File) => async (dispatch: Dispatch) => {
     const photo = await Photo.createFromFile(file);
     const formData = new FormData();
     formData.append("file", (await photo?.blob(80))!, photo?.name);
@@ -226,6 +240,38 @@ export const sendFile = (conversation: IConversation, file: File) => async (disp
     });
     return message;
 }
+
+export const sendFile = (conversation: IConversation, file: File) => async (dispatch: Dispatch) => {
+    const key = shortid();
+    const payload: IMessage = {
+        key,
+        text: "File",
+        type: "file",
+        mime: file.type,
+        size: file.size,
+        isAuthor: true,
+        conversationId: conversation._id,
+        createdAt: new Date(),
+        status: MessageStatus.SENDING
+    }
+    payload.label = renderMessageStatus(payload);
+    dispatch({
+        type: ADD_MESSAGE,
+        payload
+    });
+    scrollToBottom();
+    const message = await new Promise((res: (message: IMessage) => void, rej) => {
+        socket.emit("message", {
+            conversation_id: conversation._id, type: "file", text: "File", mime: file.type, size: file.size,
+        }, res);
+    });
+    dispatch({
+        type: Types.UPDATE_MESSAGE_KEY,
+        payload: { _id: message._id, label: renderMessageStatus(message) }
+    });
+    return message;
+}
+
 
 export const removeMessages = (conversationId: string, id: Map<string, boolean>) => async (dispatch: Dispatch) => {
     const ids = [ ...id.keys() ];

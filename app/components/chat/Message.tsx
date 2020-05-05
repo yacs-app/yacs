@@ -13,6 +13,7 @@ import { IconButton } from "@material-ui/core";
 import { focusInput } from "../Composer";
 import LongPress from "react-long";
 import { useHistory } from "react-router-dom";
+import ShareFile from "./ShareFile";
 
 interface IMessageOptionProps {
     message: IMessage;
@@ -124,13 +125,12 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
                 onLongPress={handleSelect}>
             <div
                 style={{userSelect: "none"}}
-                // onClick={hasSelection ? handleSelect : undefined}
                 id={message._id}
                 onDoubleClick={handleSelect}
                 className={className}>
                 <Box boxShadow={1} className="chat-message-text">
                     {message.parent && <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>}
-                    <MessageContent message={message} />
+                    { message.type === "file" ? <ShareFile message={message} /> : <MessageContent message={message} /> }
                 </Box>
                 <MessageFooter>
                     <Time value={message.createdAt} />

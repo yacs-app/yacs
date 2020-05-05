@@ -3,10 +3,8 @@ import Button from "@material-ui/core/Button";
 import {Link} from "react-router-dom";
 import styled from "styled-components";
 import {SettingScreen} from "./Setting";
-import logo from "../assets/logo.svg";
+import LogoIcon from "../assets/logo.svg";
 
-const Message = styled.div`
-`;
 
 const Container = styled.div`
 	color: #444;
@@ -23,7 +21,7 @@ const Content = styled.div`
 	padding: 0 20px;
 `;
 
-const Logo = styled.img`
+const Logo = styled(LogoIcon)`
 	--size: 140px;
 	height: var(--size);
 	width: var(--size);
@@ -35,7 +33,7 @@ export default () => {
 	return (
 		<Container>
 			<Content>
-				<Logo src={logo} />
+				<Logo />
 				<h3 style={{textAlign: "center"}}>
 					Welcome to YACS
 					<div><small>(Yet another chatting software)</small></div>

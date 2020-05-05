@@ -13,6 +13,6 @@ declare module "*.jpeg" {
 	export = value;
 }
 declare module "*.svg" {
-	const value: string;
-	export = value;
+    const value: React.FC<React.SVGProps<SVGSVGElement>>;
+	export default value;
 }

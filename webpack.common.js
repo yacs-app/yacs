@@ -14,10 +14,10 @@ const envs = [ "WEBPUSH_PUBLIC_KEY" ].reduce((data, env) => {
 module.exports = {
 	module: {
 		rules: [
-			{test: /\.mp3$/, loader: "file-loader"},
-			{test: /\.png$/, loader: "file-loader"},
-			{test: /\.svg$/, loader: "file-loader"},
-			{test: /\.jpe?g$/, loader: "file-loader"},
+			{ test: /\.mp3$/, loader: "file-loader" },
+			{ test: /\.png$/, loader: "file-loader" },
+			{ test: /\.jpe?g$/, loader: "file-loader" },
+			{ test: /\.svg$/, loader: "react-svg-loader" }
 		]
 	},
 	plugins: [

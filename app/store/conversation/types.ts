@@ -24,7 +24,12 @@ export enum MessageStatus {
     SENDING = 0,
     SENT = 1,
     DELIVERED = 2,
-    SEEN = 3
+    SEEN = 3,
+    ACCEPTED = 4,
+    REJECTED = 5,
+    CANCELLED = 6,
+    PROGRESS = 7,
+    COMPLETED = 8
 }
 
 interface IAdd {
@@ -80,7 +85,7 @@ export interface IUpdateUser {
     type: Types.UPDATE_USER;
     payload: Partial<IUser>;
 }
-export type MessageTypes = "message" | "info" | "image";
+export type MessageTypes = "message" | "info" | "image" | "file";
 export interface IParentMessage {
     _id: string;
     text: string;
@@ -96,8 +101,11 @@ export interface IMessage {
     type: MessageTypes;
     createdAt: Date;
     parent?: IParentMessage;
-    file?: string;
+    file?: string | File;
     thumb?: string;
+    mime?: string;
+    size?: number;
+    progress?: number;
 }
 
 export interface IConversation {

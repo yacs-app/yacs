@@ -3,7 +3,7 @@ import { IConversation } from "../../store/conversation/types";
 import { Button, CircularProgress as Progress, TextField } from "@material-ui/core";
 import { Alert } from "@material-ui/lab";
 import Axios from "axios";
-import {useHistory} from "react-router-dom";
+import { useHistory } from "react-router-dom";
 import {useDispatch} from "react-redux";
 
 export default () => {
