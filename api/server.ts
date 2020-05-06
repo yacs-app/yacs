@@ -28,7 +28,7 @@ export const io = socket(server);
 
 
 export const peerServer = PeerServer({
-	port: 4000,
+	port: 4337,
 	path: '/app',
 	proxied: true
 });

@@ -1,53 +1,16 @@
 import Peer, { DataConnection } from "peerjs";
 import { EventEmitter } from "events";
 import * as peerFile from "peer-file";
+const isDev = process.env.NODE_ENV === "development";
 
-const readFileAsBuffer = (blob: Blob) => {
-    const reader = new FileReader();
-    const promise = new Promise<ArrayBuffer>((resolve, reject) => {
-        reader.onload = () => {
-            if(reader.error) {
-                reject(reader.error);
-            } else {
-                resolve(reader.result as ArrayBuffer);
-            }
-        }
-    });
-    reader.readAsArrayBuffer(blob);
-    return promise;
-}
-
-function sliceandsend(file: File, con: DataConnection) {
-    var fileSize = file.size;
-    var name = file.name;
-    var mime = file.type;
-    var chunkSize = 64 * 1024; // bytes
-    var offset = 0;
-
- function readchunk() {
-    var r = new FileReader();
-    var blob = file.slice(offset, chunkSize + offset);
-    r.onload = function(evt) {
-        if (!r.error) {
-            offset += chunkSize;
-            console.log("sending: " + (offset / fileSize) * 100 + "%");
-            if (offset >= fileSize) {
-                con.send(r.result); ///final chunk
-                console.log("Done reading file " + name + " " + mime);
-                return;
-            }
-            else {                    
-                con.send(r.result);
-            }               
-        } else {
-            console.log("Read error: " + r.error);
-            return; 
-        }
-        readchunk();
-       };
-        r.readAsArrayBuffer(blob);
-    }
-    readchunk();
+const peerConfig = isDev ? {
+    host: "localhost",
+    port: 4337,
+    path: "/app"
+} : {
+    host: "yacs.ga",
+    port: 443,
+    path: "/app"
 }
 
 class FileShare {
@@ -56,11 +19,7 @@ class FileShare {
     }
 
     async peer(id?: string) {
-        const peer = new Peer(id, {
-            host: "localhost",
-            port: 4000,
-            path: "/app"
-        });
+        const peer = new Peer(id, peerConfig);
         peer.on('disconnected', function () {
             peer.reconnect();
         });

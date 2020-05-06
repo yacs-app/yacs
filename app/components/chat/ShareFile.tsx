@@ -88,12 +88,17 @@ export default function ShareFile({message}: IProps) {
     const isAuthor = message.isAuthor;
     const [ isAccepting, setAccepting ] = useState(false);
 
-    const acceptRequired = !isAuthor && message.status < MessageStatus.ACCEPTED;
+    const actionRequired = !isAuthor && message.status < MessageStatus.ACCEPTED;
+    console.log({actionRequired}, message.status);
 
     const handleAccept = async () => {
         setAccepting(true);
         await dispatch(messageAction.acceptFile(message));
         setAccepting(false);
+    }
+
+    const handleReject = () => {
+        dispatch(messageAction.rejectFile(message));
     }
 
     return (
@@ -109,8 +114,8 @@ export default function ShareFile({message}: IProps) {
                 <Progress variant="determinate" value={message.progress} />
                 <span>{message.progress} %</span>
             </div> }
-            { acceptRequired && <><Button onClick={handleAccept} size="small" color="primary">Accept{ isAccepting && <Loader style={{marginLeft: 2}} size={12} thickness={4} />}</Button>
-            <Button size="small" color="secondary">Reject</Button></>}
+            { actionRequired && <><Button onClick={handleAccept} size="small" color="primary">Accept{ isAccepting && <Loader style={{marginLeft: 2}} size={12} thickness={4} />}</Button>
+            <Button onClick={handleReject} size="small" color="secondary">Reject</Button></>}
             { message.error && <Error>{message.error}</Error> }
         </div>
     );

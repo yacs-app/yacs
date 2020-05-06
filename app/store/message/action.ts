@@ -3,10 +3,10 @@ import { Dispatch } from "redux";
 import { AppState } from "..";
 import FileShare from "../../FileShare";
 import { socket } from "../../socket";
+import { MessageEvents } from "./types";
 
 export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch, getState: () => AppState) : Promise<any> => {
     try {
-        console.log("Connecting bytes");
         const defaultState: any = { type: Types.UPDATE_MESSAGE, payload };
         const state = getState();
         const message = state.conversation.data.find(c => c._id === payload.conversationId)?.messages.find(m => m._id === payload._id);
@@ -16,29 +16,36 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
         if (message.status === payload.status) {
             return defaultState;
         }
-        console.log("the file", message.file);
         const share = new FileShare(message._id!);
         const sender = await share.send(message.file as File);
-        console.log("sent", sender);
         sender.on("error", err=> {
             console.log("Error sending", err);
-        })
+        });
         sender.on("progress", (bytes) => {
             const progress = Math.ceil(bytes * 100 / message.size!);
-            console.log("sending bytes", bytes, progress);
             dispatch({
                 type: Types.UPDATE_MESSAGE,
                 payload: { _id: message._id, conversationId: message.conversationId, progress, status: MessageStatus.PROGRESS }
-            })
+            });
         });
     
         sender.on("complete", () => {
             dispatch({
                 type: Types.UPDATE_MESSAGE,
                 payload: { _id: message._id, conversationId: message.conversationId, status: MessageStatus.COMPLETED }
-            })
-            share.close();
+            });
         });
+
+        sender.on("cancel", () => {
+            share.close();
+            dispatch({type: Types.UPDATE_MESSAGE, payload: { ...message, status: MessageStatus.CANCELLED }})
+        });
+
+        sender.on("reject", () => {
+            share.close();
+            dispatch({type: Types.UPDATE_MESSAGE, payload: { ...message, status: MessageStatus.REJECTED }})
+        });
+
         return {
             type: Types.UPDATE_MESSAGE, payload: message
         }
@@ -89,15 +96,37 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
             downloadFile(file);
             share.close();
         });
+
+        receiver.on("cancel", () => {
+            share.close();
+            dispatch({type: Types.UPDATE_MESSAGE, payload: { ...message, status: MessageStatus.CANCELLED }})
+        });
         
     } catch(err) {
         dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...message, error: err.message } });
     }
 }
 
+export const rejectFile = (message: IMessage) => (dispatch: Dispatch) => {
+    socket.emit(MessageEvents.UPDATE, {
+        _id: message._id,
+        status: MessageStatus.REJECTED
+    });
+    dispatch({
+        type: Types.UPDATE_MESSAGE,
+        payload: {
+            ...message,
+            status: MessageStatus.REJECTED
+        }
+    });
+}
 
 const downloadFile = (file: any) => {
     const blob = new Blob(file.data, { type: file.type });
     const objectURL = URL.createObjectURL(blob);
-    location.href = objectURL;
+    const anchor = document.createElement("a");
+    document.body.appendChild(anchor);
+    anchor.href = objectURL;
+    anchor.setAttribute("download", file.name);
+    anchor.click();
 }
