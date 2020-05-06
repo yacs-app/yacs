@@ -53,18 +53,19 @@ export const fetchAll = () => async (dispatch: Dispatch) => {
         c.createdAt = new Date(c.createdAt);
         c.updatedAt = new Date(c.updatedAt);
     });
-    dispatch({type: FETCH_ALL, payload: data.rows});
+    dispatch({ type: FETCH_ALL, payload: data.rows });
     dispatch(updateState({ isLoading: false }));
     return data.rows;
 };
+
 
 export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
     dispatch({ type: UPDATE, payload: { _id: conversationId, isFetching: true } })
     const { data } = await Axios.get<IConversation>(`/api/conversations/${conversationId}`);
     data.messages.forEach(message => {
         message.key = message._id!;
-        if (!message.isAuthor && message.status !== MessageStatus.SEEN) {
-            socket.emit("update message", {_id: message._id, status: MessageStatus.SEEN});
+        if (!message.isAuthor && message.status < MessageStatus.SEEN) {
+            socket.emit("update message", { _id: message._id, status: MessageStatus.SEEN });
             message.status = MessageStatus.SEEN;
         }
     });
@@ -141,8 +142,8 @@ export const updateMessage = (message: IMessage): IUpdateMessage => {
 
 export const updateSeen = (messages: IMessage[]) => (dispatch: Dispatch) => {
     messages.forEach(message => {
-        if(!message.isAuthor && message.status !== MessageStatus.SEEN) {
-            socket.emit("update message", {_id: message._id, status: MessageStatus.SEEN});
+        if(!message.isAuthor && message.status < MessageStatus.SEEN) {
+            socket.emit("update message", { _id: message._id, status: MessageStatus.SEEN });
             dispatch({
                 type: Types.UPDATE_MESSAGE,
                 payload: {...message, status: MessageStatus.SEEN}
