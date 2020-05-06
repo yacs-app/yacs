@@ -32,14 +32,6 @@ const LoadingNext = styled.div`
     flex-shrink: 0;
 `;
 
-const Texture = styled.div`
-    position: absolute;
-    background-image: url(${textureImage});
-    background-repeat: repeat;
-    top: 0; left: 0; right: 0; bottom: 0;
-    z-index: -1;
-`;
-
 export default function Chat ({ onSend, conversation, ...props }: IProps) {
     if (!conversation.user) {
         return (
@@ -54,7 +46,6 @@ export default function Chat ({ onSend, conversation, ...props }: IProps) {
 
     return (
         <>
-            <Texture />
             <div onScroll={props.onScroll} className="chat chat-message">
                 { conversation.messages.map((message) => <Message
                     key={message.key}

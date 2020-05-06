@@ -19,7 +19,7 @@ export default (props: IProps) => {
 	}
 	
 	return (
-		<Box position="absolute" style={{ display: "inline-block", bottom: 10, left: 0}}>
+		<Box position="absolute" style={{ display: "inline-block", bottom: 10, left: 7}}>
 			<IconButton size="small" component="label">
 				<input onChange={handleSendFile} style={{display: "none"}} type="file" name="file" />
 				<FileIcon />

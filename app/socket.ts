@@ -1,12 +1,16 @@
 import io from "socket.io-client";
 import { IMessage, MessageStatus, UPDATE, Types as ConversationTypes, IConversation, ADD} from "./store/conversation/types";
 import store, { AppState } from "./store";
-import * as conversationAction from "./store/conversation/action";
 import { IUser } from "./store/user/types";
 import * as notify from "./libs/notification";
-import * as notificationAction from "./store/notification/action";
 import * as device from "./device";
+
 import tonePath from "./assets/chat-sound.mp3";
+
+import * as messageAction from "./store/message/action";
+import * as conversationAction from "./store/conversation/action";
+import * as notificationAction from "./store/notification/action";
+
 const tone = new Audio(tonePath);
 
 export let socket: SocketIOClient.Socket;
@@ -60,6 +64,9 @@ const handleConnect = () => {
 };
 
 const handleUpdateMessage = (message: IMessage) => {
+    if (message.status === MessageStatus.ACCEPTED) {
+        return store.dispatch(messageAction.handleFileAccept(message) as any);
+    }
     store.dispatch(conversationAction.updateMessage(message));
 }
 

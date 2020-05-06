@@ -26,8 +26,8 @@ const handleConnect = async (socket: Socket) => {
         handleMessage(socket, message, ack);
     });
     
-    socket.on("update message", (message) => {
-        handleUpdateMessage(socket, message);
+    socket.on("update message", (message, ack) => {
+        handleUpdateMessage(socket, message, ack);
     });
     
     socket.on("user status", async ({ active }) => {
@@ -50,7 +50,7 @@ const handleConnect = async (socket: Socket) => {
     });
 };
 
-const handleUpdateMessage = async (socket: Socket, payload: any) => {
+const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
     const { _id, ...data } = payload;
     const message = await Message.findById(_id);
     if (!message) {
@@ -61,6 +61,9 @@ const handleUpdateMessage = async (socket: Socket, payload: any) => {
         return;
     }
     const userId = message.userId
+    if (ack) {
+        ack(updated);
+    }
     if (userId) {
         io.to(userId).emit("update message", updated);
     }
@@ -71,15 +74,13 @@ const handleUpdateMessage = async (socket: Socket, payload: any) => {
 }
 
 const handleMessage = async (socket: Socket, payload: any, ack: any) => {
-    const conversation = await Conversation.findOne({ _id: payload.conversation_id, usersId: socket.user._id });
+    const conversation = await Conversation.findOne({ _id: payload.conversationId, usersId: socket.user._id });
     if (!conversation) {
         return;
     }
     const message = await Message.model.create({
-        conversationId: conversation.attributes._id,
-        text: payload.text,
+        ...payload,
         userId: socket.user._id,
-        parent: payload.parent,
         status: MessageStatus.SENT
     });
     await conversation.touch();
@@ -87,7 +88,6 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const receiverId = conversation.attributes.usersId.find( (id) => id.toString() !== socket.user._id.toString() )!;
     const user = await User.findById(receiverId);
     io.to(receiverId).emit("message", message);
-    console.log({connected: user?.isConnected});
     if (!user?.isConnected && user?.notification.setting.message) {
         await user?.notification.send({
             title: `${socket.user.name}`,

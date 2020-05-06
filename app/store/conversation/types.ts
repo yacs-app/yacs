@@ -106,6 +106,7 @@ export interface IMessage {
     mime?: string;
     size?: number;
     progress?: number;
+    error?: string;
 }
 
 export interface IConversation {

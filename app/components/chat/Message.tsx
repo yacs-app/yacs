@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import ReplyIcon from "@material-ui/icons/Reply";
 import Box from "@material-ui/core/Box";
 import classnames from "classnames";
@@ -14,6 +14,7 @@ import { focusInput } from "../Composer";
 import LongPress from "react-long";
 import { useHistory } from "react-router-dom";
 import ShareFile from "./ShareFile";
+import Wait from "../Wait";
 
 interface IMessageOptionProps {
     message: IMessage;
@@ -36,6 +37,34 @@ const ParentMessage = styled.div`
     background: #2b151512;
     margin-bottom: 10px;
 `;
+
+export const renderMessageStatus = (message: IMessage) => {
+    if (message.type === "file") {
+        switch(message.status) {
+            case MessageStatus.SENDING:
+                return "requesting..."
+            case MessageStatus.SENT:
+                return "request sent";
+            case MessageStatus.DELIVERED:
+                return "request delivered";
+            case MessageStatus.SEEN:
+                return "request seen";
+            case MessageStatus.ACCEPTED:
+                return "downloading";
+        }
+    }
+    switch(message.status) {
+        case MessageStatus.SENDING:
+            return <Wait>sending</Wait>;
+        case MessageStatus.SENT:
+            return "sent";
+        case MessageStatus.DELIVERED:
+            return "delivered";
+        case MessageStatus.SEEN:
+            return "seen";
+    }
+}
+
 
 const handleFocusMessage = (id?: string) => {
     const el = document.getElementById(id!);
@@ -83,16 +112,12 @@ try {
 
 }
 
-const MessageContainer = () => {
-    return (
-        <div />
-    );
-}
 
 const Message = ({message, selected, onSelect}: IMessageProps) => {
     const dispatch = useDispatch();
     const hasSelection = Boolean(selected.size);
     const isSelected = message._id && selected.has(message._id);
+    const label = useMemo(() => renderMessageStatus(message), [message.status]);
     const handleReply = () => {
         dispatch(conversationAction.addReply(message));
         focusInput();
@@ -134,7 +159,7 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
                 </Box>
                 <MessageFooter>
                     <Time value={message.createdAt} />
-                    { message.isAuthor && message.label && <span>{" "}{message.label}</span> }
+                    { message.isAuthor && label && <span>{" "}{label}</span> }
                 </MessageFooter>
             </div>
             </LongPress>

@@ -24,7 +24,7 @@ interface IMessage extends Document {
 const schema = new Schema({
     text: String,
     conversationId: Schema.Types.ObjectId,
-    userId: Schema.Types.ObjectId,
+    userId: { type: Schema.Types.ObjectId, required: true },
     type: {
         type: String,
         enum: ["message", "info", "image", "file"]
@@ -46,7 +46,12 @@ export enum MessageStatus {
     SENDING = 0,
     SENT = 1,
     DELIVERED = 2,
-    SEEN = 3
+    SEEN = 3,
+    ACCEPTED = 4,
+    REJECTED = 5,
+    CANCELLED = 6,
+    PROGRESS = 7,
+    COMPLETED = 8
 }
 
 interface IUpdateResponse {

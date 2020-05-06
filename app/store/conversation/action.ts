@@ -20,35 +20,9 @@ import * as notification from "../../libs/notification";
 import Photo from "../../libs/Photo";
 import { truncate } from "../../libs/string";
 import shortid from "shortid";
+import FileShare from "../../FileShare";
 
 export const typingTimeout = 5;
-
-export const renderMessageStatus = (message: IMessage) => {
-    if (message.type === "file") {
-        switch(message.status) {
-            case MessageStatus.SENDING:
-                return "requesting...";
-            case MessageStatus.SENT:
-                return "request sent";
-            case MessageStatus.DELIVERED:
-                return "request delivered";
-            case MessageStatus.SEEN:
-                return "request seen";
-            case MessageStatus.ACCEPTED:
-                return "downloading";
-        }
-    }
-    switch(message.status) {
-        case MessageStatus.SENDING:
-            return "sending...";
-        case MessageStatus.SENT:
-            return "sent";
-        case MessageStatus.DELIVERED:
-            return "delivered";
-        case MessageStatus.SEEN:
-            return "seen";
-    }
-}
 
 export const updateState = (payload: Partial<IConversationState>) => ({
     type: Types.UPDATE_STATE, payload
@@ -89,7 +63,6 @@ export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
     const { data } = await Axios.get<IConversation>(`/api/conversations/${conversationId}`);
     data.messages.forEach(message => {
         message.key = message._id!;
-        message.label = renderMessageStatus(message);
         if (!message.isAuthor && message.status !== MessageStatus.SEEN) {
             socket.emit("update message", {_id: message._id, status: MessageStatus.SEEN});
             message.status = MessageStatus.SEEN;
@@ -138,7 +111,6 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
         parent: conversation.reply,
         status: MessageStatus.SENDING,
     }
-    payload.label = renderMessageStatus(payload);
     dispatch({
         type: ADD_MESSAGE,
         payload
@@ -149,12 +121,12 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
     scrollToBottom();
     const message = await new Promise((res: (message: IMessage) => void, rej) => {
         socket.emit("message", {
-            conversation_id: conversation._id, text, parent: conversation.reply
+            conversationId: conversation._id, text, parent: conversation.reply
         }, res);
     });
     dispatch({
         type: Types.UPDATE_MESSAGE_KEY,
-        payload: { ...message, key, label: renderMessageStatus(message) }
+        payload: { ...message, key }
     });
     return message;
 };
@@ -164,14 +136,7 @@ export const addMessage = (message: IMessage): IAddMessage  => {
 };
 
 export const updateMessage = (message: IMessage): IUpdateMessage => {
-    if (message.status) {
-        message.label = renderMessageStatus(message);
-    }
     return { type: Types.UPDATE_MESSAGE, payload: message }
-};
-
-export const removeMessage = () => {
-    // pass
 };
 
 export const updateSeen = (messages: IMessage[]) => (dispatch: Dispatch) => {
@@ -224,7 +189,6 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
         status: MessageStatus.SENDING,
         thumb: photo?.resize(250, 200).url(80)!
     }
-    payload.label = renderMessageStatus(payload);
     dispatch({
         type: ADD_MESSAGE,
         payload
@@ -236,7 +200,7 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
     const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
     dispatch({
         type: Types.UPDATE_MESSAGE_KEY,
-        payload: { ...message, key, label: renderMessageStatus(message) }
+        payload: { ...message, key }
     });
     return message;
 }
@@ -252,9 +216,9 @@ export const sendFile = (conversation: IConversation, file: File) => async (disp
         isAuthor: true,
         conversationId: conversation._id,
         createdAt: new Date(),
-        status: MessageStatus.SENDING
+        status: MessageStatus.SENDING,
+        file
     }
-    payload.label = renderMessageStatus(payload);
     dispatch({
         type: ADD_MESSAGE,
         payload
@@ -262,12 +226,15 @@ export const sendFile = (conversation: IConversation, file: File) => async (disp
     scrollToBottom();
     const message = await new Promise((res: (message: IMessage) => void, rej) => {
         socket.emit("message", {
-            conversation_id: conversation._id, type: "file", text: "File", mime: file.type, size: file.size,
+            conversationId: conversation._id, type: "file", text: "File", mime: file.type, size: file.size,
         }, res);
     });
+    
     dispatch({
         type: Types.UPDATE_MESSAGE_KEY,
-        payload: { _id: message._id, label: renderMessageStatus(message) }
+        payload: {
+            ...message, key
+        }
     });
     return message;
 }
@@ -292,7 +259,7 @@ export const fetchNextMessages = (conversation: IConversation) => async (dispatc
     dispatch({
         type: Types.PREPEND_MESSAGES,
         conversationId: conversation._id,
-        payload: data.map(message => ({...message, label: renderMessageStatus(message)}))
+        payload: data
     })
     return data;
 }

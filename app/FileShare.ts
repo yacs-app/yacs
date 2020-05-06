@@ -57,7 +57,7 @@ class FileShare {
 
     async peer(id?: string) {
         const peer = new Peer(id, {
-            host: "http://localhost",
+            host: "localhost",
             port: 4000,
             path: "/app"
         });
@@ -77,9 +77,9 @@ class FileShare {
         const connection = peer.connect(this.id, {
             reliable: true
         });
-        return new Promise((r, reject) => {
+        return new Promise<EventEmitter>((r, reject) => {
             connection.on("open", () => {
-              r(peerFile.send(file));  
+              r(peerFile.send(connection, file));  
             });
             connection.on("error", reject);
         });
@@ -88,7 +88,7 @@ class FileShare {
     async receive() {
         const peer = await this.peer(this.id);
         this.p = peer;
-        return new Promise((r, reject) => {
+        return new Promise<EventEmitter>((r, reject) => {
             peer.on("connection", connection => {
                 connection.on("open", () => {
                     r(peerFile.receive(connection))
@@ -98,6 +98,13 @@ class FileShare {
                 })
             });
         });
+    }
+
+    close() {
+        if (!this.p) {
+            return;
+        }
+        this.p.destroy();
     }
 }
 

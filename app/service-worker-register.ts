@@ -20,7 +20,7 @@ const urlBase64ToUint8Array = (base64String: string) => {
 
 export const register = async () => {
 	if (isDev) {
-		// return;
+		return;
 	}
 	if (!('serviceWorker' in navigator)) {
 		return;
