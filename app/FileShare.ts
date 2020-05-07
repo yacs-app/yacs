@@ -68,7 +68,12 @@ class Sender extends EventEmitter {
         const connection = this.connection = this.peer.connect(this.id, {
             reliable: true,
         });
-        connection.on("open", () => this.openConnection());
+        connection.on("open", () => {
+            this.emit("openconnection", this.connection);
+            setTimeout(() => {
+                this.openConnection()
+            }, 5 * 1000);
+        });
         connection.on("error", err => {
             this.emit("error", err.message ?? err);
         });
@@ -84,7 +89,6 @@ class Sender extends EventEmitter {
 
     openConnection() {
         console.log("sending connection open", this.connection?.label);
-        this.emit("openconnection", this.connection);
         const sender = this.sender = peerFile.send(this.connection, this.file);
         sender.on("progress", (progress: number) => {
             this.emit("progress", this.file, progress);
