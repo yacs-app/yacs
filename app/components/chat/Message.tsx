@@ -64,7 +64,7 @@ export const renderMessageStatus = (message: IMessage) => {
     }
     
     if (message.status === MessageStatus.ACCEPTED) {
-        return "connecting...";
+        return "accepted";
     }
     if (message.status === MessageStatus.REJECTED) {
         return "rejected";
@@ -81,7 +81,7 @@ export const renderMessageStatus = (message: IMessage) => {
             case MessageStatus.DELIVERED:
                 return "request delivered";
             case MessageStatus.SEEN:
-                return "request seen";
+                return "not accepted yet.";
         }
     }
 

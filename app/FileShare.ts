@@ -72,7 +72,7 @@ class Sender extends EventEmitter {
             this.emit("openconnection", this.connection);
             setTimeout(() => {
                 this.openConnection()
-            }, 5 * 1000);
+            }, 2 * 1000);
         });
         connection.on("error", err => {
             this.emit("error", err.message ?? err);

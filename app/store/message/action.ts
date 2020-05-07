@@ -19,7 +19,7 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
     }
     dispatch({
         type: Types.UPDATE_MESSAGE,
-        payload
+        payload: {...payload, label: "connecting..."}
     });
 
     const sender = fileShare.send(message._id!, message.file as File);
@@ -40,14 +40,14 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
     sender.on("openconnection", () => {
         dispatch({
             type: Types.UPDATE_MESSAGE,
-            payload: { ...minload, label: "connection opened"}
+            payload: { ...minload, label: "connected"}
         })
     });
 
     sender.on("accept", () => {
         dispatch({
             type: Types.UPDATE_MESSAGE,
-            payload: { ...minload, label: "file accepted"}
+            payload: { ...minload, label: "granted"}
         })
     });
 
@@ -91,7 +91,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
         const minload = { _id: message._id, conversationId: message.conversationId };
 
         const receiver = fileShare.receive(message._id!);
-        const updatedPayload = await new Promise((resolve, reject) => {
+        const updatedPayload = await new Promise<IMessage>((resolve, reject) => {
             socket.emit(MessageEvents.UPDATE, { _id: message._id, status: MessageStatus.ACCEPTED }, (data?: any) => {
                 if (!data || data.error) {
                     reject(data?.error);
@@ -103,7 +103,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
 
         dispatch({
             type: Types.UPDATE_MESSAGE,
-            payload: updatedPayload
+            payload: {...updatedPayload, label: "connecting..."}
         });
         let hasErr = false;
 
@@ -148,7 +148,14 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
         receiver.on("openconnection", () => {
             dispatch({
                 type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, label: "connection opened" }
+                payload: { ...minload, label: "connected" }
+            })
+        });
+
+        receiver.on("incoming", () => {
+            dispatch({
+                type:Types.UPDATE_MESSAGE,
+                payload: { ...minload, label: "incoming" }
             })
         });
 
