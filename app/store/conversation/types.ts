@@ -29,7 +29,9 @@ export enum MessageStatus {
     REJECTED = 5,
     CANCELLED = 6,
     PROGRESS = 7,
-    COMPLETED = 8
+    COMPLETED = 8,
+    CONNECTION_OPEN = 9,
+    FILE_ACCEPTED = 10
 }
 
 interface IAdd {

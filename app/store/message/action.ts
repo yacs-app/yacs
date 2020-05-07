@@ -7,7 +7,7 @@ import { MessageEvents } from "./types";
 
 export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch, getState: () => AppState) : Promise<any> => {
     try {
-
+    const minload = { _id: payload._id, conversationId: payload.conversationId };
     const defaultState: any = { type: Types.UPDATE_MESSAGE, payload };
     const state = getState();
     const message = state.conversation.data.find(c => c._id === payload.conversationId)?.messages.find(m => m._id === payload._id);
@@ -37,11 +37,30 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
         }});
     });
 
+    sender.on("openconnection", () => {
+        dispatch({
+            type: Types.UPDATE_MESSAGE,
+            payload: { ...minload, label: "connection opened"}
+        })
+    });
+
+    sender.on("accept", () => {
+        dispatch({
+            type: Types.UPDATE_MESSAGE,
+            payload: { ...minload, label: "file accepted"}
+        })
+    });
+
     sender.on("progress", (file, bytes) => {
         const progress = Math.ceil(bytes * 100 / message.size!);
         dispatch({
             type: Types.UPDATE_MESSAGE,
-            payload: { _id: message._id, conversationId: message.conversationId, progress, status: MessageStatus.PROGRESS }
+            payload: {
+                _id: message._id,
+                conversationId: message.conversationId,
+                progress,
+                status: MessageStatus.PROGRESS
+            }
         });
     });
 
@@ -69,6 +88,8 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
 
 export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
     try {
+        const minload = { _id: message._id, conversationId: message.conversationId };
+
         const receiver = fileShare.receive(message._id!);
         const updatedPayload = await new Promise((resolve, reject) => {
             socket.emit(MessageEvents.UPDATE, { _id: message._id, status: MessageStatus.ACCEPTED }, (data?: any) => {
@@ -122,6 +143,13 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
 
         receiver.on("cancel", () => {
             dispatch({type: Types.UPDATE_MESSAGE, payload: { ...message, status: MessageStatus.CANCELLED }})
+        });
+
+        receiver.on("openconnection", () => {
+            dispatch({
+                type: Types.UPDATE_MESSAGE,
+                payload: { ...minload, label: "connection opened" }
+            })
         });
 
     } catch(err) {

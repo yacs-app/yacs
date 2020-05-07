@@ -30,12 +30,10 @@ const peerConfig = isDev ? {
     host: "localhost",
     port: 4337,
     path: "/app",
-    config: {iceServers}
 } : {
     host: "yacs.ga",
     port: 443,
     path: "/app",
-    config: {iceServers}
 }
 
 
@@ -43,17 +41,24 @@ class Sender extends EventEmitter {
     peer: Peer;
     sender: any;
     connection?: DataConnection;
+    public hasCompleted = false;
     constructor(private readonly id: string, private readonly file: File) {
         super();
         const peer = this.peer = new Peer(peerConfig);
         peer.on("close", () => {
+            if (this.hasCompleted) {
+                return;
+            }
             this.emit("error", "peer closed");
         });
         peer.on("disconnected", () => {
+            if (this.hasCompleted) {
+                return;
+            }
             this.emit("error", "peer disconnected");
         });
         peer.on("open", id => {
-            console.log("Sending peer open: ", id, peerConfig);
+            console.log("Sending peer open: ", id);
             this.onOpenPeer()
         });
     }
@@ -61,13 +66,16 @@ class Sender extends EventEmitter {
     private onOpenPeer() {
         console.log("connecting to: ", this.id);
         const connection = this.connection = this.peer.connect(this.id, {
-            reliable: true
+            reliable: true,
         });
         connection.on("open", () => this.openConnection());
         connection.on("error", err => {
             this.emit("error", err.message ?? err);
         });
         connection.on("close", () => {
+            if (this.hasCompleted) {
+                return;
+            }
             console.log("cancelling on close");
             this.cancel();
             this.emit("error", "connection closed");
@@ -79,15 +87,17 @@ class Sender extends EventEmitter {
         this.emit("openconnection", this.connection);
         const sender = this.sender = peerFile.send(this.connection, this.file);
         sender.on("progress", (progress: number) => {
-            console.log("progress", progress);
             this.emit("progress", this.file, progress);
         });
         sender.on("reject", () => {
             this.emit("reject");
         });
-
         sender.on("complete", () => {
+            this.hasCompleted = true;
             this.emit("complete", this.file);
+        });
+        sender.on("accept", () => {
+            this.emit("accept");
         });
     }
 
@@ -113,10 +123,12 @@ interface Sender {
     on(event: 'complete', listener: (file: File) => void): this;
     on(event: "cancel", listener: () => void): this;
     on(event: "reject", listener: () => void): this;
+    on(event: "accept", listener: () => void): this;
 }
 
 class Receiver extends EventEmitter {
     public readonly peer: Peer;
+    public hasCompleted = false;
     receiver?: any;
     file?: File;
     constructor(public readonly id: string) {
@@ -128,6 +140,9 @@ class Receiver extends EventEmitter {
         peer.on("connection", connection => {
             console.log("receiving connection: ", connection.label);
             connection.on("close", () => {
+                if (this.hasCompleted) {
+                    return;
+                }
                 this.emit("error", "connection closed");
             });
             connection.on("error", err => {
@@ -136,9 +151,15 @@ class Receiver extends EventEmitter {
             connection.on("open", () => this.openConnection(connection));
         });
         peer.on("close", () => {
+            if (this.hasCompleted) {
+                return;
+            }
             this.emit("error", "peer closed");
         });
         peer.on("disconnected", () => {
+            if (this.hasCompleted) {
+                return;
+            }
             this.emit("error", "peer disconnected");
         });
         peer.on("error", (err) => {
@@ -163,6 +184,7 @@ class Receiver extends EventEmitter {
         });
 
         receiver.on("complete", (file: any) => {
+            this.hasCompleted = true;
             this.emit("complete", file);
         });
         

@@ -9,7 +9,7 @@ import * as conversationAction from "../../store/conversation/action";
 import IconClose from "@material-ui/icons/Close";
 import styled from "styled-components";
 import Time from "../../libs/Time";
-import { IconButton } from "@material-ui/core";
+import { IconButton, Typography } from "@material-ui/core";
 import { focusInput } from "../Composer";
 import LongPress from "react-long";
 import { useHistory } from "react-router-dom";
@@ -50,7 +50,7 @@ function AlertError({children}: {children: any}) {
     }, [ children ])
 
     return (
-        <span style={{color: "#f44336", fontSize:"0.9em"}}>
+        <span style={{color: "#f44336"}}>
             <ErrorIcon style={{fontSize: "0.8rem",display: "inline-block", verticalAlign: "middle"}} />&nbsp;<span>{message}</span>
         </span>    
     )
@@ -96,7 +96,6 @@ export const renderMessageStatus = (message: IMessage) => {
             return "seen";
     }
 }
-
 
 const handleFocusMessage = (id?: string) => {
     const el = document.getElementById(id!);
@@ -148,7 +147,7 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
     const dispatch = useDispatch();
     const hasSelection = Boolean(selected.size);
     const isSelected = message._id && selected.has(message._id);
-    const label = useMemo(() => renderMessageStatus(message), [message.status, message.error]);
+    const label = useMemo(() => renderMessageStatus(message), [ message.label, message.status, message.error ]);
     const handleReply = () => {
         dispatch(conversationAction.addReply(message));
         focusInput();
@@ -190,7 +189,8 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
                 </Box>
                 <MessageFooter>
                     <Time value={message.createdAt} />
-                    {label && <span>{" "}{label}</span> }
+                    { label && <span>{" "}{label}</span> }
+                    {message.label && <div>{message.label}</div>}
                 </MessageFooter>
             </div>
             </LongPress>
