@@ -15,6 +15,7 @@ import LongPress from "react-long";
 import { useHistory } from "react-router-dom";
 import ShareFile from "./ShareFile";
 import Wait from "../Wait";
+import ErrorIcon from "@material-ui/icons/ErrorOutline";
 
 interface IMessageOptionProps {
     message: IMessage;
@@ -37,8 +38,40 @@ const ParentMessage = styled.div`
     background: #2b151512;
     margin-bottom: 10px;
 `;
+function AlertError({children}: {children: any}) {
+    const message = useMemo(() => {
+        if (typeof children === "string") {
+            return children;
+        }
+        if (children instanceof Error) {
+            return children.message;
+        }
+        return JSON.stringify(children, null, 2);
+    }, [ children ])
 
+    return (
+        <div style={{color: "#f44336", fontSize:"0.9em"}}>
+            <ErrorIcon style={{fontSize: "1rem",display: "inline-block", verticalAlign: "middle"}} />&nbsp;<span>{message}</span>
+        </div>    
+    )
+}
 export const renderMessageStatus = (message: IMessage) => {
+    if (message.error) {
+        return <AlertError>{message.error}</AlertError>
+    }
+    if (message.status === MessageStatus.COMPLETED) {
+        return message.isAuthor ? "file sent" : "downloaded";
+    }
+    
+    if (message.status === MessageStatus.ACCEPTED) {
+        return "connecting...";
+    }
+    if (message.status === MessageStatus.REJECTED) {
+        return "rejected";
+    }
+    if (!message.isAuthor) {
+        return null;
+    }
     if (message.type === "file") {
         switch(message.status) {
             case MessageStatus.SENDING:
@@ -49,10 +82,9 @@ export const renderMessageStatus = (message: IMessage) => {
                 return "request delivered";
             case MessageStatus.SEEN:
                 return "request seen";
-            case MessageStatus.ACCEPTED:
-                return "downloading";
         }
     }
+
     switch(message.status) {
         case MessageStatus.SENDING:
             return <Wait>sending</Wait>;
@@ -112,12 +144,11 @@ try {
 
 }
 
-
 const Message = ({message, selected, onSelect}: IMessageProps) => {
     const dispatch = useDispatch();
     const hasSelection = Boolean(selected.size);
     const isSelected = message._id && selected.has(message._id);
-    const label = useMemo(() => renderMessageStatus(message), [message.status]);
+    const label = useMemo(() => renderMessageStatus(message), [message.status, message.error]);
     const handleReply = () => {
         dispatch(conversationAction.addReply(message));
         focusInput();
@@ -159,7 +190,7 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
                 </Box>
                 <MessageFooter>
                     <Time value={message.createdAt} />
-                    { message.isAuthor && label && <span>{" "}{label}</span> }
+                    {label && <span>{" "}{label}</span> }
                 </MessageFooter>
             </div>
             </LongPress>

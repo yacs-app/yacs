@@ -11,20 +11,11 @@ import AudioIcon from "@material-ui/icons/Audiotrack";
 import Assignment from "@material-ui/icons/Assignment"
 import CancelIcon from "@material-ui/icons/Close";
 import VideoIcon from "@material-ui/icons/VideoLibrary";
-import ErrorIcon from "@material-ui/icons/ErrorOutline";
 import SheetIcon from "../../assets/microsoft-excel.svg";
 
 import { IMessage, MessageStatus } from "../../store/conversation/types";
 import { Button, LinearProgress as Progress, CircularProgress as Loader } from "@material-ui/core";
 import * as messageAction from "../../store/message/action";
-
-function Error({children}: {children: string}) {
-    return (
-        <div style={{color: "#f44336", fontSize:"0.9em"}}>
-            <ErrorIcon style={{display: "inline-block", verticalAlign: "middle"}} />&nbsp;<span>{children}</span>
-        </div>    
-    )
-}
 
 interface IProps {
     message: IMessage;
@@ -88,15 +79,13 @@ export default function ShareFile({message}: IProps) {
     const isAuthor = message.isAuthor;
     const [ isAccepting, setAccepting ] = useState(false);
 
-    const actionRequired = !isAuthor && message.status < MessageStatus.ACCEPTED;
-    console.log({actionRequired}, message.status);
+    const actionRequired = !isAuthor && message.status < MessageStatus.ACCEPTED && !message.error;
 
     const handleAccept = async () => {
         setAccepting(true);
         await dispatch(messageAction.acceptFile(message));
         setAccepting(false);
     }
-
     const handleReject = () => {
         dispatch(messageAction.rejectFile(message));
     }
@@ -116,7 +105,6 @@ export default function ShareFile({message}: IProps) {
             </div> }
             { actionRequired && <><Button onClick={handleAccept} size="small" color="primary">Accept{ isAccepting && <Loader style={{marginLeft: 2}} size={12} thickness={4} />}</Button>
             <Button onClick={handleReject} size="small" color="secondary">Reject</Button></>}
-            { message.error && <Error>{message.error}</Error> }
         </div>
     );
 }

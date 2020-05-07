@@ -18,7 +18,8 @@ interface IMessage extends Document {
     file?: string;
     mime?: string;
     size?: number;
-    parent?: IParentMessage
+    parent?: IParentMessage;
+    error?: string;
 }
 
 const schema = new Schema({
@@ -37,7 +38,8 @@ const schema = new Schema({
     thumb: String,
     mime: String,
     file: String,
-    size: Number
+    size: Number,
+    error: String
 }, {
     timestamps: true,
 });

@@ -54,16 +54,23 @@ const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
     const { _id, ...data } = payload;
     const message = await Message.findById(_id);
     if (!message) {
+        if (ack) {
+            ack({ _id, error: "invalid message" });
+        }
         return;
     }
     const updated = await message.update(data);
     if (!updated) {
+        if (ack) {
+            ack(updated);
+        }
         return;
     }
-    const userId = message.userId
     if (ack) {
         ack(updated);
     }
+    const userId = message.userId
+  
     if (userId) {
         io.to(userId).emit("update message", updated);
     }
@@ -74,7 +81,7 @@ const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
 }
 
 const handleMessage = async (socket: Socket, payload: any, ack: any) => {
-    const conversation = await Conversation.findOne({ _id: payload.conversationId, usersId: socket.user._id });
+    const conversation = await Conversation.findOne({ _id: payload.conversationId || payload.conversation_id, usersId: socket.user._id });
     if (!conversation) {
         return;
     }
