@@ -20,7 +20,6 @@ import * as notification from "../../libs/notification";
 import Photo from "../../libs/Photo";
 import { truncate } from "../../libs/string";
 import shortid from "shortid";
-import FileShare from "../../FileShare";
 
 export const typingTimeout = 5;
 
