@@ -92,7 +92,7 @@ export default function ShareFile({message}: IProps) {
 
     return (
         <div>
-            <Box display="flex" flexDirection="row">
+            <Box display="flex" flexDirection="row" justifyContent="space-between">
                 {icon}
                 <div style={styles.description as any}>
                     <div><strong>{size}</strong></div>
@@ -103,6 +103,7 @@ export default function ShareFile({message}: IProps) {
                 <Progress variant="determinate" value={message.progress} />
                 <span>{message.progress} %</span>
             </div> }
+            <div>{message.text}</div> 
             { actionRequired && <><Button onClick={handleAccept} size="small" color="primary">Accept{ isAccepting && <Loader style={{marginLeft: 2}} size={12} thickness={4} />}</Button>
             <Button onClick={handleReject} size="small" color="secondary">Reject</Button></>}
         </div>

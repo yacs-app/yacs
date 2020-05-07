@@ -209,7 +209,7 @@ export const sendFile = (conversation: IConversation, file: File) => async (disp
     const key = shortid();
     const payload: IMessage = {
         key,
-        text: "File",
+        text: file.name,
         type: "file",
         mime: file.type,
         size: file.size,
@@ -226,7 +226,7 @@ export const sendFile = (conversation: IConversation, file: File) => async (disp
     scrollToBottom();
     const message = await new Promise((res: (message: IMessage) => void, rej) => {
         socket.emit("message", {
-            conversationId: conversation._id, type: "file", text: "File", mime: file.type, size: file.size,
+            conversationId: conversation._id, type: "file", text: file.name, mime: file.type, size: file.size,
         }, res);
     });
     

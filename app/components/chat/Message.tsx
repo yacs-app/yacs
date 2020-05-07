@@ -50,9 +50,9 @@ function AlertError({children}: {children: any}) {
     }, [ children ])
 
     return (
-        <div style={{color: "#f44336", fontSize:"0.9em"}}>
-            <ErrorIcon style={{fontSize: "1rem",display: "inline-block", verticalAlign: "middle"}} />&nbsp;<span>{message}</span>
-        </div>    
+        <span style={{color: "#f44336", fontSize:"0.9em"}}>
+            <ErrorIcon style={{fontSize: "0.8rem",display: "inline-block", verticalAlign: "middle"}} />&nbsp;<span>{message}</span>
+        </span>    
     )
 }
 export const renderMessageStatus = (message: IMessage) => {

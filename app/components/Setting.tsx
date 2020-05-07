@@ -84,7 +84,7 @@ export default (props: any) => {
 		<SettingScreen />
 		<br />
 		<div style={{textAlign: "right", padding: 15}}>
-			<Button color="primary" variant="contained" onClick={handleUpdate}>Update &nbsp;{updating && <CircularProgress size={14} />}</Button>	
+			<Button color="primary" variant="contained" onClick={handleUpdate}>Update &nbsp;{updating && <CircularProgress color="inherit" size={14} />}</Button>	
 		</div>
 	</div>
 </App>

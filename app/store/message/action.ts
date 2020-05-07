@@ -6,6 +6,8 @@ import { socket } from "../../socket";
 import { MessageEvents } from "./types";
 
 export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch, getState: () => AppState) : Promise<any> => {
+    try {
+
     const defaultState: any = { type: Types.UPDATE_MESSAGE, payload };
     const state = getState();
     const message = state.conversation.data.find(c => c._id === payload.conversationId)?.messages.find(m => m._id === payload._id);
@@ -56,6 +58,11 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
 
     return {
         type: Types.UPDATE_MESSAGE, payload: message
+    }
+    } catch(err) {
+        dispatch({
+            type: Types.UPDATE_MESSAGE, payload: { ...payload, error: err.message }
+        })
     }
 }
 
