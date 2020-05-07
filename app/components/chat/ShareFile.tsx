@@ -2,7 +2,6 @@ import React, { useMemo, useState } from "react";
 import {useDispatch} from "react-redux";
 import styled from "styled-components";
 import Box from "@material-ui/core/Box";
-import Svg from "@material-ui/core/SvgIcon";
 
 import FileIcon from "@material-ui/icons/FileCopyOutlined";
 import ImageIcon from "@material-ui/icons/Image";
@@ -12,6 +11,9 @@ import Assignment from "@material-ui/icons/Assignment"
 import CancelIcon from "@material-ui/icons/Close";
 import VideoIcon from "@material-ui/icons/VideoLibrary";
 import SheetIcon from "../../assets/microsoft-excel.svg";
+import AndroidIcon from "@material-ui/icons/Android";
+import ArchiveIcon from "@material-ui/icons/Archive";
+import SecurityIcon from "@material-ui/icons/Security";
 
 import { IMessage, MessageStatus } from "../../store/conversation/types";
 import { Button, LinearProgress as Progress, CircularProgress as Loader } from "@material-ui/core";
@@ -37,13 +39,15 @@ function humanFileSize(bytes: number) {
 
 const styles = {
     icon: {
-        fontSize: 50
+        fontSize: 50,
     },
     description: {
         display: "flex",
+        textAlign: "right",
         flexDirection: "column",
         justifyContent: "center",
-        paddingLeft: 10
+        paddingLeft: 10,
+        width: 180
     },
     progress: {
         position: "absolute",
@@ -53,14 +57,22 @@ const styles = {
 }
 
 function renderIcon(mime: string) {
-    if (mime === "application/pdf") {
-        return <PDFICon style={styles.icon} />
-    }
-    if (mime === "application/vnd.ms-excel") {
-        return <SheetIcon style={styles.icon} />;
-    }
-    const type = mime.split("/")[0];
+    const [ category, type ] = mime.split("/");
+
     switch(type) {
+        case "pdf":
+            return <PDFICon style={styles.icon} />;
+        case "vnd.ms-excel":
+            return <SheetIcon style={styles.icon} />;
+        case "vnd.android.package-archive":
+            return <AndroidIcon style={styles.icon} />;
+        case "vnd.rar":
+            return <ArchiveIcon style={styles.icon} />;
+        case "x-ms-dos-executable":
+            return <SecurityIcon style={styles.icon} />;
+    }
+   
+    switch(category) {
         case "audio":
             return <AudioIcon style={styles.icon} />;
         case "video":
@@ -71,6 +83,16 @@ function renderIcon(mime: string) {
             return <FileIcon style={styles.icon} />;
     }
 }
+
+const ProgressContainer = styled.div`
+    display: flex;
+    align-items: center;
+    padding: 5px 0;
+    .MuiLinearProgress-root {
+        flex: 1;
+        margin-right: 5px;
+    }
+`;
 
 export default function ShareFile({message}: IProps) {
     const size = useMemo(() => humanFileSize(message.size ?? 0), []);
@@ -90,7 +112,9 @@ export default function ShareFile({message}: IProps) {
         dispatch(messageAction.rejectFile(message));
     }
 
-    const isCancellable = message.status === MessageStatus.PROGRESS;
+    const isCancellable = message.status === MessageStatus.PROGRESS || true;
+    const progress = message.progress ?? 10;
+
 
     return (
         <div>
@@ -98,13 +122,13 @@ export default function ShareFile({message}: IProps) {
                 {icon}
                 <div style={styles.description as any}>
                     <div><strong>{size}</strong></div>
-                    <div style={{maxWidth: 180}}>{message.mime}</div>
+                    <div>{message.mime}</div>
                 </div>
             </Box>
-            { message.status === MessageStatus.PROGRESS && <div>
-                <Progress variant="determinate" value={message.progress} />
-                <span>{message.progress} %</span>
-            </div> }
+            { progress !== undefined && <ProgressContainer>
+                <Progress variant="determinate" value={progress} />
+                <span>{progress} %</span>
+            </ProgressContainer> }
             <div>{message.text}</div> 
             { actionRequired && <><Button onClick={handleAccept} size="small" color="primary">Accept{ isAccepting && <Loader style={{marginLeft: 2}} size={12} thickness={4} />}</Button>
             <Button onClick={handleReject} size="small" color="secondary">Reject</Button></>}

@@ -11,6 +11,10 @@ import Notifications from "./setting/Notifications";
 import AcceptCode from "./setting/AcceptCode";
 import Profile from "./setting/Profile";
 import Account from "./setting/Account";
+import NotificationIcon from "@material-ui/icons/NotificationsActive";
+import UserIcon from "@material-ui/icons/Person";
+import AccountIcon from "@material-ui/icons/AccountCircle";
+import InvitationIcon from "@material-ui/icons/InsertInvitation";
 
 interface IProps {
 	user?: IUser;
@@ -24,6 +28,7 @@ const Setting = (props: IProps) => {
 				<ExpansionPanelSummary
 					expandIcon={<ExpandMoreIcon />}
 				>
+					<UserIcon />&nbsp;&nbsp;
 					<Typography>Profile</Typography>
 				</ExpansionPanelSummary>
 				<ExpansionPanelDetails style={{flexDirection: "column"}}>
@@ -34,6 +39,7 @@ const Setting = (props: IProps) => {
 				<ExpansionPanelSummary
 					expandIcon={<ExpandMoreIcon />}
 				>
+					<InvitationIcon />&nbsp;&nbsp;
 					<Typography>Accept Invitation</Typography>
 				</ExpansionPanelSummary>
 				<ExpansionPanelDetails style={{flexDirection: "column"}}>
@@ -44,6 +50,7 @@ const Setting = (props: IProps) => {
 				<ExpansionPanelSummary
 					expandIcon={<ExpandMoreIcon />}
 				>
+					<NotificationIcon />&nbsp;&nbsp;
 					<Typography>Notifications</Typography>
 				</ExpansionPanelSummary>
 				<ExpansionPanelDetails style={{flexDirection: "column"}}>
@@ -54,6 +61,7 @@ const Setting = (props: IProps) => {
 				<ExpansionPanelSummary
 					expandIcon={<ExpandMoreIcon />}
 				>
+					<AccountIcon />&nbsp;&nbsp;
 					<Typography>Account</Typography>
 				</ExpansionPanelSummary>
 				<ExpansionPanelDetails style={{flexDirection: "column"}}>
