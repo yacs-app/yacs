@@ -36,31 +36,47 @@ const peerConfig = isDev ? {
     path: "/app",
 }
 
+export interface Sender {
+    on(event: "openconnection", listener: (connection: DataConnection) => void): this;
+    on(event: "error", listener: (error: string) => void): this;
 
-class Sender extends EventEmitter {
+    on(event: 'progress', listener: (file: File, bytes: number) => void): this;
+    on(event: 'complete', listener: (file: File) => void): this;
+    on(event: "cancel", listener: () => void): this;
+    on(event: "reject", listener: () => void): this;
+    on(event: "accept", listener: () => void): this;
+}
+
+export class Sender extends EventEmitter {
     peer: Peer;
     sender: any;
     connection?: DataConnection;
-    public hasCompleted = false;
+    public isActive = true;
     constructor(private readonly id: string, private readonly file: File) {
         super();
         const peer = this.peer = new Peer(peerConfig);
         peer.on("close", () => {
-            if (this.hasCompleted) {
-                return;
-            }
-            this.emit("error", "peer closed");
+            // if (this.hasCompleted) {
+            //     return;
+            // }
+            // this.emit("error", "peer closed");
         });
         peer.on("disconnected", () => {
-            if (this.hasCompleted) {
-                return;
-            }
-            this.emit("error", "peer disconnected");
+            // if (this.hasCompleted) {
+            //     return;
+            // }
+            // this.emit("error", "peer disconnected");
         });
         peer.on("open", id => {
-            console.log("Sending peer open: ", id);
             this.onOpenPeer()
         });
+    }
+
+    emitError(err: string) {
+        if (!this.isActive) {
+            return;
+        }
+        this.emit("error", err);
     }
 
     private onOpenPeer() {
@@ -75,15 +91,11 @@ class Sender extends EventEmitter {
             }, 2 * 1000);
         });
         connection.on("error", err => {
-            this.emit("error", err.message ?? err);
+            this.emitError(err.message ?? err);
         });
         connection.on("close", () => {
-            if (this.hasCompleted) {
-                return;
-            }
-            console.log("cancelling on close");
             this.cancel();
-            this.emit("error", "connection closed");
+            this.emitError("connection closed");
         });
     }
 
@@ -97,11 +109,16 @@ class Sender extends EventEmitter {
             this.emit("reject");
         });
         sender.on("complete", () => {
-            this.hasCompleted = true;
+            this.isActive = true;
             this.emit("complete", this.file);
         });
         sender.on("accept", () => {
             this.emit("accept");
+        });
+        sender.on("cancel", () => {
+            this.isActive = false;
+            this.emit("cancel");
+            this.close();
         });
     }
 
@@ -109,6 +126,7 @@ class Sender extends EventEmitter {
         this.sender?.pause();
         return this;
     }
+
     resume() {
         this.sender?.resume();
         return this;
@@ -117,21 +135,26 @@ class Sender extends EventEmitter {
         this.sender?.cancel();
         return this;
     }
+
+    close() {
+        this.connection?.close();
+        this.peer.destroy();
+    }
 }
 
-interface Sender {
+export interface Receiver {
     on(event: "openconnection", listener: (connection: DataConnection) => void): this;
     on(event: "error", listener: (error: string) => void): this;
 
+    on(event: "incoming", listener: (file: File) => void): this;
     on(event: 'progress', listener: (file: File, bytes: number) => void): this;
     on(event: 'complete', listener: (file: File) => void): this;
-    on(event: "cancel", listener: () => void): this;
-    on(event: "reject", listener: () => void): this;
-    on(event: "accept", listener: () => void): this;
+    on(event: "cancel", listener: (file: File) => void): this;
 }
 
-class Receiver extends EventEmitter {
+export class Receiver extends EventEmitter {
     public readonly peer: Peer;
+    connection?: DataConnection;
     public hasCompleted = false;
     receiver?: any;
     file?: File;
@@ -142,11 +165,9 @@ class Receiver extends EventEmitter {
             console.log("receiving peer open: ", id);
         });
         peer.on("connection", connection => {
+            this.connection = connection;
             console.log("receiving connection: ", connection.label);
             connection.on("close", () => {
-                if (this.hasCompleted) {
-                    return;
-                }
                 this.emit("error", "connection closed");
             });
             connection.on("error", err => {
@@ -211,24 +232,11 @@ class Receiver extends EventEmitter {
         this.receiver?.cancel(this.file);
         return this;
     }
-}
 
-interface Receiver {
-    // emit(emit: "openconnection", connection: DataConnection): this;
-    // emit(emit: "error", err: string): this;
-    // emit(event: "incoming", file: File): this;
-    // emit(event: string, ...listeners: any[]): this;
-    // emit(event: 'progress', file: File, bytes: number): this;
-    // emit(event: 'complete', file: File): this;
-    // emit(event: "cancel", file: File): this;
-    
-    on(event: "openconnection", listener: (connection: DataConnection) => void): this;
-    on(event: "error", listener: (error: string) => void): this;
-
-    on(event: "incoming", listener: (file: File) => void): this;
-    on(event: 'progress', listener: (file: File, bytes: number) => void): this;
-    on(event: 'complete', listener: (file: File) => void): this;
-    on(event: "cancel", listener: (file: File) => void): this;
+    close() {
+        this.connection?.close();
+        this.peer.destroy();
+    }
 }
 
 export const send = (id: string, file: File) => {

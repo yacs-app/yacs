@@ -67,6 +67,9 @@ const handleUpdateMessage = (message: IMessage) => {
     if (message.status === MessageStatus.ACCEPTED) {
         return store.dispatch(messageAction.handleFileAccept(message) as any);
     }
+    if (message.status === MessageStatus.COMPLETED) {
+        return store.dispatch(messageAction.handleFileTransferCompleted(message) as any);
+    }
     store.dispatch(conversationAction.updateMessage(message));
 }
 

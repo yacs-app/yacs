@@ -1,5 +1,5 @@
 import { IUser } from "../user/types";
-
+import { Sender, Receiver } from "../../FileShare";
 export const ADD = "@@conversation/add";
 export const FETCH_ALL = "@@conversation/fetch/all";
 export const FETCH = "@@conversation/fetch";
@@ -30,8 +30,6 @@ export enum MessageStatus {
     CANCELLED = 6,
     PROGRESS = 7,
     COMPLETED = 8,
-    CONNECTION_OPEN = 9,
-    FILE_ACCEPTED = 10
 }
 
 interface IAdd {
@@ -109,6 +107,8 @@ export interface IMessage {
     size?: number;
     progress?: number;
     error?: string;
+    sender?: Sender;
+    receiver?: Receiver;
 }
 
 export interface IConversation {

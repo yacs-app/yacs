@@ -90,6 +90,8 @@ export default function ShareFile({message}: IProps) {
         dispatch(messageAction.rejectFile(message));
     }
 
+    const isCancellable = message.status === MessageStatus.PROGRESS;
+
     return (
         <div>
             <Box display="flex" flexDirection="row" justifyContent="space-between">
@@ -106,6 +108,7 @@ export default function ShareFile({message}: IProps) {
             <div>{message.text}</div> 
             { actionRequired && <><Button onClick={handleAccept} size="small" color="primary">Accept{ isAccepting && <Loader style={{marginLeft: 2}} size={12} thickness={4} />}</Button>
             <Button onClick={handleReject} size="small" color="secondary">Reject</Button></>}
+            { isCancellable && <Button size="small" color="secondary" onClick={() => dispatch(messageAction.cancelFile(message))}>Cancell</Button> }
         </div>
     );
 }

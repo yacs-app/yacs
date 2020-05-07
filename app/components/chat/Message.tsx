@@ -66,6 +66,9 @@ export const renderMessageStatus = (message: IMessage) => {
     if (message.status === MessageStatus.ACCEPTED) {
         return "accepted";
     }
+    if (message.status === MessageStatus.CANCELLED) {
+        return "cancelled";
+    }
     if (message.status === MessageStatus.REJECTED) {
         return "rejected";
     }
