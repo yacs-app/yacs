@@ -80,7 +80,6 @@ class Sender extends EventEmitter {
         sender.on("cancel", () => {
             this.isActive = false;
             this.emit("cancel");
-            this.close();
         });
     }
 

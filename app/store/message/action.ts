@@ -1,21 +1,32 @@
-import { IMessage, Types, IUpdateMessage, MessageStatus } from "../conversation/types";
+import { IMessage, Types, MessageStatus } from "../conversation/types";
 import { Dispatch } from "redux";
 import { AppState } from "..";
 import { socket } from "../../socket";
 import { MessageEvents } from "./types";
 import fileshare from "../../fileshare";
-import Receiver from "../../fileshare/Receiver";
+import { sleep } from "../../libs/timer";
 
 export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch, getState: () => AppState) : Promise<any> => {
     try {
     const minload = { _id: payload._id, conversationId: payload.conversationId };
     const defaultState: any = { type: Types.UPDATE_MESSAGE, payload };
-    const state = getState();
     const message = getMessage(payload, getState);
     if (!message) {
         return defaultState;
     }
     if (message.status === payload.status) {
+        return defaultState;
+    }
+    if (!message.file) {
+        dispatch({
+            type: Types.UPDATE_MESSAGE,
+            payload: { ...minload, error: "file is not available", label: "", status: MessageStatus.CANCELLED }
+        });
+        socket.emit(MessageEvents.UPDATE, {
+            _id: message._id,
+            status: MessageStatus.CANCELLED,
+            error: "file is not available",
+        });
         return defaultState;
     }
     const sender = fileshare.send(message._id!, message.file as File);
@@ -33,7 +44,7 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
         socket.emit(MessageEvents.UPDATE, { _id: message._id, error: err });
         dispatch({
             type: Types.UPDATE_MESSAGE, payload: {
-            _id: message._id, conversationId: message.conversationId, error: err
+            _id: message._id, conversationId: message.conversationId, error: err, label: ""
         }});
     });
 
@@ -47,7 +58,7 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
     sender.on("accept", () => {
         dispatch({
             type: Types.UPDATE_MESSAGE,
-            payload: { ...minload, label: "granted"}
+            payload: { ...minload, label: "file sending will start soon"}
         })
     });
 
@@ -67,13 +78,16 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
     sender.on("complete", () => {
         dispatch({
             type: Types.UPDATE_MESSAGE,
-            payload: { ...minload, label: "file sent, waiting to receive" }
+            payload: { ...minload, label: "file uploaded, yet to be downloaded." }
         });
     });
 
     sender.on("cancel", () => {
         console.log("cancelling event trigger");
-        dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...message, status: MessageStatus.CANCELLED }});
+        dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...message, label: "", status: MessageStatus.CANCELLED }});
+        sleep(3000).then(() => {
+            sender.close();
+        });
     });
 
     return {
@@ -103,20 +117,18 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
                 }
             });
         });
-        
-        const receiver = await new Promise<Receiver>((resolve) => {
-            setTimeout(() => {
-                resolve(fileshare.receive(message._id!));
-            }, 2 * 1000);
-        })
 
+        await sleep(2000);
+        if (getMessage(message, getState)?.status === MessageStatus.CANCELLED) {
+            return defaultStatus;
+        }
+        const receiver = fileshare.receive(message._id!);
         dispatch({
             type: Types.UPDATE_MESSAGE,
             payload: {...updatedPayload, receiver, label: "connecting..."}
         });
 
         let hasErr = false;
-
         receiver.on("error", err => {
             console.error("PEER", err);
             if (hasErr) {
@@ -125,7 +137,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
             hasErr = true;
             socket.emit(MessageEvents.UPDATE, { _id: message._id, error: err });
             dispatch({ type: Types.UPDATE_MESSAGE, payload: {
-                _id: message._id, conversationId: message.conversationId, error: err
+                _id: message._id, conversationId: message.conversationId, error: err, label: ""
             }});
         });
 
@@ -141,7 +153,8 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
             downloadFile(file);
             socket.emit(MessageEvents.UPDATE, {
                 _id: message._id,
-                status: MessageStatus.COMPLETED
+                status: MessageStatus.COMPLETED,
+                label: ""
             }, (updated: IMessage) => {
                 dispatch({
                     type: Types.UPDATE_MESSAGE,
@@ -149,14 +162,17 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
                 });
             });
             // closing connection 3 second after download completed.
-            setTimeout(() => {
+            sleep(3000).then(() => {
                 receiver.close();
-            }, 3 * 1000);
+            })
         });
 
         receiver.on("cancel", () => {
             console.log("cancelling event trigger");
-            dispatch({type: Types.UPDATE_MESSAGE, payload: { ...message, status: MessageStatus.CANCELLED }})
+            dispatch({type: Types.UPDATE_MESSAGE, payload: { ...message, status: MessageStatus.CANCELLED, label: "" }})
+            sleep(2000).then(() => {
+                receiver.close();
+            });
         });
 
         receiver.on("openconnection", () => {
@@ -202,7 +218,7 @@ const downloadFile = (file: any) => {
     anchor.click();
 }
 
-export const cancelFile = (message: IMessage) => (dispatch: Dispatch) => {
+export const cancelFile = (message: IMessage) => async (dispatch: Dispatch) => {
     const minload = { _id: message._id, conversationId: message.conversationId };
     if (message.isAuthor && message.sender) {
         message.sender.cancel();
@@ -221,7 +237,7 @@ export const cancelFile = (message: IMessage) => (dispatch: Dispatch) => {
 };
 
 export const handleFileTransferCompleted = (payload: IMessage) => (dispatch: Dispatch, getState: () => AppState) => {
-    dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...payload, label: "received" } });
+    dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...payload, label: "" } });
     const message = getMessage(payload, getState);
     if (message?.sender) {
         message.sender.close();

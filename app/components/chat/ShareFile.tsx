@@ -14,6 +14,7 @@ import SheetIcon from "../../assets/microsoft-excel.svg";
 import AndroidIcon from "@material-ui/icons/Android";
 import ArchiveIcon from "@material-ui/icons/Archive";
 import SecurityIcon from "@material-ui/icons/Security";
+import ExeIcon from "../../assets/exe.svg";
 
 import { IMessage, MessageStatus } from "../../store/conversation/types";
 import { Button, LinearProgress as Progress, CircularProgress as Loader } from "@material-ui/core";
@@ -69,7 +70,7 @@ function renderIcon(mime: string) {
         case "vnd.rar":
             return <ArchiveIcon style={styles.icon} />;
         case "x-ms-dos-executable":
-            return <SecurityIcon style={styles.icon} />;
+            return <ExeIcon style={styles.icon} />;
     }
    
     switch(category) {
@@ -124,7 +125,7 @@ export default function ShareFile({message}: IProps) {
                     <div>{message.mime}</div>
                 </div>
             </Box>
-            { progress !== undefined && <ProgressContainer>
+            { message.status === MessageStatus.PROGRESS && <ProgressContainer>
                 <Progress variant="determinate" value={progress} />
                 <span>{progress} %</span>
             </ProgressContainer> }

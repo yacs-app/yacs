@@ -95,6 +95,14 @@ export default class Conversation {
         });
     }
 
+    getUserId(currentUser: User) {
+        for (const u of this.attributes.usersId) {
+            if (u.toString() !== currentUser.id) {
+                return u;
+            }
+        }
+    }
+
     async getUser(currentUser: User) {
         for (const u of this.attributes.usersId) {
             if (u.toString() !== currentUser.id) {

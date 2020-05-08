@@ -69,11 +69,16 @@ const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
     if (ack) {
         ack(updated);
     }
-    const userId = message.userId
+    let userId = String(message.userId);
+    if (userId === socket.user.id) {
+        const conversation = await message.getConversation();
+        userId = conversation?.getUserId(socket.user)!;
+    } 
   
     if (userId) {
         io.to(userId).emit("update message", updated);
     }
+    
     if (!socket.user.isOnline) {
         await socket.user.online();
         updateOnlineStatus(socket.user, true, false);
