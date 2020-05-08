@@ -4,6 +4,7 @@ import { AppState } from "..";
 import { socket } from "../../socket";
 import { MessageEvents } from "./types";
 import fileshare from "../../fileshare";
+import Receiver from "../../fileshare/Receiver";
 
 export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch, getState: () => AppState) : Promise<any> => {
     try {
@@ -93,7 +94,6 @@ const getMessage = ( payload: IMessage, getState: () => AppState ) => {
 export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getState: () => AppState) => {
     try {
         const minload = { _id: message._id, conversationId: message.conversationId };
-        const receiver = fileshare.receive(message._id!);
         const updatedPayload = await new Promise<IMessage>((resolve, reject) => {
             socket.emit(MessageEvents.UPDATE, { _id: message._id, status: MessageStatus.ACCEPTED }, (data?: any) => {
                 if (!data || data.error) {
@@ -103,6 +103,12 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
                 }
             });
         });
+        
+        const receiver = await new Promise<Receiver>((resolve) => {
+            setTimeout(() => {
+                resolve(fileshare.receive(message._id!));
+            }, 2 * 1000);
+        })
 
         dispatch({
             type: Types.UPDATE_MESSAGE,
