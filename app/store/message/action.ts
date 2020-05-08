@@ -1,9 +1,9 @@
 import { IMessage, Types, IUpdateMessage, MessageStatus } from "../conversation/types";
 import { Dispatch } from "redux";
 import { AppState } from "..";
-import * as fileShare from "../../FileShare";
 import { socket } from "../../socket";
 import { MessageEvents } from "./types";
+import fileshare from "../../fileshare";
 
 export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch, getState: () => AppState) : Promise<any> => {
     try {
@@ -17,8 +17,7 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
     if (message.status === payload.status) {
         return defaultState;
     }
-    
-    const sender = fileShare.send(message._id!, message.file as File);
+    const sender = fileshare.send(message._id!, message.file as File);
     dispatch({
         type: Types.UPDATE_MESSAGE,
         payload: {...payload, sender, label: "connecting..."}
@@ -26,9 +25,6 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
     let hasErr = false;
     sender.on("error", err => {
         console.error("PEER;", err);
-        if (getMessage(message, getState)?.status !== MessageStatus.PROGRESS) {
-            return;
-        }
         if (hasErr) {
             return;
         }
@@ -70,7 +66,7 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
     sender.on("complete", () => {
         dispatch({
             type: Types.UPDATE_MESSAGE,
-            payload: { _id: message._id, conversationId: message.conversationId, status: MessageStatus.COMPLETED }
+            payload: { ...minload, label: "file sent, waiting to receive" }
         });
     });
 
@@ -97,7 +93,7 @@ const getMessage = ( payload: IMessage, getState: () => AppState ) => {
 export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getState: () => AppState) => {
     try {
         const minload = { _id: message._id, conversationId: message.conversationId };
-        const receiver = fileShare.receive(message._id!);
+        const receiver = fileshare.receive(message._id!);
         const updatedPayload = await new Promise<IMessage>((resolve, reject) => {
             socket.emit(MessageEvents.UPDATE, { _id: message._id, status: MessageStatus.ACCEPTED }, (data?: any) => {
                 if (!data || data.error) {
@@ -116,10 +112,6 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
         let hasErr = false;
 
         receiver.on("error", err => {
-            const status = getMessage(message, getState)?.status;
-            if (status !== MessageStatus.PROGRESS) {
-                return;
-            }
             console.error("PEER", err);
             if (hasErr) {
                 return;
@@ -141,7 +133,6 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
 
         receiver.on("complete", (file) => {
             downloadFile(file);
-
             socket.emit(MessageEvents.UPDATE, {
                 _id: message._id,
                 status: MessageStatus.COMPLETED
@@ -151,8 +142,10 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
                     payload: updated
                 });
             });
-
-            receiver.close();
+            // closing connection 3 second after download completed.
+            setTimeout(() => {
+                receiver.close();
+            }, 3 * 1000);
         });
 
         receiver.on("cancel", () => {
@@ -222,7 +215,7 @@ export const cancelFile = (message: IMessage) => (dispatch: Dispatch) => {
 };
 
 export const handleFileTransferCompleted = (payload: IMessage) => (dispatch: Dispatch, getState: () => AppState) => {
-    dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...payload } });
+    dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...payload, label: "received" } });
     const message = getMessage(payload, getState);
     if (message?.sender) {
         message.sender.close();

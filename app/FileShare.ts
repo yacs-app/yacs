@@ -54,21 +54,23 @@ export class Sender extends EventEmitter {
     public isActive = true;
     constructor(private readonly id: string, private readonly file: File) {
         super();
-        const peer = this.peer = new Peer(peerConfig);
+        const peer = this.peer = new Peer(id, peerConfig);
+        
         peer.on("close", () => {
-            // if (this.hasCompleted) {
-            //     return;
-            // }
-            // this.emit("error", "peer closed");
+            this.emitError("peer closed");
         });
+        
         peer.on("disconnected", () => {
-            // if (this.hasCompleted) {
-            //     return;
-            // }
-            // this.emit("error", "peer disconnected");
+            this.emitError("peer disconnected");
         });
+
         peer.on("open", id => {
-            this.onOpenPeer()
+            
+        });
+
+        peer.on("connection", (connection) => {
+            this.connection = connection;
+            this.openConnection();
         });
     }
 
@@ -79,25 +81,7 @@ export class Sender extends EventEmitter {
         this.emit("error", err);
     }
 
-    private onOpenPeer() {
-        console.log("connecting to: ", this.id);
-        const connection = this.connection = this.peer.connect(this.id, {
-            reliable: true,
-        });
-        connection.on("open", () => {
-            this.emit("openconnection", this.connection);
-            setTimeout(() => {
-                this.openConnection()
-            }, 2 * 1000);
-        });
-        connection.on("error", err => {
-            this.emitError(err.message ?? err);
-        });
-        connection.on("close", () => {
-            this.cancel();
-            this.emitError("connection closed");
-        });
-    }
+    
 
     openConnection() {
         console.log("sending connection open", this.connection?.label);
@@ -155,51 +139,49 @@ export interface Receiver {
 export class Receiver extends EventEmitter {
     public readonly peer: Peer;
     connection?: DataConnection;
-    public hasCompleted = false;
     receiver?: any;
     file?: File;
+
+    public isActive = true;
     constructor(public readonly id: string) {
         super();
-        const peer = this.peer = new Peer(id, peerConfig as any);
+        const peer = this.peer = new Peer(peerConfig);
         peer.on("open", id => {
-            console.log("receiving peer open: ", id);
+            this.onOpenPeer();
+            
         });
-        peer.on("connection", connection => {
-            this.connection = connection;
-            console.log("receiving connection: ", connection.label);
-            connection.on("close", () => {
-                this.emit("error", "connection closed");
-            });
-            connection.on("error", err => {
-                this.emit("error", err.message ?? err);
-            });
-            connection.on("open", () => this.openConnection(connection));
-        });
+        
         peer.on("close", () => {
-            if (this.hasCompleted) {
-                return;
-            }
-            this.emit("error", "peer closed");
+            this.emitError("peer closed");
         });
         peer.on("disconnected", () => {
-            if (this.hasCompleted) {
-                return;
-            }
-            this.emit("error", "peer disconnected");
+            this.emitError("peer disconnected");
         });
         peer.on("error", (err) => {
-            this.emit("error", err.message ?? err);
+            this.emitError(err.message);
         });
     }
-
+    private onOpenPeer() {
+        const connection = this.connection = this.peer.connect(this.id, {
+            reliable: true,
+        });
+        connection.on("open", () => {
+            this.emit("openconnection", this.connection);
+            this.openConnection(connection);
+        });
+        connection.on("error", err => {
+            this.emitError(err.message ?? err);
+        });
+        connection.on("close", () => {
+            this.cancel();
+            this.emitError("connection closed");
+        });
+    }
     openConnection(connection: DataConnection) {
-        console.log("receving connection open");
         this.emit("openconnection", connection);
         const receiver = this.receiver = peerFile.receive(connection);
-
         receiver.on("incoming", (file: any) => {
             this.file = file;
-            console.log("Incoming file", file.name);
             receiver.accept(file) || receiver.reject(file);
             this.emit("incoming", file);
         });
@@ -209,15 +191,21 @@ export class Receiver extends EventEmitter {
         });
 
         receiver.on("complete", (file: any) => {
-            this.hasCompleted = true;
+            this.isActive = false;
             this.emit("complete", file);
         });
         
         receiver.on("cancel", (file: any) => {
+            this.isActive = false;
             this.emit("cancel", file);
         });
     }
-
+    emitError(err: string) {
+        if (!this.isActive) {
+            return;
+        }
+        this.emit("error", err);
+    }
     pause() {
         this.receiver?.pause(this.file);
         return this;

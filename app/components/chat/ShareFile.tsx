@@ -112,9 +112,8 @@ export default function ShareFile({message}: IProps) {
         dispatch(messageAction.rejectFile(message));
     }
 
-    const isCancellable = message.status === MessageStatus.PROGRESS || true;
-    const progress = message.progress ?? 10;
-
+    const isCancellable = message.status === MessageStatus.PROGRESS;
+    const progress = message.progress;
 
     return (
         <div>
