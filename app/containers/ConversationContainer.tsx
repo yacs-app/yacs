@@ -15,8 +15,14 @@ interface IProps {
     history: History;
 }
 
-class ConversationContainer extends React.Component<IProps> {
+interface IState {
+    conversations: IConversation[];
+}
 
+class ConversationContainer extends React.Component<IProps, IState> {
+    state: IState = {
+        conversations: []
+    };
     private handleAddConversation = async () => {
         const c: IConversation = await this.props.dispatch(conversation.add());
         this.props.history.push(`/${c._id}`);
@@ -29,14 +35,25 @@ class ConversationContainer extends React.Component<IProps> {
     componentDidMount() {
     }
 
+    componentDidUpdate(prev: IProps) {
+        if (prev.conversation.data !== this.props.conversation.data) {
+            this.setState({ conversations: this.props.conversation.data });
+        }
+    }
+
+    handleSearch = (query: string) => {
+        const conversations = this.props.conversation.data.filter(c => (new RegExp(query, "i")).test(c.user?.name ?? ""));
+        this.setState({ conversations })
+    };
+
     public render() {
         return (
-            <App title="YACS" root>
+            <App key="conversations" title="YACS" root onSearch={this.handleSearch}>
                 <Conversation
                     isLoading={this.props.conversation.isLoading}
                     onAdd={this.handleAddConversation}
                     onSelect={this.handleSelectConversation}
-                    conversations={this.props.conversation.data} />
+                    conversations={this.state.conversations} />
             </App>
         );
     }

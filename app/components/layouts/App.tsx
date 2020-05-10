@@ -17,10 +17,40 @@ import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction"
 import CloseIcon from "@material-ui/icons/Close"
 import * as notificationAction from "../../store/notification/action";
 import { useHistory } from "react-router-dom";
-import { Divider, ListItem } from "@material-ui/core";
+import { Divider, ListItem, InputBase } from "@material-ui/core";
 import BackIcon from "@material-ui/icons/ArrowBack";
+import SearchIcon from "@material-ui/icons/Search"
+import TextField from "@material-ui/core/TextField"
 import Time from "../../libs/Time";
+
+
 import "./app.scss";
+
+
+interface ISearchProps {
+	active: boolean;
+	onSearch: (text: string) => void;
+}
+
+const styles = {
+	search: {
+		backgroundColor: "rgba(255,255,255, 0.3)",
+		borderRadius: 3,
+		flex: 1,
+		color: '#fff',
+		padding: "2px 15px"
+	}
+}
+function Search(props: ISearchProps) {
+	if (!props.active) {
+		return null;
+	}
+	return (
+		<InputBase autoFocus onChange={(e) => props.onSearch(e.target.value)} style={styles.search} placeholder="Search" />
+	)
+}
+
+
 const useStyles = makeStyles((theme) => ({
 	root: {
 	  flexGrow: 1,
@@ -42,6 +72,7 @@ interface IProps {
 	noControls?: boolean;
 	root?: boolean;
 	className?: string;
+	onSearch?: (query: string) => void;
 }
 
 const handleNotification = (history: any, n: INotification) => {
@@ -51,12 +82,21 @@ const handleNotification = (history: any, n: INotification) => {
 	history.replace(n.uri);
 }
 
+
 function App (props: IProps) {
 	const [ notifyEl, setNotifyEl ] = useState<any>(null);
+	const [ isSearchActive, setSearchActive ] = useState(false);
 	const history = useHistory();
 	const classes = useStyles();
 	const handleBack = () => {
 		history.replace("/");
+	}
+
+	const handleSearchState = () => {
+		if (isSearchActive) {
+			props.onSearch!("");
+		}
+		setSearchActive(!isSearchActive);
 	}
 	const btnAction = !props.noControls && (props.root ? <IconButton onClick={() => history.push("/setting")} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
 	<MenuIcon />
@@ -68,14 +108,24 @@ function App (props: IProps) {
 			<AppBar position="static">
 				<Toolbar>
 					{ btnAction }
-					{props.header ? <div className={classes.title}>{props.header}</div> : <Typography variant="h6" className={classes.title}>
-					{props.title}
-					</Typography>}
-						<IconButton onClick={e => setNotifyEl(e.target)} color="inherit">
-							<Badge badgeContent={props.notifications.length} color="secondary">
-								<NotificationsIcon />
-							</Badge>
-						</IconButton>
+					{
+						!isSearchActive && (props.header
+						? <div className={classes.title}>{props.header}</div>
+						: <Typography variant="h6" className={classes.title}>{props.title}</Typography>)
+					}
+					
+					<Search active={isSearchActive} onSearch={props.onSearch!} />
+
+
+
+					{props.onSearch && <IconButton onClick={handleSearchState} color="inherit">
+						{ isSearchActive ? <CloseIcon /> : <SearchIcon  /> }
+					</IconButton> }
+					<IconButton onClick={e => setNotifyEl(e.target)} color="inherit">
+						<Badge badgeContent={props.notifications.length} color="secondary">
+							<NotificationsIcon />
+						</Badge>
+					</IconButton>
 				</Toolbar>
 				{props.notifications.length > 0 && <Menu
 					transformOrigin={{

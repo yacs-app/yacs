@@ -12,7 +12,7 @@ import IconButton from "@material-ui/core/IconButton";
 import AddIcon from "@material-ui/icons/Add";
 import Progress from "@material-ui/core/CircularProgress";
 import MoreVertIcon from "@material-ui/icons/MoreVert";
-import { List, ListItem, ListItemText, ListItemSecondaryAction, ListItemAvatar, Avatar } from "@material-ui/core";
+import { List, ListItem, ListItemText, ListItemSecondaryAction, ListItemAvatar, Avatar, Badge } from "@material-ui/core";
 import StyledBadge from "./StyleBadge";
 import {toThumb, colors} from "./name"
 import { useDispatch } from "react-redux";
@@ -40,11 +40,15 @@ const CreateConversationButton = (props: any) => {
     )
 };
 
-const renderMessage = (message: IMessage) => {
+const renderMessage = (messages: IMessage[]) => {
+    if (!messages.length) {
+        return "No messages";
+    }
+    const message = messages[0];
     return (
-        <span style={{ display: "flex", justifyContent: "space-between", marginRight: 15, wordBreak: "break-word" }}>
-            <span>{truncate(message.text, 40)}</span>
-            <span><Time value={message.createdAt} /></span>
+        <span style={{ wordBreak: "break-word" }}>
+            <div>{truncate(message.text, 40)}</div>
+            <div style={{textAlign: "right", fontSize: "0.85em", paddingRight: 10, fontWeight: "bold"}}><Time value={message.createdAt} /></div>
         </span>
     );
 }
@@ -62,7 +66,11 @@ const ConversationAction = ({conversation}: {conversation: IConversation}) => {
             <Menu open={Boolean(el)} anchorEl={el} onClose={() =>setEl(null)}>
                 <MenuItem onClick={handleDelete}>Delete</MenuItem>
             </Menu>
-            <IconButton onClick={e => setEl(e.target)}><MoreVertIcon /></IconButton>
+                <IconButton onClick={e => setEl(e.target)}>
+                    <Badge badgeContent={conversation.unreads?.length} color="secondary" anchorOrigin={{horizontal: "left",vertical: "top"}}>
+                            <MoreVertIcon />
+                    </Badge>
+                </IconButton>
         </>
     )
 }
@@ -70,11 +78,11 @@ const ConversationAction = ({conversation}: {conversation: IConversation}) => {
 const Conversation = ({ conversation, onSelect }: IConversationProps) => {
     const user = conversation.user || { _id: "0000", name: "Unnamed", isOnline: false };
     const color = useMemo(() => '#' + colors[parseInt(user._id[user._id.length - 1], 16)], [ user._id ]);
+    const message = useMemo(() => renderMessage(conversation.messages), [ conversation ]);
     const secondary = (
-        <span className="conversation-message">
-            {conversation.messages.length > 0 ? renderMessage(conversation.messages[0]) : "No Message"}
-        </span>
+        <span className="conversation-message">{message}</span>
     );
+
     console.log("rendering conversation", conversation._id);
     return (
         <ListItem button onClick={onSelect}>

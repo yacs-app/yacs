@@ -36,7 +36,7 @@ export const setActive = (id: string) => {
 
 export const add = () => async (dispatch: Dispatch) => {
     const { data } = await Axios.post("/api/conversations");
-    dispatch({type: ADD, payload: data});
+    dispatch({ type: ADD, payload: data });
     return data;
 };
 
@@ -63,10 +63,6 @@ export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
     const { data } = await Axios.get<IConversation>(`/api/conversations/${conversationId}`);
     data.messages.forEach(message => {
         message.key = message._id!;
-        if (!message.isAuthor && message.status < MessageStatus.SEEN) {
-            socket.emit("update message", { _id: message._id, status: MessageStatus.SEEN });
-            message.status = MessageStatus.SEEN;
-        }
     });
     dispatch({ type: FETCH, payload: {...data, isFetching: false } });
     return data;
@@ -139,16 +135,14 @@ export const updateMessage = (message: IMessage): IUpdateMessage => {
     return { type: Types.UPDATE_MESSAGE, payload: message }
 };
 
-export const updateSeen = (messages: IMessage[]) => (dispatch: Dispatch) => {
-    messages.forEach(message => {
-        if(!message.isAuthor && message.status < MessageStatus.SEEN) {
-            socket.emit("update message", { _id: message._id, status: MessageStatus.SEEN });
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: {...message, status: MessageStatus.SEEN}
-            });
-        }
-    })
+export const updateSeen = (conversation: IConversation) => (dispatch: Dispatch) => {
+    conversation.unreads?.forEach(message => {
+        socket.emit("update message", { _id: message, status: MessageStatus.SEEN });
+    });
+    dispatch({
+        type: UPDATE,
+        payload: {  _id: conversation._id, unreads: [] }
+    });
 }
 
 const conversationTyping: Map<string, { timer?: any, status: boolean }> = new Map(); 

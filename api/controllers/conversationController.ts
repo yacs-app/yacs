@@ -37,7 +37,17 @@ export const index = async (ctx: Context) => {
         if (recipientId) {
             out.user = await User.findById(recipientId);
         }
-        out.messages = await Message.model.find({conversationId: conversation._id}).sort("-createdAt").limit(1);
+        const lastMessage = await Message.model.findOne({ conversationId: conversation._id}).sort("-createdAt");
+        out.messages = [ ];
+        if (lastMessage) {
+            out.messages = [ lastMessage ];
+        }
+        const unreadMessages = await Message.model.find({
+            conversationId: conversation._id,
+            status: { $lt: 3 },
+            userId: { $ne: ctx.state.user._id }
+        });
+        out.unreads = unreadMessages.map(message => message.id);
         delete out.users_id;
         return out;
     });

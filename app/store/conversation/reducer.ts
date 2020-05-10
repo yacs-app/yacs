@@ -31,7 +31,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             const convData = state.data.map((c: IConversation) => {
                 if (c._id === action.payload._id) {
                     isUpdated = true;
-                    return { ...action.payload, isFetched: true };
+                    return { ...c, ...action.payload, isFetched: true };
                 }
                 return c;
             });

@@ -4,7 +4,9 @@ import * as peerFile from "peer-file";
 import peerConfig from "./config";
 
 interface Sender {
-    on(event: "openconnection", listener: (connection: DataConnection) => void): this;
+    on(event: "open", listener: (id: string) => void): this;
+    on(event: "disconnected", listener: () => void): this;
+    on(event: "connect", listener: (connection: DataConnection) => void): this;
     on(event: "error", listener: (error: string) => void): this;
 
     on(event: 'progress', listener: (file: File, bytes: number) => void): this;
@@ -31,25 +33,29 @@ class Sender extends EventEmitter {
         })
         
         peer.on("disconnected", () => {
-            this.emitError("peer disconnected");
+            this.emit("disconnected");
         });
 
         peer.on("open", id => {
             console.log("peer is open: ", id);
+            this.emit("open", id);
         });
 
         peer.on("connection", (connection) => {
             console.log("new connection", connection.label);
             this.connection = connection;
             connection.on("open", () => {
-                this.emit("openconnection", connection);
+                this.emit("connect", connection);
                 this.openConnection();
             });
 
             connection.on("close", () => {
                 this.emitError("connection closed");
-            })
+            });
+            
             connection.on("error", (err) => {
+                console.log("connection error, video has been paused");
+                this.sender?.pause();
                 this.emitError(err?.message ?? err);
             });
         });

@@ -4,7 +4,9 @@ import peerFile from "peer-file";
 import peerConfig from "./config";
 
 interface Receiver {
-    on(event: "openconnection", listener: (connection: DataConnection) => void): this;
+    on(event: "open", listener: () => void): this;
+    on(event: "disconnected", listener: () => void): this;
+    on(event: "connect", listener: (connection: DataConnection) => void): this;
     on(event: "error", listener: (error: string) => void): this;
 
     on(event: "incoming", listener: (file: File) => void): this;
@@ -25,15 +27,18 @@ class Receiver extends EventEmitter {
         const peer = this.peer = new Peer(peerConfig);
         peer.on("open", id => {
             console.log("peer open", id);
+            this.emit("open");
             this.onOpenPeer();
         });
         peer.on("close", () => {
             this.emitError("peer closed");
         });
         peer.on("disconnected", () => {
-            this.emitError("peer disconnected");
+            this.emit("disconnected");
+            console.log("reconnecting");
         });
         peer.on("error", (err) => {
+            console.log(err);
             this.emitError(err.message);
         });
     }
@@ -42,10 +47,11 @@ class Receiver extends EventEmitter {
             reliable: true,
         });
         connection.on("open", () => {
-            this.emit("openconnection", this.connection);
+            this.emit("connect", this.connection);
             this.openConnection(connection);
         });
         connection.on("error", err => {
+            console.dir(err);
             this.emitError(err.message ?? err);
         });
         connection.on("close", () => {

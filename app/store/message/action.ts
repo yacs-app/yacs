@@ -30,11 +30,24 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
         return defaultState;
     }
     const sender = fileshare.send(message._id!, message.file as File);
+    
     dispatch({
         type: Types.UPDATE_MESSAGE,
         payload: {...payload, sender, label: "connecting..."}
     });
     let hasErr = false;
+    sender.on("open", () => {
+        dispatch({
+            type: Types.UPDATE_MESSAGE,
+            payload: {...minload, label: "connection open, connecting..."}
+        });
+    });
+    sender.on("disconnected", () => {
+        dispatch({
+            type: Types.UPDATE_MESSAGE,
+            payload: {...minload, label: "disconnected"}
+        });
+    });
     sender.on("error", err => {
         console.error("PEER;", err);
         if (hasErr) {
@@ -48,7 +61,7 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
         }});
     });
 
-    sender.on("openconnection", () => {
+    sender.on("connect", () => {
         dispatch({
             type: Types.UPDATE_MESSAGE,
             payload: { ...minload, label: "connected"}
@@ -58,7 +71,7 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
     sender.on("accept", () => {
         dispatch({
             type: Types.UPDATE_MESSAGE,
-            payload: { ...minload, label: "file sending will start soon"}
+            payload: { ...minload, label: "sending file"}
         })
     });
 
@@ -87,6 +100,7 @@ export const handleFileAccept = (payload: IMessage) => async (dispatch: Dispatch
         dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...message, label: "", status: MessageStatus.CANCELLED }});
         sleep(3000).then(() => {
             sender.close();
+            dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...minload, label: "connection closed" }});
         });
     });
 
@@ -123,6 +137,18 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
             return defaultStatus;
         }
         const receiver = fileshare.receive(message._id!);
+        receiver.on("open", () => {
+            dispatch({
+                type: Types.UPDATE_MESSAGE,
+                payload: {...minload, label: "connection open, connecting..."}
+            });
+        });
+        receiver.on("disconnected", () => {
+            dispatch({
+                type: Types.UPDATE_MESSAGE,
+                payload: {...minload, label: "disconnected"}
+            });
+        });
         dispatch({
             type: Types.UPDATE_MESSAGE,
             payload: {...updatedPayload, receiver, label: "connecting..."}
@@ -164,7 +190,8 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
             // closing connection 3 second after download completed.
             sleep(3000).then(() => {
                 receiver.close();
-            })
+                dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...minload, label: "connection closed" }})
+            });
         });
 
         receiver.on("cancel", () => {
@@ -172,10 +199,11 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
             dispatch({type: Types.UPDATE_MESSAGE, payload: { ...message, status: MessageStatus.CANCELLED, label: "" }})
             sleep(2000).then(() => {
                 receiver.close();
+                dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...minload, label: "connection closed" }})
             });
         });
 
-        receiver.on("openconnection", () => {
+        receiver.on("connect", () => {
             dispatch({
                 type: Types.UPDATE_MESSAGE,
                 payload: { ...minload, label: "connected" }
@@ -241,5 +269,6 @@ export const handleFileTransferCompleted = (payload: IMessage) => (dispatch: Dis
     const message = getMessage(payload, getState);
     if (message?.sender) {
         message.sender.close();
+        dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...payload, label: "connection closed" } });
     }
 }

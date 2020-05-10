@@ -86,7 +86,6 @@ const handleMessage = (message: IMessage, user?: IUser) => {
 const handleNotification = (message: IMessage, state: AppState) => {
     const setting = state.auth.user?.notificationSetting;
     const isActive = state.conversation.active === message.conversationId;
-    console.log({ isActive });
     if (isActive && device.isVisible()) {
         tone.play();
         socket.emit("update message", { _id: message._id, status: MessageStatus.SEEN });
@@ -102,6 +101,10 @@ const handleNotification = (message: IMessage, state: AppState) => {
     });
     
     store.dispatch(notifyPayload);
+    store.dispatch({
+        type: UPDATE,
+        payload: {  _id: conversation?._id!, unreads: [ ...conversation?.unreads!, message._id! ]}
+    });
     
     if (!device.isVisible() && setting?.accept && message.type === "info") {
         notify.send({

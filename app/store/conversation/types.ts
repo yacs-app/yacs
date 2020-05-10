@@ -59,7 +59,7 @@ export interface IUpdateState {
 
 export interface IUpdate {
     type: typeof UPDATE;
-    payload: IConversation;
+    payload: Partial<IConversation>;
 }
 
 export interface IAddMessage {
@@ -122,6 +122,7 @@ export interface IConversation {
     createdAt: Date;
     updatedAt: Date;
     reply?: IParentMessage;
+    unreads?: string[];
 }
 
 export interface IConversationState {

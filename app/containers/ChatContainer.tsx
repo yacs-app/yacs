@@ -60,12 +60,12 @@ class ChatContainer extends React.Component<IProps, IState> {
             return;
         }
         if (this.props.conversation && this.props.conversation.isFetched) {
-            this.updateSeen(this.props.conversation.messages);
+            this.updateSeen(this.props.conversation);
             return;
         }
         try {
             const conversation = await this.props.dispatch(conversationAction.fetch(id));
-            this.updateSeen(conversation.messages);
+            this.updateSeen(conversation);
         } catch(err) {
             this.setState({ isInvalid: true });
         }
@@ -80,9 +80,9 @@ class ChatContainer extends React.Component<IProps, IState> {
         }, 500);
     }
     
-    updateSeen(messages: IMessage[]) {
+    updateSeen(conversation: IConversation) {
         this.props.dispatch(
-            conversationAction.updateSeen(messages)
+            conversationAction.updateSeen(conversation)
         );
     }
     
@@ -108,14 +108,7 @@ class ChatContainer extends React.Component<IProps, IState> {
             this.props.dispatch(notificationAction.clearByRef(id));
         }
     }
-    
-    updateHeader() {
-        const user = this.props.conversation?.user;
-        if (user) {
-            document.title = `${user.name} ${ user.isOnline ? 'Online' : 'seen at ' + Time.format(user.lastSeen) }`
-        }
-    }
-    
+  
     handleDeleteSelected = async () => {
         if (!this.props.conversation) {
             return;
