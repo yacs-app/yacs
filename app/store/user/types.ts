@@ -9,5 +9,7 @@ export interface IUser {
     name: string;
     isOnline: boolean;
     lastSeen: Date;
+    username: string;
     notificationSetting?: INotificationSetting;
+    isPublic: boolean;
 };

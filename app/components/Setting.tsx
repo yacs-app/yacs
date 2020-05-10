@@ -15,12 +15,18 @@ import NotificationIcon from "@material-ui/icons/NotificationsActive";
 import UserIcon from "@material-ui/icons/Person";
 import AccountIcon from "@material-ui/icons/AccountCircle";
 import InvitationIcon from "@material-ui/icons/InsertInvitation";
+import PublicIcon from "@material-ui/icons/Public";
+import PublicProfile from "./setting/PublicProfile";
+import Loading from "./Loading";
 
 interface IProps {
 	user?: IUser;
 }
 
 const Setting = (props: IProps) => {
+	if (!props.user) {
+		return <Loading />;
+	}
 	return (
 		<>
 			<AppInstall />
@@ -33,6 +39,17 @@ const Setting = (props: IProps) => {
 				</ExpansionPanelSummary>
 				<ExpansionPanelDetails style={{flexDirection: "column"}}>
 					<Profile {...props} />
+				</ExpansionPanelDetails>
+			</ExpansionPanel>
+			<ExpansionPanel>
+				<ExpansionPanelSummary
+					expandIcon={<ExpandMoreIcon />}
+				>
+					<PublicIcon />&nbsp;&nbsp;
+					<Typography>Public profile</Typography>
+				</ExpansionPanelSummary>
+				<ExpansionPanelDetails style={{flexDirection: "column"}}>
+					<PublicProfile user={props.user} />
 				</ExpansionPanelDetails>
 			</ExpansionPanel>
 			<ExpansionPanel>
@@ -92,7 +109,7 @@ export default (props: any) => {
 		<SettingScreen />
 		<br />
 		<div style={{textAlign: "right", padding: 15}}>
-			<Button color="primary" variant="contained" onClick={handleUpdate}>Update &nbsp;{updating && <CircularProgress color="inherit" size={14} />}</Button>	
+			<Button color="primary" variant="contained" onClick={handleUpdate}>Update App &nbsp;{updating && <CircularProgress color="inherit" size={14} />}</Button>	
 		</div>
 	</div>
 </App>

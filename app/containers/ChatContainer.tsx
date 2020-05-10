@@ -23,6 +23,7 @@ import SelectAllIcon from "@material-ui/icons/SelectAll";
 import { socket } from "../socket";
 import AlertTitle from "@material-ui/lab/AlertTitle";
 import PhotoComponent from "../components/chat/Photo";
+import { sleep } from "../libs/timer";
 
 interface IProps extends RouteComponentProps<{conversation: string}> {
     dispatch?: any;
@@ -44,6 +45,39 @@ class ChatContainer extends React.Component<IProps, IState> {
     };
     originalTitle?: string;
     private hasFinishedMessage = false;
+    public componentDidMount() {
+        this.originalTitle = document.title;
+        if (this.props.isConversationReady) {
+            this.onReady();
+        }
+    }
+
+    componentDidUpdate(prev: IProps) {
+        if (this.props.isConversationReady && this.props.isConversationReady !== prev.isConversationReady) {
+            this.onReady();
+        }
+        if (this.props.match.params.conversation !== prev.match.params.conversation) {
+            this.onReady();
+        }
+    }
+    
+    onReady() {
+        console.log("Conversation is ready now");
+        if (!this.props.conversation) {
+            this.setState({ isInvalid: true });
+            return;
+        }
+        if (!this.props.conversation.isFetched) {
+            this.loadConversation();
+        }
+        if (this.props.conversation.unreads?.length) {
+            this.updateSeen(this.props.conversation);
+        }
+        sleep(500).then(() => {
+            this.setActiveConversation(this.props.conversation!._id);
+        })
+    }
+
     public handleSend = (message: string) => {
         if (this.props.conversation) {
             this.props.dispatch(sendMessage(this.props.conversation, message));
@@ -56,28 +90,11 @@ class ChatContainer extends React.Component<IProps, IState> {
 
     public async loadConversation() {
         const id = this.props.match.params.conversation;
-        if (!this.props.isConversationReady) {
-            return;
-        }
-        if (this.props.conversation && this.props.conversation.isFetched) {
-            this.updateSeen(this.props.conversation);
-            return;
-        }
         try {
-            const conversation = await this.props.dispatch(conversationAction.fetch(id));
-            this.updateSeen(conversation);
+            await this.props.dispatch(conversationAction.fetch(id));
         } catch(err) {
             this.setState({ isInvalid: true });
         }
-    }
-
-    public componentDidMount() {
-        this.originalTitle = document.title;
-        const id = this.props.match.params.conversation;
-        this.loadConversation();
-        setTimeout(() => {
-            this.setActiveConversation(id);
-        }, 500);
     }
     
     updateSeen(conversation: IConversation) {
@@ -86,21 +103,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         );
     }
     
-    componentDidUpdate(prev: IProps) {
-        const id = this.props.match.params.conversation;
-        if (this.props.isConversationReady !== prev.isConversationReady) {
-            this.loadConversation();
-        }
-        if (id !== prev.match.params.conversation) {
-            this.loadConversation();
-            this.setActiveConversation(id);
-        }
-        // Check if conversation has been removed while chatting
-        if (this.props.conversation !== prev.conversation && !this.props.conversation) {
-            this.setState({ isInvalid: true });
-        }
-    }
-    
+
     setActiveConversation(id?: string) {
         console.log("Setting active: ", {id});
         this.props.dispatch(conversationAction.setActive(id!));

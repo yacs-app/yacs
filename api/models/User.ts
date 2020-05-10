@@ -23,6 +23,7 @@ export interface IUserProps {
         os: IUAParser.IOS,
         browser: IUAParser.IBrowser
     }
+    isPublic: boolean;
 }
 export interface IUser extends Document, IUserProps {
     createdAt: Date;
@@ -39,7 +40,8 @@ const schema = new Schema({
     },
     notificationSetting: Object,
     device: Object,
-    isInstalled: Boolean
+    isInstalled: Boolean,
+    isPublic: Boolean
 }, {
     timestamps: true
 });
@@ -116,6 +118,11 @@ export default class User {
     }
     
     async update(data: Record<string, any>) {
+        if (data.username) {
+            if (await User.model.count({username: data.username, _id: { $ne: this._id }})) {
+                throw new Error("Username can't assign");
+            }
+        }
         await this.attributes.updateOne(data);
         return this;
     }

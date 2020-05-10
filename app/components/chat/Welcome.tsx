@@ -1,5 +1,6 @@
 import React, {useState} from "react";
-import { IConversation } from "../../store/conversation/types";
+import { useDispatch } from "react-redux";
+import { IConversation, UPDATE } from "../../store/conversation/types";
 import IconButton from "@material-ui/core/IconButton";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
@@ -119,6 +120,43 @@ const ShareCode = (props: IProps) => {
     );
 }
 
+interface IUsernameProps {
+	conversation: IConversation;
+}
+function Username(props: IUsernameProps) {
+	const [ isConnecting, setConnecting ] = useState(false);
+	const [ error, setError ] = useState("");
+	const [ username, setUsername ] = useState("");
+	const dispatch = useDispatch();
+	const handleConnect = async (e: any) => {
+		e.preventDefault();
+		setConnecting(true);
+		try {
+			const { data } = await Axios.post(`/api/conversations/${props.conversation._id}/connect`, {
+				username
+			});
+			setConnecting(false);
+			dispatch({
+				type: UPDATE,
+				payload: data
+			});
+
+		} catch(err) {
+			setError(err.response?.data ?? err.message);	
+			setConnecting(false);
+		}
+	}
+
+	return (
+		<div style={{flex: 1}}>
+			<form style={{display: "flex"}} onSubmit={handleConnect}>
+				<TextField onChange={ e => setUsername(e.target.value) } style={{flex: 1}} placeholder="username" label="Enter username here" />
+				<Button type="submit" disabled={!username} color="primary">Connect { isConnecting && <CircularProgress size={14} /> }</Button>
+			</form>
+			{ error && <Alert style={{marginTop: 10}} severity="error">{error}</Alert> }
+		</div>
+	)
+}
 
 export default function Welcome (props: IProps) {
 	const [ mode, setMode ] = useState("link")
@@ -143,6 +181,16 @@ export default function Welcome (props: IProps) {
 				</ExpansionPanelSummary>
 				<ExpansionPanelDetails>
 					<AssignCode {...props} />
+				</ExpansionPanelDetails>
+			</ExpansionPanel>
+			<ExpansionPanel expanded={mode==="username"} onChange={() => setMode("username")}>
+				<ExpansionPanelSummary
+				expandIcon={<ExpandMoreIcon />}
+				>
+					<Typography>Do you have username ?</Typography>
+				</ExpansionPanelSummary>
+				<ExpansionPanelDetails>
+					<Username {...props} />
 				</ExpansionPanelDetails>
 			</ExpansionPanel>
 			</div>

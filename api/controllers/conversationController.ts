@@ -307,3 +307,36 @@ const isValidImage = async (file: Buffer) => {
     }
     return true;
 }
+
+export const connect = async (ctx: Context) => {
+    const user = await User.findOne({
+        isPublic: true,
+        username: ctx.request.body.username
+    });
+    if (!user) {
+        ctx.throw(422, "Username is not valid");
+        return;
+    }
+    const conversation = await Conversation.findOne({
+        _id: ctx.params.conversation,
+        usersId: ctx.state.user._id
+    });
+    if (!conversation) {
+        ctx.throw(422, "invalid conversation");
+        return;
+    }
+    const message =  await conversation?.accept(user);
+    io.to(user.id).emit("message", message, user);
+    if (!user.isConnected && user.notification.setting.accept) {
+        user.notification.send({
+            title: `${user.name}`,
+            body: `Hi, I have accepted your request`,
+            data: {
+                uri: "/" + conversation.id
+            }
+        });
+    }
+    ctx.body = {
+        _id: conversation._id, user, messages: [ message ]
+    }
+}

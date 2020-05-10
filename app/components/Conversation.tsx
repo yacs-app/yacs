@@ -19,7 +19,16 @@ import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
 import Loading from "./Loading";
 import Home from "./Home";
-import { truncate } from "../libs/string";
+
+const styles: Record<string, React.CSSProperties> = {
+    message: {
+        display: "block",
+        textOverflow: "ellipsis",
+        whiteSpace: 'nowrap',
+        overflow: "hidden"
+    }
+}
+
 
 interface IConversationProps {
     conversation: IConversation;
@@ -46,10 +55,10 @@ const renderMessage = (messages: IMessage[]) => {
     }
     const message = messages[0];
     return (
-        <span style={{ wordBreak: "break-word" }}>
-            <div>{truncate(message.text, 40)}</div>
-            <div style={{textAlign: "right", fontSize: "0.85em", paddingRight: 10, fontWeight: "bold"}}><Time value={message.createdAt} /></div>
-        </span>
+        <>
+            <span style={styles.message}>{message.text}</span>
+            <span style={{display: "block", textAlign: "right", fontSize: "0.85em", paddingRight: 10, fontWeight: "bold"}}><Time value={message.createdAt} /></span>
+        </>
     );
 }
 
@@ -67,23 +76,26 @@ const ConversationAction = ({conversation}: {conversation: IConversation}) => {
                 <MenuItem onClick={handleDelete}>Delete</MenuItem>
             </Menu>
                 <IconButton onClick={e => setEl(e.target)}>
-                    <Badge badgeContent={conversation.unreads?.length} color="secondary" anchorOrigin={{horizontal: "left",vertical: "top"}}>
-                            <MoreVertIcon />
-                    </Badge>
+                    
+                    <MoreVertIcon />
                 </IconButton>
         </>
     )
 }
 
 const Conversation = ({ conversation, onSelect }: IConversationProps) => {
-    const user = conversation.user || { _id: "0000", name: "Unnamed", isOnline: false };
+    const user = conversation.user || { _id: "0000", name: "Not connected", isOnline: false };
     const color = useMemo(() => '#' + colors[parseInt(user._id[user._id.length - 1], 16)], [ user._id ]);
     const message = useMemo(() => renderMessage(conversation.messages), [ conversation ]);
-    const secondary = (
-        <span className="conversation-message">{message}</span>
-    );
+  
+    const primary = (
+        <span style={{display: "flex", justifyContent: "space-between", alignItems: "center", paddingRight: 25}}>
+            {user.name}
+            <Badge badgeContent={conversation.unreads?.length} color="secondary" anchorOrigin={{horizontal: "left",vertical: "top"}}>
+            </Badge>
+        </span>
+    )
 
-    console.log("rendering conversation", conversation._id);
     return (
         <ListItem button onClick={onSelect}>
             <ListItemAvatar>
@@ -101,8 +113,8 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
             
             </ListItemAvatar>
             <ListItemText
-                primary={user.name}
-                secondary={secondary}
+                primary={primary}
+                secondary={message}
             />
             <ListItemSecondaryAction>
                 <ConversationAction conversation={conversation} />

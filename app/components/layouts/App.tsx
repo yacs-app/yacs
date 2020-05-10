@@ -115,17 +115,14 @@ function App (props: IProps) {
 					}
 					
 					<Search active={isSearchActive} onSearch={props.onSearch!} />
-
-
-
 					{props.onSearch && <IconButton onClick={handleSearchState} color="inherit">
 						{ isSearchActive ? <CloseIcon /> : <SearchIcon  /> }
 					</IconButton> }
-					<IconButton onClick={e => setNotifyEl(e.target)} color="inherit">
+					{ !props.root && <IconButton onClick={e => setNotifyEl(e.target)} color="inherit">
 						<Badge badgeContent={props.notifications.length} color="secondary">
 							<NotificationsIcon />
 						</Badge>
-					</IconButton>
+					</IconButton> }
 				</Toolbar>
 				{props.notifications.length > 0 && <Menu
 					transformOrigin={{

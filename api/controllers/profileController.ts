@@ -6,12 +6,18 @@ export const profile = (ctx: Context) => {
 }
 
 export const update = async (ctx: Context) => {
-	await ctx.state.user.update({name: ctx.request.body.name});
-	const connections = await ctx.state.user.getConnectionsId();
-	for (const userId of connections) {
-		io.to(userId).emit("update user", {_id: ctx.state.user.id, name: ctx.request.body.name});
+	try {
+		await ctx.state.user.update(ctx.request.body);
+	} catch(err) {
+		ctx.throw(422, err.message);
+		return;
 	}
-	
+	if (ctx.request.body.name) {
+		const connections = await ctx.state.user.getConnectionsId();
+		for (const userId of connections) {
+			io.to(userId).emit("update user", {_id: ctx.state.user.id, name: ctx.request.body.name});
+		}
+	}
 	ctx.body = {
 		message: "Updated successfully"
 	};

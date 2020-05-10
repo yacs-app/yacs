@@ -6,7 +6,6 @@ const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 
 const tsLoader = {
     test: /\.tsx?$/,
-    exclude: /node_modules/,
     use: {
       loader: "babel-loader",
       options: {

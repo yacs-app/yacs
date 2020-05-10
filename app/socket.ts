@@ -170,5 +170,5 @@ const handleWakeup = () => {
     }
     
     store.dispatch(notificationAction.clearByRef(conversation._id) as any);
-    store.dispatch(conversationAction.updateSeen(conversation.messages) as any);
+    store.dispatch(conversationAction.updateSeen(conversation) as any);
 }

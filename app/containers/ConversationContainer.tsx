@@ -31,9 +31,6 @@ class ConversationContainer extends React.Component<IProps, IState> {
     public handleSelectConversation = (c: IConversation) => {
         this.props.history.push(`/${c._id}`);
     }
-    
-    componentDidMount() {
-    }
 
     componentDidUpdate(prev: IProps) {
         if (prev.conversation.data !== this.props.conversation.data) {
