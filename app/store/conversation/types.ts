@@ -1,6 +1,6 @@
 import { IUser } from "../user/types";
-import Sender from "../../fileshare/Sender";
-import Receiver from "../../fileshare/Receiver";
+import Sender from "webshare/src/Sender";
+import Receiver from "webshare/src/Receiver";
 export const ADD = "@@conversation/add";
 export const FETCH_ALL = "@@conversation/fetch/all";
 export const FETCH = "@@conversation/fetch";
@@ -110,6 +110,7 @@ export interface IMessage {
     error?: string;
     sender?: Sender;
     receiver?: Receiver;
+    trasferrate?: number;
 }
 
 export interface IConversation {

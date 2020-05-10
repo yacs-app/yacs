@@ -19,7 +19,6 @@ import { socket } from "../../socket";
 import * as notification from "../../libs/notification";
 import Photo from "../../libs/Photo";
 import { truncate } from "../../libs/string";
-import shortid from "shortid";
 
 export const typingTimeout = 5;
 
@@ -195,40 +194,6 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
     dispatch({
         type: Types.UPDATE_MESSAGE_KEY,
         payload: { ...message, key }
-    });
-    return message;
-}
-
-export const sendFile = (conversation: IConversation, file: File) => async (dispatch: Dispatch) => {
-    const key = shortid();
-    const payload: IMessage = {
-        key,
-        text: file.name,
-        type: "file",
-        mime: file.type,
-        size: file.size,
-        isAuthor: true,
-        conversationId: conversation._id,
-        createdAt: new Date(),
-        status: MessageStatus.SENDING,
-        file
-    }
-    dispatch({
-        type: ADD_MESSAGE,
-        payload
-    });
-    scrollToBottom();
-    const message = await new Promise((res: (message: IMessage) => void, rej) => {
-        socket.emit("message", {
-            conversationId: conversation._id, type: "file", text: file.name, mime: file.type, size: file.size,
-        }, res);
-    });
-    
-    dispatch({
-        type: Types.UPDATE_MESSAGE_KEY,
-        payload: {
-            ...message, key
-        }
     });
     return message;
 }
