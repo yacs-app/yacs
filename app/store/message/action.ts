@@ -1,6 +1,5 @@
 import { IMessage, Types, MessageStatus, IConversation, ADD_MESSAGE, UPDATE } from "../conversation/types";
-import { Dispatch } from "redux";
-import { AppState, AsyncDispatch } from "..";
+import { AppState, AsyncDispatch, Dispatch } from "..";
 import { socket } from "../../socket";
 import { MessageEvents } from "./types";
 import fileshare from "../../fileshare";
@@ -142,7 +141,7 @@ const getMessage = ( payload: IMessage, getState: () => AppState ) => {
 
 export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getState: () => AppState) => {
     try {
-        const minload = { _id: message._id, conversationId: message.conversationId };
+        const minload = { _id: message._id!, conversationId: message.conversationId };
         const updatedPayload = await new Promise<IMessage>((resolve, reject) => {
             socket.emit(MessageEvents.UPDATE, { _id: message._id, status: MessageStatus.ACCEPTED }, (data?: any) => {
                 if (!data || data.error) {
@@ -175,7 +174,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
         receiver.on("error", err => {
             socket.emit(MessageEvents.UPDATE, { _id: message._id, error: err });
             dispatch({ type: Types.UPDATE_MESSAGE, payload: {
-                _id: message._id, conversationId: message.conversationId, error: err, label: ""
+                _id: message._id, conversationId: message.conversationId, error: err.message, label: ""
             }});
         });
 
@@ -194,8 +193,8 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
             })
         })
 
-        receiver.on("completed", () => {
-            receiver.download();
+        receiver.on("completed", (file) => {
+            receiver.download(file);
             socket.emit(MessageEvents.UPDATE, {
                 _id: message._id,
                 status: MessageStatus.COMPLETED,
@@ -224,7 +223,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
         receiver.on("incoming", () => {
             dispatch({
                 type:Types.UPDATE_MESSAGE,
-                payload: { ...minload, label: "incoming data" }
+                payload: { ...minload, label: "incoming data", error: "" }
             })
         });
 

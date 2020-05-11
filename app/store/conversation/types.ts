@@ -74,7 +74,7 @@ export interface IRemoveMessage {
 
 export interface IUpdateMessage {
     type: Types.UPDATE_MESSAGE;
-    payload: IMessage;
+    payload: Partial<IMessage>;
 }
 
 export interface IUpdateMessageKey {
