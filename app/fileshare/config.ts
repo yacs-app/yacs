@@ -5,7 +5,7 @@ const peerConfig = isDev ? {
     port: 4337,
     path: "/app",
 } : {
-    host: "yacs.ga",
+    host: location.host,
     port: 443,
     path: "/app",
 }

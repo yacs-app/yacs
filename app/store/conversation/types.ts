@@ -27,7 +27,6 @@ export enum MessageStatus {
     DELIVERED = 2,
     SEEN = 3,
     ACCEPTED = 4,
-    REJECTED = 5,
     CANCELLED = 6,
     PROGRESS = 7,
     COMPLETED = 8,
@@ -79,7 +78,7 @@ export interface IUpdateMessage {
 
 export interface IUpdateMessageKey {
     type: Types.UPDATE_MESSAGE_KEY;
-    payload: IMessage;
+    payload: Partial<IMessage>;
 }
 
 export interface IUpdateUser {

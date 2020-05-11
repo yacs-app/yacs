@@ -1,5 +1,17 @@
 declare module "react-long";
-declare module "peer-file";
+type ShareData = {
+    title? : string;
+    text? : string;
+    url? : string;
+    files?: ReadonlyArray<File>;
+};
+
+interface Navigator
+{
+    share? : (data? : ShareData) => Promise<void>;
+    canShare?: (data?: ShareData) => boolean;
+}
+
 declare module "*.mp3" {
 	const value: string;
 	export = value;

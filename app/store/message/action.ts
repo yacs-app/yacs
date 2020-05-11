@@ -41,14 +41,20 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
         dispatch({type: UPDATE, payload: {_id: conversation._id, reply: undefined}});
     }
     scrollToBottom();
-    const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
-    dispatch({
-        type: Types.UPDATE_MESSAGE_KEY,
-        payload: { ...message, key }
-    });
-    return message;
+    try {
+        const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
+        dispatch({
+            type: Types.UPDATE_MESSAGE_KEY,
+            payload: { ...message, key }
+        });
+        return message;
+    } catch(err) {
+        dispatch({
+            type: Types.UPDATE_MESSAGE_KEY,
+            payload: { key, conversationId: conversation._id, error: err.response?.data ?? err.message }
+        });
+    }
 }
-
 
 export const sendFile = (conversation: IConversation, file: File): AsyncDispatch => async dispatch => {
     const key = shortid();
@@ -230,20 +236,6 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
     } catch(err) {
         dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...message, error: err.message } });
     }
-}
-
-export const rejectFile = (message: IMessage) => (dispatch: Dispatch) => {
-    socket.emit(MessageEvents.UPDATE, {
-        _id: message._id,
-        status: MessageStatus.REJECTED
-    });
-    dispatch({
-        type: Types.UPDATE_MESSAGE,
-        payload: {
-            ...message,
-            status: MessageStatus.REJECTED
-        }
-    });
 }
 
 export const cancelFile = (message: IMessage) => async (dispatch: Dispatch) => {

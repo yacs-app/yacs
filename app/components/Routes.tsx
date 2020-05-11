@@ -28,7 +28,7 @@ const Routes = () => {
                 </CSSTransition>
                 <CSSTransition timeout={200} key={location.key} classNames="tr-route">
                 <Switch location={location}>
-                    <Route path="/:conversation/photos" component={PhotoComponent} />
+                    <Route path="/:conversation/photos/:photo" component={PhotoComponent} />
                 </Switch>
                 </CSSTransition>
             </TransitionGroup>

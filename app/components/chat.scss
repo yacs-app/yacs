@@ -4,6 +4,7 @@
     z-index: 10;
 }
 .chat {
+    overscroll-behavior: none;
     background-color: rgba(#fff, 0.5);
     flex: 1 1 auto;
     min-height: 50px;

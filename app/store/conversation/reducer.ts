@@ -64,10 +64,14 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
                 if (conv._id === action.payload.conversationId) {
                     index = i;
                     conv.messages.unshift(action.payload);
+                    if (state.active !== action.payload.conversationId && !action.payload.isAuthor) {
+                        conv.unreads?.push(action.payload._id!);
+                    }
                     return {...conv, updatedAt: new Date() };
                 }
                 return conv;
             });
+
             if (index === 0) {
                 return { ...state, data: conversations };
             }

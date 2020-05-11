@@ -69,9 +69,6 @@ export const renderMessageStatus = (message: IMessage) => {
     if (message.status === MessageStatus.CANCELLED) {
         return "cancelled";
     }
-    if (message.status === MessageStatus.REJECTED) {
-        return "rejected";
-    }
     if (!message.isAuthor) {
         return null;
     }
@@ -118,7 +115,7 @@ const MessageContent = ({message}: {message: IMessage}) => {
         if (message.status === MessageStatus.SENDING) {
             return;
         }
-        history.push(`/${message.conversationId}/photos?path=${message.file}`)
+        history.push(`/${message.conversationId}/photos/${message._id}?path=${message.file}`)
     }
     if (message.type === "image") {
         return (
@@ -146,11 +143,24 @@ try {
 
 }
 
+const isFileActive = (message: IMessage) => {
+    return message.status === MessageStatus.ACCEPTED || message.status === MessageStatus.PROGRESS;
+}
+
 const Message = ({message, selected, onSelect}: IMessageProps) => {
     const dispatch = useDispatch();
     const hasSelection = Boolean(selected.size);
     const isSelected = message._id && selected.has(message._id);
     const label = useMemo(() => renderMessageStatus(message), [ message.label, message.status, message.error ]);
+    const isSelectable = useMemo(() => {
+        if (message.status === MessageStatus.SENDING) {
+            return false;
+        }
+        if (message.type === "file" && isFileActive(message)) {
+            return false;
+        }
+        return true;
+    }, [message.status]);
     const handleReply = () => {
         dispatch(conversationAction.addReply(message));
         focusInput();
@@ -166,6 +176,9 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
     );
     
     const handleSelect = (e: any) => {
+        if (!isSelectable) {
+            return;
+        }
         onSelect(message._id!, !isSelected);
     }
 

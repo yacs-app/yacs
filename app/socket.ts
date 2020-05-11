@@ -96,10 +96,6 @@ const handleNotification = (message: IMessage, state: AppState) => {
     });
     
     store.dispatch(notifyPayload);
-    store.dispatch({
-        type: UPDATE,
-        payload: {  _id: conversation?._id!, unreads: [ ...conversation?.unreads!, message._id! ]}
-    });
     
     if (!device.isVisible() && setting?.accept && message.type === "info") {
         notify.send({

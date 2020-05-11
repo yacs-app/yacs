@@ -19,9 +19,28 @@ import ExeIcon from "../../assets/exe.svg";
 import { IMessage, MessageStatus } from "../../store/conversation/types";
 import { Button, LinearProgress as Progress, CircularProgress as Loader } from "@material-ui/core";
 import * as messageAction from "../../store/message/action";
-
-interface IProps {
-    message: IMessage;
+const styles = {
+    icon: {
+        fontSize: 50,
+        fill: "teal"
+    },
+    description: {
+        display: "flex",
+        textAlign: "right",
+        flexDirection: "column",
+        justifyContent: "center",
+        paddingLeft: 10,
+        width: 180
+    },
+    type: {
+        color: "#666",
+        fontSize: "0.9em"
+    },
+    progress: {
+        position: "absolute",
+        top: 0,
+        left: 0
+    }
 }
 
 function humanFileSize(bytes: number) {
@@ -38,23 +57,14 @@ function humanFileSize(bytes: number) {
     return bytes.toFixed(1)+' '+units[u];
 }
 
-const styles = {
-    icon: {
-        fontSize: 50,
-    },
-    description: {
-        display: "flex",
-        textAlign: "right",
-        flexDirection: "column",
-        justifyContent: "center",
-        paddingLeft: 10,
-        width: 180
-    },
-    progress: {
-        position: "absolute",
-        top: 0,
-        left: 0
+const cancellable = (message: IMessage) => {
+    if (message.status !== MessageStatus.CANCELLED && message.status !== MessageStatus.COMPLETED) {
+        return true;
     }
+    return false;
+}
+const acceptable = (message: IMessage) => {
+    return !message.isAuthor && message.status < MessageStatus.ACCEPTED && !message.error;
 }
 
 function renderIcon(mime: string) {
@@ -95,25 +105,26 @@ const ProgressContainer = styled.div`
     }
 `;
 
+interface IProps {
+    message: IMessage;
+}
+
 export default function ShareFile({message}: IProps) {
     const size = useMemo(() => humanFileSize(message.size ?? 0), []);
     const transferrate = useMemo(() => humanFileSize(message.transferrate ?? 0), [ message.transferrate ]);
     const icon = useMemo(() => renderIcon(message.mime!), []);
     const dispatch = useDispatch();
-    const isAuthor = message.isAuthor;
     const [ isAccepting, setAccepting ] = useState(false);
 
-    const actionRequired = !isAuthor && message.status < MessageStatus.ACCEPTED && !message.error;
+    const isCancellable = useMemo(() => cancellable(message), [ message.status, message.error ]);
+    const isAcceptable = useMemo(() => acceptable(message), [ message.status ]);
 
     const handleAccept = async () => {
         setAccepting(true);
         await dispatch(messageAction.acceptFile(message));
         setAccepting(false);
     }
-    const handleReject = () => {
-        dispatch(messageAction.rejectFile(message));
-    }
-    const isCancellable = message.status === MessageStatus.PROGRESS;
+
     const progress = message.progress;
 
     return (
@@ -122,7 +133,7 @@ export default function ShareFile({message}: IProps) {
                 {icon}
                 <div style={styles.description as any}>
                     <div><strong>{size}</strong></div>
-                    <div>{message.mime}</div>
+                    <div style={styles.type}>{message.mime}</div>
                 </div>
             </Box>
             { message.status === MessageStatus.PROGRESS && <ProgressContainer>
@@ -131,9 +142,10 @@ export default function ShareFile({message}: IProps) {
                 &nbsp;|&nbsp;<span>{transferrate}/s</span>
             </ProgressContainer> }
             <div>{ message.text }</div> 
-            { actionRequired && <><Button onClick={handleAccept} size="small" color="primary">Accept{ isAccepting && <Loader style={{marginLeft: 2}} size={12} thickness={4} />}</Button>
-            <Button onClick={handleReject} size="small" color="secondary">Reject</Button></>}
-            { isCancellable && <Button size="small" color="secondary" onClick={() => dispatch(messageAction.cancelFile(message))}>Cancell</Button> }
+            <div style={{textAlign: "right", marginTop: 5}}>
+                { isAcceptable && <Button onClick={handleAccept} size="small" color="primary">Accept{ isAccepting && <Loader style={{marginLeft: 2}} size={12} thickness={4} />}</Button> }
+                { isCancellable && <Button size="small" color="secondary" onClick={() => dispatch(messageAction.cancelFile(message))}>Cancel</Button> }
+            </div>
         </div>
     );
 }
