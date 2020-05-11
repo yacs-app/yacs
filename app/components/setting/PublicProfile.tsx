@@ -1,8 +1,11 @@
 import React, { useState } from "react";
+import {useDispatch} from "react-redux";
 import { IUser } from "../../store/user/types";
+import { UPDATE_USER } from "../../store/auth/types";
 import { TextField, Switch, Button, CircularProgress } from "@material-ui/core";
 import Alert from "@material-ui/lab/Alert";
 import Axios from "axios";
+import { Dispatch } from "../../store";
 
 interface IProps {
     user: IUser;
@@ -14,6 +17,7 @@ export default function PublicProfile(props: IProps) {
     const [ isSending, setSending ] = useState(false);
     const [ isPublic, setPublic ] = useState(props.user.isPublic ?? false);
     const [ isSwitching, setSwitching ] = useState(false);
+    const dispatch = useDispatch<Dispatch>()
 
     const handleSubmit = async (e: any) => {
         e.preventDefault();
@@ -23,6 +27,10 @@ export default function PublicProfile(props: IProps) {
         setSending(true);
         try {
             await Axios.put(`/api/profile`, { username, isPublic });
+            dispatch({
+                type: UPDATE_USER,
+                payload: { username, isPublic }
+            })
             setSuccess("Profile has been updated");
             setError("");
         } catch(err) {
@@ -38,6 +46,10 @@ export default function PublicProfile(props: IProps) {
             try {
                 await Axios.put(`/api/profile`, { isPublic: !isPublic });
                 setSuccess(`Public profile has been ${!isPublic ? 'activated' : 'Deactivated'}.`);
+                dispatch({
+                    type: UPDATE_USER,
+                    payload: { isPublic: !isPublic }
+                });
             } catch(err) {
                 setError(err.response?.data ?? err.message);
             }

@@ -23,7 +23,7 @@ interface ILogout {
 
 interface IUpdateUser {
     type: typeof UPDATE_USER;
-    payload: IUser;
+    payload: Partial<IUser>;
 }
 
 export type IAuthAction = ILoginAction | ILogout | IUpdateUser;

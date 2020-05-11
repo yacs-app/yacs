@@ -311,6 +311,7 @@ const isValidImage = async (file: Buffer) => {
 export const connect = async (ctx: Context) => {
     const user = await User.findOne({
         isPublic: true,
+        _id: {$ne: ctx.state.user._id},
         username: ctx.request.body.username
     });
     if (!user) {
