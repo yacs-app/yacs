@@ -12,7 +12,7 @@ export default (state: IAuthState = defaultState, action: IAuthAction): IAuthSta
             console.log("updating user", action.payload);
             return {
                 ...state,
-                user: {...state.user, ...action.payload}
+                user: {...state.user!, ...action.payload}
             }
         default:
             return state;
