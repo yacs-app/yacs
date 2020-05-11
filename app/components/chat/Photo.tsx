@@ -14,7 +14,7 @@ function Photo (props: IProps) {
     const photo = useRef<any>();
     const [ path, setPath ] = useState<string>("");
     const [ isFullscreen, setFullscreen ] = useState(false);
-    const sharable = !("share" in navigator);
+    const sharable = ("share" in navigator);
     useEffect(() => {
         const q = qs.parse(props.location.search.substr(1));
         setPath(q.path);
