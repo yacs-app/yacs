@@ -1,17 +1,18 @@
 import React, {useState} from "react";
-import { IConversation } from "../../store/conversation/types";
+import { IConversation, ADD as ADD_CONVERSATION } from "../../store/conversation/types";
 import { Button, CircularProgress as Progress, TextField } from "@material-ui/core";
 import { Alert } from "@material-ui/lab";
 import Axios from "axios";
 import { useHistory } from "react-router-dom";
 import {useDispatch} from "react-redux";
+import { Dispatch } from "../../store";
 
 export default () => {
 	const [ code, setCode ] = useState("");
 	const [ isLoading, setLoading ] = useState(false);
 	const [ error, setError ] = useState<string>(); 
 	const history = useHistory();
-	const dispatch = useDispatch();
+	const dispatch = useDispatch<Dispatch>();
 	const handleAccept = async (e: any) => {
 		e.preventDefault();
 		if (isLoading) {
@@ -20,6 +21,10 @@ export default () => {
 		setLoading(true);
 		try {
 			const { data } = await Axios.post<IConversation>("/api/conversations/accept", { code });
+			dispatch({
+				type: ADD_CONVERSATION,
+				payload: data
+			});
 			history.push(`/${data._id}`);
 		} catch(err) {
 			setError(err.response.data ?? err.message);

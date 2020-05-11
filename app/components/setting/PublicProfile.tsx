@@ -10,6 +10,14 @@ import { Dispatch } from "../../store";
 interface IProps {
     user: IUser;
 }
+
+const filterUsername = (name: string) => {
+    if (!name) {
+        return "";
+    }
+    return name.toLowerCase().replace(/[^a-z0-9\-\_\$\.]+/, '-');
+}
+
 export default function PublicProfile(props: IProps) {
     const [ username, setUsername ] = useState(props.user.username);
     const [ success, setSuccess ] = useState("");
@@ -67,7 +75,11 @@ export default function PublicProfile(props: IProps) {
             { isPublic && <div>
                 <TextField
                     value={username}
-                    onChange={e => setUsername(e.target.value)} style={{width: "100%"}}  label="Enter your username" placeholder="Username" />
+                    onChange={e => setUsername(filterUsername(e.target.value))}
+                    style={{width: "100%"}}
+                    label="Enter your username"
+                    placeholder="Username" />
+                <div style={{fontSize: "0.9em", color: "#666",marginTop: 2}}>Allowed chars <strong>- _ $ .</strong></div>
                 <div style={{textAlign:"right"}}>
                     <br/>
                     <Button type="submit" disabled={!username} color="primary">Save {isSending && <CircularProgress size={14} thickness={4} />}</Button>

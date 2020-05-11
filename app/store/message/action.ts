@@ -127,7 +127,13 @@ export const sendFile = (conversation: IConversation, file: File): AsyncDispatch
             type: Types.UPDATE_MESSAGE,
             payload: { ...minload, status: MessageStatus.CANCELLED }
         })
-    })
+    });
+    sender.on("error", (err) => {
+        dispatch({
+            type: Types.UPDATE_MESSAGE,
+            payload: { ...minload, error: err.message, label: "waiting for retry..."}
+        });
+    });
 }
 
 const getMessage = ( payload: IMessage, getState: () => AppState ) => {

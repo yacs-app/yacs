@@ -327,10 +327,12 @@ export const connect = async (ctx: Context) => {
         return;
     }
     const message =  await conversation?.accept(user);
-    io.to(user.id).emit("message", message, user);
+    conversation.messages = [ new Message(message) ];
+    conversation.user = ctx.state.user;
+    io.to(user.id).emit("conversation", conversation);
     if (!user.isConnected && user.notification.setting.accept) {
         user.notification.send({
-            title: `${user.name}`,
+            title: `${ctx.state.user.name}`,
             body: `Hi, I have accepted your request`,
             data: {
                 uri: "/" + conversation.id

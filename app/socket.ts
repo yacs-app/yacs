@@ -33,6 +33,7 @@ export const connect = (token: string) => {
 };
 
 const handleConversation = (payload: IConversation) => {
+    console.log("New conversation", payload);
     store.dispatch({
         type: ADD,
         payload
