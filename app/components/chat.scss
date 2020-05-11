@@ -50,6 +50,11 @@
                 background: #e4e4e4;
             }
         }
+        &.file {
+            .chat-message-text {
+                background: #fff;
+            }
+        }
     }
     .chat-message-item.image {
         img {

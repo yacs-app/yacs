@@ -17,7 +17,6 @@ import { Dispatch } from "redux";
 import Axios from "axios";
 import { socket } from "../../socket";
 import * as notification from "../../libs/notification";
-import Photo from "../../libs/Photo";
 import { truncate } from "../../libs/string";
 
 export const typingTimeout = 5;
@@ -164,38 +163,6 @@ const clearTyping = (id: string) => {
     conversationTyping.get(id)!.timer = setTimeout(() => {
         conversationTyping.delete(id);
     }, typingTimeout * 1000);
-}
-
-export const sendImage = (conversation: IConversation, file: File) => async (dispatch: Dispatch) => {
-    const photo = await Photo.createFromFile(file);
-    const formData = new FormData();
-    formData.append("file", (await photo?.blob(80))!, photo?.name);
-    const key = (new Date()).getTime().toString();
-    const payload: IMessage = {
-        key,
-        text: "Photo",
-        type: "image",
-        isAuthor: true,
-        conversationId: conversation._id,
-        createdAt: new Date(),
-        parent: conversation.reply,
-        status: MessageStatus.SENDING,
-        thumb: photo?.resize(250, 200).url(80)!
-    }
-    dispatch({
-        type: ADD_MESSAGE,
-        payload
-    });
-    if (conversation.reply) {
-        dispatch({type: UPDATE, payload: {_id: conversation._id, reply: undefined}});
-    }
-    scrollToBottom();
-    const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
-    dispatch({
-        type: Types.UPDATE_MESSAGE_KEY,
-        payload: { ...message, key }
-    });
-    return message;
 }
 
 

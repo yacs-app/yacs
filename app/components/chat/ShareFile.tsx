@@ -97,6 +97,7 @@ const ProgressContainer = styled.div`
 
 export default function ShareFile({message}: IProps) {
     const size = useMemo(() => humanFileSize(message.size ?? 0), []);
+    const transferrate = useMemo(() => humanFileSize(message.transferrate ?? 0), [ message.transferrate ]);
     const icon = useMemo(() => renderIcon(message.mime!), []);
     const dispatch = useDispatch();
     const isAuthor = message.isAuthor;
@@ -112,8 +113,14 @@ export default function ShareFile({message}: IProps) {
     const handleReject = () => {
         dispatch(messageAction.rejectFile(message));
     }
-
+    const handleDownload = (e: any) => {
+        e.preventDefault();
+        if(message.receiver && message.receiver.file) {
+            message.receiver.download();
+        }
+    }
     const isCancellable = message.status === MessageStatus.PROGRESS;
+    const isDownlodable = message.status === MessageStatus.COMPLETED;
     const progress = message.progress;
 
     return (
@@ -128,8 +135,9 @@ export default function ShareFile({message}: IProps) {
             { message.status === MessageStatus.PROGRESS && <ProgressContainer>
                 <Progress variant="determinate" value={progress} />
                 <span>{progress} %</span>
+                &nbsp;|&nbsp;<span>{transferrate}/s</span>
             </ProgressContainer> }
-            <div>{message.text}</div> 
+            <div>{ isDownlodable ? <a href="#" onClick={handleDownload}>{message.text}</a> : message.text }</div> 
             { actionRequired && <><Button onClick={handleAccept} size="small" color="primary">Accept{ isAccepting && <Loader style={{marginLeft: 2}} size={12} thickness={4} />}</Button>
             <Button onClick={handleReject} size="small" color="secondary">Reject</Button></>}
             { isCancellable && <Button size="small" color="secondary" onClick={() => dispatch(messageAction.cancelFile(message))}>Cancell</Button> }

@@ -110,7 +110,7 @@ export interface IMessage {
     error?: string;
     sender?: Sender;
     receiver?: Receiver;
-    trasferrate?: number;
+    transferrate?: number;
 }
 
 export interface IConversation {

@@ -2,7 +2,7 @@ import React from "react";
 import IconButton from "@material-ui/core/IconButton";
 import ImageIcon from "@material-ui/icons/Image";
 import { useDispatch } from "react-redux";
-import * as conversationAction from "../../store/conversation/action";
+import * as messageAction from "../../store/message/action";
 import { IConversation } from "../../store/conversation/types";
 import FileIcon from "@material-ui/icons/AttachFile";
 import { Box } from "@material-ui/core";
@@ -12,10 +12,10 @@ interface IProps {
 export default (props: IProps) => {
 	const dispatch = useDispatch();
 	const handleFileUpload = async (e: any) => {
-		dispatch(conversationAction.sendImage(props.conversation, e.target.files[0]))
+		dispatch(messageAction.sendImage(props.conversation, e.target.files[0]))
 	}
 	const handleSendFile = async (e: any) => {
-		dispatch(conversationAction.sendFile(props.conversation, e.target.files[0]))
+		dispatch(messageAction.sendFile(props.conversation, e.target.files[0]))
 	}
 	
 	return (
