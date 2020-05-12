@@ -20,7 +20,7 @@ const scrollToBottom = () => {
 export const sendImage = (conversation: IConversation, file: File) => async (dispatch: Dispatch) => {
     const photo = await Photo.createFromFile(file);
     const formData = new FormData();
-    formData.append("file", (await photo?.blob(80))!, photo?.name);
+    formData.append("file", (await photo?.compress(1024).blob(80))!, photo?.name);
     const key = (new Date()).getTime().toString();
     const payload: IMessage = {
         key,

@@ -1,9 +1,11 @@
+
 export default class Photo {
 	static async createFromFile(file: File) {
 		const reader = new FileReader();
 		reader.readAsDataURL(file);
-		const dataURL = await new Promise<string | null>((res) => {
-			reader.onload = (e) => res(e.target?.result as any);
+		const dataURL = await new Promise<string | null>((res, reject) => {
+			reader.onload = (e) => res(reader.result as string);
+			reader.onerror = () => reject(reader.error);
 		});
 		if (!dataURL) {
 			return null;
@@ -15,17 +17,23 @@ export default class Photo {
 		});
 		return new this(i, file.name, file.type, file.size);
 	}
-	public readonly canvas: HTMLCanvasElement;
-	private isDrawn = false;
+	height: number;
+	width: number;
+	ratio: number;
+	portrait: boolean;
 	constructor(
 		public readonly image: HTMLImageElement,
 		public readonly name: string,
-		public readonly mime: string,
-		public readonly size: number) {
-			this.canvas = document.createElement("canvas");
+		public readonly type: string,
+		public readonly size: number
+	) {
+		this.height = image.naturalHeight;
+		this.width = image.naturalWidth;
+		this.ratio = this.width / this.height;
+		this.portrait = this.width < this.height;
 	}
 	
-	scaleImage(srcwidth: number, srcheight: number, targetwidth: number, targetheight: number, fLetterBox: boolean) {
+	scaleImage( targetwidth: number, targetheight: number, fLetterBox: boolean) {
 		const result = {
 			left: 0,
 			top: 0,
@@ -33,7 +41,7 @@ export default class Photo {
 			height: 0,
 			fScaleToTargetWidth: true
 		};
-	
+		const srcwidth = this.width, srcheight = this.height;
 		if ((srcwidth <= 0) || (srcheight <= 0) || (targetwidth <= 0) || (targetheight <= 0)) {
 			return result;
 		}
@@ -72,51 +80,59 @@ export default class Photo {
 	}
 	
 	resize(width: number, height: number, fit: boolean = false) {
+		const canvas = document.createElement("canvas");
 		const scale = this.scaleImage(
-			this.image.naturalWidth,
-			this.image.naturalHeight,
 			width, height, fit
 		)
-		console.log({fit});
-		this.canvas.width = width;
-		this.canvas.height = height;
-		this.canvas.getContext("2d")?.drawImage(
+		canvas.width = width;
+		canvas.height = height;
+		canvas.getContext("2d")?.drawImage(
 			this.image, scale.left, scale.top, scale.width, scale.height
 		);
-		this.isDrawn = true;
-		return this;
+		return new CanvasOutput(canvas, this.type);
 	}
-	
-	draw() {
-		this.canvas.width = this.image.naturalWidth,
-		this.canvas.height = this.image.naturalHeight,
-		this.canvas.getContext("2d")?.drawImage(
-			this.image, 0, 0
+
+	compress(max: number) {
+		const canvas = document.createElement("canvas");
+		let height = this.height, width = this.width;
+		if (this.portrait) {
+			if (height > max) {
+				height = max;
+				width = height * this.ratio;
+			};
+		} else {
+			if (width > max) {
+				width = max;
+				height = width / this.ratio;
+			};
+		}
+		canvas.height = height;
+		canvas.width = width;
+		canvas.getContext("2d")?.drawImage(
+			this.image, 0, 0, width, height
 		);
+		return new CanvasOutput(canvas, this.type);
 	}
 	
 	crop() {
-		const cvs = this.canvas;
+		const cvs = document.createElement("canvas");
 		cvs.width = this.image.naturalWidth;
 		cvs.height = this.image.naturalHeight;
 		cvs.getContext("2d")?.drawImage(this.image, 0, 0);
-		this.isDrawn = true;
 		return cvs;
 	}
-	
-	async blob(quality: number) {
-		if (!this.isDrawn) {
-			this.draw();
-		}
-		return new Promise<Blob | null>((r) => {
-			this.canvas.toBlob(r, this.mime, quality / 100);
-		});
+}
+
+export class CanvasOutput {
+	constructor(public readonly canvas: HTMLCanvasElement, public readonly type: string) {
 	}
-	
 	url(quality: number) {
-		if (!this.isDrawn) {
-			this.draw();
-		}
-		return this.canvas.toDataURL(this.mime, quality / 100);
+		return this.canvas.toDataURL(this.type, quality / 100);
+	}
+
+	blob(quality: number) {
+		return new Promise<Blob | null>((r) => {
+			this.canvas.toBlob(r, this.type, quality / 100);
+		});
 	}
 }
