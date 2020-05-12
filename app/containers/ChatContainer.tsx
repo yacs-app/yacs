@@ -60,8 +60,10 @@ class ChatContainer extends React.Component<IProps, IState> {
     
     async onReady() {
         if (!this.props.conversation) {
-            console.log("fetching conversation");
-            await this.loadConversation();
+            const conversation = await this.loadConversation();
+            if (conversation) {
+                this.setActiveConversation(conversation._id);
+            }
             return;
         }
         if (!this.props.conversation.isFetched) {
@@ -88,7 +90,7 @@ class ChatContainer extends React.Component<IProps, IState> {
     public async loadConversation() {
         const id = this.props.match.params.conversation;
         try {
-            await this.props.dispatch(conversationAction.fetch(id));
+            return await this.props.dispatch(conversationAction.fetch(id));
         } catch(err) {
             this.setState({ isInvalid: true });
         }
