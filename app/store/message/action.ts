@@ -2,7 +2,6 @@ import { IMessage, Types, MessageStatus, IConversation, ADD_MESSAGE, UPDATE } fr
 import { AppState, AsyncDispatch, Dispatch } from "..";
 import { socket } from "../../socket";
 import { MessageEvents } from "./types";
-import fileshare from "../../fileshare";
 import { sleep } from "../../libs/timer";
 import shortid from "shortid";
 import Photo from "../../libs/Photo";
@@ -57,6 +56,7 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
 }
 
 export const sendFile = (conversation: IConversation, file: File): AsyncDispatch => async dispatch => {
+
     const key = shortid();
     const payload: IMessage = {
         key,
@@ -82,7 +82,7 @@ export const sendFile = (conversation: IConversation, file: File): AsyncDispatch
     });
 
     const minload = { _id: message._id!, conversationId: message.conversationId };
-
+    const fileshare = await import("../../fileshare");
     const sender = fileshare.send(message._id!, file);
     dispatch({
         type: Types.UPDATE_MESSAGE_KEY,
@@ -161,7 +161,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
                 }
             });
         });
-
+        const fileshare = await import("../../fileshare");
         const receiver = fileshare.receive(message._id!);
         dispatch({
             type: Types.UPDATE_MESSAGE,

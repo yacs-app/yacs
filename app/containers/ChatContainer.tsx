@@ -4,25 +4,22 @@ import { RouteComponentProps, Route } from "react-router-dom";
 import Chat from "../components/Chat";
 import { sendMessage } from "../store/conversation/action";
 import { History } from "history";
-import { IConversation, IMessage } from "../store/conversation/types";
+import { IConversation } from "../store/conversation/types";
 import { AppState } from "../store";
 import * as conversationAction from "../store/conversation/action";
 import * as notificationAction from "../store/notification/action";
 import { IUser } from "../store/user/types";
-import Error from "../components/Error";
 import Time from "../libs/Time";
 import App from "../components/layouts/App";
 import Wait from "../components/Wait";
 import Loading, { Center } from "../components/Loading";
 import Alert from "@material-ui/lab/Alert";
-import { IconButton, CircularProgress } from "@material-ui/core";
+import { IconButton } from "@material-ui/core";
 import CloseIcon from "@material-ui/icons/Close";
 import DeleteIcon from "@material-ui/icons/Delete";
 import CopyIcon from "@material-ui/icons/FileCopy";
 import SelectAllIcon from "@material-ui/icons/SelectAll";
-import { socket } from "../socket";
 import AlertTitle from "@material-ui/lab/AlertTitle";
-import PhotoComponent from "../components/chat/Photo";
 import { sleep } from "../libs/timer";
 
 interface IProps extends RouteComponentProps<{conversation: string}> {
@@ -61,10 +58,10 @@ class ChatContainer extends React.Component<IProps, IState> {
         }
     }
     
-    onReady() {
-        console.log("Conversation is ready now");
+    async onReady() {
         if (!this.props.conversation) {
-            this.setState({ isInvalid: true });
+            console.log("fetching conversation");
+            await this.loadConversation();
             return;
         }
         if (!this.props.conversation.isFetched) {
