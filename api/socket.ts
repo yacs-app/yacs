@@ -51,7 +51,7 @@ const handleConnect = async (socket: Socket) => {
 };
 
 const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
-    const { _id, ...data } = payload;
+    const { _id, noPersist, ...data } = payload;
     const message = await Message.findById(_id);
     if (!message) {
         if (ack) {
@@ -59,7 +59,9 @@ const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
         }
         return;
     }
-    const updated = await message.update(data);
+    const updated = noPersist 
+        ? { _id, conversationId: message.attributes.conversationId, ...data }
+        : await message.update(data);
     if (!updated) {
         if (ack) {
             ack(updated);

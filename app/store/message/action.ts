@@ -102,7 +102,7 @@ export const sendFile = (conversation: IConversation, file: File): AsyncDispatch
         dispatch({
             type: Types.UPDATE_MESSAGE,
             payload: { ...minload, label: "connection closed" }
-        })
+        });
     });
 
     sender.on("connected", () => {
@@ -131,7 +131,11 @@ export const sendFile = (conversation: IConversation, file: File): AsyncDispatch
         dispatch({
             type: Types.UPDATE_MESSAGE,
             payload: { ...minload, status: MessageStatus.CANCELLED }
-        })
+        });
+        socket.emit(MessageEvents.UPDATE, {
+            _id: message._id,
+            status: MessageStatus.CANCELLED
+        });
     });
     sender.on("error", (err) => {
         dispatch({
@@ -215,8 +219,17 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
         receiver.on("cancelled", () => {
             dispatch({
                 type: Types.UPDATE_MESSAGE,
-                payload: { ...message, status: MessageStatus.CANCELLED, label: "", error:"" }
+                payload: { ...message, status: MessageStatus.CANCELLED, label: "" }
             })
+            socket.emit(MessageEvents.UPDATE, {
+                _id: message._id,
+                status: MessageStatus.CANCELLED
+            });
+            socket.emit(MessageEvents.UPDATE, {
+                _id: message._id,
+                noPersist: true,
+                label: ""
+            });
         });
 
         receiver.on("connected", () => {
@@ -232,6 +245,16 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
                 payload: { ...minload, label: "incoming data", error: "" }
             })
         });
+
+        receiver.on("reconnect", () => {
+            dispatch({
+                type: Types.UPDATE_MESSAGE,
+                payload: {...minload, label: "reconnecting..."}
+            });
+            socket.emit(MessageEvents.UPDATE, {
+                _id: message._id!, label: "reconnecting..."
+            });
+        })
 
     } catch(err) {
         dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...message, error: err.message } });

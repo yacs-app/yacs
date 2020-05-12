@@ -49,11 +49,11 @@ export default function PublicProfile(props: IProps) {
     }
 
     const handleSwitch = async () => {
-        if (props.user.name) {
+        if (props.user.username) {
             setSwitching(true);
             try {
                 await Axios.put(`/api/profile`, { isPublic: !isPublic });
-                setSuccess(`Public profile has been ${!isPublic ? 'activated' : 'Deactivated'}.`);
+                setSuccess(`Public profile has been ${!isPublic ? 'activated' : 'deactivated'}.`);
                 dispatch({
                     type: UPDATE_USER,
                     payload: { isPublic: !isPublic }
