@@ -1,12 +1,13 @@
 import React from "react";
 import { Dispatch } from "redux";
 import { connect } from "react-redux";
-import { createMuiTheme, ThemeProvider } from '@material-ui/core/styles';
+import { createMuiTheme, ThemeProvider } from "@material-ui/core/styles";
+
 import { hot } from "react-hot-loader/root";
 import { withRouter, RouteComponentProps } from "react-router-dom";
 import { login } from "../store/auth/action";
 import * as socket from "../socket";
-import { AppState } from "../store";
+import type { AppState } from "../store";
 import App from "../components/Routes";
 interface IPushMessageProps {
     data?: {

@@ -3,8 +3,8 @@ dotenv.config();
 const path = require('path');
 const webpack = require("webpack");
 const workbox = require('workbox-webpack-plugin');
-const WebpackPwaManifest = require('webpack-pwa-manifest')
-
+const WebpackPwaManifest = require('webpack-pwa-manifest');
+const MomentLocalesPlugin = require('moment-locales-webpack-plugin');
 
 const envs = [ "WEBPUSH_PUBLIC_KEY" ].reduce((data, env) => {
 	data[env] = JSON.stringify(process.env[env])
@@ -25,6 +25,7 @@ module.exports = {
             swSrc: path.resolve(__dirname, 'app/service-worker.js'),
 		}),
 		new WebpackPwaManifest(require("./app/manifest")),
+		new MomentLocalesPlugin(),
 		new webpack.DefinePlugin(envs)
 	]
 }

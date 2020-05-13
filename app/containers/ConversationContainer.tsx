@@ -1,11 +1,11 @@
 import React from "react";
 import Conversation from "../components/Conversation";
-import {connect} from "react-redux";
-import { AppState } from "../store";
-import { IConversationState, IConversation } from "../store/conversation/types";
+import { connect } from "react-redux";
+import type { AppState } from "../store";
+import type { IConversationState, IConversation } from "../store/conversation/types";
 import * as conversation from "../store/conversation/action";
 import { History } from "history";
-import { IAuthState } from "../store/auth/types";
+import type { IAuthState } from "../store/auth/types";
 import App from "../components/layouts/App";
 
 interface IProps {

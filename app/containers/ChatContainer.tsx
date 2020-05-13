@@ -1,6 +1,6 @@
 import React from "react";
 import { connect } from "react-redux";
-import { RouteComponentProps, Route } from "react-router-dom";
+import { RouteComponentProps } from "react-router-dom";
 import Chat from "../components/Chat";
 import { sendMessage } from "../store/conversation/action";
 import { History } from "history";
@@ -14,7 +14,7 @@ import App from "../components/layouts/App";
 import Wait from "../components/Wait";
 import Loading, { Center } from "../components/Loading";
 import Alert from "@material-ui/lab/Alert";
-import { IconButton } from "@material-ui/core";
+import IconButton from "@material-ui/core/IconButton";
 import CloseIcon from "@material-ui/icons/Close";
 import DeleteIcon from "@material-ui/icons/Delete";
 import CopyIcon from "@material-ui/icons/FileCopy";

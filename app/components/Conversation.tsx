@@ -12,9 +12,15 @@ import IconButton from "@material-ui/core/IconButton";
 import AddIcon from "@material-ui/icons/Add";
 import Progress from "@material-ui/core/CircularProgress";
 import MoreVertIcon from "@material-ui/icons/MoreVert";
-import { List, ListItem, ListItemText, ListItemSecondaryAction, ListItemAvatar, Avatar, Badge } from "@material-ui/core";
+import List from "@material-ui/core/List";
+import ListItem from "@material-ui/core/ListItem";
+import ListItemText from "@material-ui/core/ListItemText";
+import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction";
+import ListItemAvatar from "@material-ui/core/ListItemAvatar";
+import Avatar from "@material-ui/core/Avatar";
+import Badge from "@material-ui/core/Badge";
 import StyledBadge from "./StyleBadge";
-import {toThumb, colors} from "./name"
+import { toThumb, colors } from "./name"
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
 import Loading from "./Loading";

@@ -9,7 +9,13 @@ import ShareIcon from "@material-ui/icons/Share";
 import CopyIcon from "@material-ui/icons/FileCopy";
 import documentCopy from "../../libs/documentCopy";
 import Axios from "axios";
-import { Button, TextField, ExpansionPanel, ExpansionPanelSummary, ExpansionPanelDetails, Typography } from "@material-ui/core";
+import Button from "@material-ui/core/Button";
+import TextField from "@material-ui/core/TextField";
+import ExpansionPanel from "@material-ui/core/ExpansionPanel";
+import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import ExpansionPanelDetails from "@material-ui/core/ExpansionPanelDetails";
+import Typography from "@material-ui/core/Typography";
+
 import { Center } from "../Loading";
 import Alert from "@material-ui/lab/Alert";
 import styled from "styled-components";

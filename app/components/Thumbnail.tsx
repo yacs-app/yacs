@@ -1,5 +1,5 @@
 import React from "react";
-import { IUser } from "../store/user/types";
+import type { IUser } from "../store/user/types";
 import "./thumbnail.scss";
 interface IProps {
     user?: IUser;

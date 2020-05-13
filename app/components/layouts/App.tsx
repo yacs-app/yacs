@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { makeStyles } from '@material-ui/core/styles';
+import makeStyles from '@material-ui/core/styles/makeStyles';
 import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
 import Typography from '@material-ui/core/Typography';
@@ -17,10 +17,11 @@ import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction"
 import CloseIcon from "@material-ui/icons/Close"
 import * as notificationAction from "../../store/notification/action";
 import { useHistory } from "react-router-dom";
-import { Divider, ListItem, InputBase } from "@material-ui/core";
+import  Divider from "@material-ui/core/Divider";
+import ListItem from "@material-ui/core/ListItem";
+import InputBase from "@material-ui/core/InputBase";
 import BackIcon from "@material-ui/icons/ArrowBack";
 import SearchIcon from "@material-ui/icons/Search"
-import TextField from "@material-ui/core/TextField"
 import Time from "../../libs/Time";
 
 

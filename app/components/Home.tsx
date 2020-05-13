@@ -1,10 +1,6 @@
 import React from "react";
-import Button from "@material-ui/core/Button";
-import {Link} from "react-router-dom";
 import styled from "styled-components";
-import {SettingScreen} from "./Setting";
 import LogoIcon from "../assets/logo.svg";
-
 
 const Container = styled.div`
 	color: #444;

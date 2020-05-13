@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { connect } from "react-redux";
-import { Card, CardHeader, CircularProgress, CardContent, Button, ExpansionPanel, ExpansionPanelSummary, Typography, ExpansionPanelDetails } from "@material-ui/core";
+import CircularProgress from "@material-ui/core/CircularProgress";
+import Button from "@material-ui/core/Button";
+import ExpansionPanel from "@material-ui/core/ExpansionPanel";
+import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import Typography from "@material-ui/core/Typography";
+import ExpansionPanelDetails from "@material-ui/core/ExpansionPanelDetails";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
-import * as authAction from "../store/auth/action";
-import { IUser } from "../store/user/types";
-import type { AppState } from "../store";
 import App from "./layouts/App";
 import AppInstall from "./AppInstall";
 import Notifications from "./setting/Notifications";
@@ -18,6 +20,8 @@ import InvitationIcon from "@material-ui/icons/InsertInvitation";
 import PublicIcon from "@material-ui/icons/Public";
 import PublicProfile from "./setting/PublicProfile";
 import Loading from "./Loading";
+import type { IUser } from "../store/user/types";
+import type { AppState } from "../store";
 
 interface IProps {
 	user?: IUser;

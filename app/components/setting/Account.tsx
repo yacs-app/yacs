@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import Axios from "axios";
 import Button from "@material-ui/core/Button";
 import Progress from "@material-ui/core/CircularProgress";
+
 export default function Account() {
     const [ isPending, setPending ] = useState(false);
     const handleDelete = useMemo(() => async () => {

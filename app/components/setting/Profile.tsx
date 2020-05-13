@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
 import * as authAction from "../../store/auth/action";
 import { useDispatch } from "react-redux";
-import { TextField, Snackbar, Button } from "@material-ui/core";
+import TextField from "@material-ui/core/TextField";
+import Snackbar from "@material-ui/core/Snackbar";
+import Button from "@material-ui/core/Button";
 
 import { IUser } from "../../store/user/types";
 export default function Profile (props: { user?:IUser }) {

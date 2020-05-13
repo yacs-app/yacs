@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 import * as messageAction from "../../store/message/action";
 import { IConversation } from "../../store/conversation/types";
 import FileIcon from "@material-ui/icons/AttachFile";
-import { Box } from "@material-ui/core";
+import Box from "@material-ui/core/Box";
 interface IProps {
 	conversation: IConversation;
 }

@@ -1,5 +1,5 @@
-import React from "react";
-import { withStyles, Badge } from "@material-ui/core";
+import withStyles from "@material-ui/core/styles/withStyles";
+import Badge from "@material-ui/core/Badge";
 
 export default withStyles((theme) => ({
 	badge: {
@@ -28,4 +28,4 @@ export default withStyles((theme) => ({
 		opacity: 0,
 	  },
 	},
-  }))(Badge);
+}))(Badge);

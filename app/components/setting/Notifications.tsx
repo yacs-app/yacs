@@ -12,7 +12,7 @@ import AlertTitle from "@material-ui/lab/AlertTitle";
 import Progress from "@material-ui/core/CircularProgress";
 import * as serviceWorker from "../../service-worker-register";
 import imgAllowHint from "../../assets/allow-notification-hint.png";
-import {UPDATE_USER} from "../../store/auth/types";
+import { UPDATE_USER } from "../../store/auth/types";
 
 interface IProps {
 	user?: IUser;

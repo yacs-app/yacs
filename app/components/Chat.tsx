@@ -1,16 +1,13 @@
-import React, { useState, useEffect, useRef } from "react";
+import React from "react";
 import Composer from "./Composer";
 import "./chat.scss";
 import { IConversation } from "../store/conversation/types";
 import { IUser } from "../store/user/types";
-import "./message-swipeable.scss";
-
-import Loading from "./Loading";
 import Welcome from "./chat/Welcome";
 import Message from "./chat/Message";
-import { CircularProgress } from "@material-ui/core";
+import CircularProgress from "@material-ui/core/CircularProgress";
 import styled from "styled-components";
-import textureImage from "../assets/chat-bg.jpeg";
+import "./message-swipeable.scss";
 
 interface IProps {
     onSend: (message: string) => void;
