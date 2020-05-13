@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Composer from "./Composer";
 import "./chat.scss";
 import { IConversation } from "../store/conversation/types";
@@ -33,20 +33,9 @@ const LoadingNext = styled.div`
 `;
 
 export default function Chat ({ onSend, conversation, ...props }: IProps) {
-    if (!conversation.user) {
-        return (
-            <Welcome conversation={conversation} />
-        )
-    }
-    if (conversation.isFetching) {
-        return (
-            <Loading />
-        )
-    }
-
     return (
         <>
-            <div onScroll={props.onScroll} className="chat chat-message">
+            <div onScroll={props.onScroll} className="chat chat-messages">
                 { conversation.messages.map((message) => <Message
                     key={message.key}
                     onSelect={props.onSelect}
@@ -54,6 +43,7 @@ export default function Chat ({ onSend, conversation, ...props }: IProps) {
                     message={message}
                     />
                 )}
+                {!conversation.user && <Welcome conversation={conversation} />}
                 { props.isPaging && <LoadingNext><CircularProgress size={16} thickness={5} /></LoadingNext> }
             </div>
             <div style={{flex: 'none'}} className="chat-footer">

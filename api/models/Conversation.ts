@@ -42,11 +42,15 @@ export default class Conversation {
     }
 
     static async findOne(...attributes: any[]) {
-        const conversation = await this.model.findOne(...attributes);
-        if (!conversation) {
+        try {
+            const conversation = await this.model.findOne(...attributes);
+            if (!conversation) {
+                return null;
+            }
+            return new this(conversation);
+        } catch(err) {
             return null;
         }
-        return new this(conversation);
     }
 
     static findById(id: string) {

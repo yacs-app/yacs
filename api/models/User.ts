@@ -4,6 +4,7 @@ import { io } from "../server";
 import Conversation from "./Conversation";
 import { PushSubscription } from "web-push";
 import { UAParser } from "ua-parser-js";
+import { MessageEvents } from "../socketEvents";
 export interface INotificationSetting {
     subscription?: PushSubscription;
     message: boolean;
@@ -51,6 +52,11 @@ interface ICreateUserProps {
     userAgent: string;
     ip: string;
 }
+
+type DeleteMessage = [ MessageEvents.DELETE, { _id: string, conversationId: string } ];
+type DeleteManyMessages = [ MessageEvents.DELETE_MANY, { conversationId: string, messages: string[] } ]
+
+type EventEmitterTypes = DeleteMessage | DeleteManyMessages;
 
 export default class User {
     public static readonly model = model<IUser>("User", schema);
@@ -176,6 +182,10 @@ export default class User {
             await c.remove(this);
         }
         await this.attributes.remove();
+    }
+
+    emit(...args: EventEmitterTypes) {
+        io.to(this.id).emit(args[0], args[1]);
     }
 
     toJSON() {

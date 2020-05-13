@@ -30,13 +30,12 @@ interface IProps extends RouteComponentProps<{conversation: string}> {
 }
 
 interface IState {
-    isInvalid: boolean;
+    error?: string;
     isPaging: boolean;
     selected: Map<string, boolean>;
 }
 class ChatContainer extends React.Component<IProps, IState> {
     public state: IState = {
-        isInvalid: false,
         isPaging: false,
         selected: new Map()
     };
@@ -92,7 +91,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         try {
             return await this.props.dispatch(conversationAction.fetch(id));
         } catch(err) {
-            this.setState({ isInvalid: true });
+            this.setState({ error: err.response?.data ?? err.message });
         }
     }
     
@@ -101,7 +100,6 @@ class ChatContainer extends React.Component<IProps, IState> {
             conversationAction.updateSeen(conversation)
         );
     }
-    
 
     setActiveConversation(id?: string) {
         console.log("Setting active: ", {id});
@@ -235,19 +233,19 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
     
     public render() {
-        if (this.state.isInvalid) {
+        if (this.state.error) {
             return (
                 <App>
                     <Center>
                         <Alert style={{textAlign: "left"}} severity="error">
                             <AlertTitle>Chat not found.</AlertTitle>  
-                            Chat link is not valid, expired or deleted.
+                            {this.state.error}
                         </Alert>
                     </Center>
                 </App>
             )
         }
-        if (!this.props.isConversationReady || !this.props.conversation) {
+        if (!this.props.conversation ||  this.props.conversation.isFetching) {
             return (
                 <App><Loading /></App>
             );

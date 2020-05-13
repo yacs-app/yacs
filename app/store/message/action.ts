@@ -6,13 +6,15 @@ import { sleep } from "../../libs/timer";
 import shortid from "shortid";
 import Photo from "../../libs/Photo";
 import Axios from "axios";
+import scrollTo from "animated-scroll-to";
 
-
-const scrollToBottom = () => {
-    const objDiv = document.querySelector(".chat-message")!;
-    setTimeout(() => {
-        objDiv.scrollTop = objDiv.scrollHeight;
-    }, 100);
+export const scrollToBottom = async () => {
+    const objDiv = document.querySelector(".chat")!;
+    await sleep(10);
+    scrollTo(objDiv.scrollHeight, {
+        elementToScroll: objDiv,
+        cancelOnUserAction: true
+    });
 }
 
 
@@ -39,7 +41,7 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
     if (conversation.reply) {
         dispatch({type: UPDATE, payload: {_id: conversation._id, reply: undefined}});
     }
-    scrollToBottom();
+    await scrollToBottom();
     try {
         const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
         dispatch({
@@ -56,7 +58,6 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
 }
 
 export const sendFile = (conversation: IConversation, file: File): AsyncDispatch => async dispatch => {
-
     const key = shortid();
     const payload: IMessage = {
         key,

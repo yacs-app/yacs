@@ -6,10 +6,8 @@ import { useDispatch } from "react-redux";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
 import { IMessage, MessageStatus } from "../../store/conversation/types";
 import * as conversationAction from "../../store/conversation/action";
-import IconClose from "@material-ui/icons/Close";
 import styled from "styled-components";
 import Time from "../../libs/Time";
-import { IconButton, Typography } from "@material-ui/core";
 import { focusInput } from "../Composer";
 import LongPress from "react-long";
 import { useHistory } from "react-router-dom";
@@ -143,8 +141,19 @@ try {
 
 }
 
-const isFileActive = (message: IMessage) => {
-    return message.status === MessageStatus.ACCEPTED || message.status === MessageStatus.PROGRESS;
+const useSelectable = (message: IMessage) => {
+    return useMemo(() => {
+        if (message.type === "info") {
+            return false;
+        }
+        if (message.status === MessageStatus.SENDING) {
+            return false;
+        }
+        if (message.type === "file" && message.status === MessageStatus.ACCEPTED || message.status === MessageStatus.PROGRESS) {
+            return false;
+        }
+        return true;
+    }, [message.status]);
 }
 
 const Message = ({message, selected, onSelect}: IMessageProps) => {
@@ -152,15 +161,7 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
     const hasSelection = Boolean(selected.size);
     const isSelected = message._id && selected.has(message._id);
     const label = useMemo(() => renderMessageStatus(message), [ message.label, message.status, message.error ]);
-    const isSelectable = useMemo(() => {
-        if (message.status === MessageStatus.SENDING) {
-            return false;
-        }
-        if (message.type === "file" && isFileActive(message)) {
-            return false;
-        }
-        return true;
-    }, [message.status]);
+    const isSelectable = useSelectable(message);
     const handleReply = () => {
         dispatch(conversationAction.addReply(message));
         focusInput();
@@ -184,6 +185,7 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
 
     return (
         <SwipeableListItem
+            blockSwipe={!isSelectable}
             threshold={0.1}
             scrollStartThreshold={100}
             swipeRight={{
@@ -196,7 +198,7 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
                 onLongPress={handleSelect}>
             <div
                 style={{userSelect: "none"}}
-                id={message._id}
+                id={message._id ?? message.key}
                 onDoubleClick={handleSelect}
                 className={className}>
                 <Box boxShadow={1} className="chat-message-text">

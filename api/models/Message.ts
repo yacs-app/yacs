@@ -1,6 +1,8 @@
 import { Document, Schema, model } from "mongoose";
 import Conversation from "./Conversation";
+import fs from "fs";
 import User from "./User";
+import { paths } from "../config";
 
 interface IParentMessage {
     _id: string;
@@ -113,6 +115,19 @@ export default class Message {
     async getConnectionId(user: User) {
         const conversation = await this.getConversation();
         return conversation?.attributes.usersId.find(a => a.toString() !== user.id);
+    }
+
+    async remove() {
+        if (this.attributes.file) {
+            try {
+                await fs.promises.unlink(`${paths.public}${this.attributes.file}`);
+                await fs.promises.unlink(`${paths.public}${this.attributes.thumb}`);
+            } catch(err) {
+                // let it go
+            }
+        }
+        await this.attributes.remove();
+        return this;
     }
     
     toJSON() {

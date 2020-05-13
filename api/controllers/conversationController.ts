@@ -20,6 +20,7 @@ const acceptConversation = async (conversation: Conversation, currentUser: User)
             }
         });
     }
+    conversation.messages = await conversation.getMessages(currentUser)
     return conversation;
 }
 
@@ -66,7 +67,7 @@ export const find = async (ctx: Context) => {
     const conversation = await Conversation.findById(ctx.params.conversation);
     const userId = ctx.state.user._id.toString();
     if (!conversation) {
-        return ctx.throw(422, "Invalid conversation");
+        return ctx.throw(422, "Chat link is expired, deleted or not valid.");
     }
     await conversation.withMessages(ctx.state.user);
     let recipientId : string | null = null;

@@ -76,6 +76,7 @@ const handleMessage = (message: IMessage, user?: IUser) => {
         store.dispatch(conversationAction.update({ _id: message.conversationId, user }))
     }
     handleNotification(message, state);
+    messageAction.scrollToBottom();
 };
 
 const handleNotification = (message: IMessage, state: AppState) => {

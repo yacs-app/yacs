@@ -45,8 +45,8 @@ const Setting = (props: IProps) => {
 				<ExpansionPanelSummary
 					expandIcon={<ExpandMoreIcon />}
 				>
-					<PublicIcon />&nbsp;&nbsp;
-					<Typography>Public profile</Typography>
+					<PublicIcon/>&nbsp;&nbsp;
+					<Typography>Public Profile</Typography>
 				</ExpansionPanelSummary>
 				<ExpansionPanelDetails style={{flexDirection: "column"}}>
 					<PublicProfile user={props.user} />

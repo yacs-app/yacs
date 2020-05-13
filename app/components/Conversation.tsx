@@ -67,6 +67,9 @@ const ConversationAction = ({conversation}: {conversation: IConversation}) => {
     const dispatch = useDispatch();
     
     const handleDelete = () => {
+        if (!confirm("Conversation will be deleted along with messages from both ends, are you sure ?")) {
+            return;
+        }
         dispatch(conversationAction.remove(conversation));
     }
     
@@ -102,8 +105,8 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
                 {user.isOnline ? <StyledBadge
                 overlap="circle"
                 anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'right',
+                    vertical: 'bottom',
+                    horizontal: 'right',
                 }}
                 variant="dot"
             >
@@ -148,7 +151,7 @@ export default function ConversationList ({ conversations, onAdd, onSelect, isLo
                             key={conversation._id}
                             conversation={conversation} />)
                     }</List>
-                    <div style={{height: 120}}> 
+                    <div style={{height: 60}}> 
                         <CreateConversationButton onClick={onAdd} />
                     </div>
                 </div>

@@ -161,7 +161,7 @@ function Username(props: IUsernameProps) {
 export default function Welcome (props: IProps) {
 	const [ mode, setMode ] = useState("link")
 	return (
-		<Center style={{flex: "1 1 auto", overflow: "auto"}}>
+		<Center style={{flex: "0 0 auto"}}>
 			<div style={{width: 600}}>
 			<ExpansionPanel expanded={mode==="link"} onChange={() => setMode("link")}>
 				<ExpansionPanelSummary

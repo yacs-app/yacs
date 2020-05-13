@@ -18,6 +18,8 @@ import Axios from "axios";
 import { socket } from "../../socket";
 import * as notification from "../../libs/notification";
 import { truncate } from "../../libs/string";
+import { scrollToBottom } from "../message/action";
+import shortid from "shortid";
 
 export const typingTimeout = 5;
 
@@ -86,15 +88,9 @@ export const addReply = (message: IMessage) => {
     }}
 }
 
-const scrollToBottom = () => {
-    const objDiv = document.querySelector(".chat-message")!;
-    setTimeout(() => {
-        objDiv.scrollTop = objDiv.scrollHeight;
-    }, 100);
-}
-
 export const sendMessage = (conversation: IConversation, text: string) => async (dispatch: Dispatch) => {
-    const key = (new Date()).getTime().toString();
+    console.log("sending message");
+    const key = shortid();
     const payload: IMessage = {
         key,
         text,
@@ -112,7 +108,7 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
     if (conversation.reply) {
         dispatch({type: UPDATE, payload: {_id: conversation._id, reply: undefined}});
     }
-    scrollToBottom();
+    await scrollToBottom();
     const message = await new Promise((res: (message: IMessage) => void, rej) => {
         socket.emit("message", {
             conversationId: conversation._id, text, parent: conversation.reply

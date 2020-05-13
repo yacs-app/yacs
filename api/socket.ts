@@ -4,6 +4,7 @@ import Message, { MessageStatus } from "./models/Message";
 import { Socket } from "socket.io";
 import User from "./models/User";
 import { io } from "./server";
+import { MessageEvents } from "./socketEvents";
 const debug = Debug("app:socket");
 
 export default () => {
@@ -29,6 +30,10 @@ const handleConnect = async (socket: Socket) => {
     socket.on("update message", (message, ack) => {
         handleUpdateMessage(socket, message, ack);
     });
+
+    socket.on(MessageEvents.DELETE, (payload: any) => {
+        handleDeleteMessage(socket, payload);
+    });
     
     socket.on("user status", async ({ active }) => {
         if (active === socket.user.isOnline) {
@@ -49,6 +54,23 @@ const handleConnect = async (socket: Socket) => {
         handleTyping(socket, payload);
     });
 };
+
+const handleDeleteMessage = async (socket: Socket, payload: any) => {
+    const message = await Message.findById(payload._id);
+    const conversation = await Conversation.findOne({
+        _id: message!.attributes._id,
+        usersId: socket.user._id
+    });
+    if (!conversation) {
+        return;
+    }
+    await message!.remove();
+    const user = await conversation.getUser(socket.user);
+    user!.emit(MessageEvents.DELETE_MANY, {
+        messages: [ payload._id ],
+        conversationId: payload.conversationId
+    });
+}
 
 const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
     const { _id, noPersist, ...data } = payload;
