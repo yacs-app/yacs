@@ -11,8 +11,8 @@ import { io } from "../server";
 
 const debug = Debug("app:controllers:conversation");
 
-export const sendFile = async (ctx: any) => {
-    const user: User = ctx.state.user;
+export const sendFile = async (ctx: Context) => {
+    const user = ctx.state.user;
     const conversation = await Conversation.findOne({
         usersId: ctx.state.user._id,
         _id: ctx.params.conversation
@@ -20,7 +20,7 @@ export const sendFile = async (ctx: any) => {
     if (!conversation) {
         return ctx.throw(422, "Invalid conversation");
     }
-    const file = ctx.req.file;
+    const file = (ctx.req as any).file;
     if (!await isValidImage(file?.buffer)) {
         return ctx.throw(422, "Image file is not valid");
     }
@@ -40,7 +40,9 @@ export const sendFile = async (ctx: any) => {
         status: MessageStatus.SENT
     });
     const recipient = await conversation.getUser(user);
-    io.to(recipient!._id).emit("message", message);
+    if (recipient) {
+        io.to(recipient!._id).emit("message", message);
+    }
     ctx.body = message
 }
 

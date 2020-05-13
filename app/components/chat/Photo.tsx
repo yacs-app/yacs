@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { RouteComponentProps } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import IconButton from "@material-ui/core/IconButton";
 import IconShare from "@material-ui/icons/Share";
 import IconDownlaod from "@material-ui/icons/CloudDownload";
@@ -7,19 +8,19 @@ import IconBack from "@material-ui/icons/ArrowBack";
 import IconDelete from "@material-ui/icons/Delete";
 import "./photo.scss";
 import qs from "qs";
+import { socket } from "../../socket";
+import { Dispatch } from "../../store";
+import { Types } from "../../store/conversation/types";
 
 const urlFilename = (url: string) => url.split('/').pop()!;
 
-const filenameExtension = (name: string) => name.split(".").pop()!;
-
 const urlFile = async (url: string, name: string) => {
     const response = await fetch(url);
-    const ext = filenameExtension(name);
-    const buffer = await response.arrayBuffer();
-    return new File([ buffer ], name, {type: `image/${ext}`});
+    const blob = await response.blob();
+    return new File([ blob ], name, {type: blob.type});
 }
 
-interface IProps extends RouteComponentProps {
+interface IProps extends RouteComponentProps<{conversation: string, photo: string}> {
 }
 
 function Photo (props: IProps) {
@@ -27,7 +28,7 @@ function Photo (props: IProps) {
     const [ path, setPath ] = useState<string>("");
     const [ isFullscreen, setFullscreen ] = useState(false);
     const [ maxWidth, setMaxWidth ] = useState(false);
-    console.log({maxWidth});
+    const dispatch = useDispatch<Dispatch>();
     const sharable = ("share" in navigator);
     useEffect(() => {
         const q = qs.parse(props.location.search.substr(1));
@@ -57,15 +58,29 @@ function Photo (props: IProps) {
         if (!confirm("Are you sure to delete?")) {
             return;
         }
+        socket.emit("delete message", {
+            _id: props.match.params.photo,
+        });
+        dispatch({
+            type: Types.REMOVE_MESSAGES,
+            conversationId: props.match.params.conversation,
+            payload: [ props.match.params.photo ]
+        });
+        props.history.goBack();
     }
     const handleShare = async () => {
-        const name = urlFilename(path);
-        const file = await urlFile(path, name);
-        if (navigator.share) {
-            navigator.share({
+        if (!navigator.share) {
+            return;
+        }
+        try {
+            const name = urlFilename(path);
+            const file = await urlFile(path, name);
+            await navigator.share({
                 title: name,
                 files: [ file ]
             });
+        } catch(err) {
+            alert(err.message);
         }
     }
 

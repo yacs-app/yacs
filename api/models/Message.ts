@@ -1,8 +1,11 @@
 import { Document, Schema, model } from "mongoose";
 import Conversation from "./Conversation";
+import Debug from "debug";
 import fs from "fs";
 import User from "./User";
 import { paths } from "../config";
+
+const debug = Debug("app:model:message");
 
 interface IParentMessage {
     _id: string;
@@ -123,7 +126,7 @@ export default class Message {
                 await fs.promises.unlink(`${paths.public}${this.attributes.file}`);
                 await fs.promises.unlink(`${paths.public}${this.attributes.thumb}`);
             } catch(err) {
-                // let it go
+                debug("%o", err);
             }
         }
         await this.attributes.remove();

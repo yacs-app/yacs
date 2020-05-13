@@ -57,8 +57,9 @@ const handleConnect = async (socket: Socket) => {
 
 const handleDeleteMessage = async (socket: Socket, payload: any) => {
     const message = await Message.findById(payload._id);
+    console.log("deleting message", message);
     const conversation = await Conversation.findOne({
-        _id: message!.attributes._id,
+        _id: message!.attributes.conversationId,
         usersId: socket.user._id
     });
     if (!conversation) {
@@ -66,9 +67,9 @@ const handleDeleteMessage = async (socket: Socket, payload: any) => {
     }
     await message!.remove();
     const user = await conversation.getUser(socket.user);
-    user!.emit(MessageEvents.DELETE_MANY, {
+    user?.emit(MessageEvents.DELETE_MANY, {
         messages: [ payload._id ],
-        conversationId: payload.conversationId
+        conversationId: conversation._id
     });
 }
 
@@ -122,6 +123,9 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     await conversation.touch();
     ack({ ...message.toObject(), isAuthor: true });
     const receiverId = conversation.attributes.usersId.find( (id) => id.toString() !== socket.user._id.toString() )!;
+    if (!receiverId) {
+        return;
+    }
     const user = await User.findById(receiverId);
     io.to(receiverId).emit("message", message);
     if (!user?.isConnected && user?.notification.setting.message) {
