@@ -11,7 +11,7 @@ interface IProps {
     user: IUser;
 }
 
-const filterUsername = (name: string) => {
+export const filterUsername = (name: string) => {
     if (!name) {
         return "";
     }

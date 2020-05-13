@@ -150,7 +150,7 @@ function Username(props: IUsernameProps) {
 	return (
 		<div style={{flex: 1}}>
 			<form style={{display: "flex"}} onSubmit={handleConnect}>
-				<TextField onChange={ e => setUsername(e.target.value) } style={{flex: 1}} placeholder="username" label="Enter username here" />
+				<TextField value={username} onChange={ e => setUsername(e.target.value?.toLowerCase()!) } style={{flex: 1}} placeholder="username" label="Enter username here" />
 				<Button type="submit" disabled={!username} color="primary">Connect { isConnecting && <CircularProgress size={14} /> }</Button>
 			</form>
 			{ error && <Alert style={{marginTop: 10}} severity="error">{error}</Alert> }
@@ -161,8 +161,8 @@ function Username(props: IUsernameProps) {
 export default function Welcome (props: IProps) {
 	const [ mode, setMode ] = useState("link")
 	return (
-		<Center style={{flex: "0 0 auto"}}>
-			<div style={{width: 600}}>
+		<div style={{flex: 0,display: "flex", justifyContent: "center", padding: "15px"}}>
+			<div style={{width: 600, maxWidth: "100%"}}>
 			<ExpansionPanel expanded={mode==="link"} onChange={() => setMode("link")}>
 				<ExpansionPanelSummary
 					expandIcon={<ExpandMoreIcon />}
@@ -194,6 +194,6 @@ export default function Welcome (props: IProps) {
 				</ExpansionPanelDetails>
 			</ExpansionPanel>
 			</div>
-		</Center>
+		</div>
 	)
 }

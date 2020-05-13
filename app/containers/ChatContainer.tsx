@@ -222,7 +222,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         if (e.target.scrollTop > 5) {
             return;
         }
-        this.setState({isPaging: true});
+        this.setState({ isPaging: true });
         const updated = await this.props.dispatch(
             conversationAction.fetchNextMessages(this.props.conversation!)
         );
