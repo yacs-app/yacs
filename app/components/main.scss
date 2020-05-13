@@ -1,22 +1,15 @@
-html, body {
-    height: 100%;
+* {
+    box-sizing: border-box;
 }
-.notification-menu .MuiMenu-paper {
-    min-width: 320px;
-}
-
 body {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
-    margin: 0;
-    font-size: 14px;
-    font-family: sans-serif;
-    background: #dfdfdf;
+    background-color: #dfdfdf;
 }
-* {
-    box-sizing: border-box;
+
+.notification-menu .MuiMenu-paper {
+    min-width: 320px;
 }
 
 #app {
