@@ -93,7 +93,7 @@ const ConversationAction = ({conversation}: {conversation: IConversation}) => {
 }
 
 const Conversation = ({ conversation, onSelect }: IConversationProps) => {
-    const user = conversation.user || { _id: "0000", name: "Not connected", isOnline: false };
+    const user = conversation.user || { _id: "0000", name: "Not Connected", isOnline: false };
     const color = useMemo(() => '#' + colors[parseInt(user._id[user._id.length - 1], 16)], [ user._id ]);
     const message = useMemo(() => renderMessage(conversation.messages), [ conversation ]);
     const thumb = useMemo(() => toThumb(user), [user.name]);

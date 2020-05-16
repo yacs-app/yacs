@@ -9,7 +9,7 @@ export const toThumb = (user: any) => {
     if (chunks.length === 1) {
         return chunks[0][0].toUpperCase();
     }
-	return chunks[0][0].toUpperCase() + chunks[chunks.length - 1][0].toUpperCase();
+	return (chunks[0][0] || "") + (chunks[chunks.length - 1][0] || "");
 }
 
 export const colors = [
