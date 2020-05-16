@@ -3,7 +3,7 @@ import ReactDOM from "react-dom";
 import AppContainer from "./containers/AppContainer";
 import { setConfig } from 'react-hot-loader';
 import { Provider } from "react-redux";
-import {BrowserRouter} from "react-router-dom"
+import { BrowserRouter } from "react-router-dom"
 
 import "./libs/notification";
 import store from "./store";

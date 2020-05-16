@@ -47,6 +47,7 @@ class ConversationContainer extends React.Component<IProps, IState> {
         return (
             <App key="conversations" title="YACS" root onSearch={this.handleSearch}>
                 <Conversation
+                    length={this.props.conversation.data.length}
                     isLoading={this.props.conversation.isLoading}
                     onAdd={this.handleAddConversation}
                     onSelect={this.handleSelectConversation}

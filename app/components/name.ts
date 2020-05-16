@@ -4,9 +4,14 @@ export const toThumb = (user: any) => {
 	}
 	if (!user.name) {
 		return "U";
-	}
-	return user.name.split(" ").map((a: string) => a[0]).join("");
+    }
+    const chunks = user.name.split(" ");
+    if (chunks.length === 1) {
+        return chunks[0][0].toUpperCase();
+    }
+	return chunks[0][0].toUpperCase() + chunks[chunks.length - 1][0].toUpperCase();
 }
+
 export const colors = [
 	"607D8B",
     "6D4C41",

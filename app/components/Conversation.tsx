@@ -23,7 +23,7 @@ import StyledBadge from "./StyleBadge";
 import { toThumb, colors } from "./name"
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
-import Loading from "./Loading";
+import Loading, { Center } from "./Loading";
 import Home from "./Home";
 
 const styles: Record<string, React.CSSProperties> = {
@@ -96,7 +96,7 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
     const user = conversation.user || { _id: "0000", name: "Not connected", isOnline: false };
     const color = useMemo(() => '#' + colors[parseInt(user._id[user._id.length - 1], 16)], [ user._id ]);
     const message = useMemo(() => renderMessage(conversation.messages), [ conversation ]);
-  
+    const thumb = useMemo(() => toThumb(user), [user.name]);
     const primary = (
         <span style={{display: "flex", justifyContent: "space-between", alignItems: "center", paddingRight: 25}}>
             {user.name}
@@ -116,8 +116,8 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
                 }}
                 variant="dot"
             >
-                <Avatar style={{backgroundColor: color}}>{toThumb(user)}</Avatar>
-            </StyledBadge> : <Avatar style={{backgroundColor: color}}>{toThumb(user)}</Avatar>
+                <Avatar style={{backgroundColor: color}}>{thumb}</Avatar>
+            </StyledBadge> : <Avatar style={{backgroundColor: color}}>{thumb}</Avatar>
             }
             
             </ListItemAvatar>
@@ -141,27 +141,38 @@ interface IProps {
     isLoading: boolean;
     onAdd: (evt: React.MouseEvent) => void;
     onSelect: (c: IConversation) => void;
+    length: number;
 }
 
-export default function ConversationList ({ conversations, onAdd, onSelect, isLoading }: IProps) {
-    return (
-        <Loading loading={isLoading}>
-            {conversations.length === 0 ? <>
+export default function ConversationList ({ conversations, length, onAdd, onSelect, isLoading }: IProps) {
+    if (isLoading) {
+        return (
+            <Center>
+                <Progress />
+            </Center>
+        )
+    }
+
+    if (length === 0) {
+        return (
+            <>
                 <Home />
                 <CreateConversationButton onClick={onAdd} />
-            </> : (
-                <div className="conversations">
-                    <List>
-                        {conversations.map((conversation) => <ConversationMemo
-                            onSelect={() => onSelect(conversation)}
-                            key={conversation._id}
-                            conversation={conversation} />)
-                    }</List>
-                    <div style={{height: 60}}> 
-                        <CreateConversationButton onClick={onAdd} />
-                    </div>
-                </div>
-            )}
-        </Loading>
+            </>
+        );
+    }
+
+    return (
+        <div className="conversations">
+            <List>
+                {conversations.map((conversation) => <ConversationMemo
+                    onSelect={() => onSelect(conversation)}
+                    key={conversation._id}
+                    conversation={conversation} />)
+            }</List>
+            <div style={{height: 60}}> 
+                <CreateConversationButton onClick={onAdd} />
+            </div>
+        </div>
     );
 }

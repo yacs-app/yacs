@@ -115,6 +115,7 @@ export const sendFile = (conversation: IConversation, file: File): AsyncDispatch
     
     sender.on("progress", (file, bytes) => {
         const progress = Math.ceil(bytes * 100 / message.size!);
+        console.log("progressing");
         dispatch({
             type: Types.UPDATE_MESSAGE,
             payload: { ...minload, label: "", status: MessageStatus.PROGRESS, progress }
@@ -129,6 +130,7 @@ export const sendFile = (conversation: IConversation, file: File): AsyncDispatch
     })
 
     sender.on("cancelled", () => {
+        console.log("cancelling by receiver.");
         dispatch({
             type: Types.UPDATE_MESSAGE,
             payload: { ...minload, status: MessageStatus.CANCELLED }

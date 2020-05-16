@@ -23,7 +23,10 @@ export default class Time extends React.Component<IProps, IState> {
 		if (date.isSame(moment(), "day")) {
 			return date.format("hh:mm A")
 		}
-		return date.format("MMM D, hh:mm A")
+		if (date.isSame(moment().subtract(1, "day"), "day")) {
+			return `yesterday ${date.format("hh:mm a")}`;
+		}
+		return date.format("MMM D, hh:mm a")
 	}
 	
 	componentDidMount() {

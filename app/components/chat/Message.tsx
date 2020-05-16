@@ -13,7 +13,9 @@ import LongPress from "react-long";
 import { useHistory } from "react-router-dom";
 import ShareFile from "./ShareFile";
 import Wait from "../Wait";
+import Tooltip from "@material-ui/core/Tooltip";
 import ErrorIcon from "@material-ui/icons/ErrorOutline";
+import { useHint } from "./hint";
 
 interface IMessageOptionProps {
     message: IMessage;
@@ -44,7 +46,7 @@ function AlertError({children}: {children: any}) {
         if (children instanceof Error) {
             return children.message;
         }
-        return JSON.stringify(children, null, 2);
+        return <pre>{JSON.stringify(children, null, 2)}</pre>;
     }, [ children ])
 
     return (
@@ -107,7 +109,8 @@ const handleFocusMessage = (id?: string) => {
     }, 1000);
 }
 
-const MessageContent = ({message}: {message: IMessage}) => {
+
+const MessageContent = ({message}: { message: IMessage}) => {
     const history = useHistory();
     const handleOpen = () => {
         if (message.status === MessageStatus.SENDING) {
@@ -120,7 +123,7 @@ const MessageContent = ({message}: {message: IMessage}) => {
             <div>
                 <img style={{maxWidth: "100%"}} onClick={handleOpen} src={message.thumb} />
             </div>
-        ) 
+        )
     }
     return (
         <div>{message.text}</div> 
@@ -133,13 +136,6 @@ interface IMessageProps {
     onSelect: (id: string, is: boolean) => void;
 }
 
-let hasTouch = false;
-try {
-    document.createEvent("TouchEvent");
-    hasTouch = true;
-} catch(err) {
-
-}
 
 const useSelectable = (message: IMessage) => {
     return useMemo(() => {
@@ -162,8 +158,10 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
     const isSelected = message._id && selected.has(message._id);
     const label = useMemo(() => renderMessageStatus(message), [ message.label, message.status, message.error ]);
     const isSelectable = useSelectable(message);
+    const hint = useHint(message);
     const handleReply = () => {
         dispatch(conversationAction.addReply(message));
+        hint?.close();
         focusInput();
     }
     
@@ -181,6 +179,7 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
             return;
         }
         onSelect(message._id!, !isSelected);
+        hint?.close();
     }
 
     return (
@@ -201,10 +200,14 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
                 id={message._id ?? message.key}
                 onDoubleClick={handleSelect}
                 className={className}>
-                <Box boxShadow={1} className="chat-message-text">
-                    {message.parent && <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>}
-                    { message.type === "file" ? <ShareFile message={message} /> : <MessageContent message={message} /> }
-                </Box>
+                     <Tooltip arrow title={hint.title}
+                        open={hint.open}
+                        placement={hint.placement as any}>
+                        <Box boxShadow={1} className="chat-message-text">
+                            {message.parent && <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>}
+                            { message.type === "file" ? <ShareFile message={message} /> : <MessageContent message={message} /> }
+                        </Box>
+                    </Tooltip>
                 <MessageFooter>
                     <Time value={message.createdAt} />
                     { label && <span>{" "}{label}</span> }
@@ -216,4 +219,5 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
     );
 }
 
+// export default Message;
 export default React.memo(Message);
