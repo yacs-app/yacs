@@ -6,6 +6,7 @@ import Setting from "./Setting";
 import "./main.scss";
 import { TransitionGroup, CSSTransition } from "react-transition-group";
 import PhotoComponent from "./chat/Photo";
+import Connect from "./Connect";
 interface IProps {
 }
 export interface IHeader {
@@ -23,6 +24,7 @@ const Routes = () => {
                 <CSSTransition timeout={200} key={key} classNames="tr-route">
                 <Switch location={location}>
                     <Route path="/setting" component={Setting} />
+                    <Route path="/connect/:user" component={Connect} />
                     <Route path="/:conversation" component={ChatContainer} />
                 </Switch>
                 </CSSTransition>

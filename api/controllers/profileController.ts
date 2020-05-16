@@ -39,19 +39,21 @@ export const updateNotificationSetting = async(ctx: Context) => {
 }
 
 export const connect = async (ctx: Context) => {
+	const currentUser = ctx.state.user;
 	const user = await User.findOne({
 		username:ctx.params.user,
+		_id: { $ne: currentUser._id },
 		isPublic: true
 	});
 	if (!user) {
-		ctx.throw(404);
+		ctx.throw(422, "The user is not available for now.");
 		return;
 	}
 	let conversation = await Conversation.findOne({
 		usersId: [ user._id, ctx.state.user._id ]
 	});
 	if (conversation) {
-		ctx.redirect("/" + conversation.id);
+		ctx.body = { _id: conversation._id };
 		return;
 	}
 	conversation = await Conversation.create({
@@ -61,21 +63,21 @@ export const connect = async (ctx: Context) => {
 		userId: ctx.state.user._id,
 		conversationId: conversation._id,
 		type: "info",
-		text: "New Conversation"
+		text: "New connection"
 	});
 	conversation.messages = [ new Message(message) ];
 	conversation.user = ctx.state.user;
 	io.to(user.id).emit("conversation", conversation);
 	if (!user.isConnected && user.notification.setting.accept) {
 		user.notification.send({
-			title: `${user.name}`,
+			title: `${ctx.state.user.name}`,
 			body: `Hi, let's connect`,
 			data: {
 				uri: "/" + conversation.id
 			}
 		});
 	}
-	ctx.redirect(`/${conversation.id}`);
+	ctx.body = { _id: conversation._id };
 }
 
 export const destroy = async (ctx: Context) => {
