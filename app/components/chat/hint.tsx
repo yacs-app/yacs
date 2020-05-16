@@ -9,10 +9,10 @@ const SELECT_HINT = "hint:select";
 const FILE_HINT = "hint:file";
 const IMAGE_HINT = "hint:image";
 
-// [REPLY_HINT, SELECT_HINT, FILE_HINT, IMAGE_HINT].forEach(h => localStorage.removeItem(h));
+(window as any).clearHint = () => [REPLY_HINT, SELECT_HINT, FILE_HINT, IMAGE_HINT].forEach(h => localStorage.removeItem(h));
 
-let hasReplyHint = localStorage.getItem(SELECT_HINT) === "1";
-let hasSelectHint =  localStorage.getItem(REPLY_HINT) === "1";
+let hasReplyHint = localStorage.getItem(REPLY_HINT) === "1";
+let hasSelectHint =  localStorage.getItem(SELECT_HINT) === "1";
 let hasFiletHint =  localStorage.getItem(FILE_HINT) === "1";
 
 export const useHint = (message: IMessage, effect: any[] = []) => {
