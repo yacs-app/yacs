@@ -1,10 +1,8 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import "./conversation.scss";
 import { IUser } from "../store/user/types";
 import { IConversation, IMessage } from "../store/conversation/types";
 import Time from "../libs/Time";
-import Icon from "./Icon";
-import styled from "styled-components";
 import Fab from "@material-ui/core/Fab";
 import Menu from "@material-ui/core/Menu";
 import MenuItem from "@material-ui/core/MenuItem";
@@ -24,7 +22,6 @@ import { toThumb, colors } from "./name"
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
 import Loading, { Center } from "./Loading";
-import Home from "./Home";
 
 const styles: Record<string, React.CSSProperties> = {
     message: {
@@ -144,6 +141,26 @@ interface IProps {
     length: number;
 }
 
+interface IHomeProps {
+    onAdd: (e: any) => void;
+}
+const Home = (props: IHomeProps) => {
+    const [ component, setComponent ] = useState(<Loading />);
+    useEffect(() => {
+        import("./Home").then(home => {
+            setComponent(<home.default />);
+        });
+    }, []);
+
+    return (
+        <>
+            {component}
+            <CreateConversationButton onClick={props.onAdd} />
+        </>
+    );
+}
+
+
 export default function ConversationList ({ conversations, length, onAdd, onSelect, isLoading }: IProps) {
     if (isLoading) {
         return (
@@ -154,12 +171,7 @@ export default function ConversationList ({ conversations, length, onAdd, onSele
     }
 
     if (length === 0) {
-        return (
-            <>
-                <Home />
-                <CreateConversationButton onClick={onAdd} />
-            </>
-        );
+        return <Home onAdd={onAdd} />
     }
 
     return (

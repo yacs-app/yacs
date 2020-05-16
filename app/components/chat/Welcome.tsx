@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useState, useRef} from "react";
 import { useDispatch } from "react-redux";
 import { IConversation, UPDATE } from "../../store/conversation/types";
 import IconButton from "@material-ui/core/IconButton";
@@ -87,9 +87,10 @@ const Code = styled.div`
 
 const ShareCode = (props: IProps) => {
 	const [copied, setCopied] = useState(false);
+	const urlContainer = useRef<HTMLElement>(null);
     const url = document.location.href;
     const handleCopy = (e: any) => {
-        if (!documentCopy(e.target)) {
+        if (!urlContainer.current || !documentCopy(urlContainer.current)) {
 			return;
 		}
 		setCopied(true);
@@ -112,7 +113,7 @@ const ShareCode = (props: IProps) => {
                     Share this link to your friend / stranger to start conversation.
                 </p>
                 <Code>
-					<span style={{flex: 1}} onClick={handleCopy}>{url}</span>
+					<span style={{flex: 1}} ref={urlContainer} onClick={handleCopy}>{url}</span>
 					{ share 
 						? <IconButton onClick={handleShare}><ShareIcon /></IconButton>
 						: <IconButton onClick={handleCopy}><CopyIcon /></IconButton>

@@ -1,5 +1,8 @@
 import { Context } from "../koa";
 import { io } from "../server";
+import User from "../models/User";
+import Conversation from "../models/Conversation";
+import Message from "../models/Message";
 
 export const profile = (ctx: Context) => {
 	ctx.body = ctx.user;
@@ -35,6 +38,45 @@ export const updateNotificationSetting = async(ctx: Context) => {
 	}
 }
 
+export const connect = async (ctx: Context) => {
+	const user = await User.findOne({
+		username:ctx.params.user,
+		isPublic: true
+	});
+	if (!user) {
+		ctx.throw(404);
+		return;
+	}
+	let conversation = await Conversation.findOne({
+		usersId: [ user._id, ctx.state.user._id ]
+	});
+	if (conversation) {
+		ctx.redirect("/" + conversation.id);
+		return;
+	}
+	conversation = await Conversation.create({
+		usersId: [ user._id, ctx.state.user._id ]
+	});
+	const message = await Message.model.create({
+		userId: ctx.state.user._id,
+		conversationId: conversation._id,
+		type: "info",
+		text: "New Conversation"
+	});
+	conversation.messages = [ new Message(message) ];
+	conversation.user = ctx.state.user;
+	io.to(user.id).emit("conversation", conversation);
+	if (!user.isConnected && user.notification.setting.accept) {
+		user.notification.send({
+			title: `${user.name}`,
+			body: `Hi, let's connect`,
+			data: {
+				uri: "/" + conversation.id
+			}
+		});
+	}
+	ctx.redirect(`/${conversation.id}`);
+}
 
 export const destroy = async (ctx: Context) => {
 	await ctx.state.user.destroy();
