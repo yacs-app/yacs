@@ -3,8 +3,8 @@ import User from "../models/User";
 import faker from "faker";
 import * as jwt from "../libs/jwt";
 import moment from "moment";
+import * as config from "../config";
 
-const sessionKey = "YACSSESSION";
 export const index = (ctx: Koa.Context) => {
     ctx.body = ctx.state.user;
 };
@@ -22,7 +22,7 @@ const findUser = async (t ?: string): Promise<User | null> => {
 };
 
 export const init = async (ctx: Context) => {
-    let token = ctx.cookies.get(sessionKey);
+    let token = ctx.cookies.get(config.session.key);
     let user: User | null;
     user = await findUser(token);
     if (user) {
@@ -37,8 +37,8 @@ export const init = async (ctx: Context) => {
             ...User.parseUserAgent(ctx.request.headers["user-agent"])
         }
     });
-    token = jwt.sign({sub: user._id, iat: Date.now()});
-    ctx.cookies.set(sessionKey, token || "", {
+    token = jwt.sign({ sub: user._id, iat: Date.now() });
+    ctx.cookies.set(config.session.key, token || "", {
         expires: moment().add(1, "year").toDate(),
         path: "/"
     });

@@ -86,7 +86,7 @@ const Setting = (props: IProps) => {
 					<Typography>Account</Typography>
 				</ExpansionPanelSummary>
 				<ExpansionPanelDetails style={{flexDirection: "column"}}>
-					<Account />
+					<Account user={props.user} />
 				</ExpansionPanelDetails>
 			</ExpansionPanel>
 		</>

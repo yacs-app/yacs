@@ -7,6 +7,7 @@ export interface INotificationSetting {
 export interface IUser {
     _id: string;
     name: string;
+    hasPassword: boolean;
     isOnline: boolean;
     lastSeen: Date;
     username: string;

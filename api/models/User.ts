@@ -5,6 +5,10 @@ import Conversation from "./Conversation";
 import { PushSubscription } from "web-push";
 import { UAParser } from "ua-parser-js";
 import { MessageEvents } from "../socketEvents";
+import bcrypt from "bcrypt";
+import * as jwt from "../libs/jwt";
+
+
 export interface INotificationSetting {
     subscription?: PushSubscription;
     message: boolean;
@@ -15,6 +19,7 @@ export interface INotificationSetting {
 export interface IUserProps {
     name: string;
     username: string;
+    password?: string;
     isOnline: boolean;
     lastSeen: Date;
     notificationSetting?: INotificationSetting;
@@ -34,6 +39,7 @@ export interface IUser extends Document, IUserProps {
 const schema = new Schema({
     name: String,
     username: String,
+    password: String,
     isOnline: Boolean,
     lastSeen: {
         type: Date,
@@ -60,7 +66,8 @@ type EventEmitterTypes = DeleteMessage | DeleteManyMessages;
 
 export default class User {
     public static readonly model = model<IUser>("User", schema);
-    public readonly notification: Notification
+    public readonly notification: Notification;
+    private _session;
     constructor(public readonly attributes: IUser) {
         this.notification = new Notification(this);
     }
@@ -129,6 +136,9 @@ export default class User {
                 throw new Error("Username can't assign");
             }
         }
+        if (data.password) {
+            data.password = await bcrypt.hash(data.password, 10);
+        }
         await this.attributes.updateOne(data);
         return this;
     }
@@ -173,6 +183,10 @@ export default class User {
     payload() {
         const json = this.attributes.toJSON();
         delete json.device;
+        if (json.password) {
+            delete json.password;
+            json.hasPassword = true;
+        }
         return json;
     }
 
@@ -188,7 +202,13 @@ export default class User {
         io.to(this.id).emit(args[0], args[1]);
     }
 
+    authToken() {
+        return jwt.sign({ sub: this.id, iat: Date.now() });
+    }
+
     toJSON() {
-        return this.attributes.toJSON();
+        const json = this.attributes.toJSON();
+        delete json.password;
+        return json;
     }
 }

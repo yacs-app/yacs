@@ -1,4 +1,8 @@
 import path from "path";
+
+export const session = {
+    key: "YACSSESSION"
+};
 export const app = {
     "port": process.env.PORT || 3000,
 }

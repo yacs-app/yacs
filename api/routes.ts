@@ -3,6 +3,7 @@ import * as homeController from "./controllers/homeController";
 import * as conversationController from "./controllers/conversationController";
 import * as messageController from "./controllers/messageController";
 import * as profileController from "./controllers/profileController";
+import * as loginController from "./controllers/auth/loginController";
 import auth from "./middlewares/auth";
 import bodyParser from "koa-bodyparser";
 import testController from "./controllers/testController";
@@ -17,6 +18,7 @@ const app = new Router({
 app.use(bodyParser());
 
 app.get("/init", homeController.init);
+app.post("/login", loginController.login);
 app.get("/authenticate/:user", homeController.auth);
 app.use(auth());
 app.get("/connect/:user", profileController.connect);

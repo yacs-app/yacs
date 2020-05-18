@@ -3,11 +3,13 @@ import Axios from "axios";
 import { LOGIN, AUTHENTICATING, UPDATE_USER } from "./types";
 import { IUser, INotificationSetting } from "../user/types";
 import * as serviceWorker from "../../service-worker-register";
+import * as authentication from "../../authentication";
+
 
 export const login = () => async (dispatch: Dispatch) => {
     dispatch({ type: AUTHENTICATING });
-    const { data } = await Axios.get<{user: IUser, token: string}>("/api/init");
-    dispatch({type: LOGIN, payload: data.user});
+    const data = await authentication.authenticate();
+    dispatch({ type: LOGIN, payload: data.user });
     if (!data.user.notificationSetting?.subscription) {
         serviceWorker.subscribe()
         .then(notificationSetting => {
