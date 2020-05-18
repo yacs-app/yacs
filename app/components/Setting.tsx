@@ -108,7 +108,7 @@ export default (props: any) => {
 		await r?.update();
 		location.reload(true);
 	}
-	return <App title="Setting">
+	return <App title="Settings">
 	<div style={{flex: "1 1 auto", overflow:"auto", padding: "15px 0"}}>
 		<SettingScreen />
 		<br />

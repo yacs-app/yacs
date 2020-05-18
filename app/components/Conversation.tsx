@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
 import "./conversation.scss";
-import { IUser } from "../store/user/types";
 import { IConversation, IMessage } from "../store/conversation/types";
 import Time from "../libs/Time";
 import Fab from "@material-ui/core/Fab";
@@ -21,7 +20,10 @@ import StyledBadge from "./StyleBadge";
 import { toThumb, colors } from "./name"
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
-import Loading, { Center } from "./Loading";
+import Loading from "./Loading";
+import componentLoader from "./component-loader";
+
+const HomePage = componentLoader(() => import("./Home"));
 
 const styles: Record<string, React.CSSProperties> = {
     message: {
@@ -141,37 +143,20 @@ interface IProps {
     length: number;
 }
 
-interface IHomeProps {
-    onAdd: (e: any) => void;
-}
-const Home = (props: IHomeProps) => {
-    const [ component, setComponent ] = useState(<Loading />);
-    useEffect(() => {
-        import("./Home").then(home => {
-            setComponent(<home.default />);
-        });
-    }, []);
-
-    return (
-        <>
-            {component}
-            <CreateConversationButton onClick={props.onAdd} />
-        </>
-    );
-}
-
-
 export default function ConversationList ({ conversations, length, onAdd, onSelect, isLoading }: IProps) {
     if (isLoading) {
         return (
-            <Center>
-                <Progress />
-            </Center>
-        )
+           <Loading />
+        );
     }
 
     if (length === 0) {
-        return <Home onAdd={onAdd} />
+        return (
+            <>
+                <HomePage />
+                <CreateConversationButton onClick={onAdd} />
+            </>
+        );
     }
 
     return (
@@ -182,7 +167,7 @@ export default function ConversationList ({ conversations, length, onAdd, onSele
                     key={conversation._id}
                     conversation={conversation} />)
             }</List>
-            <div style={{height: 60}}> 
+            <div style={{ height: 60 }}> 
                 <CreateConversationButton onClick={onAdd} />
             </div>
         </div>
