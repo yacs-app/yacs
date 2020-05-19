@@ -22,6 +22,7 @@ import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
 import Loading from "./Loading";
 import componentLoader from "./component-loader";
+import Wait from "./Wait";
 
 const HomePage = componentLoader(() => import("./Home"));
 
@@ -54,7 +55,7 @@ const CreateConversationButton = (props: any) => {
     )
 };
 
-const renderMessage = (messages: IMessage[]) => {
+const renderMessage = (messages: IMessage[], isTyping: boolean) => {
     if (!messages.length) {
         return "No messages";
     }
@@ -62,7 +63,10 @@ const renderMessage = (messages: IMessage[]) => {
     return (
         <>
             <span style={styles.message}>{message.text}</span>
-            <span style={{display: "block", textAlign: "right", fontSize: "0.85em", paddingRight: 10, fontWeight: "bold"}}><Time value={message.createdAt} /></span>
+            <span className="row space-between" style={{textAlign: "right", flexDirection:"row-reverse", fontSize: "0.85em", paddingRight: 10}}>
+                <Time style={{fontWeight: "bold"}} value={message.createdAt} />
+                { isTyping && <Wait style={{color: "green"}}>typing</Wait> }
+            </span>
         </>
     );
 }
@@ -94,7 +98,7 @@ const ConversationAction = ({conversation}: {conversation: IConversation}) => {
 const Conversation = ({ conversation, onSelect }: IConversationProps) => {
     const user = conversation.user || { _id: "0000", name: "Not Connected", isOnline: false };
     const color = useMemo(() => '#' + colors[parseInt(user._id[user._id.length - 1], 16)], [ user._id ]);
-    const message = useMemo(() => renderMessage(conversation.messages), [ conversation ]);
+    const message = useMemo(() => renderMessage(conversation.messages, conversation.isTyping), [ conversation ]);
     const thumb = useMemo(() => toThumb(user), [user.name]);
     const primary = (
         <span style={{display: "flex", justifyContent: "space-between", alignItems: "center", paddingRight: 25}}>

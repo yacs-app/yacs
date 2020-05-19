@@ -6,10 +6,13 @@ import moment from "moment";
 import * as config from "../config";
 
 export const index = (ctx: Koa.Context) => {
-    ctx.body = ctx.state.user;
+    ctx.body = {
+        token: ctx.cookies.get(config.session.key),
+        user: ctx.state.user.payload()
+    };
 };
 
-const findUser = async (t ?: string): Promise<User | null> => {
+const findUser = async (t?: string): Promise<User | null> => {
     if (!t) {
         return null;
     }
@@ -18,6 +21,10 @@ const findUser = async (t ?: string): Promise<User | null> => {
         return null;
     }
     const user = await User.findOne({_id: payload.sub});
+    if (!user) {
+        return null;
+    }
+    user.isAuthenticated = payload.auth;
     return user;
 };
 
@@ -39,6 +46,7 @@ export const init = async (ctx: Context) => {
     });
     token = jwt.sign({ sub: user._id, iat: Date.now() });
     ctx.cookies.set(config.session.key, token || "", {
+        httpOnly: false,
         expires: moment().add(1, "year").toDate(),
         path: "/"
     });
@@ -59,7 +67,8 @@ export const auth = async (ctx: Context) => {
         return;
     }
     const token = jwt.sign({sub: user._id, iat: Date.now()});
-    ctx.cookies.set(sessionKey, token, {
+    ctx.cookies.set(config.session.key, token, {
+        httpOnly: false,
         expires: moment().add(1, "year").toDate(),
         path: "/"
     });

@@ -4,7 +4,8 @@ import moment, { Moment } from "moment";
 type Interval = ReturnType<typeof setInterval>;
 
 interface IProps {
-	value: Date | string | Moment
+	value: Date | string | Moment;
+	style?: any;
 }
 
 interface IState {
@@ -57,6 +58,6 @@ export default class Time extends React.Component<IProps, IState> {
 	}
 	
 	render() {
-		return <span>{this.state.formatted}</span>;
+		return <span style={this.props.style}>{this.state.formatted}</span>;
 	}
 }

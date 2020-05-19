@@ -10,6 +10,9 @@ import scrollTo from "animated-scroll-to";
 
 export const scrollToBottom = async () => {
     const objDiv = document.querySelector(".chat")!;
+    if (!objDiv) {
+        return;
+    }
     await sleep(10);
     scrollTo(objDiv.scrollHeight, {
         elementToScroll: objDiv,
@@ -115,7 +118,6 @@ export const sendFile = (conversation: IConversation, file: File): AsyncDispatch
     
     sender.on("progress", (file, bytes) => {
         const progress = Math.ceil(bytes * 100 / message.size!);
-        console.log("progressing");
         dispatch({
             type: Types.UPDATE_MESSAGE,
             payload: { ...minload, label: "", status: MessageStatus.PROGRESS, progress }

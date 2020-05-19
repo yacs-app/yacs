@@ -23,20 +23,24 @@ const guest = () => {
 
 const Credential = (props: IProps) => {
     const isSuppoted = useMemo(() => authentication.isSupported(), []);
-    const [ isAuthenticated, setAuthenticated ] = useState(props.user.hasPassword);
+    const [ isAuthenticated, setAuthenticated ] = useState(props.user.authenticated);
     const [ isLoading, setLoading ] = useState(false);
 
-    const handleCheck = async () => {
-        setAuthenticated(!isAuthenticated);
+    const handleLogin = async () => {
         setLoading(true);
-        if (!isAuthenticated) {
-            await authentication.signin(props.user);
-            location.reload();
-        } else {
-            await authentication.guest();
-            location.reload();
-        }
+        await authentication.signin(props.user);
+        location.reload();
     }
+
+    const handleLogout = async () => {
+        if(!confirm("You will be automatically signed as guest user. sure to continue?")) {
+            return;
+        }
+        setLoading(true);
+        await authentication.guest();
+        location.reload();
+    }
+
     useEffect(() => {
         authentication.cancelIfNotCompleted();
     }, []);
@@ -52,18 +56,28 @@ const Credential = (props: IProps) => {
             </Alert>
         )
     }
-    return (
-        <div>
-            { !isAuthenticated && <Alert severity="warning">
+    if (!isAuthenticated) {
+        return (
+            <Alert severity="warning" action={
+                <Button onClick={handleLogin} disabled={isLoading} color="inherit" size="small">
+                    Sign in {isLoading && <Progress size={14} />}</Button>
+            }>
                 <AlertTitle>Guest User.</AlertTitle>
-                You are signed in as a guest user,
-                your account will be deleted automatically after 7 days of inactive.
-            </Alert> }
-            <div className="text-right">
-                { isAuthenticated && <Button>Logout</Button> }
-                { !isAuthenticated ? "Sign in" : "Guest User" } <Switch checked={isAuthenticated} onChange={handleCheck} />
-            </div>
-        </div>
+                your account will be deleted automatically after 7 days of inactive.<br />
+                Just click the sign in button and ready to fly, we wouldn't ask you to fill any nasty forms.
+            </Alert>
+        )
+    }
+    
+    return (
+        <Alert severity="success"
+            action={
+                <Button disabled={isLoading} onClick={handleLogout} color="inherit" size="small">
+                    Logout {isLoading && <Progress size={14} />}
+                </Button>
+            }>
+                You are signed in as <strong>{props.user.name}</strong>
+        </Alert>
     )
 }
 

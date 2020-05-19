@@ -7,14 +7,61 @@ import { sleep } from "./libs/timer";
 import moment from "moment";
 
 const GUEST_TOKEN_KEY = "auth:token";
-const SESSION_KEY = "YACSSESSION";
+const GUEST_KEY = "auth:guest";
+
 interface IAuthResponse {
     token: string;
     user: IUser;
 }
+export const isSupported = () => {
+    if (typeof PasswordCredential === "undefined") {
+        return false;
+    }
+    return typeof navigator.credentials !== "undefined";
+}
 
-const token = () => cookie.get(SESSION_KEY);
+export const authenticate = async (): Promise<IAuthResponse> => {
+    try {
+        return Axios.get<IAuthResponse>("/api/me").then(({ data }) => data);
+    } catch(err) {
+    }
+    if (isGuest()) {
+        return Axios.get<IAuthResponse>("/api/init").then(({ data }) => data);
+    }
+    try {
+        const cred = await getCredentials();
+        console.log("cred", cred);
+        if (cred) {
+            const { data } = await Axios.post<IAuthResponse>("/api/login", cred);
+            return data;
+        } 
+    } catch(err) {
+    }
+    console.log("unknown user");
+    return Axios.get<IAuthResponse>("/api/init").then(({data}) => data);
+}
 
+const guestToken = () => {
+    return localStorage.getItem(GUEST_TOKEN_KEY);
+}
+
+const captureToken = () => {
+    const token = cookie.get("YACSSESSION");
+    if (token) {
+        localStorage.setItem(GUEST_TOKEN_KEY, token!);
+    }
+}
+
+
+const isGuest = () => {
+    return Boolean(localStorage.getItem(GUEST_KEY));
+}
+
+let isCancelled = false;
+
+export const cancelIfNotCompleted = () => {
+    isCancelled = true;
+}
 const getCredentials = async () => {
     const cred = await navigator.credentials.get({
         password: true,
@@ -29,57 +76,17 @@ const getCredentials = async () => {
     }
 }
 
-export const authenticate = async (): Promise<IAuthResponse> => {
-    if (isGuest()) {
-        return Axios.get<IAuthResponse>("/api/init").then(({data}) => data);
+export const signin = async (user: IUser) => {
+    const credential = await getCredentials();
+    if (credential) {
+        await Axios.post("/api/login", credential);
+        localStorage.removeItem(GUEST_KEY);
+        return;
     }
-    if (token()) {
-        return Axios.get<IAuthResponse>("/api/init").then(({data}) => data);
-    }
-    try {
-        const cred = await getCredentials();
-        if (cred) {
-            const { data } = await Axios.post<IAuthResponse>("/api/login", cred);
-            return data;
-        } 
-    } catch(err) {
-        // pass
-    }
-    return Axios.get<IAuthResponse>("/api/init").then(({data}) => data);
+    await updatePassword(user);
 }
 
-const guestToken = () => {
-    return localStorage.getItem(GUEST_TOKEN_KEY);
-}
-
-const captureToken = () => {
-    const token = cookie.get("YACSSESSION");
-    localStorage.setItem(GUEST_TOKEN_KEY, token!);
-}
-
-export const isSupported = () => {
-    if (typeof PasswordCredential === "undefined") {
-        return false;
-    }
-    return typeof navigator.credentials !== "undefined";
-}
-
-const isExists = async () => {
-    return navigator.credentials.get({
-        password: true
-    });
-}
-
-const isGuest = async () => {
-    if (guestToken()) {
-        return true;
-    }
-    return false;
-}
-
-let isCancelled = false;
-
-export const updatePassword = async (user: IUser) => {
+const updatePassword = async (user: IUser) => {
     isCancelled = false;
     const password = random.generate({
         length: 25,
@@ -95,44 +102,31 @@ export const updatePassword = async (user: IUser) => {
     await navigator.credentials.store(pwdCredential)
     await sendUpdateRequest();
 }
+
 const sendUpdateRequest = async () => {
     if (isCancelled) {
         return;
     }
-    const credential = await navigator.credentials.get({
-        password: true
-    });
+    const credential = await getCredentials();
     if (!credential) {
         await sleep(1000);
         await sendUpdateRequest();
         return;
     }
-    captureToken();
-    await Axios.put("/api/profile", {
-        password: (credential as PasswordCredential).password
+    await Axios.put("/api/password", {
+        password: credential.password
     });
+    localStorage.removeItem(GUEST_KEY);
 }
 
-export const cancelIfNotCompleted = () => {
-    isCancelled = true;
-}
-
-export const signin = async (user: IUser) => {
-    const credential = await getCredentials();
-    if (credential) {
-        await Axios.post("/api/login", credential);
-        return;
-    }
-    await updatePassword(user);
-}
-
-export const guest = () => {
+export const guest = async () => {
     const token = guestToken();
+    localStorage.setItem(GUEST_KEY, "1");
     if (token) {
-        cookie.set(SESSION_KEY, token, {
-            expires: moment().add(1, "year").toDate()
-        });
+        // cookie.set(SESSION_KEY, token, {
+        //     expires: moment().add(1, "year").toDate()
+        // });
     } else {
-        cookie.remove(SESSION_KEY);
+        await Axios.post("/api/logout");
     }
 }

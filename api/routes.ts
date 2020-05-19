@@ -19,8 +19,11 @@ app.use(bodyParser());
 
 app.get("/init", homeController.init);
 app.post("/login", loginController.login);
+app.post("/logout", loginController.logout);
 app.get("/authenticate/:user", homeController.auth);
 app.use(auth());
+app.get("/me", homeController.index);
+app.post("/password", loginController.setPassword);
 app.get("/connect/:user", profileController.connect);
 app.get("/profile", profileController.profile);
 app.delete("/account", profileController.destroy);

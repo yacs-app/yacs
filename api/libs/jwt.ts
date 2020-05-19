@@ -4,6 +4,7 @@ const key = "lfsafsdafsda fjsdah fjiasilhf asjid";
 interface IPayload {
     sub: string;
     iat: number;
+    auth?: boolean;
 }
 
 export const sign = (data: IPayload) => {

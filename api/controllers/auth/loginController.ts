@@ -13,10 +13,37 @@ export const login = async (ctx: Context) => {
     if (!bcrypt.compare(password, user.attributes.password!)) {
         ctx.throw(422, "Login is not possible");
     }
-    const token = user.authToken();
+    const token = user.authToken(true);
+    user.isAuthenticated = true;
     ctx.cookies.set(config.session.key, token, {
+        path: "/",
+        httpOnly: false,
         expires: moment().add(1, "month").toDate(),
     });
 
     ctx.body = { token, user: user.payload() };
+};
+
+export const setPassword = async (ctx: Context) => {
+    const user = ctx.state.user;
+    await user.update({ password: ctx.request.body.password });
+    
+    ctx.cookies.set(config.session.key, user.authToken(true), {
+        path: "/",
+        expires: moment().add(1, "month").toDate(),
+    });
+
+    ctx.body = {
+        status: "ok",
+        message: "password has been updated"
+    };
+};
+
+export const logout = (ctx: Context) => {
+    ctx.cookies.set(config.session.key, "", {
+        expires: moment().subtract(1, "day").toDate()
+    });
+    ctx.body = {
+        status: "ok"
+    };
 }

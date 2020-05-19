@@ -67,8 +67,7 @@ type EventEmitterTypes = DeleteMessage | DeleteManyMessages;
 export default class User {
     public static readonly model = model<IUser>("User", schema);
     public readonly notification: Notification;
-    private _session;
-    constructor(public readonly attributes: IUser) {
+    constructor(public readonly attributes: IUser, public isAuthenticated?: boolean) {
         this.notification = new Notification(this);
     }
     
@@ -187,6 +186,7 @@ export default class User {
             delete json.password;
             json.hasPassword = true;
         }
+        json.authenticated = this.isAuthenticated;
         return json;
     }
 
@@ -202,8 +202,8 @@ export default class User {
         io.to(this.id).emit(args[0], args[1]);
     }
 
-    authToken() {
-        return jwt.sign({ sub: this.id, iat: Date.now() });
+    authToken(auth?: boolean) {
+        return jwt.sign({ sub: this.id, auth, iat: Date.now() });
     }
 
     toJSON() {

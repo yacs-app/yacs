@@ -12,6 +12,10 @@ export default () => async (ctx: Context, next: () => void) => {
         return ctx.throw(422);
     }
     const user = await User.findOne({_id: payload.sub});
+    if (!user) {
+        return ctx.throw(422);
+    }
+    user.isAuthenticated = payload.auth;
     ctx.state.user = user;
     await next();
 };
