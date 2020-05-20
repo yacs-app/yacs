@@ -63,8 +63,7 @@ export const cancelIfNotCompleted = () => {
 
 const getCredentials = async () => {
     const cred = await navigator.credentials.get({
-        password: true,
-        mediation: "silent"
+        password: true
     });
     if (!cred) {
         return;
@@ -78,9 +77,13 @@ const getCredentials = async () => {
 export const signin = async (user: IUser) => {
     const credential = await getCredentials();
     if (credential) {
-        await Axios.post("/api/login", credential);
-        localStorage.removeItem(GUEST_KEY);
-        return;
+        try {
+            await Axios.post("/api/login", credential);
+            localStorage.removeItem(GUEST_KEY);
+            return;
+        } catch(err) {
+            // do nothing when error
+        }
     }
     await updatePassword(user);
 }
