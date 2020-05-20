@@ -2,9 +2,7 @@ import type { IUser } from "./store/user/types";
 import Axios from "axios";
 import icon from "./assets/logo-128.png";
 import random from "generate-password";
-import cookie from "js-cookie";
 import { sleep } from "./libs/timer";
-import moment from "moment";
 
 const GUEST_TOKEN_KEY = "auth:token";
 const GUEST_KEY = "auth:guest";
@@ -20,38 +18,38 @@ export const isSupported = () => {
     return typeof navigator.credentials !== "undefined";
 }
 
+const guestInitialize = async () => {
+    const { data } = await Axios.get<IAuthResponse>("/api/init");
+    localStorage.setItem(GUEST_TOKEN_KEY, data.token);
+    return data;
+}
+
 export const authenticate = async (): Promise<IAuthResponse> => {
     try {
-        return Axios.get<IAuthResponse>("/api/me").then(({ data }) => data);
+        return await Axios.get<IAuthResponse>("/api/me").then(({ data }) => data);
     } catch(err) {
+        if (err.response?.status !== 401) {
+            throw err;
+        }
     }
-    if (isGuest()) {
-        return Axios.get<IAuthResponse>("/api/init").then(({ data }) => data);
+    if (isGuest() || !isSupported()) {
+        return guestInitialize();
     }
+
     try {
         const cred = await getCredentials();
-        console.log("cred", cred);
         if (cred) {
             const { data } = await Axios.post<IAuthResponse>("/api/login", cred);
             return data;
         } 
     } catch(err) {
     }
-    console.log("unknown user");
-    return Axios.get<IAuthResponse>("/api/init").then(({data}) => data);
+    return guestInitialize();
 }
 
 const guestToken = () => {
     return localStorage.getItem(GUEST_TOKEN_KEY);
 }
-
-const captureToken = () => {
-    const token = cookie.get("YACSSESSION");
-    if (token) {
-        localStorage.setItem(GUEST_TOKEN_KEY, token!);
-    }
-}
-
 
 const isGuest = () => {
     return Boolean(localStorage.getItem(GUEST_KEY));
@@ -62,6 +60,7 @@ let isCancelled = false;
 export const cancelIfNotCompleted = () => {
     isCancelled = true;
 }
+
 const getCredentials = async () => {
     const cred = await navigator.credentials.get({
         password: true,
@@ -103,29 +102,31 @@ const updatePassword = async (user: IUser) => {
     await sendUpdateRequest();
 }
 
-const sendUpdateRequest = async () => {
+const sendUpdateRequest = async (tries = 1) => {
     if (isCancelled) {
         return;
+    }
+    if (tries > 30) {
+        throw new Error("Couldn't store the credentials.");
     }
     const credential = await getCredentials();
     if (!credential) {
         await sleep(1000);
-        await sendUpdateRequest();
+        await sendUpdateRequest(tries + 1);
         return;
     }
-    await Axios.put("/api/password", {
+    await Axios.post("/api/password", {
         password: credential.password
     });
     localStorage.removeItem(GUEST_KEY);
+    localStorage.removeItem(GUEST_TOKEN_KEY);
 }
 
 export const guest = async () => {
     const token = guestToken();
     localStorage.setItem(GUEST_KEY, "1");
     if (token) {
-        // cookie.set(SESSION_KEY, token, {
-        //     expires: moment().add(1, "year").toDate()
-        // });
+       await Axios.post("/api/login/token", { token });
     } else {
         await Axios.post("/api/logout");
     }

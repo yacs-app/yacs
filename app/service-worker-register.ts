@@ -28,7 +28,7 @@ export const register = async () => {
 	await navigator.serviceWorker.register('/service-worker.js');
 }
 
-export const subscribe = async () => {
+export const subscribe = async (oldSubscription?: PushSubscription) => {
 	if (!('serviceWorker' in navigator)) {
 		return;
 	}
@@ -42,6 +42,11 @@ export const subscribe = async () => {
 	}
 	const registration = await serviceWorker.ready;
 	const applicationServerKey = urlBase64ToUint8Array(publicKey);
+
+	const existing = await registration.pushManager.getSubscription();
+	if (existing && oldSubscription && existing.endpoint === oldSubscription.endpoint) {
+		return;
+	}
 	const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
 	if(subscription) {
 		const { data } = await Axios.post<INotificationSetting>("/api/notification/subscribe", { subscription });

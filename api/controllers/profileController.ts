@@ -3,6 +3,9 @@ import { io } from "../server";
 import User from "../models/User";
 import Conversation from "../models/Conversation";
 import Message from "../models/Message";
+import moment from "moment";
+
+import * as config from "../config";
 
 export const profile = (ctx: Context) => {
 	ctx.body = ctx.user;
@@ -82,6 +85,9 @@ export const connect = async (ctx: Context) => {
 
 export const destroy = async (ctx: Context) => {
 	await ctx.state.user.destroy();
+	ctx.cookies.set(config.session.key, "", {
+        expires: moment().subtract(1, "day").toDate()
+    });
 	ctx.body = {
 		status: "ok",
 		message: "Account has been deleted successfully"

@@ -39,6 +39,15 @@ export const setPassword = async (ctx: Context) => {
     };
 };
 
+export const loginWithToken = (ctx: Context) => {
+    ctx.cookies.set(config.session.key, ctx.request.body.token, {
+        path: "/",
+        expires: moment().add(1, "year").toDate(),
+    });
+    ctx.body = {
+        status: "ok"
+    }
+}
 export const logout = (ctx: Context) => {
     ctx.cookies.set(config.session.key, "", {
         expires: moment().subtract(1, "day").toDate()

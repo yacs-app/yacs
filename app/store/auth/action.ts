@@ -10,19 +10,17 @@ export const login = () => async (dispatch: Dispatch) => {
     dispatch({ type: AUTHENTICATING });
     const data = await authentication.authenticate();
     dispatch({ type: LOGIN, payload: data.user });
-    if (!data.user.notificationSetting?.subscription) {
-        serviceWorker.subscribe()
-        .then(notificationSetting => {
-            if (notificationSetting) {
-                dispatch({
-                    type: UPDATE_USER, payload: { notificationSetting }
-                });
-            }
-        })
-        .catch(err => {
-            console.error("Couldn't register service worker", err);
-        });
-    }
+    serviceWorker.subscribe(data.user.notificationSetting?.subscription)
+    .then(notificationSetting => {
+        if (notificationSetting) {
+            dispatch({
+                type: UPDATE_USER, payload: { notificationSetting }
+            });
+        }
+    })
+    .catch(err => {
+        console.error("Couldn't register service worker", err);
+    });
     return data.token;
 };
 

@@ -18,6 +18,7 @@ const app = new Router({
 app.use(bodyParser());
 
 app.get("/init", homeController.init);
+app.post("/login/token", loginController.loginWithToken);
 app.post("/login", loginController.login);
 app.post("/logout", loginController.logout);
 app.get("/authenticate/:user", homeController.auth);

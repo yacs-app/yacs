@@ -25,11 +25,18 @@ const Credential = (props: IProps) => {
     const isSuppoted = useMemo(() => authentication.isSupported(), []);
     const [ isAuthenticated, setAuthenticated ] = useState(props.user.authenticated);
     const [ isLoading, setLoading ] = useState(false);
+    const [ error, setError ] = useState("");
 
     const handleLogin = async () => {
         setLoading(true);
-        await authentication.signin(props.user);
-        location.reload();
+        setError("");
+        try {
+            await authentication.signin(props.user);
+            location.reload();
+        } catch(err) {
+            setLoading(false);
+            setError(err.response?.data ?? err.message);
+        }
     }
 
     const handleLogout = async () => {
@@ -56,29 +63,43 @@ const Credential = (props: IProps) => {
             </Alert>
         )
     }
-    if (!isAuthenticated) {
+    if (isAuthenticated) {
         return (
-            <Alert severity="warning" action={
-                <Button onClick={handleLogin} disabled={isLoading} color="inherit" size="small">
-                    Sign in {isLoading && <Progress size={14} />}</Button>
-            }>
-                <AlertTitle>Guest User.</AlertTitle>
-                your account will be deleted automatically after 7 days of inactive.<br />
-                Just click the sign in button and ready to fly, we wouldn't ask you to fill any nasty forms.
+            <div>
+            <Alert severity="success"
+                action={
+                    <Button disabled={isLoading} onClick={handleLogout} color="inherit" size="small">
+                        Logout {isLoading && <Progress color="inherit" size={14} />}
+                    </Button>
+                }>
+                    You are signed in as <strong>{props.user.name}</strong>
             </Alert>
+            </div>
         )
     }
-    
     return (
-        <Alert severity="success"
-            action={
-                <Button disabled={isLoading} onClick={handleLogout} color="inherit" size="small">
-                    Logout {isLoading && <Progress size={14} />}
+        <div>
+            <Alert severity="warning">
+                <AlertTitle>Guest User.</AlertTitle>
+                your account will be deleted automatically after 30 days of inactive.
+            </Alert>
+            <p>
+            </p>
+            <div className="row space-between" >
+                <div> 
+                    Just click the sign in button and ready to fly, we wouldn't ask you to fill any nasty forms.
+                    <br />Sounds cool? let's do it.&nbsp;&nbsp;
+                </div>
+                <Button style={{flexShrink: 0, marginBottom: 20}} onClick={handleLogin} variant="contained" disabled={isLoading} size="small">
+                    Sign in {isLoading && <Progress color="inherit" size={14} />}
                 </Button>
-            }>
-                You are signed in as <strong>{props.user.name}</strong>
-        </Alert>
+            </div>
+            {isLoading && <div style={{padding: "10px 0"}}>Click save if prompted</div>  }
+            {error && <Alert severity="error">{error}</Alert>}
+        </div>
     )
+    
+    
 }
 
 export default function Account(props: IProps ) {
