@@ -86,20 +86,19 @@ const Credential = (props: IProps) => {
             <p>
             </p>
             <div className="row space-between" >
-                <div> 
-                    Just click the sign in button and ready to fly, we wouldn't ask you to fill any nasty forms.
-                    <br />Sounds cool? let's do it.&nbsp;&nbsp;
+                <div style={{paddingRight: 10}}> 
+                    Just click the <strong>sign in</strong> button, we wouldn't ask you to fill any nasty forms.
+                    <br />Sounds cool? let's do it.
                 </div>
                 <Button style={{flexShrink: 0, marginBottom: 20}} onClick={handleLogin} variant="contained" disabled={isLoading} size="small">
                     Sign in {isLoading && <Progress color="inherit" size={14} />}
                 </Button>
             </div>
-            {isLoading && <div style={{padding: "10px 0"}}>Click save if prompted</div>  }
+            <div><small>Save the password when prompted. (required)</small></div>
+            {isLoading && <div style={{ padding: "10px 0" }}>Click save if prompted.</div>  }
             {error && <Alert severity="error">{error}</Alert>}
         </div>
     )
-    
-    
 }
 
 export default function Account(props: IProps ) {
@@ -122,8 +121,9 @@ export default function Account(props: IProps ) {
     return (
         <div>
             <Credential user={props.user} />
+            <br />
             <Divider />
-            <div className="text-right" style={{ marginTop: 10 }}>
+            <div className="row space-between middle" style={{ marginTop: 10 }}>
                 <span>You can delete your account with along with conversations.</span>
                 &nbsp;&nbsp;<Button variant="contained" color="secondary" onClick={handleDelete}>Delete{ isPending && <Progress style={{marginLeft: 10, color: "#fff"}} size={14} thickness={4} /> }</Button>
             </div>

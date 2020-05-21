@@ -82,7 +82,10 @@ export const signin = async (user: IUser) => {
             localStorage.removeItem(GUEST_KEY);
             return;
         } catch(err) {
-            // do nothing when error
+            if (err.response?.status === 422) {
+                throw new Error("Seems your account has been deleted or password has been temperd. Please remove the password from password manager in your browser to coninue to login as new account");
+            }
+            throw err;
         }
     }
     await updatePassword(user);
@@ -107,6 +110,7 @@ const updatePassword = async (user: IUser) => {
 
 const sendUpdateRequest = async (tries = 1) => {
     if (isCancelled) {
+        throw new Error("Cancelled");
         return;
     }
     if (tries > 30) {

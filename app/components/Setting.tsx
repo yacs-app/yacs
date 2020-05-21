@@ -112,6 +112,10 @@ export default (props: any) => {
 	<div style={{flex: "1 1 auto", overflow:"auto", padding: "15px 0"}}>
 		<SettingScreen />
 		<br />
+		<div style={{padding: 15}}>
+			No one is perfect, neither us. Please let us know what&nbsp;
+			<a href="https://github.com/yacslive/yacs/issues" target="yacs-issues">issues</a> you have?.
+		</div>
 		<div style={{textAlign: "right", padding: 15}}>
 			<Button color="primary" variant="contained" onClick={handleUpdate}>Update App &nbsp;{updating && <CircularProgress color="inherit" size={14} />}</Button>	
 		</div>
