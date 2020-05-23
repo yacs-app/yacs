@@ -24,14 +24,6 @@ const initialize = async () => {
     return gapi;
 }
 
-export async function signin(user: IUser) {
-    const gapi = await initialize();
-    const googleAuth = gapi.auth2.getAuthInstance()
-    const googleUser = await googleAuth.signIn();
-    const response = googleUser.getAuthResponse();
-    const { data } = await Axios.post("/api/login/google", { token: response.id_token });
-    return data;
-}
 
 interface IAuthResponse {
     token: string;
@@ -57,6 +49,18 @@ export const authenticate = async (): Promise<IAuthResponse> => {
         }
     }
     return guestInitialize();
+}
+
+export async function signin(user: IUser) {
+    const gapi = await initialize();
+    const googleAuth = gapi.auth2.getAuthInstance()
+    const googleUser = await googleAuth.signIn();
+    const response = googleUser.getAuthResponse();
+    const { data } = await Axios.post("/api/login/google", { token: response.id_token });
+    if (user._id === data.user._id) {
+        localStorage.removeItem(GUEST_TOKEN_KEY);
+    }
+    return data;
 }
 
 const guestToken = () => {

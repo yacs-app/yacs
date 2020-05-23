@@ -24,7 +24,7 @@ const Credential = (props: IProps) => {
         setError("");
         try {
             await authentication.signin(props.user);
-            // location.reload();
+            location.reload();
         } catch(err) {
             setLoading(false);
             setError(err.response?.data ?? err.message);
@@ -74,7 +74,7 @@ const Credential = (props: IProps) => {
             <p>
             </p>
             <div className="row space-between" >
-                <div style={{paddingRight: 10}}> 
+                <div style={{ paddingRight: 10 }}> 
                     Just click the <strong>sign in</strong> button, we wouldn't ask you to fill any nasty forms.
                     <br />Sounds cool? let's do it.
                 </div>

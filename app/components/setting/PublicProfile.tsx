@@ -88,10 +88,13 @@ export default function PublicProfile(props: IProps) {
                     label="Enter your username"
                     placeholder="Username" />
                 <div style={{fontSize: "0.9em", color: "#666",marginTop: 2}}>Allowed chars <strong>- _ $ .</strong></div>
-                <div style={{textAlign:"right"}}>
                     <br/>
+                <div style={{textAlign:"right"}}>
                     <Button type="submit" disabled={!username} color="primary">Save {isSending && <CircularProgress size={14} thickness={4} />}</Button>
                 </div>
+                {props.user.username && <div>
+                    <code style={{border: "1px solid #DDD",padding: 3,borderRadius: 3}}>{location.origin}/connect/{props.user.username}</code>
+                    </div>}
             </div> }
             {success && <Alert onClose={() => setSuccess("")}>{success}</Alert>}
             {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}

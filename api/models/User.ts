@@ -135,7 +135,7 @@ export default class User {
     
     async update(data: Record<string, any>) {
         if (data.username) {
-            if (await User.model.count({username: data.username, _id: { $ne: this._id }})) {
+            if (await User.model.count({ username: data.username, _id: { $ne: this._id }})) {
                 throw new Error("Username can't assign");
             }
         }
@@ -143,9 +143,9 @@ export default class User {
             data.password = await bcrypt.hash(data.password, 10);
         }
         if (data.name) {
-            data.tmpName = null;
+            data.tmpName = undefined;
         }
-        await this.attributes.updateOne(data);
+        await this.attributes.update(data);
         return this;
     }
     
