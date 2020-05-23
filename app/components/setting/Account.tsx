@@ -15,7 +15,7 @@ interface IProps {
 
 const Credential = (props: IProps) => {
     const isSuppoted = useMemo(() => authentication.isSupported(), []);
-    const [ isAuthenticated, setAuthenticated ] = useState(props.user.authenticated);
+    const [ isAuthenticated, setAuthenticated ] = useState(props.user.authenticated || props.user.email);
     const [ isLoading, setLoading ] = useState(false);
     const [ error, setError ] = useState("");
 
@@ -60,7 +60,7 @@ const Credential = (props: IProps) => {
                         Logout {isLoading && <Progress color="inherit" size={14} />}
                     </Button>
                 }>
-                    You are signed in as <strong>{props.user.name}</strong>
+                    You are signed in as <strong>{props.user.email}</strong>
             </Alert>
             </div>
         )
@@ -82,8 +82,6 @@ const Credential = (props: IProps) => {
                     Sign in {isLoading && <Progress color="inherit" size={14} />}
                 </Button>
             </div>
-            <div><small>Save the password when prompted. (required)</small></div>
-            {isLoading && <div style={{ padding: "10px 0" }}>Click save if prompted.</div>  }
             {error && <Alert severity="error">{error}</Alert>}
         </div>
     )

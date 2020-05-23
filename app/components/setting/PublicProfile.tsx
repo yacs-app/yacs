@@ -93,7 +93,7 @@ export default function PublicProfile(props: IProps) {
                     <Button type="submit" disabled={!username} color="primary">Save {isSending && <CircularProgress size={14} thickness={4} />}</Button>
                 </div>
                 {props.user.username && <div>
-                    <code style={{border: "1px solid #DDD",padding: 3,borderRadius: 3}}>{location.origin}/connect/{props.user.username}</code>
+                    <code style={{border: "1px solid #DDD",padding: 3,borderRadius: 3, backgroundColor: "#EEE"}}>{location.origin}/connect/{props.user.username}</code>
                     </div>}
             </div> }
             {success && <Alert onClose={() => setSuccess("")}>{success}</Alert>}
