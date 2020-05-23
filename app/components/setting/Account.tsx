@@ -15,7 +15,7 @@ interface IProps {
 
 const Credential = (props: IProps) => {
     const isSuppoted = useMemo(() => authentication.isSupported(), []);
-    const [ isAuthenticated, setAuthenticated ] = useState(props.user.authenticated || props.user.email);
+    const [ isAuthenticated, setAuthenticated ] = useState(props.user.authenticated && props.user.email);
     const [ isLoading, setLoading ] = useState(false);
     const [ error, setError ] = useState("");
 

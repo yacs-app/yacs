@@ -10,7 +10,7 @@ const GUEST_KEY = "auth:guest";
 let isInit = false;
 const initialize = async () => {
     if (isInit) {
-        return Promise.resolve();
+        return Promise.resolve(gapi);
     }
     isInit = true;
     await scriptLoader("https://apis.google.com/js/api.js");
