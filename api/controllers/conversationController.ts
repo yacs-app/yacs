@@ -33,7 +33,7 @@ export const index = async (ctx: Context) => {
         const out: any = conversation.toObject();
         const recipientId = conversation.usersId.find((a) => a.toString() !== user._id.toString());
         if (recipientId) {
-            out.user = await User.findById(recipientId);
+            out.user = await User.findById(recipientId, "name tmpName");
         }
         const lastMessage = await Message.model.findOne({ conversationId: conversation._id}).sort("-createdAt");
         out.messages = [ ];

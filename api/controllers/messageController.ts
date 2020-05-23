@@ -51,10 +51,7 @@ export const removeMessages = async (ctx: Context) => {
     if (!conversation) {
         return ctx.throw(422, "Invalid conversation");
     }
-    const user = await conversation.getUser(ctx.state.user);
-    if (!user) {
-        return ctx.throw(422, "No valid user");
-    }
+    
     const messagesWithFile = await Message.model.find({
         conversationId: conversation._id,
         _id: { $in: ctx.request.body },
@@ -73,15 +70,17 @@ export const removeMessages = async (ctx: Context) => {
             // let it go
         }
     }
-    
     await Message.model.deleteMany({
         conversationId: conversation._id,
         _id: { $in: ctx.request.body }
     });
-    io.to(user.id).emit("remove messages", {
-        conversationId: conversation.id,
-        messages: ctx.request.body
-    });
+    const user = await conversation.getUser(ctx.state.user);
+    if (user) {
+        io.to(user.id).emit("remove messages", {
+            conversationId: conversation.id,
+            messages: ctx.request.body
+        });
+    }
     ctx.body = {
         status: "ok"
     }

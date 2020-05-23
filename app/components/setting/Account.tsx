@@ -13,14 +13,6 @@ interface IProps {
     user: IUser;
 }
 
-const signIn = (user: IUser) => {
-
-}
-
-const guest = () => {
-
-}
-
 const Credential = (props: IProps) => {
     const isSuppoted = useMemo(() => authentication.isSupported(), []);
     const [ isAuthenticated, setAuthenticated ] = useState(props.user.authenticated);
@@ -32,7 +24,7 @@ const Credential = (props: IProps) => {
         setError("");
         try {
             await authentication.signin(props.user);
-            location.reload();
+            // location.reload();
         } catch(err) {
             setLoading(false);
             setError(err.response?.data ?? err.message);
@@ -48,10 +40,6 @@ const Credential = (props: IProps) => {
         location.reload();
     }
 
-    useEffect(() => {
-        authentication.cancelIfNotCompleted();
-    }, []);
-    
     if (!isSuppoted) {
         return (
             <Alert severity="error">

@@ -23,6 +23,7 @@ app.post("/login", loginController.login);
 app.post("/logout", loginController.logout);
 app.get("/authenticate/:user", homeController.auth);
 app.use(auth());
+app.post("/login/google", loginController.loginWithGoogle);
 app.get("/me", homeController.index);
 app.post("/password", loginController.setPassword);
 app.get("/connect/:user", profileController.connect);

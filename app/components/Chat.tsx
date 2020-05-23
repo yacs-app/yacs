@@ -30,6 +30,7 @@ const LoadingNext = styled.div`
 `;
 
 export default function Chat ({ onSend, conversation, ...props }: IProps) {
+
     return (
         <>
             <div onScroll={props.onScroll} className="chat chat-messages">

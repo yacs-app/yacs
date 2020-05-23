@@ -38,7 +38,7 @@ export const init = async (ctx: Context) => {
     }
     
     user = await User.create({
-        name: faker.name.findName(),
+        tmpName: faker.name.findName(),
         device: {
             ip: ctx.ip,
             ...User.parseUserAgent(ctx.request.headers["user-agent"])
@@ -50,7 +50,6 @@ export const init = async (ctx: Context) => {
         expires: moment().add(1, "year").toDate(),
         path: "/"
     });
-    
     ctx.body = { user: user.payload(), token };
 };
 

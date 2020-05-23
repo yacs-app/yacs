@@ -16,6 +16,7 @@ import Wait from "../Wait";
 import Tooltip from "@material-ui/core/Tooltip";
 import ErrorIcon from "@material-ui/icons/ErrorOutline";
 import { useHint } from "./hint";
+import Linkify from "react-linkify";
 
 interface IMessageOptionProps {
     message: IMessage;
@@ -126,7 +127,7 @@ const MessageContent = ({message}: { message: IMessage}) => {
         )
     }
     return (
-        <div>{message.text}</div> 
+        <Linkify>{message.text}</Linkify> 
     )
 }
 

@@ -17,9 +17,11 @@ export interface INotificationSetting {
 }
 
 export interface IUserProps {
-    name: string;
+    name?: string;
+    tmpName?: string;
     username: string;
     password?: string;
+    email: string;
     isOnline: boolean;
     lastSeen: Date;
     notificationSetting?: INotificationSetting;
@@ -38,8 +40,10 @@ export interface IUser extends Document, IUserProps {
 
 const schema = new Schema({
     name: String,
+    tmpName: String,
     username: String,
     password: String,
+    email: String,
     isOnline: Boolean,
     lastSeen: {
         type: Date,
@@ -85,8 +89,8 @@ export default class User {
         return new this(user);
     }
     
-    static async findById(id: string) {
-        const user = await this.model.findById(id);
+    static async findById(id: string, fields?: any) {
+        const user = await this.model.findById(id, fields);
         if (!user) {
             return null;
         }
@@ -115,7 +119,7 @@ export default class User {
     }
     
     get name() {
-        return this.attributes.name;
+        return this.attributes.name || this.attributes.tmpName;
     }
     get lastSeen() {
         return this.attributes.lastSeen;
@@ -137,6 +141,9 @@ export default class User {
         }
         if (data.password) {
             data.password = await bcrypt.hash(data.password, 10);
+        }
+        if (data.name) {
+            data.tmpName = null;
         }
         await this.attributes.updateOne(data);
         return this;
@@ -187,6 +194,10 @@ export default class User {
             json.hasPassword = true;
         }
         json.authenticated = this.isAuthenticated;
+        if (!this.attributes.name) {
+            json.name = this.attributes.tmpName;
+            delete json.tmpName;
+        }
         return json;
     }
 
@@ -209,6 +220,10 @@ export default class User {
     toJSON() {
         const json = this.attributes.toJSON();
         delete json.password;
+        if (!json.name) {
+            json.name = json.tmpName;
+            delete json.tmpName;
+        }
         return json;
     }
 }

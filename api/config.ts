@@ -1,5 +1,9 @@
 import path from "path";
 
+export const google = {
+    clientId: "70305303197-d52h7ku520p521qdamm58n43nv0kilrr.apps.googleusercontent.com"
+}
+
 export const session = {
     key: "YACSSESSION"
 };
