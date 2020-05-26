@@ -24,9 +24,7 @@ import BackIcon from "@material-ui/icons/ArrowBack";
 import SearchIcon from "@material-ui/icons/Search"
 import Time from "../../libs/Time";
 
-
 import "./app.scss";
-
 
 interface ISearchProps {
 	active: boolean;
@@ -74,6 +72,7 @@ interface IProps {
 	root?: boolean;
 	className?: string;
 	onSearch?: (query: string) => void;
+	onBack?: () => void;
 }
 
 const handleNotification = (history: any, n: INotification) => {
@@ -82,7 +81,6 @@ const handleNotification = (history: any, n: INotification) => {
 	}
 	history.replace(n.uri);
 }
-
 
 function App (props: IProps) {
 	const [ notifyEl, setNotifyEl ] = useState<any>(null);
@@ -101,7 +99,7 @@ function App (props: IProps) {
 	}
 	const btnAction = !props.noControls && (props.root ? <IconButton onClick={() => history.push("/setting")} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
 	<MenuIcon />
-		</IconButton> : <IconButton onClick={handleBack} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
+		</IconButton> : <IconButton onClick={props.onBack ?? handleBack} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
 			<BackIcon />
 	</IconButton>);
 	return (
@@ -114,7 +112,6 @@ function App (props: IProps) {
 						? <div className={classes.title}>{props.header}</div>
 						: <Typography variant="h6" className={classes.title}>{props.title}</Typography>)
 					}
-					
 					<Search active={isSearchActive} onSearch={props.onSearch!} />
 					{props.onSearch && <IconButton onClick={handleSearchState} color="inherit">
 						{ isSearchActive ? <CloseIcon /> : <SearchIcon  /> }

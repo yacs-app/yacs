@@ -34,9 +34,11 @@ function Photo (props: IProps) {
         const q = qs.parse(props.location.search.substr(1));
         setPath(q.path);
     }, [props.location.search]);
+
     const handleBack = () => {
         props.history.goBack();
     }
+
     const handleFullscreen = async (e: any) => {
         try {
             await photo.current?.requestFullscreen();
@@ -54,6 +56,7 @@ function Photo (props: IProps) {
         anchor.click();
         anchor.remove();
     }
+
     const handleDelete = () => {
         if (!confirm("Are you sure to delete?")) {
             return;
@@ -68,6 +71,7 @@ function Photo (props: IProps) {
         });
         props.history.goBack();
     }
+    
     const handleShare = async () => {
         if (!navigator.share) {
             return;

@@ -114,6 +114,9 @@ export interface IMessage {
 
 export interface IConversation {
     _id: string;
+    isGroup: boolean;
+    name?: string;
+    userId?: string;
     isFetched: boolean;
     isFetching: boolean;
     messages: IMessage[];

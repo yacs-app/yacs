@@ -54,6 +54,7 @@ export const index = async (ctx: Context) => {
 
 export const create = async (ctx: Context) => {
     const conversation = await Conversation.model.create({
+        userId: ctx.state.user._id,
         usersId: [ctx.state.user._id],
     });
     ctx.body = { ...conversation.toObject(), messages: [] };
@@ -108,9 +109,17 @@ export const messages = async (ctx: Context) => {
 }
 
 export const remove = async (ctx: Context) => {
-    const conversation = await Conversation.findById(ctx.params.conversation);
+    const currentUser = ctx.state.user;
+    const conversation = await Conversation.findOne({
+        usersId: currentUser._id,
+        _id: ctx.params.conversation
+    });
     if (!conversation) {
         return ctx.throw(422);
+    }
+    if (conversation.attributes.isGroup) {
+        handleLeaveGroup(ctx, conversation);
+        return;
     }
     const user = await conversation.getUser(ctx.state.user);
     await conversation.remove(ctx.state.user);
@@ -119,6 +128,10 @@ export const remove = async (ctx: Context) => {
         status: "ok",
         message: "Conversation has been removed successfully"
     }
+}
+
+const handleLeaveGroup = ( ctx: Context, conversation: Conversation ) => {
+    // leave as it is.
 }
 
 export const silent = async (ctx: Context) => {
@@ -180,12 +193,13 @@ const acceptHelp = async (user: User) => {
     if (!admin) {
         throw new Error("We are not available at this moment, please try later.");
     }
-    const active = await Conversation.model.count({$and: [ { usersId: admin._id }, { usersId: user._id } ]});
+    const active = await Conversation.model.countDocuments({ $and: [ { usersId: admin._id }, { usersId: user._id } ]});
     if (active) {
         throw new Error("It seems you already have active with the developer.");
     }
 
     const conversation = await Conversation.create({
+        userId: user._id,
         usersId: [ user._id ]
     });
 
@@ -206,7 +220,7 @@ export const update = async (ctx: Context) => {
     }
     const body = ctx.request.body;
     if (body.code) {
-        if (await Conversation.model.count({code: body.code})) {
+        if (await Conversation.model.count({ code: body.code })) {
             ctx.throw(422, "This code can't assign, please choose another");
         }
     }
@@ -247,4 +261,55 @@ export const connect = async (ctx: Context) => {
     ctx.body = {
         _id: conversation._id, user, messages: [ message ]
     }
+}
+
+export const users = async (ctx: Context) => {
+    const currentUser = ctx.state.user;
+    const conversation = await Conversation.findOne({
+        _id: ctx.params.conversation,
+        usersId: currentUser._id
+    });
+
+    if (!conversation) {
+        ctx.throw(422, "Invalid conversation");
+    }
+    const users = await conversation.getUsers(undefined, undefined, "name");
+    ctx.body = users;
+}
+
+export const addUsers = async (ctx: Context) => {
+    const currentUser = ctx.state.user;
+    const conversation = await Conversation.findOne({
+        _id: ctx.params.conversation,
+        usersId: currentUser._id
+    });
+    if (!conversation) {
+        ctx.throw(422, "invalid conversation");
+    }
+    const existingUsers = await conversation.getUsers(currentUser);
+    const messages = await conversation.getMessages();
+    const users = await User.find({ _id: { $in: ctx.request.body } });
+    const addingInfo: Message[] = [];
+    for (const user of users) {
+        conversation.attributes.usersId.push(user._id);
+        addingInfo.push(
+            new Message(await Message.model.create({
+                userId: currentUser._id,
+                conversationId: conversation._id,
+                type: "info",
+                text: `${currentUser.name} added ${user.name}`
+            }))
+        )
+    }
+    await conversation.attributes.save();
+    conversation.messages = [ ...addingInfo, ...messages ];
+    users.forEach(user => {
+        io.to(user.id).emit("conversation", conversation);
+    });
+    existingUsers.forEach(user => {
+        addingInfo.forEach(message => {
+            io.to(user.id).emit("message", message)
+        });
+    });
+    ctx.body = messages;
 }

@@ -19,6 +19,8 @@ import Typography from "@material-ui/core/Typography";
 import { Center } from "../Loading";
 import Alert from "@material-ui/lab/Alert";
 import styled from "styled-components";
+import Switch from "@material-ui/core/Switch";
+import { Dispatch } from "../../store";
 
 interface IProps {
 	conversation: IConversation;
@@ -166,40 +168,63 @@ function Username(props: IUsernameProps) {
 }
 
 export default function Welcome (props: IProps) {
-	const [ mode, setMode ] = useState("link")
+	const [ mode, setMode ] = useState("link");
+	const [ isChanging, setChanging ] = useState(false);
+	const dispatch = useDispatch<Dispatch>();
+	
+	const handleMakeGroup = async () => {
+		setChanging(true);
+		await Axios.put(`/api/conversations/${props.conversation._id}`, { isGroup: !props.conversation.isGroup });
+		dispatch({
+			type: "@@conversation/update",
+			payload: {
+				_id: props.conversation._id,
+				isGroup: !props.conversation.isGroup
+			}
+		});
+		setChanging(false);
+	}
+
 	return (
-		<div style={{flex: 0,display: "flex", justifyContent: "center", padding: "15px"}}>
-			<div style={{width: 600, maxWidth: "100%"}}>
-			<ExpansionPanel expanded={mode==="link"} onChange={() => setMode("link")}>
-				<ExpansionPanelSummary
+		<div style={{flex: 0, display: "flex", justifyContent: "center", padding: "15px"}}>
+			<div style={{ width: 600, maxWidth: "100%" }}>
+				<ExpansionPanel expanded={mode==="link"} onChange={() => setMode("link")}>
+					<ExpansionPanelSummary
+						expandIcon={<ExpandMoreIcon />}
+					>
+						<Typography>Share link to connect</Typography>
+					</ExpansionPanelSummary>
+					<ExpansionPanelDetails>
+						<ShareCode {...props} />
+					</ExpansionPanelDetails>
+				</ExpansionPanel>
+				<ExpansionPanel expanded={mode==="code"} onChange={() => setMode("code")}>
+					<ExpansionPanelSummary
 					expandIcon={<ExpandMoreIcon />}
-				>
-					<Typography>Share link to connect</Typography>
-				</ExpansionPanelSummary>
-				<ExpansionPanelDetails>
-					<ShareCode {...props} />
-				</ExpansionPanelDetails>
-			</ExpansionPanel>
-			<ExpansionPanel expanded={mode==="code"} onChange={() => setMode("code")}>
-				<ExpansionPanelSummary
-				expandIcon={<ExpandMoreIcon />}
-				>
-					<Typography>Send invitation code instead</Typography>
-				</ExpansionPanelSummary>
-				<ExpansionPanelDetails>
-					<AssignCode {...props} />
-				</ExpansionPanelDetails>
-			</ExpansionPanel>
-			<ExpansionPanel expanded={mode==="username"} onChange={() => setMode("username")}>
-				<ExpansionPanelSummary
-				expandIcon={<ExpandMoreIcon />}
-				>
-					<Typography>Do you have username ?</Typography>
-				</ExpansionPanelSummary>
-				<ExpansionPanelDetails>
-					<Username {...props} />
-				</ExpansionPanelDetails>
-			</ExpansionPanel>
+					>
+						<Typography>Send invitation code instead</Typography>
+					</ExpansionPanelSummary>
+					<ExpansionPanelDetails>
+						<AssignCode {...props} />
+					</ExpansionPanelDetails>
+				</ExpansionPanel>
+				<ExpansionPanel expanded={mode==="username"} onChange={() => setMode("username")}>
+					<ExpansionPanelSummary
+					expandIcon={<ExpandMoreIcon />}
+					>
+						<Typography>Do you have username ?</Typography>
+					</ExpansionPanelSummary>
+					<ExpansionPanelDetails>
+						<Username {...props} />
+					</ExpansionPanelDetails>
+				</ExpansionPanel>
+				<div>
+					Is it a group ?
+					{isChanging && <CircularProgress thickness={4} size={12} />} <Switch
+						onChange={handleMakeGroup}
+						checked={props.conversation.isGroup}
+					/>
+				</div>
 			</div>
 		</div>
 	)

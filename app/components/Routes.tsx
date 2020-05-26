@@ -7,6 +7,7 @@ import "./main.scss";
 import { TransitionGroup, CSSTransition } from "react-transition-group";
 import PhotoComponent from "./chat/Photo";
 import Connect from "./Connect";
+import Details from "./conversation/Details";
 interface IProps {
 }
 export interface IHeader {
@@ -16,21 +17,22 @@ export interface IHeader {
 
 const Routes = () => {
     const location = useLocation();
-    const key = useMemo(() => location.pathname.split("/")[1], [location.pathname]);
+    const key = useMemo(() => location.pathname.split("/")[1], [ location.pathname ]);
     return (
         <>
             <Route path="/" component={ConversationContainer} />
             <TransitionGroup className="app">
                 <CSSTransition timeout={200} key={key} classNames="tr-route">
                 <Switch location={location}>
-                    <Route path="/setting" component={Setting} />
-                    <Route path="/connect/:user" component={Connect} />
-                    <Route path="/:conversation" component={ChatContainer} />
+                    <Route path="/setting" component={ Setting } />
+                    <Route path="/connect/:user" component={ Connect } />
+                    <Route path="/:conversation" component={ ChatContainer } />
                 </Switch>
                 </CSSTransition>
                 <CSSTransition timeout={200} key={location.key} classNames="tr-route">
                 <Switch location={location}>
-                    <Route path="/:conversation/photos/:photo" component={PhotoComponent} />
+                    <Route path="/:conversation/photos" component={PhotoComponent} />
+                    <Route path="/:conversation/details" component={Details} />
                 </Switch>
                 </CSSTransition>
             </TransitionGroup>

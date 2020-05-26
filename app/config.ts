@@ -1,3 +1,4 @@
 export const app = {
-	url: "https://yacs.ga"
+	name: "YACS",
+	url: "https://yacs.live"
 }

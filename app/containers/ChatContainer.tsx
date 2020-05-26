@@ -20,6 +20,7 @@ import DeleteIcon from "@material-ui/icons/Delete";
 import CopyIcon from "@material-ui/icons/FileCopy";
 import SelectAllIcon from "@material-ui/icons/SelectAll";
 import AlertTitle from "@material-ui/lab/AlertTitle";
+import ButtonBase from "@material-ui/core/ButtonBase";
 import { sleep } from "../libs/timer";
 
 interface IProps extends RouteComponentProps<{conversation: string}> {
@@ -43,15 +44,10 @@ class ChatContainer extends React.Component<IProps, IState> {
     private hasFinishedMessage = false;
     public componentDidMount() {
         this.originalTitle = document.title;
-        if (this.props.isConversationReady) {
-            this.onReady();
-        }
+        this.onReady();
     }
 
     componentDidUpdate(prev: IProps) {
-        if (this.props.isConversationReady && this.props.isConversationReady !== prev.isConversationReady) {
-            this.onReady();
-        }
         if (this.props.match.params.conversation !== prev.match.params.conversation) {
             this.onReady();
         }
@@ -102,7 +98,6 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
 
     setActiveConversation(id?: string) {
-        console.log("Setting active: ", {id});
         this.props.dispatch(conversationAction.setActive(id!));
         if (id) {
             this.props.dispatch(notificationAction.clearByRef(id));
@@ -173,8 +168,8 @@ class ChatContainer extends React.Component<IProps, IState> {
             return null;
         }
         return (
-            <div>
-                <div><strong>{user.name}</strong></div>
+            <div onClick={this.handleDetail}>
+                <div><strong>{ user.name }</strong></div>
                 <div style={{fontSize: "0.9em"}}>
                     {
                         conversation.isTyping ? <Wait>typing</Wait> :
@@ -185,7 +180,8 @@ class ChatContainer extends React.Component<IProps, IState> {
         )
     }
 
-    public handleUserDetail(user: IUser) {
+    handleDetail = () => {
+        this.props.history.push(`/${this.props.conversation?._id}/details`);
     }
     
     componentWillUnmount() {
@@ -258,8 +254,6 @@ class ChatContainer extends React.Component<IProps, IState> {
                     isPaging={this.state.isPaging}
                     selected={this.state.selected}
                     onSelect={this.handleSelect}
-                    onBack={this.handleBack}
-                    onUserDetail={this.handleUserDetail}
                     conversation={this.props.conversation}
                 />
             </App>
@@ -268,7 +262,6 @@ class ChatContainer extends React.Component<IProps, IState> {
 }
 
 const mapState = ({ conversation }: AppState, props: IProps) => ({
-    isConversationReady: conversation.isFetched,
     conversation: conversation.data.find((c) => c._id === props.match.params.conversation)
 });
 

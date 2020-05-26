@@ -11,9 +11,7 @@ import "./message-swipeable.scss";
 
 interface IProps {
     onSend: (message: string) => void;
-    onBack: any;
     conversation: IConversation;
-    onUserDetail: (user: IUser) => void;
     onSelect: (id: string, selected: boolean) => void;
     selected: Map<string, boolean>;
     onScroll: (e: any) => void;

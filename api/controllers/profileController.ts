@@ -60,6 +60,7 @@ export const connect = async (ctx: Context) => {
 		return;
 	}
 	conversation = await Conversation.create({
+		userId: ctx.state.user._id,
 		usersId: [ user._id, ctx.state.user._id ]
 	});
 	const message = await Message.model.create({

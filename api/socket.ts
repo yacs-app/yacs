@@ -66,11 +66,12 @@ const handleDeleteMessage = async (socket: Socket, payload: any) => {
         return;
     }
     await message!.remove();
-    const user = await conversation.getUser(socket.user);
-    user?.emit(MessageEvents.DELETE_MANY, {
-        messages: [ payload._id ],
-        conversationId: conversation._id
-    });
+    for (const user of await conversation.getUsers(socket.user)) {
+        user.emit(MessageEvents.DELETE_MANY, {
+            messages: [ payload._id ],
+            conversationId: conversation._id
+        });
+    }
 }
 
 const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
@@ -122,21 +123,18 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     });
     await conversation.touch();
     ack({ ...message.toObject(), isAuthor: true });
-    const receiverId = conversation.attributes.usersId.find( (id) => id.toString() !== socket.user._id.toString() )!;
-    if (!receiverId) {
-        return;
-    }
-    const user = await User.findById(receiverId);
-    io.to(receiverId).emit("message", message);
-    if (!user?.isConnected && user?.notification.setting.message) {
-        await user?.notification.send({
-            title: `${socket.user.name}`,
-            body: message.text,
-            data: { uri: `/${message.conversationId}`, messageId: message.id }
-        }).catch(err => {
-            debug("Push Notification error %o", err);
-        });
-        debug("Notification sent to %s", user?.name);
+    for (const user of await conversation.getUsers(socket.user)) {
+        io.to(user.id).emit("message", message);
+        if (!user.isConnected && user.notification.setting.message) {
+            user.notification.send({
+                title: `${socket.user.name}`,
+                body: message.text,
+                data: { uri: `/${message.conversationId}`, messageId: message.id }
+            }).catch(err => {
+                debug("Push Notification error %o", err);
+            });
+            debug("Notification sent to %s", user?.name);
+        }
     }
 };
 
@@ -168,9 +166,13 @@ const sendOnlineNotification = async (author: User, user: User) => {
 
 const handleTyping = async (socket: Socket, payload: ITyping) => {
     const conversation = await Conversation.findById(payload.conversationId);
-    const userId = conversation?.attributes.usersId.find(id => id.toString() !== socket.user.id);
-    if (!userId) {
+    if (!conversation) {
         return;
     }
-    io.to(userId).emit("typing", payload);
+    for (const userId of conversation?.attributes.usersId) {
+        if (userId.toString() === socket.user.id) {
+            continue;
+        }
+        io.to(userId).emit("typing", payload);
+    }
 }

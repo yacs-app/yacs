@@ -38,6 +38,7 @@ app.get("/", homeController.index);
 // Conversation
 app.get("/conversations", conversationController.index);
 app.post("/conversations", conversationController.create);
+app.get("/conversations/:conversation/users", conversationController.users);
 app.post("/conversations/:conversation/messages/remove", messageController.removeMessages);
 app.post("/conversations/accept", conversationController.accept);
 app.put("/conversations/:conversation", conversationController.update);
@@ -47,6 +48,7 @@ app.get("/conversations/:conversation", conversationController.find);
 app.post("/conversations/:conversation/send-file", upload.single("file"), messageController.sendFile);
 app.post("/conversations/:conversation/join", conversationController.join);
 app.get("/conversations/:conversation/messages", conversationController.messages);
+app.post("/conversations/:conversation/users", conversationController.addUsers);
 app.post("/conversations/:conversation/connect", conversationController.connect);
 app.put("/messages/:message", conversationController.updateMessage);
 app.get("/test", testController.index)

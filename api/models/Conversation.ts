@@ -9,9 +9,11 @@ import { paths } from "../config";
 const debug = Debug("app:model:conversation");
 
 export interface IConversationProps {
+    userId: string;
     usersId: string[];
-    text?: string;
+    name?: string;
     code?: string;
+    isGroup?: boolean;
 }
 
 export interface IConversation extends Document, IConversationProps {
@@ -20,8 +22,11 @@ export interface IConversation extends Document, IConversationProps {
 }
 
 const schema = new Schema({
+    userId: Schema.Types.ObjectId,
+    name: String,
     usersId: [Schema.Types.ObjectId],
-    code: String
+    code: String,
+    isGroup: Boolean
 }, {
     timestamps: true
 });
@@ -87,12 +92,12 @@ export default class Conversation {
         return message;
     }
 
-    async getMessages(user: User, query: Record<string, any> = {}, take = 20) {
+    async getMessages(user?: User, query: Record<string, any> = {}, take = 20) {
         const rawMessages = await Message.model.find({...query, conversationId: this._id})
             .sort("-createdAt")
             .limit(take);
         return rawMessages.map((message) => {
-            if (message.userId.toString() === user.id) {
+            if (user && message.userId.toString() === user.id) {
                 return new Message(message, true);
             }
             return new Message(message);
@@ -114,6 +119,18 @@ export default class Conversation {
             }
         }
         return null;
+    }
+
+    getUsers(currentUser?: User, query?: Record<string, string>, fields?: any) {
+        if (!currentUser) {
+            return User.find({ _id: { $in: this.attributes.usersId }}, fields);
+        }
+        return User.find({
+            $and: [
+                { _id: { $in: this.attributes.usersId }},
+                { _id: { $ne: currentUser._id }}
+            ]
+        }, fields);
     }
 
     async withMessages(user: User) {
@@ -156,7 +173,7 @@ export default class Conversation {
         return this;
     }
 
-    update(data: Partial<IConversationProps>, attrs = ["code"]) {
+    update(data: Partial<IConversationProps>, attrs = ["name", "code", "isGroup", "userId"]) {
         for (const k in _.pick(data, attrs)) {
             this.attributes[k] = data[k];
         }

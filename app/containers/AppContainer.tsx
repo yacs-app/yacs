@@ -2,19 +2,27 @@ import React from "react";
 import { Dispatch } from "redux";
 import { connect } from "react-redux";
 import { createMuiTheme, ThemeProvider } from "@material-ui/core/styles";
-
 import { hot } from "react-hot-loader/root";
 import { withRouter, RouteComponentProps } from "react-router-dom";
+
+import * as config from "./../config";
 import { login } from "../store/auth/action";
 import * as socket from "../socket";
 import type { AppState } from "../store";
-import App from "../components/Routes";
+import Routes from "../components/Routes";
+import App from "../components/layouts/App";
+import styled from "styled-components";
 interface IPushMessageProps {
     data?: {
         type: "redirect";
         uri: string;
     }
 }
+
+const LoadingContainer = styled.div`
+    height: 100%;
+    background-color: #fff;
+`;
 
 const theme = createMuiTheme({
   palette: {
@@ -26,6 +34,7 @@ const theme = createMuiTheme({
 
 import { IConversationState } from "../store/conversation/types";
 import * as conversationAction from "../store/conversation/action";
+import Loading from "../components/Loading";
 
 interface IProps extends RouteComponentProps {
     dispatch: any;
@@ -33,6 +42,9 @@ interface IProps extends RouteComponentProps {
 }
 
 class AppContainer extends React.Component<IProps> {
+    state = {
+        isLoading: true
+    }
     public async componentDidMount() {
         const token = await this.props.dispatch(login());
         socket.connect(token);
@@ -40,6 +52,7 @@ class AppContainer extends React.Component<IProps> {
             await this.props.dispatch(conversationAction.fetchAll());
         }
         this.registerPushMessage();
+        this.setState({ isLoading: false });
     }
     
     registerPushMessage() {
@@ -59,7 +72,7 @@ class AppContainer extends React.Component<IProps> {
     public render() {
         return (
             <ThemeProvider theme={theme}>
-                <App />
+                { this.state.isLoading ? <App title={config.app.name} noControls><Loading /></App> : <Routes /> }
             </ThemeProvider>
         );
     }
