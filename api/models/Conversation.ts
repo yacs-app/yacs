@@ -14,6 +14,7 @@ export interface IConversationProps {
     name?: string;
     code?: string;
     isGroup?: boolean;
+    option?: Record<string, string>;
 }
 
 export interface IConversation extends Document, IConversationProps {
@@ -26,7 +27,8 @@ const schema = new Schema({
     name: String,
     usersId: [Schema.Types.ObjectId],
     code: String,
-    isGroup: Boolean
+    isGroup: Boolean,
+    option: Object
 }, {
     timestamps: true
 });
@@ -79,6 +81,10 @@ export default class Conversation {
         return this.attributes._id;
     }
 
+    get isGroup() {
+        return this.attributes.isGroup;
+    }
+
     async accept(user: User) {
         const message = await Message.model.create({
             userId: user._id,
@@ -96,6 +102,22 @@ export default class Conversation {
         const rawMessages = await Message.model.find({...query, conversationId: this._id})
             .sort("-createdAt")
             .limit(take);
+        if (this.attributes.isGroup) {
+            console.log("getting groupo");
+            const users = new Map<string, { _id: string, name: string }>();
+            for (const user of await User.model.find({ _id: rawMessages.map(m => m.userId) })) {
+                users.set(user.id, {_id: user._id, name: user.name || user.tmpName! });
+            }
+            return rawMessages.map((message) => {
+                if (user && message.userId.toString() === user.id) {
+                    return new Message(message, true);
+                }
+                const m = new Message(message);
+                m.user = users.get(message.userId.toString()) as any;
+                return m;
+            });
+        }
+
         return rawMessages.map((message) => {
             if (user && message.userId.toString() === user.id) {
                 return new Message(message, true);

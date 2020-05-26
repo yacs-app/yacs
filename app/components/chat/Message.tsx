@@ -17,6 +17,9 @@ import Tooltip from "@material-ui/core/Tooltip";
 import ErrorIcon from "@material-ui/icons/ErrorOutline";
 import { useHint } from "./hint";
 import Linkify from "react-linkify";
+import type { IUser } from "../../store/user/types";
+import ButtonBase from "@material-ui/core/ButtonBase";
+import {colors} from "../name";
 
 interface IMessageOptionProps {
     message: IMessage;
@@ -103,7 +106,7 @@ const handleFocusMessage = (id?: string) => {
     if (!el) { return; }
     el.scrollIntoView({
         behavior: "smooth"
-    })
+    });
     el.classList.add("highlight");
     setTimeout(() => {
         el.classList.remove("highlight");
@@ -131,12 +134,17 @@ const MessageContent = ({message}: { message: IMessage}) => {
     )
 }
 
-interface IMessageProps {
-    message: IMessage;
-    selected: Map<string, boolean>;
-    onSelect: (id: string, is: boolean) => void;
+interface IMessageUserProps {
+    user: IUser;
 }
 
+function MessageUser(props: IMessageUserProps) {
+    const user = props.user;
+    const color = useMemo(() => '#' + colors[parseInt(user._id[0], 16)], []);
+    return (
+        <div style={{ color }}><ButtonBase style={{padding: "3px 0"}}>{props.user.name}</ButtonBase></div>
+    )
+}
 
 const useSelectable = (message: IMessage) => {
     return useMemo(() => {
@@ -150,7 +158,13 @@ const useSelectable = (message: IMessage) => {
             return false;
         }
         return true;
-    }, [message.status]);
+    }, [ message.status ]);
+}
+
+interface IMessageProps {
+    message: IMessage;
+    selected: Map<string, boolean>;
+    onSelect: (id: string, is: boolean) => void;
 }
 
 const Message = ({message, selected, onSelect}: IMessageProps) => {
@@ -205,7 +219,8 @@ const Message = ({message, selected, onSelect}: IMessageProps) => {
                         open={hint.open}
                         placement={hint.placement as any}>
                         <Box boxShadow={1} className="chat-message-text">
-                            {message.parent && <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>}
+                            { message.user && <MessageUser user={message.user} /> }
+                            { message.parent && <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage> }
                             { message.type === "file" ? <ShareFile message={message} /> : <MessageContent message={message} /> }
                         </Box>
                     </Tooltip>

@@ -55,7 +55,7 @@ const CreateConversationButton = (props: any) => {
     )
 };
 
-const renderMessage = (messages: IMessage[], isTyping: boolean) => {
+const renderMessage = (messages: IMessage[], typing: false | string) => {
     if (!messages.length) {
         return "No messages";
     }
@@ -65,13 +65,13 @@ const renderMessage = (messages: IMessage[], isTyping: boolean) => {
             <span style={styles.message}>{message.text}</span>
             <span className="row space-between" style={{textAlign: "right", flexDirection:"row-reverse", fontSize: "0.85em", paddingRight: 10}}>
                 <Time style={{fontWeight: "bold"}} value={message.createdAt} />
-                { isTyping && <Wait style={{color: "green"}}>typing</Wait> }
+                { typing && <Wait style={{color: "green"}}>{typing}</Wait> }
             </span>
         </>
     );
 }
 
-const ConversationAction = ({conversation}: {conversation: IConversation}) => {
+const ConversationAction = ({ conversation }: { conversation: IConversation }) => {
     const [ el, setEl ] = useState<any>(null);
     const dispatch = useDispatch();
     
@@ -96,9 +96,11 @@ const ConversationAction = ({conversation}: {conversation: IConversation}) => {
 }
 
 const Conversation = ({ conversation, onSelect }: IConversationProps) => {
-    const user = conversation.user || { _id: "0000", name: "Not Connected", isOnline: false };
+    const user = conversation.isGroup
+        ? { _id: conversation._id, name: conversation.name }
+        : (conversation.user || { _id: "0000", name: "Not Connected", isOnline: false });
     const color = useMemo(() => '#' + colors[parseInt(user._id[user._id.length - 1], 16)], [ user._id ]);
-    const message = useMemo(() => renderMessage(conversation.messages, conversation.isTyping), [ conversation ]);
+    const message = useMemo(() => renderMessage(conversation.messages, conversation.typing), [ conversation ]);
     const thumb = useMemo(() => toThumb(user), [user.name]);
     const primary = (
         <span style={{display: "flex", justifyContent: "space-between", alignItems: "center", paddingRight: 25}}>
@@ -120,7 +122,7 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
                 variant="dot"
             >
                 <Avatar style={{backgroundColor: color}}>{thumb}</Avatar>
-            </StyledBadge> : <Avatar style={{backgroundColor: color}}>{thumb}</Avatar>
+                </StyledBadge> : <Avatar style={{backgroundColor: color}}>{thumb}</Avatar>
             }
             
             </ListItemAvatar>

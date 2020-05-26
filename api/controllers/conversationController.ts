@@ -1,7 +1,7 @@
 import { Context } from "../koa";
 import User from "../models/User";
 import Conversation from "../models/Conversation";
-import Message from "../models/Message";
+import Message, { MessageStatus } from "../models/Message";
 import { io } from "../server";
 
 import Debug from "debug";
@@ -118,7 +118,7 @@ export const remove = async (ctx: Context) => {
         return ctx.throw(422);
     }
     if (conversation.attributes.isGroup) {
-        handleLeaveGroup(ctx, conversation);
+        ctx.body = await handleLeaveGroup(currentUser, conversation);
         return;
     }
     const user = await conversation.getUser(ctx.state.user);
@@ -130,8 +130,17 @@ export const remove = async (ctx: Context) => {
     }
 }
 
-const handleLeaveGroup = ( ctx: Context, conversation: Conversation ) => {
-    // leave as it is.
+const handleLeaveGroup = async ( currentUser: User, conversation: Conversation ) => {
+    await conversation.attributes.updateOne({
+        $pull: { usersId: currentUser._id }
+    });
+    if (conversation.attributes.userId.toString() === currentUser.id) {
+        conversation.attributes.userId = conversation.attributes.usersId[0];
+        await conversation.attributes.save();
+    }
+    return {
+        status: "ok"
+    };
 }
 
 export const silent = async (ctx: Context) => {
@@ -311,5 +320,35 @@ export const addUsers = async (ctx: Context) => {
             io.to(user.id).emit("message", message)
         });
     });
-    ctx.body = messages;
+    ctx.body = addingInfo;
+}
+
+
+export const removeUser = async (ctx: Context) => {
+    const currentUser = ctx.state.user;
+    const user = await User.findById(ctx.params.user);
+    if (!user) {
+        ctx.throw(422, "Invalid user");
+    }
+    const conversation = await Conversation.findById(ctx.params.conversation);
+    if (!conversation || conversation.attributes.userId.toString() !== currentUser.id) {
+        ctx.throw(422, "Invalid conversation");
+    }
+    await conversation.attributes.updateOne({
+        $pull: { usersId: ctx.params.user }
+    });
+    const info = await Message.create({
+        conversationId: conversation._id,
+        type: "info",
+        userId: currentUser._id,
+        text: `${currentUser.name} removed ${user.name}`,
+        status: MessageStatus.SENT
+    });
+
+    const users = await conversation.getUsers(currentUser, {}, "_id");
+    for(const member of users) {
+        io.to(member.id).emit("message", info);
+    }
+
+    ctx.body = info;
 }

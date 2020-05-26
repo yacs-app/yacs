@@ -1,4 +1,4 @@
-import { IUser } from "../user/types";
+import type { IUser } from "../user/types";
 import type Sender from "webshare/src/Sender";
 import type Receiver from "webshare/src/Receiver";
 export const ADD = "@@conversation/add";
@@ -95,6 +95,7 @@ export interface IMessage {
     _id?: string;
     text: string;
     status: MessageStatus;
+    user?: IUser;
     label?: string;
     conversationId: string;
     isAuthor: boolean;
@@ -121,7 +122,7 @@ export interface IConversation {
     isFetching: boolean;
     messages: IMessage[];
     user?: IUser;
-    isTyping: boolean;
+    typing: string | false;
     createdAt: Date;
     updatedAt: Date;
     reply?: IParentMessage;

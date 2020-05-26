@@ -25,11 +25,13 @@ import CircularProgress from "@material-ui/core/CircularProgress";
 import Checkbox from "@material-ui/core/Checkbox";
 import {toThumb, colors} from "../name";
 import Button from "@material-ui/core/Button";
+import Divider from "@material-ui/core/Divider";
 
 import type { IUser } from "../../store/user/types";
 import Axios from "axios";
 import { DialogTitle } from "@material-ui/core";
 import Loading from "../Loading";
+import Time from "../../libs/Time";
 
 interface IUserSelectionProps {
     conversations: IConversation[];
@@ -107,6 +109,7 @@ function UserSelection(props: IUserSelectionProps) {
 }
 
 interface IGroupProps {
+    user: IUser;
     conversation: IConversation;
     conversations: IConversation[];
 }
@@ -115,7 +118,20 @@ function Group(props: IGroupProps) {
     const [ users, setUsers ] = useState<IUser[]>([]);
     const [ isOpen, setOpen ] = useState(false);
     const [ isLoading, setLoading ] = useState(true);
+    const isAdmin = props.conversation.userId === props.user._id;
     const dispatch = useDispatch<Dispatch>();
+    const handleRemove = async (user: IUser) => {
+        if (!confirm("Are you sure to remove")) {
+            return null;
+        }
+        Axios.delete<IMessage>(`/api/conversations/${props.conversation._id}/users/${user._id}`).then(({data}) => {
+            dispatch({
+                type: "@@conversation/message/add",
+                payload: data
+            });
+        });
+        setUsers(users.filter(u => user._id !== u._id));
+    }
     const fetchUsers = async () => {
         setLoading(true);
         const { data } = await Axios.get(`/api/conversations/${props.conversation._id}/users`);
@@ -136,14 +152,30 @@ function Group(props: IGroupProps) {
         });
         fetchUsers();
     }
+
+    const handleSave = async (e: any) => {
+        console.log(e.target.elements);
+        const name = e.target.elements.name.value;
+        e.preventDefault();
+        const { data } = await Axios.put(`/api/conversations/${props.conversation._id}`, { name });
+        dispatch({
+            type: "@@conversation/update",
+            payload: { _id: props.conversation._id, name }
+        })
+    }
     
     return (
         <div> 
+            <br />
             <Card>
-                <CardHeader title="Naming" />
+                <CardHeader titleTypographyProps={{variant:"subtitle1"}} title={props.conversation.name} />
                 <CardContent>
-                    <TextField placeholder="Group name" />
-                    {props.conversation.name}
+                    <form onSubmit={handleSave}>
+                        <TextField defaultValue={props.conversation.name} name="name" label="Group name" placeholder="Enter group name" fullWidth />
+                        <div className="text-right mt-5">
+                            <Button type="submit" color="primary">Save</Button>
+                        </div>
+                    </form>
                 </CardContent>
             </Card>
             <br/>
@@ -151,7 +183,9 @@ function Group(props: IGroupProps) {
                 <CardHeader
                     subheader={`Total ${users.length}`}
                     title="Members"
-                    action={<IconButton onClick={() => setOpen(true)} title="Add new member"><AddIcon /></IconButton>}
+                    titleTypographyProps={{ variant:"subtitle1" }}
+                    subheaderTypographyProps={{variant: "body2"}}
+                    action={isAdmin && <IconButton onClick={() => setOpen(true)} title="Add new member"><AddIcon /></IconButton>}
                 />
                 <Loading loading={isLoading}>
                     <List>{
@@ -159,13 +193,13 @@ function Group(props: IGroupProps) {
                             <ListItem key={user._id}>
                                 <ListItemText
                                     primary={user.name}
-                                    secondary={user._id === props.conversation.userId ? "Admin" : ""}
+                                    secondary={user._id === props.conversation.userId && <span style={{color: "green"}}>Admin</span>}
                                 />
-                                <ListItemSecondaryAction>
-                                    <IconButton>
+                                {isAdmin && user._id !== props.user._id && <ListItemSecondaryAction>
+                                    <IconButton onClick={() => handleRemove(user)}>
                                         <CloseIcon />
                                     </IconButton>
-                                </ListItemSecondaryAction>
+                                </ListItemSecondaryAction> }
                             </ListItem>
                         ))
                     }
@@ -189,14 +223,25 @@ interface IChatProps {
 }
 
 function Chat(props: IChatProps) {
+    const conversation = props.conversation;
     return (
-        <div>{ props.conversation.user?.name }</div>
+        <div>
+            <br />
+            <Card>
+                <CardContent>
+                    <div><strong>{conversation.user?.name}</strong></div>
+                    <Divider style={{margin: "10px 0"}} />
+                    <div>Created at <Time value={conversation.createdAt} /></div>
+                </CardContent>
+            </Card>
+        </div>
     )
 }
 
 interface IProps extends RouteComponentProps<{conversation: string}> {
     conversation?: IConversation;
     conversations: IConversation[];
+    user: IUser;
 }
 
 function Details(props: IProps) {
@@ -215,7 +260,7 @@ function Details(props: IProps) {
 
     return (
         <App title="Conversation" onBack={handleBack}>
-            { conversation.isGroup ? <Group conversations={props.conversations} conversation={conversation} />
+            { conversation.isGroup ? <Group user={props.user} conversations={props.conversations} conversation={conversation} />
                 : <Chat conversation={conversation} />
             }
         </App>
@@ -224,6 +269,7 @@ function Details(props: IProps) {
 
 const mapState = (state: AppState, props: IProps) => {
     return {
+        user: state.auth.user!,
         conversation: state.conversation.data.find(c => c._id === props.match.params.conversation),
         conversations: state.conversation.data
     }

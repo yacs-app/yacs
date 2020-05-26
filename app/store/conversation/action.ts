@@ -146,7 +146,7 @@ export const sendTyping = (conversationId: string, status: boolean) => {
             return;
         }
     }
-    socket.emit("typing", { conversationId, status});
+    socket.emit("typing", { conversationId, typing: status});
     conversationTyping.set(conversationId, {status});
     clearTyping(conversationId);
 }

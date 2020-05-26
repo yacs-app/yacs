@@ -17,7 +17,7 @@ export let socket: SocketIOClient.Socket;
 
 interface ITyping {
     conversationId: string;
-    status: boolean;
+    typing: boolean | string;
 }
 
 export const connect = (token: string) => {
@@ -126,10 +126,10 @@ const handleTyping = (payload: ITyping) => {
         type: UPDATE,
         payload: {
             _id: payload.conversationId,
-            isTyping: payload.status
-        } as any
+            typing: payload.typing === true ? "typing" : ( payload.typing ? `${payload.typing} is typing` : false )
+        }
     })
-    if (payload.status) {
+    if (payload.typing) {
         if (conversationTimers.has(payload.conversationId)) {
             clearTimeout(conversationTimers.get(payload.conversationId)!);
         }
@@ -138,8 +138,8 @@ const handleTyping = (payload: ITyping) => {
                 type: UPDATE,
                 payload: {
                     _id: payload.conversationId,
-                    isTyping: false
-                } as any
+                    typing: false
+                }
             })
         }, conversationAction.typingTimeout * 1000));
     }

@@ -13,7 +13,7 @@ export default () => {
 
 interface ITyping {
     conversationId: string;
-    status: boolean;
+    typing: boolean | string;
 }
 
 const handleConnect = async (socket: Socket) => {
@@ -41,7 +41,6 @@ const handleConnect = async (socket: Socket) => {
             return;
         }
         debug("%s from status", active);
-        
         if (active) {
             await socket.user.online();
         } else {
@@ -112,6 +111,7 @@ const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
 }
 
 const handleMessage = async (socket: Socket, payload: any, ack: any) => {
+    const currentUser = socket.user;
     const conversation = await Conversation.findOne({ _id: payload.conversationId || payload.conversation_id, usersId: socket.user._id });
     if (!conversation) {
         return;
@@ -121,10 +121,14 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
         userId: socket.user._id,
         status: MessageStatus.SENT
     });
+    const messagePayload = message.toJSON();
+    if (conversation.attributes.isGroup) {
+        messagePayload.user = {_id: currentUser.id, name: currentUser.name }
+    }
     await conversation.touch();
     ack({ ...message.toObject(), isAuthor: true });
     for (const user of await conversation.getUsers(socket.user)) {
-        io.to(user.id).emit("message", message);
+        io.to(user.id).emit("message", messagePayload);
         if (!user.isConnected && user.notification.setting.message) {
             user.notification.send({
                 title: `${socket.user.name}`,
@@ -172,6 +176,9 @@ const handleTyping = async (socket: Socket, payload: ITyping) => {
     for (const userId of conversation?.attributes.usersId) {
         if (userId.toString() === socket.user.id) {
             continue;
+        }
+        if (conversation.isGroup) {
+            payload.typing = payload.typing ? socket.user.name! : false;
         }
         io.to(userId).emit("typing", payload);
     }

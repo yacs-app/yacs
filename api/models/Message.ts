@@ -2,7 +2,7 @@ import { Document, Schema, model } from "mongoose";
 import Conversation from "./Conversation";
 import Debug from "debug";
 import fs from "fs";
-import User from "./User";
+import User, { IUserProps } from "./User";
 import { paths } from "../config";
 
 const debug = Debug("app:model:message");
@@ -11,12 +11,10 @@ interface IParentMessage {
     _id: string;
     text: string;
 }
-interface IMessage extends Document {
+interface IMessageProps {
     text: string;
     userId: string;
     type: "message" | "info" | "image" | "file";
-    createdAt: Date;
-    updatedAt: Date;
     conversationId: string;
     status: MessageStatus;
     thumb?: string;
@@ -25,6 +23,11 @@ interface IMessage extends Document {
     size?: number;
     parent?: IParentMessage;
     error?: string;
+}
+
+export interface IMessage extends IMessageProps, Document {
+    createdAt: Date;
+    updatedAt: Date;
 }
 
 const schema = new Schema({
@@ -70,13 +73,18 @@ interface IUpdateResponse {
 export default class Message {
     public static readonly model = model<IMessage>("Message", schema);
     static status = MessageStatus;
-    constructor(public readonly attributes: IMessage, public isAuthor?: boolean) {
+
+    constructor(public readonly attributes: IMessage, public isAuthor?: boolean, public user?: IUserProps) {
     }
     get text() {
         return this.attributes.text;
     }
     
-     static async findOne(...args: any[]) {
+    static async create(props: IMessageProps) {
+        return new this(await this.model.create(props));
+    }
+
+    static async findOne(...args: any[]) {
         const message = await this.model.findOne(...args)
         if (!message) {
             return null;
@@ -134,11 +142,9 @@ export default class Message {
     }
     
     toJSON() {
-        if (this.isAuthor === undefined) {
-            return this.attributes.toJSON();
-        }
         return {
             isAuthor: this.isAuthor,
+            user: this.user,
             ...this.attributes.toJSON()
         }
     }

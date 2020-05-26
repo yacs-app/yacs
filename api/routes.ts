@@ -49,6 +49,7 @@ app.post("/conversations/:conversation/send-file", upload.single("file"), messag
 app.post("/conversations/:conversation/join", conversationController.join);
 app.get("/conversations/:conversation/messages", conversationController.messages);
 app.post("/conversations/:conversation/users", conversationController.addUsers);
+app.delete("/conversations/:conversation/users/:user", conversationController.removeUser);
 app.post("/conversations/:conversation/connect", conversationController.connect);
 app.put("/messages/:message", conversationController.updateMessage);
 app.get("/test", testController.index)

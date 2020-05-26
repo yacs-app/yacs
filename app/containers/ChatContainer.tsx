@@ -163,20 +163,30 @@ class ChatContainer extends React.Component<IProps, IState> {
             )
         }
         const conversation = this.props.conversation!;
+        if (conversation.isGroup) {
+            return (
+                <ButtonBase style={{display: "block", padding: 8, borderRadius: 3}}
+                    component="div"
+                    onClick={this.handleDetail}>
+                    <div><strong>{conversation.name || "No name"}</strong></div>
+                    <div style={{fontSize: "0.9em"}}>{ conversation.typing && <Wait>{conversation.typing}</Wait> }</div>
+                </ButtonBase>
+            );
+        }
         const user = this.props.conversation?.user;
         if (!user) {
             return null;
         }
         return (
-            <div onClick={this.handleDetail}>
+            <ButtonBase style={{display: "block", padding: 8, borderRadius: 3}} component="div" onClick={this.handleDetail}>
                 <div><strong>{ user.name }</strong></div>
                 <div style={{fontSize: "0.9em"}}>
                     {
-                        conversation.isTyping ? <Wait>typing</Wait> :
+                        conversation.typing ? <Wait>{conversation.typing}</Wait> :
                         (user.isOnline ? 'online' : <span>Last seen <Time value={user.lastSeen} /></span>)
                     }
                 </div>
-            </div>
+            </ButtonBase>
         )
     }
 
