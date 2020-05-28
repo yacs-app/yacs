@@ -9,16 +9,17 @@ const debug = Debug("app:controllers:conversation");
 
 const acceptConversation = async (conversation: Conversation, currentUser: User) => {
     const message = await conversation.accept(currentUser);
-    const user = conversation.user!;
-    io.to(user.id).emit("message", message, currentUser);
-    if (!user?.isConnected && user.notification.setting.accept) {
-        user.notification.send({
-            title: `${user.name}`,
-            body: `Hi, I have accepted your request`,
-            data: {
-                uri: "/" + conversation.id
-            }
-        });
+    for(const user of await conversation.getUsers(currentUser)) {
+        io.to(user.id).emit("message", message, currentUser);
+        if (!user?.isConnected && user.notification.setting.accept) {
+            user.notification.send({
+                title: `${user.name}`,
+                body: message.text,
+                data: {
+                    uri: "/" + conversation.id
+                }
+            });
+        }
     }
     conversation.messages = await conversation.getMessages(currentUser)
     return conversation;
@@ -62,10 +63,6 @@ export const create = async (ctx: Context) => {
         usersId: [ctx.state.user._id],
     });
     ctx.body = { ...conversation.toObject(), messages: [] };
-};
-
-export const join = async (ctx: Context) => {
-    ctx.body = "Join";
 };
 
 export const find = async (ctx: Context) => {
@@ -210,7 +207,6 @@ export const accept = async (ctx: Context) => {
             return ctx.throw(422, err.message);
         }
     }
-
     const conversation = await Conversation.findByCode(ctx.request.body.code);
     if (!conversation) {
         return ctx.throw(422, "Invitation code is not valid or expired");
@@ -394,6 +390,5 @@ export const removeUser = async (ctx: Context) => {
     for(const member of users) {
         io.to(member.id).emit("message", info);
     }
-
     ctx.body = info;
 }

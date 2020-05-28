@@ -9,6 +9,7 @@ import CircularProgress from "@material-ui/core/CircularProgress";
 import Alert from "@material-ui/lab/Alert";
 import Axios from "axios";
 import { Dispatch } from "../../store";
+import SharableText from "../../libs/SharableText";
 
 interface IProps {
     user: IUser;
@@ -92,11 +93,15 @@ export default function PublicProfile(props: IProps) {
                 <div style={{textAlign:"right"}}>
                     <Button type="submit" disabled={!username} color="primary">Save {isSending && <CircularProgress size={14} thickness={4} />}</Button>
                 </div>
-                {props.user.username && <div>
-                    <code style={{border: "1px solid #DDD",padding: 3,borderRadius: 3, backgroundColor: "#EEE"}}>{location.origin}/connect/{props.user.username}</code>
-                    </div>}
+                {props.user.username && <SharableText
+                    className="mt-5"
+                    title="Profile"
+                    text="Let's connect"
+                    onCopy={() => setSuccess("Link has been copied")}
+                    url={`${location.origin}/connect/${props.user.username}`}
+                />}
             </div> }
-            {success && <Alert onClose={() => setSuccess("")}>{success}</Alert>}
+            {success && <Alert className="mt-5" onClose={() => setSuccess("")}>{success}</Alert>}
             {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
         </form>
     )

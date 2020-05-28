@@ -46,7 +46,6 @@ app.delete("/conversations/:conversation", conversationController.remove);
 
 app.get("/conversations/:conversation", conversationController.find);
 app.post("/conversations/:conversation/send-file", upload.single("file"), messageController.sendFile);
-app.post("/conversations/:conversation/join", conversationController.join);
 app.get("/conversations/:conversation/messages", conversationController.messages);
 app.post("/conversations/:conversation/users", conversationController.addUsers);
 app.delete("/conversations/:conversation/users/:user", conversationController.removeUser);

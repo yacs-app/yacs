@@ -96,10 +96,12 @@ export default class Conversation {
             userId: user._id,
             conversationId: this._id,
             type: "info",
-            text: "Accepted"
+            text: this.isGroup ? `${user.name} joined` : "Accepted"
         });
         this.attributes.usersId.push(user._id);
-        this.attributes.code = undefined;
+        if (!this.isGroup) {
+            this.attributes.code = undefined;
+        }
         await this.save();
         return message;
     }

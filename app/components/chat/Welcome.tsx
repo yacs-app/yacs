@@ -26,8 +26,8 @@ interface IProps {
 	conversation: IConversation;
 }
 
-const AssignCode = (props: IProps) => {
-	const [ code, setCode ] = useState("");
+export const AssignCode = (props: IProps) => {
+	const [ code, setCode ] = useState(props.conversation.code);
 	const [ loading, setLoading ] = useState(false);
 	const [ success, setSuccess ] = useState<false | string>(false);
 	const [ error, setError ] = useState<false | string>(false);
@@ -43,7 +43,7 @@ const AssignCode = (props: IProps) => {
 		setSuccess(false);
 		setError(false);
 		try {
-			await Axios.put(`/api/conversations/${props.conversation._id}`, {code});
+			await Axios.put(`/api/conversations/${props.conversation._id}`, { code });
 			setSuccess(code);
 		} catch(err) {
 			setError(err.response?.data ?? err.message);

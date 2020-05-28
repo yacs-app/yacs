@@ -33,7 +33,6 @@ export const connect = (token: string) => {
     socket.on("update conversation", handleUpdateConversation);
 };
 
-
 const handleUpdateConversation = (payload: Partial<IConversation>) => {
     store.dispatch({
         type: UPDATE,
