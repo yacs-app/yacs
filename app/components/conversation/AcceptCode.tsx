@@ -8,8 +8,13 @@ import Axios from "axios";
 import { useHistory } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Dispatch } from "../../store";
+import DialogActions from "@material-ui/core/DialogActions";
+import DialogContent from "@material-ui/core/DialogContent";
 
-export default () => {
+interface IProps {
+	onClose(): void;
+}
+export default (props: IProps) => {
 	const [ code, setCode ] = useState("");
 	const [ isLoading, setLoading ] = useState(false);
 	const [ error, setError ] = useState<string>(); 
@@ -27,6 +32,7 @@ export default () => {
 				type: ADD_CONVERSATION,
 				payload: data
 			});
+			props.onClose();
 			history.push(`/${data._id}`);
 		} catch(err) {
 			setError(err.response.data ?? err.message);
@@ -35,22 +41,25 @@ export default () => {
 	}
 	
 	return (
-		<div>
-			<form onSubmit={handleAccept}>
-				<TextField
-					label="Do you have invitation code ?"
-					onChange={e => setCode(e.target.value)}
-					value={code}
-					style={{width: "100%"}}
-					placeholder="Enter your invitation code" />
-				<div style={{paddingTop: 10, color: "#666", fontSize: "0.9em"}}>
-					Type <strong>Help</strong> to talk to the developer.
-				</div>
-				<div style={{textAlign: "right"}}>
-					<Button type="submit" color="primary" disabled={!code}>Accept { isLoading && <Progress size={16} thickness={5} />}</Button>
-				</div>
-			</form>
+		<form onSubmit={handleAccept}>
+			<DialogContent>
+			<TextField
+				autoFocus
+				label="Do you have invitation code ?"
+				onChange={e => setCode(e.target.value)}
+				value={code}
+				style={{width: "100%"}}
+				placeholder="Enter your invitation code" />
+			<div style={{paddingTop: 10, color: "#666", fontSize: "0.9em"}}>
+				Type <strong>Help</strong> to talk to the developer.
+			</div>
+			
 			{ error && <Alert style={{marginTop: 10}} onClose={() => setError("")} severity="error">{error}</Alert> }
-		</div>
+			</DialogContent>
+			<DialogActions>
+				<Button onClick={props.onClose} color="secondary">Cancel</Button>
+				<Button type="submit" color="primary" disabled={!code}>Accept { isLoading && <Progress size={16} thickness={5} />}</Button>
+			</DialogActions>
+		</form>
 	)
 }

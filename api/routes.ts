@@ -26,7 +26,7 @@ app.use(auth());
 app.post("/login/google", loginController.loginWithGoogle);
 app.get("/me", homeController.index);
 app.post("/password", loginController.setPassword);
-app.get("/connect/:user", profileController.connect);
+app.post("/connect/:user", profileController.connect);
 app.get("/profile", profileController.profile);
 app.delete("/account", profileController.destroy);
 app.put("/profile", profileController.update);

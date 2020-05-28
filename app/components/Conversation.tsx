@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect } from "react";
 import "./conversation.scss";
 import { IConversation, IMessage } from "../store/conversation/types";
 import Time from "../libs/Time";
-import Fab from "@material-ui/core/Fab";
 import Menu from "@material-ui/core/Menu";
 import MenuItem from "@material-ui/core/MenuItem";
 import IconButton from "@material-ui/core/IconButton";
@@ -23,6 +22,7 @@ import * as conversationAction from "../store/conversation/action";
 import Loading from "./Loading";
 import componentLoader from "./component-loader";
 import Wait from "./Wait";
+import Launcher from "./conversation/Launcher";
 
 const HomePage = componentLoader(() => import("./Home"));
 
@@ -40,20 +40,6 @@ interface IConversationProps {
     conversation: IConversation;
     onSelect: () => void;
 }
-
-const CreateConversationButton = (props: any) => {
-    const [ loading, setLoader ] = useState(false);
-    const handleAdd = async () => {
-        setLoader(true);
-        await props.onClick();
-        setLoader(false);
-    }
-    return (
-        <Fab className="btn-create-conversation" color="primary" aria-label="add" onClick={handleAdd}>
-            { loading ? <Progress size={20} style={{color:"#fff"}} thickness={5} /> : <AddIcon /> }
-        </Fab>
-    )
-};
 
 const renderMessage = (messages: IMessage[], typing: false | string) => {
     if (!messages.length) {
@@ -144,7 +130,7 @@ const ConversationMemo = React.memo(Conversation, (prev: any, next: any) => {
 interface IProps {
     conversations: IConversation[];
     isLoading: boolean;
-    onAdd: (evt: React.MouseEvent) => void;
+    onAdd: () => any;
     onSelect: (c: IConversation) => void;
     length: number;
 }
@@ -160,7 +146,7 @@ export default function ConversationList ({ conversations, length, onAdd, onSele
         return (
             <>
                 <HomePage />
-                <CreateConversationButton onClick={onAdd} />
+                <Launcher onNewChat={onAdd} />
             </>
         );
     }
@@ -174,7 +160,7 @@ export default function ConversationList ({ conversations, length, onAdd, onSele
                     conversation={conversation} />)
             }</List>
             <div style={{ height: 60 }}> 
-                <CreateConversationButton onClick={onAdd} />
+                <Launcher onNewChat={onAdd} />
             </div>
         </div>
     );

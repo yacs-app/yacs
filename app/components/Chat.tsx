@@ -39,11 +39,11 @@ export default function Chat ({ onSend, conversation, ...props }: IProps) {
                     message={message}
                     />
                 )}
-                {!conversation.user && <Welcome conversation={conversation} />}
+                {!conversation.isGroup && !conversation.user && <Welcome conversation={conversation} />}
                 { props.isPaging && <LoadingNext><CircularProgress size={16} thickness={5} /></LoadingNext> }
             </div>
             <div style={{flex: 'none'}} className="chat-footer">
-                <Composer conversation={conversation} isTyping={conversation.isTyping} onSend={onSend} />
+                <Composer conversation={conversation} onSend={onSend} />
             </div>
         </>
     )

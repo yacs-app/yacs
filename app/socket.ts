@@ -30,7 +30,17 @@ export const connect = (token: string) => {
     socket.on("typing", handleTyping);
     socket.on("remove messages", handleRemoveMessages);
     socket.on("remove conversation", handleRemoveConversation);
+    socket.on("update conversation", handleUpdateConversation);
 };
+
+
+const handleUpdateConversation = (payload: Partial<IConversation>) => {
+    store.dispatch({
+        type: UPDATE,
+        payload
+    });
+}
+
 
 const handleConversation = (payload: IConversation) => {
     console.log("New conversation", payload);
@@ -71,7 +81,7 @@ const handleUpdateMessage = (message: IMessage) => {
 const handleMessage = (message: IMessage, user?: IUser) => {
     const state = store.getState();
     store.dispatch(conversationAction.addMessage({ key: message._id, ...message }));
-    store.dispatch(conversationAction.update({ _id: message.conversationId, isTyping: false }))
+    store.dispatch(conversationAction.update({ _id: message.conversationId, typing: false }))
     if (user) {
         store.dispatch(conversationAction.update({ _id: message.conversationId, user }))
     }
@@ -144,6 +154,7 @@ const handleTyping = (payload: ITyping) => {
         }, conversationAction.typingTimeout * 1000));
     }
 }
+
 window.addEventListener("visibilitychange", () => {
     socket.emit("user status", { active: document.visibilityState === "visible" });
     if (device.isVisible()) {

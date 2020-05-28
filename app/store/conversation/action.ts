@@ -74,7 +74,7 @@ export const remove = (conversation: IConversation) => async (dispatch: Dispatch
 };
 
 export const updateUser = (payload: any): IUpdateUser => ({ type: Types.UPDATE_USER, payload });
-export const update = (payload: any): IUpdate => {
+export const update = (payload: Partial<IConversation>): IUpdate => {
     return { type: UPDATE, payload };
 };
 

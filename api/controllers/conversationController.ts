@@ -31,9 +31,11 @@ export const index = async (ctx: Context) => {
     }).sort("-updatedAt");
     const conversations: any = rawConversation.map(async (conversation) => {
         const out: any = conversation.toObject();
-        const recipientId = conversation.usersId.find((a) => a.toString() !== user._id.toString());
-        if (recipientId) {
-            out.user = await User.findById(recipientId, "name tmpName");
+        if (!conversation.isGroup) {
+            const recipientId = conversation.usersId.find((a) => a.toString() !== user._id.toString());
+            if (recipientId) {
+                out.user = await User.findById(recipientId, "name tmpName");
+            }
         }
         const lastMessage = await Message.model.findOne({ conversationId: conversation._id}).sort("-createdAt");
         out.messages = [ ];
@@ -42,11 +44,12 @@ export const index = async (ctx: Context) => {
         }
         const unreadMessages = await Message.model.find({
             conversationId: conversation._id,
-            status: { $lt: 3 },
+            type: { $in: ["file", "image", "message"] },
+            status: { $lt: MessageStatus.SEEN },
             userId: { $ne: ctx.state.user._id }
-        });
+        }, "_id");
         out.unreads = unreadMessages.map(message => message.id);
-        delete out.users_id;
+        delete out.usersId;
         return out;
     });
     ctx.body = { count: rawConversation.length, rows: await Promise.all(conversations) };
@@ -54,6 +57,7 @@ export const index = async (ctx: Context) => {
 
 export const create = async (ctx: Context) => {
     const conversation = await Conversation.model.create({
+        ...ctx.request.body,
         userId: ctx.state.user._id,
         usersId: [ctx.state.user._id],
     });
@@ -65,12 +69,36 @@ export const join = async (ctx: Context) => {
 };
 
 export const find = async (ctx: Context) => {
+    const currentUser = ctx.state.user;
     const conversation = await Conversation.findById(ctx.params.conversation);
     const userId = ctx.state.user._id.toString();
     if (!conversation) {
         return ctx.throw(422, "Chat link is expired, deleted or not valid.");
     }
     await conversation.withMessages(ctx.state.user);
+    if (conversation.isGroup) {
+        const exists = conversation.attributes.usersId.find(id => id.toString() === currentUser.id);
+        if (!conversation.isPublic && !exists) {
+            ctx.throw(422, "Chat link is expired, deleted or not valid.");
+        }
+        if (!exists) {
+            conversation.attributes.usersId.push(currentUser._id);
+            await conversation.attributes.save();
+            const info = await Message.create({
+                conversationId: conversation._id,
+                userId: currentUser._id,
+                text: `${currentUser.name} has joined`,
+                status: MessageStatus.SENT,
+                type: "info"
+            });
+            for(const user of await conversation.getUsers()) {
+                io.to(user.id).emit("message", info);
+            }
+        }
+        ctx.body = conversation;
+        return;
+    }
+
     let recipientId : string | null = null;
     let authorId : string | null = null;
     conversation.attributes.usersId.forEach((uId) => {
@@ -220,6 +248,7 @@ const acceptHelp = async (user: User) => {
 }
 
 export const update = async (ctx: Context) => {
+    const currentUser = ctx.state.user;
     const conversation = await Conversation.findOne({
         usersId: ctx.state.user._id,
         _id: ctx.params.conversation
@@ -233,7 +262,22 @@ export const update = async (ctx: Context) => {
             ctx.throw(422, "This code can't assign, please choose another");
         }
     }
-    ctx.body = await conversation.update(ctx.request.body);
+    const oldName = conversation.attributes.name;
+    await conversation.update(ctx.request.body);
+    if (body.name && oldName !== body.name) {
+        const info = await Message.create({
+            conversationId: conversation._id,
+            userId: currentUser._id,
+            type: "info",
+            text: `${currentUser.name} has changed group name from ${oldName} to ${body.name}`,
+            status: MessageStatus.SENT
+        });
+        for (const user of await conversation.getUsers(currentUser)) {
+            io.to(user.id).emit("update conversation", {_id: conversation.id, name: body.name });
+            io.to(user.id).emit("message", info);
+        }
+    }
+    ctx.body = conversation;
 }
 
 export const connect = async (ctx: Context) => {
@@ -282,7 +326,7 @@ export const users = async (ctx: Context) => {
     if (!conversation) {
         ctx.throw(422, "Invalid conversation");
     }
-    const users = await conversation.getUsers(undefined, undefined, "name");
+    const users = await conversation.getUsers(undefined, undefined, "name tmpName");
     ctx.body = users;
 }
 
@@ -337,6 +381,7 @@ export const removeUser = async (ctx: Context) => {
     await conversation.attributes.updateOne({
         $pull: { usersId: ctx.params.user }
     });
+    
     const info = await Message.create({
         conversationId: conversation._id,
         type: "info",

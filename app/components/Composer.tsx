@@ -24,11 +24,6 @@ export const focusInput = () => {
     textInput.focus();
 }
 
-interface IProps {
-    conversation: IConversation;
-    onSend: (message: string) => void;
-    isTyping: boolean;
-}
 
 const MessageBox = styled.div`
     padding: 15px;
@@ -73,6 +68,10 @@ const ReplyMessage = (props: any) => {
     )
 }
 
+interface IProps {
+    conversation: IConversation;
+    onSend: (message: string) => void;
+}
 class Composer extends React.Component<IProps, IState> {
     public state = {
         message: "",
@@ -106,10 +105,6 @@ class Composer extends React.Component<IProps, IState> {
         this.focus()
     }
 
-    public componentDidMount() {
-    //    this.focus();
-    }
-    
     focus() {
        focusInput();
     }

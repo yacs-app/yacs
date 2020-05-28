@@ -48,6 +48,13 @@ body {
     }
 }
 
+.mt-5 {
+    margin-top: 5px;
+}
+.ml-5 {
+    margin-left: -5px;
+}
+
 @media (max-width: 800px) {
     #app {
         height: 100%;

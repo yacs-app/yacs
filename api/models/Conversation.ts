@@ -14,6 +14,7 @@ export interface IConversationProps {
     name?: string;
     code?: string;
     isGroup?: boolean;
+    isPublic?: boolean;
     option?: Record<string, string>;
 }
 
@@ -22,12 +23,13 @@ export interface IConversation extends Document, IConversationProps {
     updatedAt: Date;
 }
 
-const schema = new Schema({
+const schema = new Schema<IConversation>({
     userId: Schema.Types.ObjectId,
     name: String,
     usersId: [Schema.Types.ObjectId],
     code: String,
     isGroup: Boolean,
+    isPublic: Boolean,
     option: Object
 }, {
     timestamps: true
@@ -83,6 +85,10 @@ export default class Conversation {
 
     get isGroup() {
         return this.attributes.isGroup;
+    }
+
+    get isPublic() {
+        return this.attributes.isPublic;
     }
 
     async accept(user: User) {
@@ -195,7 +201,7 @@ export default class Conversation {
         return this;
     }
 
-    update(data: Partial<IConversationProps>, attrs = ["name", "code", "isGroup", "userId"]) {
+    update(data: Partial<IConversationProps>, attrs = ["name", "code", "isGroup", "userId", "isPublic"]) {
         for (const k in _.pick(data, attrs)) {
             this.attributes[k] = data[k];
         }

@@ -10,7 +10,6 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import App from "./layouts/App";
 import AppInstall from "./AppInstall";
 import Notifications from "./setting/Notifications";
-import AcceptCode from "./setting/AcceptCode";
 import Profile from "./setting/Profile";
 import Account from "./setting/Account";
 import NotificationIcon from "@material-ui/icons/NotificationsActive";
@@ -54,17 +53,6 @@ const Setting = (props: IProps) => {
 				</ExpansionPanelSummary>
 				<ExpansionPanelDetails style={{flexDirection: "column"}}>
 					<PublicProfile user={props.user} />
-				</ExpansionPanelDetails>
-			</ExpansionPanel>
-			<ExpansionPanel>
-				<ExpansionPanelSummary
-					expandIcon={<ExpandMoreIcon />}
-				>
-					<InvitationIcon />&nbsp;&nbsp;
-					<Typography>Accept Invitation</Typography>
-				</ExpansionPanelSummary>
-				<ExpansionPanelDetails style={{flexDirection: "column"}}>
-					<AcceptCode />
 				</ExpansionPanelDetails>
 			</ExpansionPanel>
 			<ExpansionPanel>

@@ -30,7 +30,7 @@ function Connect(props: IProps) {
         if (!props.auth.isLoggedIn) {
             return;
         }
-        Axios.get("/api/connect/" + props.match.params.user).then(({data}) => {
+        Axios.post("/api/connect/" + props.match.params.user).then(({ data }) => {
             props.history.replace("/" + data._id);
         }).catch(err => {
             setError(err.response?.data ?? err.message);

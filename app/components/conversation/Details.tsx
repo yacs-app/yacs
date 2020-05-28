@@ -32,6 +32,7 @@ import Axios from "axios";
 import { DialogTitle } from "@material-ui/core";
 import Loading from "../Loading";
 import Time from "../../libs/Time";
+import Switch from "@material-ui/core/Switch";
 
 interface IUserSelectionProps {
     conversations: IConversation[];
@@ -97,7 +98,7 @@ function UserSelection(props: IUserSelectionProps) {
                 })}
             </List>
             <DialogActions>
-                <Button color="primary" onClick={props.onClose}>
+                <Button color="secondary" onClick={props.onClose}>
                     Cancel
                 </Button>
                 <Button disabled={isLoading} color="primary" onClick={handleAdd}>
@@ -118,6 +119,8 @@ function Group(props: IGroupProps) {
     const [ users, setUsers ] = useState<IUser[]>([]);
     const [ isOpen, setOpen ] = useState(false);
     const [ isLoading, setLoading ] = useState(true);
+    const [ isPublic, setPublic ] = useState(props.conversation.isPublic);
+    const [ isUpdating, setUpdating ] = useState(false);
     const isAdmin = props.conversation.userId === props.user._id;
     const dispatch = useDispatch<Dispatch>();
     const handleRemove = async (user: IUser) => {
@@ -154,27 +157,32 @@ function Group(props: IGroupProps) {
     }
 
     const handleSave = async (e: any) => {
-        console.log(e.target.elements);
+        setUpdating(true);
         const name = e.target.elements.name.value;
         e.preventDefault();
-        const { data } = await Axios.put(`/api/conversations/${props.conversation._id}`, { name });
+        const { data } = await Axios.put(`/api/conversations/${props.conversation._id}`, { name, isPublic });
         dispatch({
             type: "@@conversation/update",
-            payload: { _id: props.conversation._id, name }
-        })
+            payload: { _id: props.conversation._id, name, isPublic }
+        });
+        setUpdating(false);
     }
     
     return (
-        <div> 
+        <div style={{overflowX: "auto"}}> 
             <br />
             <Card>
                 <CardHeader titleTypographyProps={{variant:"subtitle1"}} title={props.conversation.name} />
                 <CardContent>
                     <form onSubmit={handleSave}>
                         <TextField defaultValue={props.conversation.name} name="name" label="Group name" placeholder="Enter group name" fullWidth />
+                        {isAdmin && <div className="text-right mt-5 mb-5">
+                            Public group <Switch checked={isPublic} onChange={() => setPublic(!isPublic)} />
+                        </div>}
                         <div className="text-right mt-5">
-                            <Button type="submit" color="primary">Save</Button>
+                            <Button type="submit" color="primary">Update&nbsp;{isUpdating && <CircularProgress color="inherit" size={12} />}</Button>
                         </div>
+                        
                     </form>
                 </CardContent>
             </Card>
@@ -206,6 +214,7 @@ function Group(props: IGroupProps) {
                 </List>
                 </Loading>
             </Card>
+            <br />
             <Dialog open={isOpen} fullWidth onClose={() => setOpen(false)}>
                 <DialogTitle>Select users</DialogTitle>
                 <UserSelection

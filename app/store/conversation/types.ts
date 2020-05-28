@@ -116,6 +116,7 @@ export interface IMessage {
 export interface IConversation {
     _id: string;
     isGroup: boolean;
+    isPublic: boolean;
     name?: string;
     userId?: string;
     isFetched: boolean;
