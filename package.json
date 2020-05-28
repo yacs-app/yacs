@@ -10,7 +10,8 @@
     "watch:webpack": "webpack-dev-server",
     "build:app": "webpack --config webpack.config.prod.js",
     "build:server": "tsc -p api",
-    "serve": "concurrently 'tsc -p api -w' 'nodemon --watch dist dist'"
+    "serve": "concurrently 'tsc -p api -w' 'nodemon --watch dist dist'",
+    "app:test": "tsc --noEmit -p app"
   },
   "dependencies": {
     "@babel/core": "^7.9.0",

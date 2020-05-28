@@ -118,6 +118,7 @@ export interface IConversation {
     isGroup: boolean;
     isPublic: boolean;
     name?: string;
+    code?: string;
     userId?: string;
     isFetched: boolean;
     isFetching: boolean;
