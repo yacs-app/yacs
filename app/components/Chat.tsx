@@ -2,7 +2,6 @@ import React from "react";
 import Composer from "./Composer";
 import "./chat.scss";
 import { IConversation } from "../store/conversation/types";
-import { IUser } from "../store/user/types";
 import Welcome from "./chat/Welcome";
 import Message from "./chat/Message";
 import CircularProgress from "@material-ui/core/CircularProgress";

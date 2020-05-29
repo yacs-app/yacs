@@ -42,7 +42,10 @@ class ConversationContainer extends React.Component<IProps, IState> {
         let conversations = this.props.conversation.data;
         if (this.state.query) {
             conversations = this.props.conversation.data.filter(
-                conversation => (new RegExp(`${this.state.query}`, "i")).test(conversation.user?.name ?? "")
+                conversation => {
+                    const q = new RegExp(`${this.state.query}`, "i");
+                    return q.test(conversation.user?.name ?? "") || q.test(conversation.name || "");
+                }
             )
         }
 

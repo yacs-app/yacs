@@ -105,6 +105,9 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
   
     handleDeleteSelected = async () => {
+        if (!confirm("Only your messages will be deleted, sure to continue?")) {
+            return;
+        }
         if (!this.props.conversation) {
             return;
         }

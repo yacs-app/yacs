@@ -16,7 +16,7 @@ interface IMessageProps {
     userId: string;
     type: "message" | "info" | "image" | "file";
     conversationId: string;
-    status: MessageStatus;
+    status?: MessageStatus;
     thumb?: string;
     file?: string;
     mime?: string;
@@ -110,7 +110,7 @@ export default class Message {
             if (!data.hasOwnProperty(d)) {
                 continue;
             }
-            if (d === "status" && data.status <= this.attributes.status) {
+            if (d === "status" && this.attributes.status && data.status <= this.attributes.status) {
                 continue;
             }
             isDirty = true;

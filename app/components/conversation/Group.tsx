@@ -70,8 +70,9 @@ function GroupDetail(props: IGroupDetailProps) {
                 Public group <Switch checked={isPublic} onChange={() => setPublic(!isPublic)} />
             </div>}
             { props.conversation.isPublic && <SharableText
-                title="Group"
-                text="Let's Chat"
+                className="mt-5"
+                title="YACS Group"
+                text={`Join ${props.conversation.name} group`}
                 url={`${location.origin}/${props.conversation._id}`}
                 onCopy={() => setSuccess("Link has been copied")}
             /> }
@@ -90,6 +91,7 @@ interface IGroupProps {
 }
 
 export default function Group(props: IGroupProps) {
+    const isAdmin = props.user._id === props.conversation.userId;
     return (
         <div style={{overflowX: "auto", padding: "15px 0"}}> 
             <ExpansionPanel defaultExpanded={true}>
@@ -114,16 +116,17 @@ export default function Group(props: IGroupProps) {
                         conversations={props.conversations}
                     />
             </ExpansionPanel>
-            <ExpansionPanel>
-                <ExpansionPanelSummary
-                    expandIcon={<ExpandMoreIcon />}
-                >
-                    <Typography>Share link to connect</Typography>
-                </ExpansionPanelSummary>
-                <ExpansionPanelDetails>
-                    <AssignCode conversation={props.conversation} />
-                </ExpansionPanelDetails>
-            </ExpansionPanel>
+            {isAdmin && <ExpansionPanel>
+                    <ExpansionPanelSummary
+                        expandIcon={<ExpandMoreIcon />}
+                    >
+                        <Typography>Share link to connect</Typography>
+                    </ExpansionPanelSummary>
+                    <ExpansionPanelDetails>
+                        <AssignCode conversation={props.conversation} />
+                    </ExpansionPanelDetails>
+                </ExpansionPanel>
+            }
         </div>
     );
 }

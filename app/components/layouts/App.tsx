@@ -87,9 +87,32 @@ function App (props: IProps) {
 	const [ isSearchActive, setSearchActive ] = useState(false);
 	const history = useHistory();
 	const classes = useStyles();
+	
 	const handleBack = () => {
 		history.replace("/");
 	}
+
+	const btnAction = useMemo(() => {
+		if (props.noControls) {
+			return null;
+		}
+		if (props.root) {
+			return (
+				<IconButton onClick={() => history.push("/setting")}
+					edge="start"
+					className={classes.menuButton} color="inherit"
+					aria-label="menu">
+					<MenuIcon />
+				</IconButton>
+			);
+		}
+
+		return (
+			<IconButton onClick={props.onBack ?? handleBack} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
+				<BackIcon />
+			</IconButton>
+		)
+	}, []);
 
 	const handleSearchState = () => {
 		if (isSearchActive) {
@@ -97,11 +120,6 @@ function App (props: IProps) {
 		}
 		setSearchActive(!isSearchActive);
 	}
-	const btnAction = !props.noControls && (props.root ? <IconButton onClick={() => history.push("/setting")} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
-	<MenuIcon />
-		</IconButton> : <IconButton onClick={props.onBack ?? handleBack} edge="start" className={classes.menuButton} color="inherit" aria-label="menu">
-			<BackIcon />
-	</IconButton>);
 	return (
 		<section className="main">
 			<AppBar position="static">
@@ -116,7 +134,7 @@ function App (props: IProps) {
 					{props.onSearch && <IconButton onClick={handleSearchState} color="inherit">
 						{ isSearchActive ? <CloseIcon /> : <SearchIcon  /> }
 					</IconButton> }
-					{ !props.root && <IconButton onClick={e => setNotifyEl(e.target)} color="inherit">
+					{ !props.root && props.notifications.length > 0 && <IconButton onClick={e => setNotifyEl(e.target)} color="inherit">
 						<Badge badgeContent={props.notifications.length} color="secondary">
 							<NotificationsIcon />
 						</Badge>

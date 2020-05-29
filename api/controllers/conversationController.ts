@@ -85,7 +85,6 @@ export const find = async (ctx: Context) => {
                 conversationId: conversation._id,
                 userId: currentUser._id,
                 text: `${currentUser.name} has joined`,
-                status: MessageStatus.SENT,
                 type: "info"
             });
             for(const user of await conversation.getUsers()) {
@@ -265,8 +264,7 @@ export const update = async (ctx: Context) => {
             conversationId: conversation._id,
             userId: currentUser._id,
             type: "info",
-            text: `${currentUser.name} has changed group name from ${oldName} to ${body.name}`,
-            status: MessageStatus.SENT
+            text: `${currentUser.name} has changed group name from ${oldName} to ${body.name}`
         });
         for (const user of await conversation.getUsers(currentUser)) {
             io.to(user.id).emit("update conversation", {_id: conversation.id, name: body.name });
@@ -382,8 +380,7 @@ export const removeUser = async (ctx: Context) => {
         conversationId: conversation._id,
         type: "info",
         userId: currentUser._id,
-        text: `${currentUser.name} removed ${user.name}`,
-        status: MessageStatus.SENT
+        text: `${currentUser.name} removed ${user.name}`
     });
 
     const users = await conversation.getUsers(currentUser, {}, "_id");

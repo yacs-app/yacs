@@ -47,12 +47,14 @@ export const sendFile = async (ctx: Context) => {
 }
 
 export const removeMessages = async (ctx: Context) => {
+    const currentUser = ctx.state.user;
     const conversation = await Conversation.findById(ctx.params.conversation);
     if (!conversation) {
         return ctx.throw(422, "Invalid conversation");
     }
     
     const messagesWithFile = await Message.model.find({
+        userId: currentUser._id,
         conversationId: conversation._id,
         _id: { $in: ctx.request.body },
         type: "image"
@@ -72,6 +74,7 @@ export const removeMessages = async (ctx: Context) => {
     }
     await Message.model.deleteMany({
         conversationId: conversation._id,
+        userId: currentUser._id,
         _id: { $in: ctx.request.body }
     });
     const user = await conversation.getUser(ctx.state.user);
