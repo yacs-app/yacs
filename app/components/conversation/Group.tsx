@@ -110,11 +110,13 @@ export default function Group(props: IGroupProps) {
                 >
                     <Typography>Members</Typography>
                 </ExpansionPanelSummary>
+                <ExpansionPanelDetails>
                     <GroupUsers
                         user={props.user}
                         conversation={props.conversation}
                         conversations={props.conversations}
                     />
+                </ExpansionPanelDetails>
             </ExpansionPanel>
             {isAdmin && <ExpansionPanel>
                     <ExpansionPanelSummary

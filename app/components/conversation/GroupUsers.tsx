@@ -22,6 +22,7 @@ import type { IUser } from "../../store/user/types";
 import { useDispatch } from "react-redux";
 import AddIcon from "@material-ui/icons/Add";
 import { Dispatch } from "../../store";
+import Divider from "@material-ui/core/Divider";
 import Axios from "axios";
 
 
@@ -35,9 +36,13 @@ interface IUserSelectionProps {
 
 function UserSelection(props: IUserSelectionProps) {
     const originalUsers = useMemo(() => {
-        return props.conversations.filter(
-                c => !c.isGroup && c.user && !props.users.find(u => u._id === c.user!._id)
-            ).map(c => c.user!);
+        const users = new Map<string, IUser>();
+        props.conversations.forEach(c => {
+            if (!c.isGroup && c.user && !props.users.find(u => u._id === c.user!._id)) {
+                users.set(c.user._id, c.user)
+            }
+        });
+        return [ ...users.values() ];
     }, [ props.conversations.length ]);
 
     const [ isLoading, setLoading ] = useState(false);
@@ -70,7 +75,7 @@ function UserSelection(props: IUserSelectionProps) {
     return (
         <>
             <DialogContent>
-                <TextField onChange={handleSearch} autoFocus placeholder="write your query" label="Search" fullWidth margin="dense" />
+                <TextField onChange={handleSearch} placeholder="Write your query" label="Search" fullWidth margin="dense" />
                 { selected.length > 0 && <div style={{marginTop: 10}}>{selected.length} users selected</div> }
                 <List>
                     {users.map(user => {
@@ -147,17 +152,18 @@ export default function GroupUsers(props: IProps) {
     }
     return (
         <div style={{flex: 1}}>
-            <div className="row space-between" style={{padding: "0 15px"}}>
-                <span>Total users {users.length}</span>
-                <Button color="primary" onClick={() => setOpen(true)}>Add <AddIcon /></Button>
+            <div className="row space-between middle">
+                <span style={{padding: "5px 0"}}>Total users {users.length}</span>
+                { isAdmin && <Button color="primary" onClick={() => setOpen(true)}>Add <AddIcon /></Button> }
             </div>
+            <Divider />
             <Loading loading={isLoading}>
-                <List>{
+                <List style={{margin: "0 -15px"}}>{
                     users.map(user => (
-                        <ListItem key={user._id}>
+                        <ListItem button key={user._id}>
                             <ListItemText
                                 primary={user.name}
-                                secondary={user._id === props.conversation.userId && <span style={{color: "green"}}>Admin</span>}
+                                secondary={user._id === props.conversation.userId && <span style={{color: "green", fontSize:"0.9em"}}>Admin</span>}
                             />
                             {isAdmin && user._id !== props.user._id && <ListItemSecondaryAction>
                                 <IconButton onClick={() => handleRemove(user)}>
