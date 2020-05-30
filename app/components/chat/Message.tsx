@@ -19,7 +19,7 @@ import { useHint } from "./hint";
 import Linkify from "react-linkify";
 import type { IUser } from "../../store/user/types";
 import ButtonBase from "@material-ui/core/ButtonBase";
-import {colors} from "../name";
+import {getUserColor} from "../name";
 
 interface IMessageOptionProps {
     message: IMessage;
@@ -140,9 +140,11 @@ interface IMessageUserProps {
 
 function MessageUser(props: IMessageUserProps) {
     const user = props.user;
-    const color = useMemo(() => '#' + colors[parseInt(user._id[0], 16)], []);
+    const color = useMemo(() => getUserColor(user._id), []);
     return (
-        <div style={{ color }}><ButtonBase style={{padding: "3px 0"}}>{props.user.name}</ButtonBase></div>
+        <div style={{ color }}>
+            <ButtonBase style={{padding: 3,marginLeft: -3,marginRight: -3,borderRadius: 3}}>{props.user.name}</ButtonBase>
+        </div>
     )
 }
 

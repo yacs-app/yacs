@@ -30,3 +30,10 @@ export const colors = [
     "2c786c",
     "4a69bb"
 ]
+
+export const getUserColor = (id?: string) => {
+    if (!id) {
+        return `#${colors[0]}`;
+    }
+    return '#' + colors[parseInt(id[id.length - 1], 16)];
+}

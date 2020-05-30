@@ -13,7 +13,7 @@ import DialogTitle from "@material-ui/core/DialogTitle";
 import DialogActions from "@material-ui/core/DialogActions";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import Checkbox from "@material-ui/core/Checkbox";
-import {toThumb, colors} from "../name";
+import {toThumb, colors, getUserColor} from "../name";
 import Button from "@material-ui/core/Button";
 import TextField from "@material-ui/core/TextField";
 import Loading from "../Loading";
@@ -74,13 +74,15 @@ function UserSelection(props: IUserSelectionProps) {
 
     return (
         <>
-            <DialogContent>
+            <div className="MuiDialogTitle-root" style={{padding: "0 20px",paddingTop: 15}}>
                 <TextField onChange={handleSearch} placeholder="Write your query" label="Search" fullWidth margin="dense" />
                 { selected.length > 0 && <div style={{marginTop: 10}}>{selected.length} users selected</div> }
-                <List>
+            </div>
+            <DialogContent>
+                <List style={{margin: "0 -20px"}}>
                     {users.map(user => {
                         return <ListItem key={user._id} button onClick={() => handleSelect(user._id)}>
-                            <ListItemAvatar><Avatar style={{backgroundColor: colors[user._id[0] as any]}}>{toThumb(user)}</Avatar></ListItemAvatar>
+                            <ListItemAvatar><Avatar style={{backgroundColor: getUserColor(user._id)}}>{toThumb(user)}</Avatar></ListItemAvatar>
                             <ListItemText primary={user.name} />
                             <ListItemSecondaryAction>
                                 <Checkbox
@@ -158,8 +160,8 @@ export default function GroupUsers(props: IProps) {
             </div>
             <Divider />
             <Loading loading={isLoading}>
-                <List style={{margin: "0 -15px"}}>{
-                    users.map(user => (
+                <List style={{margin: "0 -15px"}}>
+                    { users.map(user => (
                         <ListItem button key={user._id}>
                             <ListItemText
                                 primary={user.name}
@@ -173,16 +175,15 @@ export default function GroupUsers(props: IProps) {
                         </ListItem>
                     ))
                 }
-            </List>
-        </Loading>
-        <Dialog open={isOpen} fullWidth onClose={() => setOpen(false)}>
-            <DialogTitle>Select users</DialogTitle>
-            <UserSelection
-                users={users}
-                onAdd={handleAdd}
-                onClose={() => setOpen(false)}
-                conversations={props.conversations} />
-        </Dialog>
-    </div>
+                </List>
+            </Loading>
+            <Dialog open={isOpen} fullWidth onClose={() => setOpen(false)}>
+                <UserSelection
+                    users={users}
+                    onAdd={handleAdd}
+                    onClose={() => setOpen(false)}
+                    conversations={props.conversations} />
+            </Dialog>
+        </div>
     )
 }

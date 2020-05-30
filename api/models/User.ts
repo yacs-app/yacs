@@ -198,6 +198,10 @@ export default class User {
             json.name = this.attributes.tmpName;
             delete json.tmpName;
         }
+        if (json.email) {
+            json.verified = true;
+            delete json.email;
+        }
         return json;
     }
 
