@@ -75,7 +75,7 @@ function UserSelection(props: IUserSelectionProps) {
     return (
         <>
             <div className="MuiDialogTitle-root" style={{padding: "0 20px",paddingTop: 15}}>
-                <TextField onChange={handleSearch} placeholder="Write your query" label="Search" fullWidth margin="dense" />
+                <TextField onChange={handleSearch} placeholder="type name here" label="Search" fullWidth margin="dense" />
                 { selected.length > 0 && <div style={{marginTop: 10}}>{selected.length} users selected</div> }
             </div>
             <DialogContent>
@@ -159,10 +159,11 @@ export default function GroupUsers(props: IProps) {
                 { isAdmin && <Button color="primary" onClick={() => setOpen(true)}>Add <AddIcon /></Button> }
             </div>
             <Divider />
-            <Loading loading={isLoading}>
+            <Loading loading={isLoading} containerStyle={{minHeight: 150}}>
                 <List style={{margin: "0 -15px"}}>
                     { users.map(user => (
                         <ListItem button key={user._id}>
+                            <ListItemAvatar><Avatar style={{backgroundColor: getUserColor(user._id)}}>{toThumb(user)}</Avatar></ListItemAvatar>
                             <ListItemText
                                 primary={user.name}
                                 secondary={user._id === props.conversation.userId && <span style={{color: "green", fontSize:"0.9em"}}>Admin</span>}

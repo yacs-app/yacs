@@ -5,7 +5,6 @@ import { connect, useDispatch } from "react-redux";
 import type { AppState, Dispatch } from "../../store";
 import type { IConversation, IMessage } from "../../store/conversation/types";
 import Alert from "@material-ui/lab/Alert";
-import TextField from "@material-ui/core/TextField";
 import Card from "@material-ui/core/Card";
 import CardContent from "@material-ui/core/CardContent";
 import CardHeader from "@material-ui/core/CardHeader";
@@ -77,7 +76,7 @@ function Details(props: IProps) {
     }
 
     return (
-        <App title="Conversation" onBack={handleBack}>
+        <App title={conversation.isGroup ? conversation.name : conversation.user?.name ?? "No Name"} onBack={handleBack}>
             { conversation.isGroup ? <Group user={props.user} conversations={props.conversations} conversation={conversation} />
                 : <Chat conversation={conversation} />
             }

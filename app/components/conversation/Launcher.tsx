@@ -13,11 +13,26 @@ import Dialog from "@material-ui/core/Dialog";
 import AddGroup from "./AddGroup";
 import AcceptCode from "./AcceptCode";
 import { Connect } from "./Connect";
+import classnames from "classnames";
 
 const Container = styled.div`
     position: absolute;
     bottom: 30px;
     right: 30px;
+    .launcher-btn {
+        transition: transform .3s ease-out;
+    }
+    &.open {
+        .launcher-btn {
+            transform: rotate(45deg);
+        }
+        .launcher-options {
+            transform: scaleY(1);
+            button {
+                margin: 2px 0;
+            }
+        }
+    }
 `;
 
 const Action = styled.div`
@@ -29,9 +44,13 @@ const Action = styled.div`
     text-align: right;
     white-space: nowrap;
     align-items: flex-end;
+    transition: transform .15s ease-out;
+    transform: scaleY(0);
+    transform-origin: bottom;
     button {
-        margin: 2px 0;
-        padding: 5px 10px;
+        transition: margin .15s ease-out;
+        margin: -12px 0;
+        padding: 6px 10px;
         background: rgb(96, 125, 139);
         border-radius: 12px;
         color: #fff;
@@ -61,17 +80,15 @@ export default function Launcher(props: IProps) {
         setActionOpen(false);
     }
     return (
-        <Container>
-            { actionOpen && <Action>
+        <Container className={classnames({open: actionOpen})}>
+            <Action className="launcher-options">
                 <ButtonBase disabled={loading} onClick={handleAdd}>New chat&nbsp;{ !loading ? <ChatIcon style={styles.icon} /> : <Progress color="inherit" size={styles.icon.height} /> }</ButtonBase>
                 <ButtonBase onClick={() => setAddGroup(true)}>New group <GroupIcon style={styles.icon} /></ButtonBase>
                 <ButtonBase onClick={() => setInvitation(true)}>Accept invitation <InvitationIcon style={styles.icon} /></ButtonBase>
                 <ButtonBase onClick={() => setUsername(true)}>Username <UsernameIcon style={styles.icon} /></ButtonBase>
-            </Action> }
-            <Fab color="primary" aria-label="add" onClick={ () => setActionOpen(!actionOpen) }>
-                { loading ? <Progress size={20} color="inherit" thickness={5} /> : (
-                    !actionOpen ? <AddIcon /> : <CloseIcon />
-                ) }
+            </Action>
+            <Fab color="primary" className="launcher-btn" aria-label="add" onClick={ () => setActionOpen(!actionOpen) }>
+                <AddIcon />
             </Fab>
             <Dialog fullWidth open={addGroup} onClose={() => setAddGroup(false)}>
                 <AddGroup onClose={() => { setActionOpen(false); setAddGroup(false) }} />

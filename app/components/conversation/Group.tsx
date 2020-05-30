@@ -108,7 +108,7 @@ export default function Group(props: IGroupProps) {
                 <ExpansionPanelSummary
                     expandIcon={<ExpandMoreIcon />}
                 >
-                    <Typography>Members</Typography>
+                    <Typography>Users</Typography>
                 </ExpansionPanelSummary>
                 <ExpansionPanelDetails>
                     <GroupUsers

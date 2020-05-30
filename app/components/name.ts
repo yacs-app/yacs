@@ -30,10 +30,15 @@ export const colors = [
     "2c786c",
     "4a69bb"
 ]
-
+const colorsId = new Map<string, string>();
 export const getUserColor = (id?: string) => {
     if (!id) {
         return `#${colors[0]}`;
     }
-    return '#' + colors[parseInt(id[id.length - 1], 16)];
+    if (colorsId.has(id)) {
+        return colorsId.get(id)!
+    }
+    const c = '#' + colors[parseInt(id[id.length - 1], 16)];
+    colorsId.set(id, c);
+    return c;
 }

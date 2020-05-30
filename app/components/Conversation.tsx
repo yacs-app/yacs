@@ -16,7 +16,7 @@ import ListItemAvatar from "@material-ui/core/ListItemAvatar";
 import Avatar from "@material-ui/core/Avatar";
 import Badge from "@material-ui/core/Badge";
 import StyledBadge from "./StyleBadge";
-import { toThumb, colors } from "./name"
+import { toThumb, colors, getUserColor } from "./name"
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
 import Loading from "./Loading";
@@ -85,7 +85,7 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
     const user = conversation.isGroup
         ? { _id: conversation._id, name: conversation.name }
         : (conversation.user || { _id: "0000", name: "Not Connected", isOnline: false });
-    const color = useMemo(() => '#' + colors[parseInt(user._id[user._id.length - 1], 16)], [ user._id ]);
+    const color = getUserColor(user._id);
     const message = useMemo(() => renderMessage(conversation.messages, conversation.typing), [ conversation ]);
     const thumb = useMemo(() => toThumb(user), [user.name]);
     const primary = (

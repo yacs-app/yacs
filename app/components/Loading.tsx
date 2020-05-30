@@ -14,19 +14,20 @@ export const Center = styled.div`
 interface IProps {
     loading?: boolean;
     children?: any;
+    containerStyle?: any;
 }
 
 export default (props: IProps) => {
     if (!props.children) {
         return (
-            <Center>
+            <Center style={props.containerStyle}>
                 <CircularProgress />
             </Center>
         )
     }
     if (props.loading) {
         return (
-            <Center>
+            <Center style={props.containerStyle}>
                 <CircularProgress />
             </Center>
         )
