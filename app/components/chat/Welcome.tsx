@@ -1,13 +1,7 @@
-import React, { useState, useRef } from "react";
-import { useDispatch } from "react-redux";
+import React, { useState } from "react";
 import { IConversation } from "../../store/conversation/types";
-import IconButton from "@material-ui/core/IconButton";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
-
-import ShareIcon from "@material-ui/icons/Share";
-import CopyIcon from "@material-ui/icons/FileCopy";
-import documentCopy from "../../libs/documentCopy";
 import Axios from "axios";
 import Button from "@material-ui/core/Button";
 import TextField from "@material-ui/core/TextField";
@@ -18,9 +12,7 @@ import Typography from "@material-ui/core/Typography";
 
 import { Center } from "../Loading";
 import Alert from "@material-ui/lab/Alert";
-import styled from "styled-components";
-import Switch from "@material-ui/core/Switch";
-import { Dispatch } from "../../store";
+import SharableText from "../../libs/SharableText";
 
 interface IProps {
 	conversation: IConversation;
@@ -74,53 +66,19 @@ export const AssignCode = (props: IProps) => {
 	)	
 }
 
-const Code = styled.div`
-	padding-left: 10px;
-	border: 1px solid #cacaca;
-	background: #fafafa;
-	border-radius: 3px;
-	display: flex;
-	align-items: center;
-	word-break: break-word;
-	span: {
-		flex: 1;
-	}
-`
-
 const ShareCode = (props: IProps) => {
 	const [copied, setCopied] = useState(false);
-	const urlContainer = useRef<HTMLElement>(null);
-    const url = document.location.href;
-    const handleCopy = (e: any) => {
-        if (!urlContainer.current || !documentCopy(urlContainer.current)) {
-			return;
-		}
+    const handleCopy = () => {
 		setCopied(true);
     }
-    
-    const share = "share" in navigator;
-    const handleShare = async () => {
-        const shareData = {
-            title: "Conversation",
-            text: "Let's chat",
-            url
-        }
-        await (navigator as any).share(shareData)
-    }
-    
+
     return (
         <Center>
             <div style={{textAlign: 'center'}}>
                 <p style={{color: "#666"}}>
                     Share this link to your friend / stranger to start conversation.
                 </p>
-                <Code>
-					<span style={{flex: 1}} ref={urlContainer} onClick={handleCopy}>{url}</span>
-					{ share 
-						? <IconButton onClick={handleShare}><ShareIcon /></IconButton>
-						: <IconButton onClick={handleCopy}><CopyIcon /></IconButton>
-					}
-				</Code>
+				<SharableText onCopy={handleCopy} title="YACS Chat" text="Let's chat" url={location.href} />
 				{copied && (
 					<Alert style={{marginTop: 10}}>Link has been copied to your clipboard</Alert>
 				)}
@@ -131,22 +89,6 @@ const ShareCode = (props: IProps) => {
 
 export default function Welcome (props: IProps) {
 	const [ mode, setMode ] = useState("link");
-	const [ isChanging, setChanging ] = useState(false);
-	const dispatch = useDispatch<Dispatch>();
-	
-	const handleMakeGroup = async () => {
-		setChanging(true);
-		await Axios.put(`/api/conversations/${props.conversation._id}`, { isGroup: !props.conversation.isGroup });
-		dispatch({
-			type: "@@conversation/update",
-			payload: {
-				_id: props.conversation._id,
-				isGroup: !props.conversation.isGroup
-			}
-		});
-		setChanging(false);
-	}
-
 	return (
 		<div style={{flex: 0, display: "flex", justifyContent: "center", padding: "15px"}}>
 			<div style={{ width: 600, maxWidth: "100%" }}>

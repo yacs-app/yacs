@@ -19,7 +19,7 @@ import { useHint } from "./hint";
 import Linkify from "react-linkify";
 import type { IUser } from "../../store/user/types";
 import ButtonBase from "@material-ui/core/ButtonBase";
-import {getUserColor} from "../name";
+import { getUserColor } from "../name";
 
 interface IMessageOptionProps {
     message: IMessage;

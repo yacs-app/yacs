@@ -7,14 +7,19 @@ import ShareIcon from "@material-ui/icons/Share";
 
 const Code = styled.div`
 	padding-left: 10px;
-	border: 1px solid #cacaca;
-	background: #fafafa;
-	border-radius: 3px;
+    padding-right: 5px;
+	border: 1px dashed teal;
+    color: teal;
+	border-radius: 20px;
 	display: flex;
 	align-items: center;
 	word-break: break-word;
+    button {
+        padding: 5px;
+    }
 	> span: {
 		flex: 1;
+        /* white-space: nowrap; */
 	}
 `;
 
@@ -53,8 +58,8 @@ export default function SharableText(props: IProps) {
         <Code className={props.className}>
             <span style={{flex: 1}} ref={container} onClick={handleCopy}>{props.url ?? props.text}</span>
             { share 
-                ? <IconButton size="small" onClick={handleShare}><ShareIcon style={{height: 20}} /></IconButton>
-                : <IconButton size="small" onClick={handleCopy}><CopyIcon  style={{height: 20}} /></IconButton>
+                ? <IconButton size="small" color="primary" onClick={handleShare}><ShareIcon style={{height: 20}} /></IconButton>
+                : <IconButton size="small" color="primary" onClick={handleCopy}><CopyIcon /></IconButton>
             }
         </Code>
     );
