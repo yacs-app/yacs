@@ -45,7 +45,7 @@ export const index = async (ctx: Context) => {
         }
         const unreadMessages = await Message.model.find({
             conversationId: conversation._id,
-            type: { $in: ["file", "image", "message"] },
+            type: { $nin: ["info"]},
             status: { $lt: MessageStatus.SEEN },
             userId: { $ne: ctx.state.user._id }
         }, "_id");

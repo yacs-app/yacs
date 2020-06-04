@@ -20,12 +20,15 @@ const Code = styled.div`
 	border-radius: 20px;
 	display: flex;
 	align-items: center;
-    /* word-break: break-word; */
     > span {
         overflow-x: auto;
+        flex: 1;
     }
     button {
         padding: 5px;
+        .MuiSvgIcon-root {
+            font-size: 1em;
+        }
     }
 `;
 
