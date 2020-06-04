@@ -39,7 +39,7 @@ export default function AddGroup(props: IProps) {
                 value={name}
             />
             <div className="text-right mt-5">
-                <span onClick={() => setPublic(!isPublic)}>Allow any fucking monsters to connent</span>
+                <span onClick={() => setPublic(!isPublic)}>Allow any fucking monsters to connect.</span>
                 <Switch checked={isPublic} onChange={() => setPublic(!isPublic)} />
             </div>
             </DialogContent>

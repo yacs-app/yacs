@@ -26,6 +26,7 @@ interface IProps extends RouteComponentProps<{conversation: string, photo: strin
 function Photo (props: IProps) {
     const photo = useRef<any>();
     const [ path, setPath ] = useState<string>("");
+    const [ sharing, setSharing ] = useState(false);
     const [ isFullscreen, setFullscreen ] = useState(false);
     const [ maxWidth, setMaxWidth ] = useState(false);
     const dispatch = useDispatch<Dispatch>();
@@ -77,14 +78,16 @@ function Photo (props: IProps) {
             return;
         }
         try {
+            setSharing(true);
             const name = urlFilename(path);
             const file = await urlFile(path, name);
+            setSharing(false);
             await navigator.share({
                 title: name,
                 files: [ file ]
             });
         } catch(err) {
-            alert(err.message);
+            // alert(err.message);
         }
     }
 
@@ -102,7 +105,7 @@ function Photo (props: IProps) {
             />
             </div>
             { !isFullscreen && <footer className="photo-footer">
-            { sharable && <IconButton onClick={handleShare} style={{color: "#fff"}}><IconShare /></IconButton> }
+            { sharable && <IconButton disabled={sharing} onClick={handleShare} style={{color: "#fff"}}><IconShare /></IconButton> }
             <IconButton style={{color: "#fff"}} onClick={handleDownload}><IconDownlaod /></IconButton>
             <IconButton style={{color: "#fff"}} onClick={handleDelete}><IconDelete /></IconButton>
             </footer> }

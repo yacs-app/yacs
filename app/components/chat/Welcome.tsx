@@ -73,8 +73,8 @@ const ShareCode = (props: IProps) => {
     }
 
     return (
-        <Center>
-            <div style={{textAlign: 'center'}}>
+		<Center style={{maxWidth: "100%"}}>
+            <div style={{textAlign: 'center', maxWidth: "100%"}}>
                 <p style={{color: "#666"}}>
                     Share this link to your friend / stranger to start conversation.
                 </p>
@@ -83,7 +83,7 @@ const ShareCode = (props: IProps) => {
 					<Alert style={{marginTop: 10}}>Link has been copied to your clipboard</Alert>
 				)}
             </div>
-        </Center>
+		</Center>
     );
 }
 
