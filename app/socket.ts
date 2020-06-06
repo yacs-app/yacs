@@ -96,8 +96,8 @@ const handleNotification = (message: IMessage, state: AppState) => {
         socket.emit("update message", { _id: message._id, status: MessageStatus.SEEN });
         return;
     }
-    socket.emit("update message", {_id: message._id, status: MessageStatus.DELIVERED});
-    const conversation = state.conversation.data.find(c => c._id === message.conversationId);
+    socket.emit("update message", { _id: message._id, status: MessageStatus.DELIVERED });
+    const conversation = state.conversation.data.find( c => c._id === message.conversationId );
     const notifyPayload = notificationAction.add({
         ref: message.conversationId,
         title: conversation?.user?.name ?? "User",
@@ -157,11 +157,11 @@ const handleTyping = (payload: ITyping) => {
 window.addEventListener("visibilitychange", () => {
     socket.emit("user status", { active: document.visibilityState === "visible" });
     if (device.isVisible()) {
-        handleWakeup();
+        handleWakeUp();
     }
 });
 
-const handleWakeup = () => {
+const handleWakeUp = () => {
     const state = store.getState();
     if (!state.conversation.active) {
         return;

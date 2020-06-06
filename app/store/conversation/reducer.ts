@@ -9,6 +9,7 @@ import { IConversationState,
     Types
 } from "./types";
 import arrayMove from "array-move";
+import * as device from "../../device";
 
 const defaultState: IConversationState = {
     isLoading: true,
@@ -64,7 +65,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
                 if (conv._id === action.payload.conversationId) {
                     index = i;
                     conv.messages.unshift(action.payload);
-                    if (state.active !== action.payload.conversationId && !action.payload.isAuthor) {
+                    if (( state.active !== action.payload.conversationId || device.isVisible() ) && !action.payload.isAuthor) {
                         conv.unreads?.push(action.payload._id!);
                     }
                     return {...conv, updatedAt: new Date() };
@@ -83,7 +84,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
                 return state;
             }
             conversation.updatedAt = new Date
-            conversation.messages = conversation.messages.map(m => m.key === action.payload.key ? ({ ...m, ...action.payload }) : m);
+            conversation.messages = conversation.messages.map( m => m.key === action.payload.key ? ({ ...m, ...action.payload }) : m);
             return { ...state };
         }
         
