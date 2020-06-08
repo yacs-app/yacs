@@ -1,4 +1,5 @@
-import { IConversationState,
+import {
+    IConversationState,
     ConversationActionTypes,
     ADD,
     FETCH_ALL,
@@ -23,7 +24,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             return { ...state, ...action.payload };
         case Types.SET_ACTIVE:
             return { ...state, active: action.payload };
-            
+
         case FETCH_ALL:
             return { ...state, data: action.payload, isFetched: true };
 
@@ -39,17 +40,17 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             if (isUpdated) {
                 return { ...state, data: convData };
             }
-            return { ...state, data: [ action.payload ].concat(state.data) };
+            return { ...state, data: [action.payload].concat(state.data) };
 
         case ADD:
-            return { ...state, data: [ action.payload, ...state.data ] };
+            return { ...state, data: [action.payload, ...state.data] };
         case Types.PREPEND_MESSAGES:
             return {
                 ...state, data: state.data.map(c => {
                     if (c._id !== action.conversationId) {
                         return c;
                     }
-                    return { ...c, messages: [ ...c.messages, ...action.payload ] }
+                    return { ...c, messages: [...c.messages, ...action.payload] }
                 })
             }
 
@@ -65,10 +66,10 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
                 if (conv._id === action.payload.conversationId) {
                     index = i;
                     conv.messages.unshift(action.payload);
-                    if (( state.active !== action.payload.conversationId || device.isVisible() ) && !action.payload.isAuthor) {
+                    if ((state.active !== action.payload.conversationId || !device.isVisible()) && !action.payload.isAuthor) {
                         conv.unreads?.push(action.payload._id!);
                     }
-                    return {...conv, updatedAt: new Date() };
+                    return { ...conv, updatedAt: new Date() };
                 }
                 return conv;
             });
@@ -84,10 +85,10 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
                 return state;
             }
             conversation.updatedAt = new Date
-            conversation.messages = conversation.messages.map( m => m.key === action.payload.key ? ({ ...m, ...action.payload }) : m);
+            conversation.messages = conversation.messages.map(m => m.key === action.payload.key ? ({ ...m, ...action.payload }) : m);
             return { ...state };
         }
-        
+
         case Types.UPDATE_MESSAGE: {
             const conversation = state.data.find(c => c._id === action.payload.conversationId);
             if (!conversation) {
@@ -97,7 +98,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             conversation.messages = conversation.messages.map(m => m._id === action.payload._id ? ({ ...m, ...action.payload }) : m);
             return { ...state };
         }
-        
+
         case Types.REMOVE_MESSAGES: {
             const conversation = state.data.find(c => c._id === action.conversationId);
             if (!conversation) {
@@ -110,7 +111,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
         case Types.UPDATE_USER:
             const data = state.data.map(conversation => {
                 if (conversation.user?._id === action.payload._id) {
-                    return { ...conversation, user: { ...conversation.user, ...(action.payload as any) }};
+                    return { ...conversation, user: { ...conversation.user, ...(action.payload as any) } };
                 }
                 return conversation
             })
