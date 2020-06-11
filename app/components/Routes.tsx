@@ -8,8 +8,6 @@ import { TransitionGroup, CSSTransition } from "react-transition-group";
 import PhotoComponent from "./chat/Photo";
 import Connect from "./Connect";
 import Details from "./conversation/Details";
-interface IProps {
-}
 export interface IHeader {
     back?: string;
     content: React.ReactNode;
@@ -17,27 +15,42 @@ export interface IHeader {
 
 const Routes = () => {
     const location = useLocation();
-    const key = useMemo(() => location.pathname.split("/")[1], [ location.pathname ]);
+    const key = useMemo(() => location.pathname.split("/")[1], [
+        location.pathname,
+    ]);
     return (
         <>
             <Route path="/" component={ConversationContainer} />
             <TransitionGroup className="app">
                 <CSSTransition timeout={200} key={key} classNames="tr-route">
-                <Switch location={location}>
-                    <Route path="/setting" component={ Setting } />
-                    <Route path="/connect/:user" component={ Connect } />
-                    <Route path="/:conversation" component={ ChatContainer } />
-                </Switch>
+                    <Switch location={location}>
+                        <Route path="/setting" component={Setting} />
+                        <Route path="/connect/:user" component={Connect} />
+                        <Route
+                            path="/:conversation"
+                            component={ChatContainer}
+                        />
+                    </Switch>
                 </CSSTransition>
-                <CSSTransition timeout={200} key={location.key} classNames="tr-route">
-                <Switch location={location}>
-                    <Route path="/:conversation/photos" component={PhotoComponent} />
-                    <Route path="/:conversation/details" component={Details} />
-                </Switch>
+                <CSSTransition
+                    timeout={200}
+                    key={location.key}
+                    classNames="tr-route"
+                >
+                    <Switch location={location}>
+                        <Route
+                            path="/:conversation/photos"
+                            component={PhotoComponent}
+                        />
+                        <Route
+                            path="/:conversation/details"
+                            component={Details}
+                        />
+                    </Switch>
                 </CSSTransition>
             </TransitionGroup>
         </>
     );
-}
+};
 
 export default Routes;
