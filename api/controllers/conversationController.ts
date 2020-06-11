@@ -9,7 +9,7 @@ const debug = Debug("app:controllers:conversation");
 
 const acceptConversation = async (conversation: Conversation, currentUser: User) => {
     const message = await conversation.accept(currentUser);
-    for(const user of await conversation.getUsers(currentUser)) {
+    for (const user of await conversation.getUsers(currentUser)) {
         io.to(user.id).emit("message", message, currentUser);
         if (!user?.isConnected && user.notification.setting.accept) {
             user.notification.send({
@@ -35,17 +35,17 @@ export const index = async (ctx: Context) => {
         if (!conversation.isGroup) {
             const recipientId = conversation.usersId.find((a) => a.toString() !== user._id.toString());
             if (recipientId) {
-                out.user = await User.findById(recipientId, "name tmpName");
+                out.user = await User.findById(recipientId, "name tmpName isOnline");
             }
         }
-        const lastMessage = await Message.model.findOne({ conversationId: conversation._id}).sort("-createdAt");
-        out.messages = [ ];
+        const lastMessage = await Message.model.findOne({ conversationId: conversation._id }).sort("-createdAt");
+        out.messages = [];
         if (lastMessage) {
-            out.messages = [ lastMessage ];
+            out.messages = [lastMessage];
         }
         const unreadMessages = await Message.model.find({
             conversationId: conversation._id,
-            type: { $nin: ["info"]},
+            type: { $nin: ["info"] },
             status: { $lt: MessageStatus.SEEN },
             userId: { $ne: ctx.state.user._id }
         }, "_id");
@@ -87,7 +87,7 @@ export const find = async (ctx: Context) => {
                 text: `${currentUser.name} has joined`,
                 type: "info"
             });
-            for(const user of await conversation.getUsers()) {
+            for (const user of await conversation.getUsers()) {
                 io.to(user.id).emit("message", info);
             }
         }
@@ -95,8 +95,8 @@ export const find = async (ctx: Context) => {
         return;
     }
 
-    let recipientId : string | null = null;
-    let authorId : string | null = null;
+    let recipientId: string | null = null;
+    let authorId: string | null = null;
     conversation.attributes.usersId.forEach((uId) => {
         if (uId.toString() === userId) {
             authorId = uId.toString();
@@ -129,7 +129,7 @@ export const messages = async (ctx: Context) => {
     if (!conversation) {
         return ctx.throw(422, "Invalid conversation");
     }
-    ctx.body = await conversation.getMessages(ctx.state.user, { createdAt: { $lt: ctx.query.before }});
+    ctx.body = await conversation.getMessages(ctx.state.user, { createdAt: { $lt: ctx.query.before } });
 }
 
 export const remove = async (ctx: Context) => {
@@ -154,7 +154,7 @@ export const remove = async (ctx: Context) => {
     }
 }
 
-const handleLeaveGroup = async ( currentUser: User, conversation: Conversation ) => {
+const handleLeaveGroup = async (currentUser: User, conversation: Conversation) => {
     await conversation.attributes.updateOne({
         $pull: { usersId: currentUser._id }
     });
@@ -202,7 +202,7 @@ export const accept = async (ctx: Context) => {
         try {
             ctx.body = await acceptHelp(ctx.state.user);
             return;
-        } catch(err) {
+        } catch (err) {
             return ctx.throw(422, err.message);
         }
     }
@@ -216,27 +216,27 @@ export const accept = async (ctx: Context) => {
     if (!user) {
         ctx.throw(422, "You friend/stranger has been deactivated, Invitation can't be accepted");
     }
-    conversation.user = user 
+    conversation.user = user
     ctx.body = await acceptConversation(conversation, currentUser);
 }
 
 const acceptHelp = async (user: User) => {
-    const admin = await User.findOne({username: "admin"});
+    const admin = await User.findOne({ username: "admin" });
     if (!admin) {
         throw new Error("We are not available at this moment, please try later.");
     }
-    const active = await Conversation.model.countDocuments({ $and: [ { usersId: admin._id }, { usersId: user._id } ]});
+    const active = await Conversation.model.countDocuments({ $and: [{ usersId: admin._id }, { usersId: user._id }] });
     if (active) {
         throw new Error("It seems you already have active with the developer.");
     }
 
     const conversation = await Conversation.create({
         userId: user._id,
-        usersId: [ user._id ]
+        usersId: [user._id]
     });
 
     const message = await conversation.accept(admin);
-    conversation.messages = [ new Message(message) ];
+    conversation.messages = [new Message(message)];
     io.to(admin.id).emit("conversation", { ...conversation.toJSON(), user });
     conversation.user = admin;
     return conversation;
@@ -267,7 +267,7 @@ export const update = async (ctx: Context) => {
             text: `${currentUser.name} has changed group name from ${oldName} to ${body.name}`
         });
         for (const user of await conversation.getUsers(currentUser)) {
-            io.to(user.id).emit("update conversation", {_id: conversation.id, name: body.name });
+            io.to(user.id).emit("update conversation", { _id: conversation.id, name: body.name });
             io.to(user.id).emit("message", info);
         }
     }
@@ -277,7 +277,7 @@ export const update = async (ctx: Context) => {
 export const connect = async (ctx: Context) => {
     const user = await User.findOne({
         isPublic: true,
-        _id: {$ne: ctx.state.user._id},
+        _id: { $ne: ctx.state.user._id },
         username: ctx.request.body.username
     });
     if (!user) {
@@ -292,8 +292,8 @@ export const connect = async (ctx: Context) => {
         ctx.throw(422, "invalid conversation");
         return;
     }
-    const message =  await conversation?.accept(user);
-    conversation.messages = [ new Message(message) ];
+    const message = await conversation?.accept(user);
+    conversation.messages = [new Message(message)];
     conversation.user = ctx.state.user;
     io.to(user.id).emit("conversation", conversation);
     if (!user.isConnected && user.notification.setting.accept) {
@@ -306,7 +306,7 @@ export const connect = async (ctx: Context) => {
         });
     }
     ctx.body = {
-        _id: conversation._id, user, messages: [ message ]
+        _id: conversation._id, user, messages: [message]
     }
 }
 
@@ -349,7 +349,7 @@ export const addUsers = async (ctx: Context) => {
         )
     }
     await conversation.attributes.save();
-    conversation.messages = [ ...addingInfo, ...messages ];
+    conversation.messages = [...addingInfo, ...messages];
     users.forEach(user => {
         io.to(user.id).emit("conversation", conversation);
     });
@@ -375,7 +375,7 @@ export const removeUser = async (ctx: Context) => {
     await conversation.attributes.updateOne({
         $pull: { usersId: ctx.params.user }
     });
-    
+
     const info = await Message.create({
         conversationId: conversation._id,
         type: "info",
@@ -384,7 +384,7 @@ export const removeUser = async (ctx: Context) => {
     });
 
     const users = await conversation.getUsers(currentUser, {}, "_id");
-    for(const member of users) {
+    for (const member of users) {
         io.to(member.id).emit("message", info);
     }
     ctx.body = info;
