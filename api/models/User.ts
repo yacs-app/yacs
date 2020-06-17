@@ -63,8 +63,8 @@ interface ICreateUserProps {
     ip: string;
 }
 
-type DeleteMessage = [ MessageEvents.DELETE, { _id: string, conversationId: string } ];
-type DeleteManyMessages = [ MessageEvents.DELETE_MANY, { conversationId: string, messages: string[] } ]
+type DeleteMessage = [MessageEvents.DELETE, { _id: string, conversationId: string }];
+type DeleteManyMessages = [MessageEvents.DELETE_MANY, { conversationId: string, messages: string[] }]
 
 type EventEmitterTypes = DeleteMessage | DeleteManyMessages;
 
@@ -74,7 +74,7 @@ export default class User {
     constructor(public readonly attributes: IUser, public isAuthenticated?: boolean) {
         this.notification = new Notification(this);
     }
-    
+
     static parseUserAgent(agent: string) {
         const a = new UAParser(agent);
         const result = a.getResult()
@@ -83,12 +83,12 @@ export default class User {
             browser: result.browser
         }
     }
-    
+
     static async create(args: Partial<IUserProps>) {
         const user = await this.model.create(args);
         return new this(user);
     }
-    
+
     static async findById(id: string, fields?: any) {
         const user = await this.model.findById(id, fields);
         if (!user) {
@@ -96,7 +96,7 @@ export default class User {
         }
         return new this(user);
     }
-    
+
     static async findOne(...args: any[]) {
         const user = await this.model.findOne(...args);
         if (!user) {
@@ -104,38 +104,38 @@ export default class User {
         }
         return new this(user);
     }
-    
+
     static async find(...args: any[]) {
         const users = await this.model.find(...args);
         return users.map(user => new this(user));
     }
-    
+
     get _id() {
         return this.attributes._id;
     }
-    
+
     get id() {
         return this.attributes.id;
     }
-    
+
     get name() {
         return this.attributes.name || this.attributes.tmpName;
     }
     get lastSeen() {
         return this.attributes.lastSeen;
     }
-    
+
     get isOnline() {
         return this.attributes.isOnline;
     }
-    
+
     get isConnected() {
         return Boolean(io.sockets.adapter.rooms[this.id]);
     }
-    
+
     async update(data: Record<string, any>) {
         if (data.username) {
-            if (await User.model.count({ username: data.username, _id: { $ne: this._id }})) {
+            if (await User.model.count({ username: data.username, _id: { $ne: this._id } })) {
                 throw new Error("Username can't assign");
             }
         }
@@ -148,23 +148,23 @@ export default class User {
         await this.attributes.update(data);
         return this;
     }
-    
+
     online() {
         this.attributes.isOnline = true;
         return this.save();
     }
-    
+
     offline() {
         this.attributes.isOnline = false;
         this.attributes.lastSeen = new Date();
         return this.save()
     }
-    
+
     async save() {
         await this.attributes.save();
         return this;
     }
-    
+
     async getConnectionsId() {
         const data = await Conversation.model.aggregate()
             .match({
@@ -172,7 +172,7 @@ export default class User {
             })
             .unwind("usersId")
             .match({
-                "usersId": { $ne: this._id}
+                "usersId": { $ne: this._id }
             })
             .group({
                 _id: "$usersId"
@@ -181,11 +181,11 @@ export default class User {
             })
         return data.map(d => d._id);
     }
-    
+
     async getConnections() {
-        return User.find({ _id: { $in: await this.getConnectionsId() }});
+        return User.find({ _id: { $in: await this.getConnectionsId() } });
     }
-    
+
     payload() {
         const json = this.attributes.toJSON();
         delete json.device;
@@ -207,7 +207,7 @@ export default class User {
 
     async destroy() {
         const conversations = await Conversation.find({ usersId: this._id });
-        for(const c of conversations) {
+        for (const c of conversations) {
             await c.remove(this);
         }
         await this.attributes.remove();

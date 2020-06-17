@@ -1,28 +1,31 @@
 import React, { useMemo, useState } from "react";
-import {useDispatch} from "react-redux";
+import { useDispatch } from "react-redux";
 import styled from "styled-components";
 import Box from "@material-ui/core/Box";
 
 import FileIcon from "@material-ui/icons/FileCopyOutlined";
 import ImageIcon from "@material-ui/icons/Image";
+// cspell:disable-next
 import PDFICon from "@material-ui/icons/PictureAsPdf";
+// cspell:disable-next
 import AudioIcon from "@material-ui/icons/Audiotrack";
-import Assignment from "@material-ui/icons/Assignment"
-import CancelIcon from "@material-ui/icons/Close";
 import VideoIcon from "@material-ui/icons/VideoLibrary";
 import SheetIcon from "../../assets/microsoft-excel.svg";
 import AndroidIcon from "@material-ui/icons/Android";
 import ArchiveIcon from "@material-ui/icons/Archive";
-import SecurityIcon from "@material-ui/icons/Security";
 import ExeIcon from "../../assets/exe.svg";
 
 import { IMessage, MessageStatus } from "../../store/conversation/types";
-import { Button, LinearProgress as Progress, CircularProgress as Loader } from "@material-ui/core";
+import {
+    Button,
+    LinearProgress as Progress,
+    CircularProgress as Loader,
+} from "@material-ui/core";
 import * as messageAction from "../../store/message/action";
 const styles = {
     icon: {
         fontSize: 50,
-        fill: "teal"
+        fill: "teal",
     },
     description: {
         display: "flex",
@@ -30,48 +33,56 @@ const styles = {
         flexDirection: "column",
         justifyContent: "center",
         paddingLeft: 10,
-        width: 180
+        width: 180,
     },
     type: {
         color: "#666",
-        fontSize: "0.9em"
+        fontSize: "0.9em",
     },
     progress: {
         position: "absolute",
         top: 0,
-        left: 0
-    }
-}
+        left: 0,
+    },
+};
 
 function humanFileSize(bytes: number) {
     var thresh = 1024;
-    if(Math.abs(bytes) < thresh) {
-        return bytes + ' B';
+    if (Math.abs(bytes) < thresh) {
+        return bytes + " B";
     }
-    var units = ['kB','MB','GB','TB','PB','EB','ZB','YB']
+    var units = ["kB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
     var u = -1;
     do {
         bytes /= thresh;
         ++u;
-    } while(Math.abs(bytes) >= thresh && u < units.length - 1);
-    return bytes.toFixed(1)+' '+units[u];
+    } while (Math.abs(bytes) >= thresh && u < units.length - 1);
+    return bytes.toFixed(1) + " " + units[u];
 }
 
 const cancellable = (message: IMessage) => {
-    if (message.status !== MessageStatus.CANCELLED && message.status !== MessageStatus.COMPLETED) {
+    if (
+        message.status !== MessageStatus.CANCELLED &&
+        message.status !== MessageStatus.COMPLETED
+    ) {
         return true;
     }
     return false;
-}
+};
 const acceptable = (message: IMessage) => {
-    return !message.isAuthor && message.status < MessageStatus.ACCEPTED && !message.error;
-}
+    return (
+        !message.isAuthor &&
+        message.status < MessageStatus.ACCEPTED &&
+        !message.error
+    );
+};
 
 function renderIcon(mime: string) {
-    const [ category, type ] = mime.split("/");
+    const [category, type] = mime.split("/");
 
-    switch(type) {
+    switch (type) {
         case "pdf":
+            // cspell:disable-next
             return <PDFICon style={styles.icon} />;
         case "vnd.ms-excel":
             return <SheetIcon style={styles.icon} />;
@@ -82,8 +93,8 @@ function renderIcon(mime: string) {
         case "x-ms-dos-executable":
             return <ExeIcon style={styles.icon} />;
     }
-   
-    switch(category) {
+
+    switch (category) {
         case "audio":
             return <AudioIcon style={styles.icon} />;
         case "video":
@@ -109,42 +120,77 @@ interface IProps {
     message: IMessage;
 }
 
-export default function ShareFile({message}: IProps) {
+export default function ShareFile({ message }: IProps) {
     const size = useMemo(() => humanFileSize(message.size ?? 0), []);
-    const transferrate = useMemo(() => humanFileSize(message.transferrate ?? 0), [ message.transferrate ]);
+    const transferrate = useMemo(
+        () => humanFileSize(message.transferrate ?? 0),
+        [message.transferrate]
+    );
     const icon = useMemo(() => renderIcon(message.mime!), []);
     const dispatch = useDispatch();
-    const [ isAccepting, setAccepting ] = useState(false);
+    const [isAccepting, setAccepting] = useState(false);
 
-    const isCancellable = useMemo(() => cancellable(message), [ message.status, message.error ]);
-    const isAcceptable = useMemo(() => acceptable(message), [ message.status ]);
+    const isCancellable = useMemo(() => cancellable(message), [
+        message.status,
+        message.error,
+    ]);
+    const isAcceptable = useMemo(() => acceptable(message), [message.status]);
 
     const handleAccept = async () => {
         setAccepting(true);
         await dispatch(messageAction.acceptFile(message));
         setAccepting(false);
-    }
+    };
 
     const progress = message.progress;
 
     return (
         <div>
-            <Box display="flex" flexDirection="row" justifyContent="space-between">
+            <Box
+                display="flex"
+                flexDirection="row"
+                justifyContent="space-between"
+            >
                 {icon}
                 <div style={styles.description as any}>
-                    <div><strong>{size}</strong></div>
+                    <div>
+                        <strong>{size}</strong>
+                    </div>
                     <div style={styles.type}>{message.mime}</div>
                 </div>
             </Box>
-            { message.status === MessageStatus.PROGRESS && <ProgressContainer>
-                <Progress variant="determinate" value={progress} />
-                <span>{progress} %</span>
-                &nbsp;|&nbsp;<span>{transferrate}/s</span>
-            </ProgressContainer> }
-            <div>{ message.text }</div> 
-            <div style={{textAlign: "right", marginTop: 5}}>
-                { isAcceptable && <Button onClick={handleAccept} size="small" color="primary">Accept{ isAccepting && <Loader style={{marginLeft: 2}} size={12} thickness={4} />}</Button> }
-                { isCancellable && <Button size="small" color="secondary" onClick={() => dispatch(messageAction.cancelFile(message))}>Cancel</Button> }
+            {message.status === MessageStatus.PROGRESS && (
+                <ProgressContainer>
+                    <Progress variant="determinate" value={progress} />
+                    <span>{progress} %</span>
+                    &nbsp;|&nbsp;<span>{transferrate}/s</span>
+                </ProgressContainer>
+            )}
+            <div>{message.text}</div>
+            <div style={{ textAlign: "right", marginTop: 5 }}>
+                {isAcceptable && (
+                    <Button onClick={handleAccept} size="small" color="primary">
+                        Accept
+                        {isAccepting && (
+                            <Loader
+                                style={{ marginLeft: 2 }}
+                                size={12}
+                                thickness={4}
+                            />
+                        )}
+                    </Button>
+                )}
+                {isCancellable && (
+                    <Button
+                        size="small"
+                        color="secondary"
+                        onClick={() =>
+                            dispatch(messageAction.cancelFile(message))
+                        }
+                    >
+                        Cancel
+                    </Button>
+                )}
             </div>
         </div>
     );

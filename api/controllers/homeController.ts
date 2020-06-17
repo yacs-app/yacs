@@ -1,14 +1,15 @@
-import Koa, { Context } from "koa";
+import Koa from "koa";
+import { Context } from "../koa";
 import User from "../models/User";
 import faker from "faker";
 import * as jwt from "../libs/jwt";
 import moment from "moment";
 import * as config from "../config";
 
-export const index = (ctx: Koa.Context) => {
+export const index = (ctx: Context) => {
     ctx.body = {
         token: ctx.cookies.get(config.session.key),
-        user: ctx.state.user.payload()
+        user: { ...ctx.state.user.toJSON(), authenticated: ctx.state.user.isAuthenticated, device: undefined }
     };
 };
 
@@ -20,7 +21,7 @@ const findUser = async (t?: string): Promise<User | null> => {
     if (!payload.sub) {
         return null;
     }
-    const user = await User.findOne({_id: payload.sub});
+    const user = await User.findOne({ _id: payload.sub });
     if (!user) {
         return null;
     }
@@ -36,7 +37,7 @@ export const init = async (ctx: Context) => {
         ctx.body = { token, user: user.payload() };
         return;
     }
-    
+
     user = await User.create({
         tmpName: faker.name.findName(),
         device: {
@@ -45,7 +46,7 @@ export const init = async (ctx: Context) => {
         }
     });
     token = jwt.sign({ sub: user._id, iat: Date.now() });
-    ctx.cookies.set(config.session.key, token || "", {
+    ctx.cookies.set(config.session.key, token!, {
         httpOnly: false,
         expires: moment().add(1, "year").toDate(),
         path: "/"
@@ -65,7 +66,7 @@ export const auth = async (ctx: Context) => {
         ctx.res.end();
         return;
     }
-    const token = jwt.sign({sub: user._id, iat: Date.now()});
+    const token = jwt.sign({ sub: user._id, iat: Date.now() });
     ctx.cookies.set(config.session.key, token, {
         httpOnly: false,
         expires: moment().add(1, "year").toDate(),
