@@ -9,6 +9,7 @@ import CloseIcon from "@material-ui/icons/Close";
 import GroupIcon from "@material-ui/icons/GroupAdd";
 import InvitationIcon from "@material-ui/icons/InsertInvitation";
 import UsernameIcon from "@material-ui/icons/PersonAdd";
+import DiscoverIcon from "@material-ui/icons/PublicRounded";
 import Dialog from "@material-ui/core/Dialog";
 import AddGroup from "./AddGroup";
 import AcceptCode from "./AcceptCode";
@@ -20,7 +21,7 @@ const Container = styled.div`
     bottom: 30px;
     right: 30px;
     .launcher-btn {
-        transition: transform .3s ease-out;
+        transition: transform 0.3s ease-out;
     }
     &.open {
         .launcher-btn {
@@ -44,61 +45,108 @@ const Action = styled.div`
     text-align: right;
     white-space: nowrap;
     align-items: flex-end;
-    transition: transform .15s ease-out;
+    transition: transform 0.15s ease-out;
     transform: scaleY(0);
     transform-origin: bottom;
     button {
-        transition: margin .15s ease-out;
+        transition: margin 0.15s ease-out;
         margin: -12px 0;
         padding: 6px 10px;
         background: rgb(96, 125, 139);
         border-radius: 12px;
         color: #fff;
-        box-shadow: 1px 1px 3px rgba(0,0,0, .3);
+        box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
     }
 `;
-
 
 interface IProps {
     onNewChat(): any;
 }
 
 const styles = {
-    icon: {height: 14}
-}
+    icon: { height: 14 },
+};
 
 export default function Launcher(props: IProps) {
-    const [ loading, setLoader ] = useState(false);
-    const [ actionOpen, setActionOpen ] = useState(false);
-    const [ addGroup, setAddGroup ] = useState(false);
-    const [ username, setUsername ] = useState(false);
-    const [ invitation, setInvitation ] = useState(false);
+    const [loading, setLoader] = useState(false);
+    const [actionOpen, setActionOpen] = useState(false);
+    const [addGroup, setAddGroup] = useState(false);
+    const [username, setUsername] = useState(false);
+    const [invitation, setInvitation] = useState(false);
     const handleAdd = async () => {
         setLoader(true);
         await props.onNewChat();
         setLoader(false);
         setActionOpen(false);
-    }
+    };
     return (
-        <Container className={classnames({open: actionOpen})}>
+        <Container className={classnames({ open: actionOpen })}>
             <Action className="launcher-options">
-                <ButtonBase disabled={loading} onClick={handleAdd}>New chat&nbsp;{ !loading ? <ChatIcon style={styles.icon} /> : <Progress color="inherit" size={styles.icon.height} /> }</ButtonBase>
-                <ButtonBase onClick={() => setAddGroup(true)}>New group <GroupIcon style={styles.icon} /></ButtonBase>
-                <ButtonBase onClick={() => setInvitation(true)}>Accept invitation <InvitationIcon style={styles.icon} /></ButtonBase>
-                <ButtonBase onClick={() => setUsername(true)}>Username <UsernameIcon style={styles.icon} /></ButtonBase>
+                <ButtonBase disabled={loading} onClick={handleAdd}>
+                    New chat&nbsp;
+                    {!loading ? (
+                        <ChatIcon style={styles.icon} />
+                    ) : (
+                        <Progress color="inherit" size={styles.icon.height} />
+                    )}
+                </ButtonBase>
+                <ButtonBase onClick={() => setAddGroup(true)}>
+                    New group <GroupIcon style={styles.icon} />
+                </ButtonBase>
+                <ButtonBase onClick={() => setInvitation(true)}>
+                    Accept invitation <InvitationIcon style={styles.icon} />
+                </ButtonBase>
+                <ButtonBase onClick={() => setUsername(true)}>
+                    Username <UsernameIcon style={styles.icon} />
+                </ButtonBase>
+                <ButtonBase onClick={() => alert("hello world")}>
+                    Discover <DiscoverIcon style={styles.icon} />
+                </ButtonBase>
             </Action>
-            <Fab color="primary" className="launcher-btn" aria-label="add" onClick={ () => setActionOpen(!actionOpen) }>
+            <Fab
+                color="primary"
+                className="launcher-btn"
+                aria-label="add"
+                onClick={() => setActionOpen(!actionOpen)}
+            >
                 <AddIcon />
             </Fab>
-            <Dialog fullWidth open={addGroup} onClose={() => setAddGroup(false)}>
-                <AddGroup onClose={() => { setActionOpen(false); setAddGroup(false) }} />
+            <Dialog
+                fullWidth
+                open={addGroup}
+                onClose={() => setAddGroup(false)}
+            >
+                <AddGroup
+                    onClose={() => {
+                        setActionOpen(false);
+                        setAddGroup(false);
+                    }}
+                />
             </Dialog>
-            <Dialog fullWidth open={invitation} onClose={() => setInvitation(false)}>
-                <AcceptCode onClose={() => { setActionOpen(false); setInvitation(false) }} />
+            <Dialog
+                fullWidth
+                open={invitation}
+                onClose={() => setInvitation(false)}
+            >
+                <AcceptCode
+                    onClose={() => {
+                        setActionOpen(false);
+                        setInvitation(false);
+                    }}
+                />
             </Dialog>
-            <Dialog fullWidth open={username} onClose={() => setUsername(false)}>
-                <Connect onClose={() => { setActionOpen(false); setUsername(false) }} />
+            <Dialog
+                fullWidth
+                open={username}
+                onClose={() => setUsername(false)}
+            >
+                <Connect
+                    onClose={() => {
+                        setActionOpen(false);
+                        setUsername(false);
+                    }}
+                />
             </Dialog>
         </Container>
-    )
+    );
 }

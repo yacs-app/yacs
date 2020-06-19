@@ -34,7 +34,7 @@ export const sendFile = async (ctx: Context) => {
         conversationId: conversation._id,
         type,
         text: "Photo",
-        mimetype: file.mimetype,
+        mime: file.mimetype,
         thumb: `/media/thumb/${name}`,
         file: `/media/${name}`,
         status: MessageStatus.SENT
@@ -52,22 +52,22 @@ export const removeMessages = async (ctx: Context) => {
     if (!conversation) {
         return ctx.throw(422, "Invalid conversation");
     }
-    
+
     const messagesWithFile = await Message.model.find({
         userId: currentUser._id,
         conversationId: conversation._id,
         _id: { $in: ctx.request.body },
         type: "image"
     });
-    
-    for(const message of messagesWithFile) {
+
+    for (const message of messagesWithFile) {
         if (!message.file) {
             continue;
         }
         try {
             await fs.promises.unlink(`${paths.public}${message.file}`);
             await fs.promises.unlink(`${paths.public}${message.thumb}`);
-        } catch(err) {
+        } catch (err) {
             debug("Error %s", err.message);
             // let it go
         }
@@ -102,7 +102,7 @@ const isValidImage = async (file: Buffer) => {
             debug("File size too large");
             return false;
         }
-    } catch(err) {
+    } catch (err) {
         return false;
     }
     return true;

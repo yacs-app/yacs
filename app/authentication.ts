@@ -5,7 +5,6 @@ import Axios from "axios";
 import scriptLoader from "./libs/script-loader";
 
 const GUEST_TOKEN_KEY = "auth:token";
-const GUEST_KEY = "auth:guest";
 
 let isInit = false;
 const initialize = async () => {
@@ -43,7 +42,7 @@ const guestInitialize = async () => {
 export const authenticate = async (): Promise<IAuthResponse> => {
     try {
         return await Axios.get<IAuthResponse>("/api/me").then(({ data }) => data);
-    } catch(err) {
+    } catch (err) {
         if (err.response?.status !== 401) {
             throw err;
         }
@@ -70,7 +69,7 @@ const guestToken = () => {
 export const guest = async () => {
     const token = guestToken();
     if (token) {
-       await Axios.post("/api/login/token", { token });
+        await Axios.post("/api/login/token", { token });
     } else {
         await Axios.post("/api/logout");
     }

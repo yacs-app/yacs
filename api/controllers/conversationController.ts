@@ -344,7 +344,7 @@ export const addUsers = async (ctx: Context) => {
                 userId: currentUser._id,
                 conversationId: conversation._id,
                 type: "info",
-                text: `${currentUser.name} added ${user.name}`
+                text: `${currentUser.name} added ${user.name}`,
             }))
         )
     }

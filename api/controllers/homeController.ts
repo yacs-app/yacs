@@ -1,4 +1,3 @@
-import Koa from "koa";
 import { Context } from "../koa";
 import User from "../models/User";
 import faker from "faker";

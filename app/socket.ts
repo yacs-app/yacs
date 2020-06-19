@@ -1,5 +1,5 @@
 import io from "socket.io-client";
-import { IMessage, MessageStatus, UPDATE, Types as ConversationTypes, IConversation, ADD} from "./store/conversation/types";
+import { IMessage, MessageStatus, UPDATE, Types as ConversationTypes, IConversation, ADD } from "./store/conversation/types";
 import store, { AppState } from "./store";
 import { IUser } from "./store/user/types";
 import * as notify from "./libs/notification";
@@ -79,7 +79,7 @@ const handleUpdateMessage = (message: IMessage) => {
 
 const handleMessage = (message: IMessage, user?: IUser) => {
     const state = store.getState();
-    store.dispatch(conversationAction.addMessage({ key: message._id, ...message }));
+    store.dispatch(conversationAction.addMessage({ ...message, key: message._id! }));
     store.dispatch(conversationAction.update({ _id: message.conversationId, typing: false }))
     if (user) {
         store.dispatch(conversationAction.update({ _id: message.conversationId, user }))
@@ -97,16 +97,16 @@ const handleNotification = (message: IMessage, state: AppState) => {
         return;
     }
     socket.emit("update message", { _id: message._id, status: MessageStatus.DELIVERED });
-    const conversation = state.conversation.data.find( c => c._id === message.conversationId );
+    const conversation = state.conversation.data.find(c => c._id === message.conversationId);
     const notifyPayload = notificationAction.add({
         ref: message.conversationId,
         title: conversation?.user?.name ?? "User",
         body: message.text,
         uri: `/${message.conversationId}`
     });
-    
+
     store.dispatch(notifyPayload);
-    
+
     if (!device.isVisible() && setting?.accept && message.type === "info") {
         notify.send({
             title: conversation?.user?.name ?? "User",
@@ -135,7 +135,7 @@ const handleTyping = (payload: ITyping) => {
         type: UPDATE,
         payload: {
             _id: payload.conversationId,
-            typing: payload.typing === true ? "typing" : ( payload.typing ? `${payload.typing} is typing` : false )
+            typing: payload.typing === true ? "typing" : (payload.typing ? `${payload.typing} is typing` : false)
         }
     })
     if (payload.typing) {
@@ -170,7 +170,7 @@ const handleWakeUp = () => {
     if (!conversation) {
         return;
     }
-    
+
     store.dispatch(notificationAction.clearByRef(conversation._id) as any);
     store.dispatch(conversationAction.updateSeen(conversation) as any);
 }

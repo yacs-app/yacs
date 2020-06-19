@@ -85,7 +85,7 @@ export default class User {
     }
 
     static async create(args: Partial<IUserProps>) {
-        const user = await this.model.create(args);
+        const user = await this.model.create(args as any);
         return new this(user);
     }
 

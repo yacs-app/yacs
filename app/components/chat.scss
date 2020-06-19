@@ -39,7 +39,7 @@
         .chat-message-text {
             padding: 8px 12px;
             color: #333;
-            border: 1px solid darken(#c6e2e2, 10);
+            border: 1px solid darken(rgba(#e4e4e4, 0.2), 20);
             border-radius: 15px;
             border-bottom-left-radius: 0;
             max-width: 80%;
@@ -49,7 +49,6 @@
         &.is-author {
             text-align: right;
             .chat-message-text {
-                border: 1px solid darken(#e4e4e4, 10);
                 border-bottom-right-radius: 0;
                 border-bottom-left-radius: 15px;
                 background: #e4e4e4;

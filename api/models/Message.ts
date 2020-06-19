@@ -26,8 +26,6 @@ interface IMessageProps {
 }
 
 export interface IMessage extends IMessageProps, Document {
-    createdAt: Date;
-    updatedAt: Date;
 }
 
 const schema = new Schema({
@@ -64,6 +62,7 @@ export enum MessageStatus {
     COMPLETED = 8
 }
 
+
 interface IUpdateResponse {
     _id: string;
     conversationId: string;
@@ -79,7 +78,7 @@ export default class Message {
     get text() {
         return this.attributes.text;
     }
-    
+
     static async create(props: IMessageProps) {
         return new this(await this.model.create(props));
     }
@@ -91,19 +90,19 @@ export default class Message {
         }
         return new this(message);
     }
-    
+
     static async findById(id: string) {
-        return this.findOne({_id: id});
+        return this.findOne({ _id: id });
     }
-    
+
     get userId() {
         return this.attributes.userId;
     }
-    
+
     getConversation() {
         return Conversation.findById(this.attributes.conversationId);
     }
-    
+
     async update(data: Record<string, any>): Promise<IUpdateResponse | void> {
         let isDirty = false;
         for (const d in data) {
@@ -120,9 +119,9 @@ export default class Message {
             return;
         }
         await this.attributes.save();
-        return {...data, _id: this.attributes._id, conversationId: this.attributes.conversationId };
+        return { ...data, _id: this.attributes._id, conversationId: this.attributes.conversationId };
     }
-    
+
     async getConnectionId(user: User) {
         const conversation = await this.getConversation();
         return conversation?.attributes.usersId.find(a => a.toString() !== user.id);
@@ -133,14 +132,14 @@ export default class Message {
             try {
                 await fs.promises.unlink(`${paths.public}${this.attributes.file}`);
                 await fs.promises.unlink(`${paths.public}${this.attributes.thumb}`);
-            } catch(err) {
+            } catch (err) {
                 debug("%o", err);
             }
         }
         await this.attributes.remove();
         return this;
     }
-    
+
     toJSON() {
         return {
             isAuthor: this.isAuthor,

@@ -39,7 +39,7 @@ export default class Conversation {
     public static readonly model = mongoose.model<IConversation>("Conversation", schema);
 
     static async create(attributes: IConversationProps) {
-        return new this(await this.model.create(attributes))
+        return new this(await this.model.create(attributes as any))
     }
 
     static async findByCode(code: string) {
@@ -57,7 +57,7 @@ export default class Conversation {
                 return null;
             }
             return new this(conversation);
-        } catch(err) {
+        } catch (err) {
             return null;
         }
     }
@@ -107,14 +107,14 @@ export default class Conversation {
     }
 
     async getMessages(user?: User, query: Record<string, any> = {}, take = 20) {
-        const rawMessages = await Message.model.find({...query, conversationId: this._id})
+        const rawMessages = await Message.model.find({ ...query, conversationId: this._id })
             .sort("-createdAt")
             .limit(take);
         if (this.attributes.isGroup) {
             console.log("getting groupo");
             const users = new Map<string, { _id: string, name: string }>();
             for (const user of await User.model.find({ _id: rawMessages.map(m => m.userId) })) {
-                users.set(user.id, {_id: user._id, name: user.name || user.tmpName! });
+                users.set(user.id, { _id: user._id, name: user.name || user.tmpName! });
             }
             return rawMessages.map((message) => {
                 if (user && message.userId.toString() === user.id) {
@@ -153,12 +153,12 @@ export default class Conversation {
 
     getUsers(currentUser?: User, query?: Record<string, string>, fields?: any) {
         if (!currentUser) {
-            return User.find({ _id: { $in: this.attributes.usersId }}, fields);
+            return User.find({ _id: { $in: this.attributes.usersId } }, fields);
         }
         return User.find({
             $and: [
-                { _id: { $in: this.attributes.usersId }},
-                { _id: { $ne: currentUser._id }}
+                { _id: { $in: this.attributes.usersId } },
+                { _id: { $ne: currentUser._id } }
             ]
         }, fields);
     }
@@ -175,15 +175,15 @@ export default class Conversation {
             conversationId: this._id,
             type: "image"
         });
-        
-        for(const message of messagesWithFile) {
+
+        for (const message of messagesWithFile) {
             if (!message.file) {
                 continue;
             }
             try {
                 await fs.promises.unlink(`${paths.public}${message.file}`);
                 await fs.promises.unlink(`${paths.public}${message.thumb}`);
-            } catch(err) {
+            } catch (err) {
                 // let it go
             }
         }

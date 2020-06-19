@@ -12,42 +12,42 @@ import { socket } from "../../socket";
 import { Dispatch } from "../../store";
 import { Types } from "../../store/conversation/types";
 
-const urlFilename = (url: string) => url.split('/').pop()!;
+const urlFilename = (url: string) => url.split("/").pop()!;
 
 const urlFile = async (url: string, name: string) => {
     const response = await fetch(url);
     const blob = await response.blob();
-    return new File([ blob ], name, {type: blob.type});
-}
+    return new File([blob], name, { type: blob.type });
+};
 
-interface IProps extends RouteComponentProps<{conversation: string, photo: string}> {
-}
+interface IProps
+    extends RouteComponentProps<{ conversation: string; photo: string }> {}
 
-function Photo (props: IProps) {
+function Photo(props: IProps) {
     const photo = useRef<any>();
-    const [ path, setPath ] = useState<string>("");
-    const [ sharing, setSharing ] = useState(false);
-    const [ isFullscreen, setFullscreen ] = useState(false);
-    const [ maxWidth, setMaxWidth ] = useState(false);
+    const [path, setPath] = useState<string>("");
+    const [sharing, setSharing] = useState(false);
+    const [isFullscreen, setFullscreen] = useState(false);
+    const [maxWidth, setMaxWidth] = useState(false);
     const dispatch = useDispatch<Dispatch>();
-    const sharable = ("share" in navigator);
+    const sharable = "share" in navigator;
     useEffect(() => {
         const q = qs.parse(props.location.search.substr(1));
-        setPath(q.path);
+        setPath(q.path as string);
     }, [props.location.search]);
 
     const handleBack = () => {
         props.history.goBack();
-    }
+    };
 
     const handleFullscreen = async (e: any) => {
         try {
             await photo.current?.requestFullscreen();
-            setFullscreen(!isFullscreen)
-        } catch(err) {
-            // 
+            setFullscreen(!isFullscreen);
+        } catch (err) {
+            //
         }
-    }
+    };
 
     const handleDownload = () => {
         const anchor = document.createElement("a");
@@ -56,7 +56,7 @@ function Photo (props: IProps) {
         anchor.download = path.split("/").pop()!;
         anchor.click();
         anchor.remove();
-    }
+    };
 
     const handleDelete = () => {
         if (!confirm("Are you sure to delete?")) {
@@ -68,11 +68,11 @@ function Photo (props: IProps) {
         dispatch({
             type: Types.REMOVE_MESSAGES,
             conversationId: props.match.params.conversation,
-            payload: [ props.match.params.photo ]
+            payload: [props.match.params.photo],
         });
         props.history.goBack();
-    }
-    
+    };
+
     const handleShare = async () => {
         if (!navigator.share) {
             return;
@@ -84,33 +84,64 @@ function Photo (props: IProps) {
             setSharing(false);
             await navigator.share({
                 title: name,
-                files: [ file ]
-            });
-        } catch(err) {
+                files: [file],
+            } as any);
+        } catch (err) {
             // alert(err.message);
         }
-    }
+    };
 
     return (
         <div className="pages-photo" ref={photo}>
-            { !isFullscreen && <header className="photo-header">
-                <IconButton style={{color: "#fff"}} onClick={handleBack}><IconBack /></IconButton>
-            </header> }
-            <div className="photo-container" style={maxWidth ? {display: "block"} : undefined}>
-            <img
-                onDoubleClick={() => setMaxWidth(!maxWidth)}
-                onClick={handleFullscreen}
-                style={ !maxWidth ? { maxWidth: "100%", maxHeight: "100%" } : undefined }
-                src={path}
-            />
+            {!isFullscreen && (
+                <header className="photo-header">
+                    <IconButton style={{ color: "#fff" }} onClick={handleBack}>
+                        <IconBack />
+                    </IconButton>
+                </header>
+            )}
+            <div
+                className="photo-container"
+                style={maxWidth ? { display: "block" } : undefined}
+            >
+                <img
+                    onDoubleClick={() => setMaxWidth(!maxWidth)}
+                    onClick={handleFullscreen}
+                    style={
+                        !maxWidth
+                            ? { maxWidth: "100%", maxHeight: "100%" }
+                            : undefined
+                    }
+                    src={path}
+                />
             </div>
-            { !isFullscreen && <footer className="photo-footer">
-            { sharable && <IconButton disabled={sharing} onClick={handleShare} style={{color: "#fff"}}><IconShare /></IconButton> }
-            <IconButton style={{color: "#fff"}} onClick={handleDownload}><IconDownlaod /></IconButton>
-            <IconButton style={{color: "#fff"}} onClick={handleDelete}><IconDelete /></IconButton>
-            </footer> }
+            {!isFullscreen && (
+                <footer className="photo-footer">
+                    {sharable && (
+                        <IconButton
+                            disabled={sharing}
+                            onClick={handleShare}
+                            style={{ color: "#fff" }}
+                        >
+                            <IconShare />
+                        </IconButton>
+                    )}
+                    <IconButton
+                        style={{ color: "#fff" }}
+                        onClick={handleDownload}
+                    >
+                        <IconDownlaod />
+                    </IconButton>
+                    <IconButton
+                        style={{ color: "#fff" }}
+                        onClick={handleDelete}
+                    >
+                        <IconDelete />
+                    </IconButton>
+                </footer>
+            )}
         </div>
-    )
+    );
 }
 
 export default React.memo(Photo);
