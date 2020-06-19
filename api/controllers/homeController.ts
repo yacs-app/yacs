@@ -4,6 +4,7 @@ import faker from "faker";
 import * as jwt from "../libs/jwt";
 import moment from "moment";
 import * as config from "../config";
+import Message from "../models/Message";
 
 export const index = (ctx: Context) => {
     ctx.body = {
@@ -54,11 +55,6 @@ export const init = async (ctx: Context) => {
 };
 
 export const auth = async (ctx: Context) => {
-    if (ctx.request.query.pwd !== "Planet~1849") {
-        ctx.status = 404;
-        ctx.res.end();
-        return;
-    }
     const user = await User.findById(ctx.params.user);
     if (!user) {
         ctx.status = 404;

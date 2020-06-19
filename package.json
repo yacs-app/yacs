@@ -21,7 +21,7 @@
     "@sandstreamdev/react-swipeable-list": "^0.5.0",
     "@types/faker": "^4.1.11",
     "@types/koa-bodyparser": "^4.3.0",
-    "@types/mongoose": "^5.7.10",
+    "@types/mongoose": "^5.7.27",
     "@types/node": "^13.11.1",
     "animated-scroll-to": "^2.0.8",
     "array-move": "^2.2.1",

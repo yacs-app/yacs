@@ -99,9 +99,6 @@ export default function Launcher(props: IProps) {
                 <ButtonBase onClick={() => setUsername(true)}>
                     Username <UsernameIcon style={styles.icon} />
                 </ButtonBase>
-                <ButtonBase onClick={() => alert("hello world")}>
-                    Discover <DiscoverIcon style={styles.icon} />
-                </ButtonBase>
             </Action>
             <Fab
                 color="primary"
