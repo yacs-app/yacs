@@ -5,8 +5,6 @@ import Time from "../libs/Time";
 import Menu from "@material-ui/core/Menu";
 import MenuItem from "@material-ui/core/MenuItem";
 import IconButton from "@material-ui/core/IconButton";
-import AddIcon from "@material-ui/icons/Add";
-import Progress from "@material-ui/core/CircularProgress";
 import MoreVertIcon from "@material-ui/icons/MoreVert";
 import List from "@material-ui/core/List";
 import ListItem from "@material-ui/core/ListItem";
@@ -16,7 +14,7 @@ import ListItemAvatar from "@material-ui/core/ListItemAvatar";
 import Avatar from "@material-ui/core/Avatar";
 import Badge from "@material-ui/core/Badge";
 import StyledBadge from "./StyleBadge";
-import { toThumb, colors, getUserColor } from "./name"
+import { toThumb, colors, getUserColor } from "./name";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
 import Loading from "./Loading";
@@ -30,11 +28,10 @@ const styles: Record<string, React.CSSProperties> = {
     message: {
         display: "block",
         textOverflow: "ellipsis",
-        whiteSpace: 'nowrap',
-        overflow: "hidden"
-    }
-}
-
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+    },
+};
 
 interface IConversationProps {
     conversation: IConversation;
@@ -49,79 +46,116 @@ const renderMessage = (messages: IMessage[], typing: false | string) => {
     return (
         <>
             <span style={styles.message}>{message.text}</span>
-            <span className="row space-between" style={{textAlign: "right", flexDirection:"row-reverse", fontSize: "0.85em", paddingRight: 10}}>
-                <Time style={{fontWeight: "bold"}} value={message.createdAt} />
-                { typing && <Wait style={{color: "green"}}>{typing}</Wait> }
+            <span
+                className="row space-between"
+                style={{
+                    textAlign: "right",
+                    flexDirection: "row-reverse",
+                    fontSize: "0.85em",
+                    paddingRight: 10,
+                }}
+            >
+                <Time
+                    style={{ fontWeight: "bold" }}
+                    value={message.createdAt}
+                />
+                {typing && <Wait style={{ color: "green" }}>{typing}</Wait>}
             </span>
         </>
     );
-}
+};
 
-const ConversationAction = ({ conversation }: { conversation: IConversation }) => {
-    const [ el, setEl ] = useState<any>(null);
+const ConversationAction = ({
+    conversation,
+}: {
+    conversation: IConversation;
+}) => {
+    const [el, setEl] = useState<any>(null);
     const dispatch = useDispatch();
-    
+
     const handleDelete = () => {
-        if (!confirm("Conversation will be deleted along with messages from both ends, are you sure ?")) {
+        const message = conversation.isGroup
+            ? "Are you sure to leave the conversation?"
+            : "Conversation will be deleted along with messages from both ends, are you sure ?";
+        if (!confirm(message)) {
             return;
         }
         dispatch(conversationAction.remove(conversation));
-    }
-    
+    };
+
     return (
         <>
-            <Menu open={Boolean(el)} anchorEl={el} onClose={() =>setEl(null)}>
-                <MenuItem onClick={handleDelete}>Delete</MenuItem>
+            <Menu open={Boolean(el)} anchorEl={el} onClose={() => setEl(null)}>
+                <MenuItem onClick={handleDelete}>
+                    {conversation.isGroup ? "Leave" : "Delete"}
+                </MenuItem>
             </Menu>
-                <IconButton onClick={e => setEl(e.target)}>
-                    
-                    <MoreVertIcon />
-                </IconButton>
+            <IconButton onClick={(e) => setEl(e.target)}>
+                <MoreVertIcon />
+            </IconButton>
         </>
-    )
-}
+    );
+};
 
 const Conversation = ({ conversation, onSelect }: IConversationProps) => {
     const user = conversation.isGroup
         ? { _id: conversation._id, name: conversation.name }
-        : (conversation.user || { _id: "0000", name: "Not Connected", isOnline: false });
+        : conversation.user || {
+              _id: "0000",
+              name: "Not Connected",
+              isOnline: false,
+          };
     const color = getUserColor(user._id);
-    const message = useMemo(() => renderMessage(conversation.messages, conversation.typing), [ conversation ]);
+    const message = useMemo(
+        () => renderMessage(conversation.messages, conversation.typing),
+        [conversation]
+    );
     const thumb = useMemo(() => toThumb(user), [user.name]);
     const primary = (
-        <span style={{display: "flex", justifyContent: "space-between", alignItems: "center", paddingRight: 25}}>
+        <span
+            style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                paddingRight: 25,
+            }}
+        >
             {user.name}
-            <Badge badgeContent={conversation.unreads?.length} color="secondary" anchorOrigin={{horizontal: "left",vertical: "top"}}>
-            </Badge>
+            <Badge
+                badgeContent={conversation.unreads?.length}
+                color="secondary"
+                anchorOrigin={{ horizontal: "left", vertical: "top" }}
+            ></Badge>
         </span>
-    )
+    );
 
     return (
         <ListItem button onClick={onSelect}>
             <ListItemAvatar>
-                {user.isOnline ? <StyledBadge
-                overlap="circle"
-                anchorOrigin={{
-                    vertical: 'bottom',
-                    horizontal: 'right',
-                }}
-                variant="dot"
-            >
-                <Avatar style={{backgroundColor: color}}>{thumb}</Avatar>
-                </StyledBadge> : <Avatar style={{backgroundColor: color}}>{thumb}</Avatar>
-            }
-            
+                {user.isOnline ? (
+                    <StyledBadge
+                        overlap="circle"
+                        anchorOrigin={{
+                            vertical: "bottom",
+                            horizontal: "right",
+                        }}
+                        variant="dot"
+                    >
+                        <Avatar style={{ backgroundColor: color }}>
+                            {thumb}
+                        </Avatar>
+                    </StyledBadge>
+                ) : (
+                    <Avatar style={{ backgroundColor: color }}>{thumb}</Avatar>
+                )}
             </ListItemAvatar>
-            <ListItemText
-                primary={primary}
-                secondary={message}
-            />
+            <ListItemText primary={primary} secondary={message} />
             <ListItemSecondaryAction>
                 <ConversationAction conversation={conversation} />
             </ListItemSecondaryAction>
         </ListItem>
     );
-}
+};
 
 const ConversationMemo = React.memo(Conversation, (prev: any, next: any) => {
     return prev.conversation === next.conversation;
@@ -135,11 +169,15 @@ interface IProps {
     length: number;
 }
 
-export default function ConversationList ({ conversations, length, onAdd, onSelect, isLoading }: IProps) {
+export default function ConversationList({
+    conversations,
+    length,
+    onAdd,
+    onSelect,
+    isLoading,
+}: IProps) {
     if (isLoading) {
-        return (
-           <Loading />
-        );
+        return <Loading />;
     }
 
     if (length === 0) {
@@ -154,12 +192,15 @@ export default function ConversationList ({ conversations, length, onAdd, onSele
     return (
         <div className="conversations">
             <List>
-                {conversations.map((conversation) => <ConversationMemo
-                    onSelect={() => onSelect(conversation)}
-                    key={conversation._id}
-                    conversation={conversation} />)
-            }</List>
-            <div style={{ height: 60 }}> 
+                {conversations.map((conversation) => (
+                    <ConversationMemo
+                        onSelect={() => onSelect(conversation)}
+                        key={conversation._id}
+                        conversation={conversation}
+                    />
+                ))}
+            </List>
+            <div style={{ height: 60 }}>
                 <Launcher onNewChat={onAdd} />
             </div>
         </div>
