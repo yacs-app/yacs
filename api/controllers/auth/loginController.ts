@@ -26,9 +26,9 @@ export const login = async (ctx: Context) => {
 };
 
 export const setPassword = async (ctx: Context) => {
-    const user = ctx.state.user;
+    const { user } = ctx.state;
     await user.update({ password: ctx.request.body.password });
-    
+
     ctx.cookies.set(config.session.key, user.authToken(true), {
         path: "/",
         expires: moment().add(1, "month").toDate(),
@@ -48,7 +48,7 @@ export const loginWithGoogle = async (ctx: Context) => {
     });
     const payload = ticket.getPayload();
     if (!payload) {
-        ctx.throw(422, "Could not retrive data");
+        ctx.throw(422, "Could not retrieve data");
     }
     let user = await User.findOne({
         email: payload.email
@@ -78,8 +78,8 @@ export const loginWithToken = (ctx: Context) => {
     });
     ctx.body = {
         status: "ok"
-    }
-}
+    };
+};
 
 export const logout = (ctx: Context) => {
     ctx.cookies.set(config.session.key, "", {
@@ -88,4 +88,4 @@ export const logout = (ctx: Context) => {
     ctx.body = {
         status: "ok"
     };
-}
+};

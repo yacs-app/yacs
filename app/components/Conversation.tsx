@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import "./conversation.scss";
 import { IConversation, IMessage } from "../store/conversation/types";
 import Time from "../libs/Time";

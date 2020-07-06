@@ -6,7 +6,7 @@ const workbox = require('workbox-webpack-plugin');
 const WebpackPwaManifest = require('webpack-pwa-manifest');
 const MomentLocalesPlugin = require('moment-locales-webpack-plugin');
 
-const envs = [ "WEBPUSH_PUBLIC_KEY" ].reduce((data, env) => {
+const envs = ["WEBPUSH_PUBLIC_KEY"].reduce((data, env) => {
 	data[env] = JSON.stringify(process.env[env])
 	return data;
 }, {});
@@ -22,7 +22,7 @@ module.exports = {
 	},
 	plugins: [
 		new workbox.InjectManifest({
-            swSrc: path.resolve(__dirname, 'app/service-worker.js'),
+			swSrc: path.resolve(__dirname, 'app/service-worker.js'),
 		}),
 		new WebpackPwaManifest(require("./app/manifest")),
 		new MomentLocalesPlugin(),

@@ -1,14 +1,22 @@
 {
 	"cSpell.words": [
+		"WEBPUSH",
 		"conv",
 		"core",
 		"fontawesome",
 		"fortawesome",
+		"gapi",
+		"linkify",
 		"middlewares",
+		"peerjs",
+		"ratelimit",
 		"svg",
+		"swipeable",
 		"transferrate",
 		"unreads",
 		"visibilitychange",
+		"webappsec",
+		"webshare",
 		"yacs",
 		"yacssession"
 	],

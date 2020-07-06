@@ -7,25 +7,25 @@ const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 const tsLoader = {
     test: /\.tsx?$/,
     use: {
-      loader: "babel-loader",
-      options: {
-        cacheDirectory: true,
-        babelrc: false,
-        presets: [
-          [
-            "@babel/preset-env",
-            { targets: { browsers: "last 2 versions" } } // or whatever your project requires
-          ],
-          "@babel/preset-typescript",
-          "@babel/preset-react"
-        ],
-        plugins: [
-          // plugin-proposal-decorators is only needed if you're using experimental decorators in TypeScript
-          "@babel/plugin-transform-runtime",
-          ["@babel/plugin-proposal-class-properties", { loose: true }],
-          "react-hot-loader/babel"
-        ]
-      }
+        loader: "babel-loader",
+        options: {
+            cacheDirectory: true,
+            babelrc: false,
+            presets: [
+                [
+                    "@babel/preset-env",
+                    { targets: { browsers: "last 2 versions" } } // or whatever your project requires
+                ],
+                "@babel/preset-typescript",
+                "@babel/preset-react"
+            ],
+            plugins: [
+                // plugin-proposal-decorators is only needed if you're using experimental decorators in TypeScript
+                "@babel/plugin-transform-runtime",
+                ["@babel/plugin-proposal-class-properties", { loose: true }],
+                "react-hot-loader/babel"
+            ]
+        }
     }
 }
 
@@ -44,8 +44,8 @@ module.exports = {
         rules: [
             ...common.module.rules,
             tsLoader,
-            {test: /\.scss$/, use: [ 'style-loader', 'css-loader', 'sass-loader' ]},
-            {test: /\.css$/, use: [ 'style-loader', 'css-loader' ]},
+            { test: /\.scss$/, use: ['style-loader', 'css-loader', 'sass-loader'] },
+            { test: /\.css$/, use: ['style-loader', 'css-loader'] },
         ]
     },
     plugins: [

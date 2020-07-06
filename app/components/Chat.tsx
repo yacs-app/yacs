@@ -1,7 +1,7 @@
 import React from "react";
 import Composer from "./Composer";
 import "./chat.scss";
-import { IConversation } from "../store/conversation/types";
+import type { IConversation } from "../store/conversation/types";
 import Welcome from "./chat/Welcome";
 import Message from "./chat/Message";
 import CircularProgress from "@material-ui/core/CircularProgress";
@@ -26,24 +26,30 @@ const LoadingNext = styled.div`
     flex-shrink: 0;
 `;
 
-export default function Chat ({ onSend, conversation, ...props }: IProps) {
-
+export default function Chat({ onSend, conversation, ...props }: IProps) {
     return (
         <>
             <div onScroll={props.onScroll} className="chat chat-messages">
-                { conversation.messages.map((message) => <Message
-                    key={message.key}
-                    onSelect={props.onSelect}
-                    selected={props.selected}
-                    message={message}
+                {conversation.messages.map((message) => (
+                    <Message
+                        key={message.key}
+                        onSelect={props.onSelect}
+                        selected={props.selected}
+                        message={message}
                     />
+                ))}
+                {!conversation.isGroup && !conversation.user && (
+                    <Welcome conversation={conversation} />
                 )}
-                {!conversation.isGroup && !conversation.user && <Welcome conversation={conversation} />}
-                { props.isPaging && <LoadingNext><CircularProgress size={16} thickness={5} /></LoadingNext> }
+                {props.isPaging && (
+                    <LoadingNext>
+                        <CircularProgress size={16} thickness={5} />
+                    </LoadingNext>
+                )}
             </div>
-            <div style={{flex: 'none'}} className="chat-footer">
+            <div style={{ flex: "none" }} className="chat-footer">
                 <Composer conversation={conversation} onSend={onSend} />
             </div>
         </>
-    )
-};
+    );
+}
