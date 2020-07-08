@@ -1,5 +1,8 @@
+/* eslint-disable no-nested-ternary,import/no-mutable-exports */
 import io from "socket.io-client";
-import { IMessage, MessageStatus, UPDATE, Types as ConversationTypes, IConversation, ADD } from "./store/conversation/types";
+import {
+    IMessage, MessageStatus, UPDATE, Types as ConversationTypes, IConversation, ADD
+} from "./store/conversation/types";
 import store, { AppState } from "./store";
 import { IUser } from "./store/user/types";
 import * as notify from "./libs/notification";
@@ -38,11 +41,9 @@ const handleUpdateConversation = (payload: Partial<IConversation>) => {
         type: UPDATE,
         payload
     });
-}
-
+};
 
 const handleConversation = (payload: IConversation) => {
-    console.log("New conversation", payload);
     store.dispatch({
         type: ADD,
         payload
@@ -52,14 +53,14 @@ const handleConversation = (payload: IConversation) => {
         body: "New conversation",
         uri: `/${payload._id}`
     });
-}
+};
 
 const handleRemoveConversation = (payload: any) => {
     store.dispatch({
         type: ConversationTypes.REMOVE,
         payload
     });
-}
+};
 
 const handleRemoveMessages = (data: any) => {
     store.dispatch({
@@ -67,7 +68,7 @@ const handleRemoveMessages = (data: any) => {
         conversationId: data.conversationId,
         payload: data.messages
     });
-}
+};
 
 const handleConnect = () => {
     // pass
@@ -75,14 +76,14 @@ const handleConnect = () => {
 
 const handleUpdateMessage = (message: IMessage) => {
     store.dispatch(conversationAction.updateMessage(message));
-}
+};
 
 const handleMessage = (message: IMessage, user?: IUser) => {
     const state = store.getState();
     store.dispatch(conversationAction.addMessage({ ...message, key: message._id! }));
-    store.dispatch(conversationAction.update({ _id: message.conversationId, typing: false }))
+    store.dispatch(conversationAction.update({ _id: message.conversationId, typing: false }));
     if (user) {
-        store.dispatch(conversationAction.update({ _id: message.conversationId, user }))
+        store.dispatch(conversationAction.update({ _id: message.conversationId, user }));
     }
     handleNotification(message, state);
     messageAction.scrollToBottom();
@@ -97,7 +98,7 @@ const handleNotification = (message: IMessage, state: AppState) => {
         return;
     }
     socket.emit("update message", { _id: message._id, status: MessageStatus.DELIVERED });
-    const conversation = state.conversation.data.find(c => c._id === message.conversationId);
+    const conversation = state.conversation.data.find((c) => c._id === message.conversationId);
     const notifyPayload = notificationAction.add({
         ref: message.conversationId,
         title: conversation?.user?.name ?? "User",
@@ -122,11 +123,11 @@ const handleNotification = (message: IMessage, state: AppState) => {
             uri: `/${message.conversationId}`
         });
     }
-}
+};
 
 const handleUpdateUser = (payload: Partial<IUser>) => {
     store.dispatch(conversationAction.updateUser(payload));
-}
+};
 
 type Timeout = ReturnType<typeof setTimeout>;
 const conversationTimers: Map<string, Timeout> = new Map();
@@ -137,7 +138,7 @@ const handleTyping = (payload: ITyping) => {
             _id: payload.conversationId,
             typing: payload.typing === true ? "typing" : (payload.typing ? `${payload.typing} is typing` : false)
         }
-    })
+    });
     if (payload.typing) {
         if (conversationTimers.has(payload.conversationId)) {
             clearTimeout(conversationTimers.get(payload.conversationId)!);
@@ -149,10 +150,10 @@ const handleTyping = (payload: ITyping) => {
                     _id: payload.conversationId,
                     typing: false
                 }
-            })
+            });
         }, conversationAction.typingTimeout * 1000));
     }
-}
+};
 
 window.addEventListener("visibilitychange", () => {
     socket.emit("user status", { active: document.visibilityState === "visible" });
@@ -166,11 +167,11 @@ const handleWakeUp = () => {
     if (!state.conversation.active) {
         return;
     }
-    const conversation = state.conversation.data.find(a => a._id === state.conversation.active);
+    const conversation = state.conversation.data.find((a) => a._id === state.conversation.active);
     if (!conversation) {
         return;
     }
 
     store.dispatch(notificationAction.clearByRef(conversation._id) as any);
     store.dispatch(conversationAction.updateSeen(conversation) as any);
-}
+};

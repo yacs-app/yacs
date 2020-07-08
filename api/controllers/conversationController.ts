@@ -16,7 +16,7 @@ const acceptConversation = async (conversation: Conversation, currentUser: User)
                 title: `${user.name}`,
                 body: message.text,
                 data: {
-                    uri: "/" + conversation.id
+                    uri: `/${conversation.id}`
                 }
             });
         }
@@ -304,7 +304,7 @@ export const connect = async (ctx: Context) => {
             title: `${ctx.state.user.name}`,
             body: `Hi, I have accepted your request`,
             data: {
-                uri: "/" + conversation.id
+                uri: `/${conversation.id}`
             }
         });
     }

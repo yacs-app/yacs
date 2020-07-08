@@ -1,9 +1,9 @@
 import React from "react";
 import ReactDOM from "react-dom";
 import AppContainer from "./containers/AppContainer";
-import { setConfig } from 'react-hot-loader';
+import { setConfig } from "react-hot-loader";
 import { Provider } from "react-redux";
-import { BrowserRouter } from "react-router-dom"
+import { BrowserRouter } from "react-router-dom";
 
 import "./libs/notification";
 import store from "./store";
@@ -15,18 +15,18 @@ document.body.appendChild(app);
 app.id = "app";
 
 setConfig({
-    reloadHooks: false
+    reloadHooks: false,
 });
 
-
-const render = (App: any, app: HTMLDivElement) => {
-    return ReactDOM.render(
+const render = (App: any, root: HTMLDivElement) => {
+    ReactDOM.render(
         <Provider store={store}>
             <BrowserRouter>
                 <App />
             </BrowserRouter>
         </Provider>,
-    app);
-}
+        root
+    );
+};
 
 render(AppContainer, app);

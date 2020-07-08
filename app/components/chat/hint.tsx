@@ -9,14 +9,16 @@ const SELECT_HINT = "hint:select";
 const FILE_HINT = "hint:file";
 const IMAGE_HINT = "hint:image";
 
-(window as any).clearHint = () => [REPLY_HINT, SELECT_HINT, FILE_HINT, IMAGE_HINT].forEach(h => localStorage.removeItem(h));
+(window as any).clearHint = () => {
+    [REPLY_HINT, SELECT_HINT, FILE_HINT, IMAGE_HINT].forEach((h) => localStorage.removeItem(h));
+};
 
 let hasReplyHint = localStorage.getItem(REPLY_HINT) === "1";
-let hasSelectHint =  localStorage.getItem(SELECT_HINT) === "1";
-let hasFiletHint =  localStorage.getItem(FILE_HINT) === "1";
+let hasSelectHint = localStorage.getItem(SELECT_HINT) === "1";
+let hasFiletHint = localStorage.getItem(FILE_HINT) === "1";
 
 export const useHint = (message: IMessage, effect: any[] = []) => {
-    const [ open, setOpen ] = useState(false);
+    const [open, setOpen] = useState(false);
     useEffect(() => {
         let timer: any = null;
         if (message.type === "info") {
@@ -33,12 +35,12 @@ export const useHint = (message: IMessage, effect: any[] = []) => {
                     hasSelectHint = true;
                 }
             }, 2000);
-        } else if(!hasReplyHint) {
+        } else if (!hasReplyHint) {
             timer = setTimeout(() => {
                 if (!hasReplyHint) {
                     setOpen(true);
                     localStorage.setItem(REPLY_HINT, "1");
-                    hasReplyHint = true
+                    hasReplyHint = true;
                 }
             }, 2000);
         }
@@ -48,30 +50,39 @@ export const useHint = (message: IMessage, effect: any[] = []) => {
 
     return {
         open,
-        title: message.isAuthor
-            ? "Double tap to select message"
-            : <><ReplyIcon style={{fontSize:"1.3em"}} /> Swipe right to reply</>,
+        title: message.isAuthor ? (
+            "Double tap to select message"
+        ) : (
+            <>
+                <ReplyIcon style={{ fontSize: "1.3em" }} />
+                {' '}
+                Swipe right to reply
+            </>
+        ),
         placement: message.isAuthor ? "top-end" : "top-start",
         close() {
-            setOpen(false)
+            setOpen(false);
         }
-    }
-}
+    };
+};
 
 export const useComposerHint = () => {
-    const [ open, setOpen ] = useState(false);
-    const wakeup = useMemo(() => async() => {
-        if (hasFiletHint) {
-            return;
-        }
-        await sleep(2000);
-        setOpen(true);
-        localStorage.setItem(FILE_HINT, "1");
-        hasFiletHint = true;
-    }, []);
+    const [open, setOpen] = useState(false);
+    const wakeUp = useMemo(
+        () => async () => {
+            if (hasFiletHint) {
+                return;
+            }
+            await sleep(2000);
+            setOpen(true);
+            localStorage.setItem(FILE_HINT, "1");
+            hasFiletHint = true;
+        },
+        []
+    );
 
     useEffect(() => {
-        wakeup();
+        wakeUp();
     }, []);
 
     return {

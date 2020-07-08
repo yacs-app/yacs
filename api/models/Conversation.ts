@@ -39,7 +39,7 @@ export default class Conversation {
     public static readonly model = mongoose.model<IConversation>("Conversation", schema);
 
     static async create(attributes: IConversationProps) {
-        return new this(await this.model.create(attributes as any))
+        return new this(await this.model.create(attributes as any));
     }
 
     static async findByCode(code: string) {
@@ -113,8 +113,8 @@ export default class Conversation {
         if (this.attributes.isGroup) {
             console.log("getting groupo");
             const users = new Map<string, { _id: string, name: string }>();
-            for (const user of await User.model.find({ _id: rawMessages.map(m => m.userId) })) {
-                users.set(user.id, { _id: user._id, name: user.name || user.tmpName! });
+            for (const localUser of await User.model.find({ _id: rawMessages.map((m) => m.userId) })) {
+                users.set(localUser.id, { _id: localUser._id, name: localUser.name || localUser.tmpName! });
             }
             return rawMessages.map((message) => {
                 if (user && message.userId.toString() === user.id) {

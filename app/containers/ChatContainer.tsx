@@ -1,3 +1,5 @@
+/* eslint-disable import/no-extraneous-dependencies */
+
 import React from "react";
 import { connect } from "react-redux";
 import { RouteComponentProps } from "react-router-dom";
@@ -23,7 +25,7 @@ import AlertTitle from "@material-ui/lab/AlertTitle";
 import ButtonBase from "@material-ui/core/ButtonBase";
 import { sleep } from "../libs/timer";
 
-interface IProps extends RouteComponentProps<{conversation: string}> {
+interface IProps extends RouteComponentProps<{ conversation: string }> {
     dispatch?: any;
     isConversationReady: boolean;
     history: History;
@@ -38,21 +40,35 @@ interface IState {
 class ChatContainer extends React.Component<IProps, IState> {
     public state: IState = {
         isPaging: false,
-        selected: new Map()
+        selected: new Map(),
     };
+
     originalTitle?: string;
+
     private hasFinishedMessage = false;
+
     public componentDidMount() {
         this.originalTitle = document.title;
         this.onReady();
     }
 
     componentDidUpdate(prev: IProps) {
-        if (this.props.match.params.conversation !== prev.match.params.conversation) {
+        if (
+            this.props.match.params.conversation
+            !== prev.match.params.conversation
+        ) {
             this.onReady();
         }
     }
-    
+
+    componentWillUnmount() {
+        if (this.originalTitle) {
+            document.title = this.originalTitle;
+        }
+        console.log("unmounting");
+        this.setActiveConversation();
+    }
+
     async onReady() {
         if (!this.props.conversation) {
             const conversation = await this.loadConversation();
@@ -69,32 +85,20 @@ class ChatContainer extends React.Component<IProps, IState> {
         }
         sleep(500).then(() => {
             this.setActiveConversation(this.props.conversation!._id);
-        })
+        });
     }
 
-    public handleSend = (message: string) => {
-        if (this.props.conversation) {
-            this.props.dispatch(sendMessage(this.props.conversation, message));
-        }
-    }
-
-    public handleBack = () => {
-        this.props.history.push("/");
-    }
-
-    public async loadConversation() {
+    async loadConversation() {
         const id = this.props.match.params.conversation;
         try {
             return await this.props.dispatch(conversationAction.fetch(id));
-        } catch(err) {
+        } catch (err) {
             this.setState({ error: err.response?.data ?? err.message });
         }
     }
-    
+
     updateSeen(conversation: IConversation) {
-        this.props.dispatch(
-            conversationAction.updateSeen(conversation)
-        );
+        this.props.dispatch(conversationAction.updateSeen(conversation));
     }
 
     setActiveConversation(id?: string) {
@@ -103,7 +107,17 @@ class ChatContainer extends React.Component<IProps, IState> {
             this.props.dispatch(notificationAction.clearByRef(id));
         }
     }
-  
+
+    handleBack = () => {
+        this.props.history.push("/");
+    };
+
+    public handleSend = (message: string) => {
+        if (this.props.conversation) {
+            this.props.dispatch(sendMessage(this.props.conversation, message));
+        }
+    };
+
     handleDeleteSelected = async () => {
         if (!confirm("Only your messages will be deleted, sure to continue?")) {
             return;
@@ -112,15 +126,20 @@ class ChatContainer extends React.Component<IProps, IState> {
             return;
         }
         this.props.dispatch(
-            conversationAction.removeMessages(this.props.conversation._id, this.state.selected)
+            conversationAction.removeMessages(
+                this.props.conversation._id,
+                this.state.selected
+            )
         );
         this.handleClearSelection();
-    }
-    
+    };
+
     handleCopySelected = () => {
         let txt: string = "";
         for (const id of this.state.selected.keys()) {
-            const message = this.props.conversation?.messages.find( m => m._id === id );
+            const message = this.props.conversation?.messages.find(
+                (m) => m._id === id
+            );
             if (!message) {
                 continue;
             }
@@ -132,47 +151,88 @@ class ChatContainer extends React.Component<IProps, IState> {
         navigator.clipboard.writeText(txt).then(() => {
             this.handleClearSelection();
         });
-    }
-    
+    };
+
     handleClearSelection = () => {
         this.setState({
-            selected: new Map()
+            selected: new Map(),
         });
-    }
-    
+    };
+
     handleSelectAll = () => {
         const d: Map<string, boolean> = new Map();
-        this.props.conversation?.messages.forEach(m => {
+        this.props.conversation?.messages.forEach((m) => {
             if (m.type === "info") {
                 return;
             }
-            d.set(m._id!, true)
+            d.set(m._id!, true);
         });
-        this.setState({selected: d});
-    }
-    
+        this.setState({ selected: d });
+    };
+
     headerContent() {
         if (this.state.selected.size) {
             return (
-                <div style={{display: "flex", justifyContent: "space-between", alignItems: "center"}}>
-                    <IconButton style={{color: "#fff"}} onClick={this.handleClearSelection}><CloseIcon /></IconButton>
-                    <span>{this.state.selected.size} Items</span>
+                <div
+                    style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                    }}
+                >
+                    <IconButton
+                        style={{ color: "#fff" }}
+                        onClick={this.handleClearSelection}
+                    >
+                        <CloseIcon />
+                    </IconButton>
+                    <span>
+                        {this.state.selected.size}
+                        {' '}
+                        Items
+                    </span>
                     <div>
-                        <IconButton style={{color: "#fff"}} onClick={this.handleDeleteSelected} title="Delete"><DeleteIcon /></IconButton>
-                        <IconButton style={{color: "#fff"}} onClick={this.handleCopySelected} title="Copy"><CopyIcon /></IconButton>
-                        <IconButton style={{color: "#fff"}} onClick={this.handleSelectAll} title="Select All"><SelectAllIcon /></IconButton>
+                        <IconButton
+                            style={{ color: "#fff" }}
+                            onClick={this.handleDeleteSelected}
+                            title="Delete"
+                        >
+                            <DeleteIcon />
+                        </IconButton>
+                        <IconButton
+                            style={{ color: "#fff" }}
+                            onClick={this.handleCopySelected}
+                            title="Copy"
+                        >
+                            <CopyIcon />
+                        </IconButton>
+                        <IconButton
+                            style={{ color: "#fff" }}
+                            onClick={this.handleSelectAll}
+                            title="Select All"
+                        >
+                            <SelectAllIcon />
+                        </IconButton>
                     </div>
                 </div>
-            )
+            );
         }
         const conversation = this.props.conversation!;
         if (conversation.isGroup) {
             return (
-                <ButtonBase style={{display: "block", padding: 8, borderRadius: 3}}
+                <ButtonBase
+                    style={{ display: "block", padding: 8, borderRadius: 3 }}
                     component="div"
-                    onClick={this.handleDetail}>
-                    <div><strong>{conversation.name || "No name"}</strong></div>
-                    <div style={{fontSize: "0.9em"}}>{ conversation.typing && <Wait>{conversation.typing}</Wait> }</div>
+                    onClick={this.handleDetail}
+                >
+                    <div>
+                        <strong>{conversation.name || "No name"}</strong>
+                    </div>
+                    <div style={{ fontSize: "0.9em" }}>
+                        {conversation.typing && (
+                            <Wait>{conversation.typing}</Wait>
+                        )}
+                    </div>
                 </ButtonBase>
             );
         }
@@ -181,45 +241,49 @@ class ChatContainer extends React.Component<IProps, IState> {
             return null;
         }
         return (
-            <ButtonBase style={{display: "block", padding: 8, borderRadius: 3}} component="div" onClick={this.handleDetail}>
-                <div><strong>{ user.name }</strong></div>
-                <div style={{fontSize: "0.9em"}}>
-                    {
-                        conversation.typing ? <Wait>{conversation.typing}</Wait> :
-                        (user.isOnline ? 'online' : <span>Last seen <Time value={user.lastSeen} /></span>)
-                    }
+            <ButtonBase
+                style={{ display: "block", padding: 8, borderRadius: 3 }}
+                component="div"
+                onClick={this.handleDetail}
+            >
+                <div>
+                    <strong>{user.name}</strong>
+                </div>
+                <div style={{ fontSize: "0.9em" }}>
+                    {conversation.typing ? (
+                        <Wait>{conversation.typing}</Wait>
+                    ) : user.isOnline ? (
+                        "online"
+                    ) : (
+                        <span>
+                            Last seen
+                            <Time value={user.lastSeen} />
+                        </span>
+                    )}
                 </div>
             </ButtonBase>
-        )
+        );
     }
 
     handleDetail = () => {
         this.props.history.push(`/${this.props.conversation?._id}/details`);
-    }
-    
-    componentWillUnmount() {
-        if (this.originalTitle) {
-            document.title  = this.originalTitle;
-        }
-        console.log("unmounting");
-        this.setActiveConversation();
-    }
-    
+    };
+
     handleSelect = (id: string, isSelected: boolean) => {
         if (!isSelected) {
             const d = new Map(this.state.selected);
             d.delete(id);
             this.setState({
-                selected: d
-            })
+                selected: d,
+            });
         } else {
             const d = new Map(this.state.selected);
             d.set(id, true);
             this.setState({
-                selected: d
+                selected: d,
             });
         }
-    }
+    };
 
     handleScroll = async (e: any) => {
         if (this.hasFinishedMessage) {
@@ -239,30 +303,36 @@ class ChatContainer extends React.Component<IProps, IState> {
             this.hasFinishedMessage = true;
         }
         this.setState({ isPaging: false });
-    }
-    
+    };
+
     public render() {
         if (this.state.error) {
             return (
                 <App>
                     <Center>
-                        <Alert style={{textAlign: "left"}} severity="error">
-                            <AlertTitle>Chat not found.</AlertTitle>  
+                        <Alert style={{ textAlign: "left" }} severity="error">
+                            <AlertTitle>Chat not found.</AlertTitle>
                             {this.state.error}
                         </Alert>
                     </Center>
                 </App>
-            )
-        }
-        if (!this.props.conversation ||  this.props.conversation.isFetching) {
-            return (
-                <App><Loading /></App>
             );
         }
-      
+        if (!this.props.conversation || this.props.conversation.isFetching) {
+            return (
+                <App>
+                    <Loading />
+                </App>
+            );
+        }
+
         return (
-            <App noControls={Boolean(this.state.selected.size)} header={this.headerContent()}>
-                <Chat onSend={this.handleSend}
+            <App
+                noControls={Boolean(this.state.selected.size)}
+                header={this.headerContent()}
+            >
+                <Chat
+                    onSend={this.handleSend}
                     onScroll={this.handleScroll}
                     isPaging={this.state.isPaging}
                     selected={this.state.selected}
@@ -275,7 +345,9 @@ class ChatContainer extends React.Component<IProps, IState> {
 }
 
 const mapState = ({ conversation }: AppState, props: IProps) => ({
-    conversation: conversation.data.find((c) => c._id === props.match.params.conversation)
+    conversation: conversation.data.find(
+        (c) => c._id === props.match.params.conversation
+    ),
 });
 
 const mapDispath = (dispatch: any) => ({

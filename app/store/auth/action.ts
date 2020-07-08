@@ -5,32 +5,31 @@ import { IUser, INotificationSetting } from "../user/types";
 import * as serviceWorker from "../../service-worker-register";
 import * as authentication from "../../authentication";
 
-
 export const login = () => async (dispatch: Dispatch) => {
     dispatch({ type: AUTHENTICATING });
     const data = await authentication.authenticate();
     dispatch({ type: LOGIN, payload: data.user });
     serviceWorker.subscribe(data.user.notificationSetting?.subscription)
-    .then(notificationSetting => {
-        if (notificationSetting) {
-            dispatch({
-                type: UPDATE_USER, payload: { notificationSetting }
-            });
-        }
-    })
-    .catch(err => {
-        console.error("Couldn't register service worker", err);
-    });
+        .then((notificationSetting) => {
+            if (notificationSetting) {
+                dispatch({
+                    type: UPDATE_USER, payload: { notificationSetting }
+                });
+            }
+        })
+        .catch((err) => {
+            console.error("Couldn't register service worker", err);
+        });
     return data.token;
 };
 
-export const update = (user: Partial<IUser>) => async(dispatch: Dispatch) => {
+export const update = (user: Partial<IUser>) => async (dispatch: Dispatch) => {
     await Axios.put<IUser>("/api/profile", user);
     dispatch({
         type: UPDATE_USER,
         payload: user
     });
-}
+};
 
 export const updateNotificationSetting = (setting: Partial<INotificationSetting>, notificationSetting: INotificationSetting) => async (dispatch: Dispatch) => {
     dispatch({
@@ -40,4 +39,4 @@ export const updateNotificationSetting = (setting: Partial<INotificationSetting>
         }
     });
     await Axios.post("/api/profile/notifications/setting", setting);
-}
+};

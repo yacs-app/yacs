@@ -8,7 +8,6 @@ import { MessageEvents } from "../socketEvents";
 import bcrypt from "bcrypt";
 import * as jwt from "../libs/jwt";
 
-
 export interface INotificationSetting {
     subscription?: PushSubscription;
     message: boolean;
@@ -70,18 +69,20 @@ type EventEmitterTypes = DeleteMessage | DeleteManyMessages;
 
 export default class User {
     public static readonly model = model<IUser>("User", schema);
+
     public readonly notification: Notification;
+
     constructor(public readonly attributes: IUser, public isAuthenticated?: boolean) {
         this.notification = new Notification(this);
     }
 
     static parseUserAgent(agent: string) {
         const a = new UAParser(agent);
-        const result = a.getResult()
+        const result = a.getResult();
         return {
             os: result.os,
             browser: result.browser
-        }
+        };
     }
 
     static async create(args: Partial<IUserProps>) {
@@ -107,7 +108,7 @@ export default class User {
 
     static async find(...args: any[]) {
         const users = await this.model.find(...args);
-        return users.map(user => new this(user));
+        return users.map((user) => new this(user));
     }
 
     get _id() {
@@ -121,6 +122,7 @@ export default class User {
     get name() {
         return this.attributes.name || this.attributes.tmpName;
     }
+
     get lastSeen() {
         return this.attributes.lastSeen;
     }
@@ -157,7 +159,7 @@ export default class User {
     offline() {
         this.attributes.isOnline = false;
         this.attributes.lastSeen = new Date();
-        return this.save()
+        return this.save();
     }
 
     async save() {
@@ -168,18 +170,19 @@ export default class User {
     async getConnectionsId() {
         const data = await Conversation.model.aggregate()
             .match({
-                "usersId": this._id
+                usersId: this._id
             })
             .unwind("usersId")
             .match({
-                "usersId": { $ne: this._id }
+                usersId: { $ne: this._id }
             })
             .group({
                 _id: "$usersId"
-            }).project({
-                _id: 1
             })
-        return data.map(d => d._id);
+            .project({
+                _id: 1
+            });
+        return data.map((d) => d._id);
     }
 
     async getConnections() {

@@ -101,10 +101,10 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
     const user = conversation.isGroup
         ? { _id: conversation._id, name: conversation.name }
         : conversation.user || {
-              _id: "0000",
-              name: "Not Connected",
-              isOnline: false,
-          };
+            _id: "0000",
+            name: "Not Connected",
+            isOnline: false,
+        };
     const color = getUserColor(user._id);
     const message = useMemo(
         () => renderMessage(conversation.messages, conversation.typing),
@@ -125,7 +125,7 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
                 badgeContent={conversation.unreads?.length}
                 color="secondary"
                 anchorOrigin={{ horizontal: "left", vertical: "top" }}
-            ></Badge>
+            />
         </span>
     );
 
@@ -157,9 +157,7 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
     );
 };
 
-const ConversationMemo = React.memo(Conversation, (prev: any, next: any) => {
-    return prev.conversation === next.conversation;
-});
+const ConversationMemo = React.memo(Conversation, (prev: any, next: any) => prev.conversation === next.conversation);
 
 interface IProps {
     conversations: IConversation[];

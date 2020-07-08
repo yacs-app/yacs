@@ -22,7 +22,7 @@ import DialogContent from "@material-ui/core/DialogContent";
 import DialogActions from "@material-ui/core/DialogActions";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import Checkbox from "@material-ui/core/Checkbox";
-import {toThumb, colors} from "../name";
+import { toThumb, colors } from "../name";
 import Button from "@material-ui/core/Button";
 import Divider from "@material-ui/core/Divider";
 
@@ -47,12 +47,15 @@ function Chat(props: IChatProps) {
             <Card>
                 <CardContent>
                     <div><strong>{conversation.user?.name}</strong></div>
-                    <Divider style={{margin: "10px 0"}} />
-                    <div>Created at <Time value={conversation.createdAt} /></div>
+                    <Divider style={{ margin: "10px 0" }} />
+                    <div>
+                        Created at
+                        <Time value={conversation.createdAt} />
+                    </div>
                 </CardContent>
             </Card>
         </div>
-    )
+    );
 }
 
 interface IProps extends RouteComponentProps<{conversation: string}> {
@@ -64,7 +67,7 @@ interface IProps extends RouteComponentProps<{conversation: string}> {
 function Details(props: IProps) {
     const handleBack = () => {
         props.history.goBack();
-    }
+    };
 
     const conversation = props.conversation;
     if (!conversation) {
@@ -78,17 +81,14 @@ function Details(props: IProps) {
     return (
         <App title={conversation.isGroup ? conversation.name : conversation.user?.name ?? "No Name"} onBack={handleBack}>
             { conversation.isGroup ? <Group user={props.user} conversations={props.conversations} conversation={conversation} />
-                : <Chat conversation={conversation} />
-            }
+                : <Chat conversation={conversation} />}
         </App>
-    )
+    );
 }
 
-const mapState = (state: AppState, props: IProps) => {
-    return {
-        user: state.auth.user!,
-        conversation: state.conversation.data.find(c => c._id === props.match.params.conversation),
-        conversations: state.conversation.data
-    }
-}
+const mapState = (state: AppState, props: IProps) => ({
+    user: state.auth.user!,
+    conversation: state.conversation.data.find((c) => c._id === props.match.params.conversation),
+    conversations: state.conversation.data
+});
 export default connect(mapState)(Details);

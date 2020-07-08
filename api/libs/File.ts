@@ -6,9 +6,11 @@ interface IFile {
 
 export default class File {
 	public readonly ext: string;
+
 	public readonly type: string;
+
 	constructor(public readonly file: IFile) {
-		this.ext = file.filename.split(".").pop()!;
-		this.type = file.mimetype.split("/").shift()!;
+	    this.ext = file.filename.split(".").pop()!;
+	    this.type = file.mimetype.split("/").shift()!;
 	}
 }

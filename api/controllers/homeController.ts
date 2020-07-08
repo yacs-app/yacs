@@ -68,4 +68,4 @@ export const auth = async (ctx: Context) => {
         path: "/"
     });
     ctx.redirect("/");
-}
+};

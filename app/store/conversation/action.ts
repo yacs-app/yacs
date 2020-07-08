@@ -1,4 +1,5 @@
-import { ADD_MESSAGE,
+import {
+    ADD_MESSAGE,
     IConversation,
     ADD,
     FETCH, FETCH_ALL,
@@ -31,8 +32,8 @@ export const setActive = (id: string) => {
     notification.closeInstances(id);
     return {
         type: Types.SET_ACTIVE, payload: id
-    }
-}
+    };
+};
 
 export const add = () => async (dispatch: Dispatch) => {
     const { data } = await Axios.post("/api/conversations");
@@ -43,11 +44,11 @@ export const add = () => async (dispatch: Dispatch) => {
 export const fetchAll = () => async (dispatch: Dispatch) => {
     const { data } = await Axios.get<{rows: IConversation[]}>("/api/conversations");
     dispatch(updateState({ isLoading: true }));
-    data.rows.forEach(c => {
+    data.rows.forEach((c) => {
         c.isFetching = false;
         c.isFetched = false;
-        c.messages.forEach(m => {
-            m.key = m._id!
+        c.messages.forEach((m) => {
+            m.key = m._id!;
         });
         c.createdAt = new Date(c.createdAt);
         c.updatedAt = new Date(c.updatedAt);
@@ -57,36 +58,34 @@ export const fetchAll = () => async (dispatch: Dispatch) => {
     return data.rows;
 };
 
-
 export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
-    dispatch({ type: UPDATE, payload: { _id: conversationId, isFetching: true } })
+    dispatch({ type: UPDATE, payload: { _id: conversationId, isFetching: true } });
     const { data } = await Axios.get<IConversation>(`/api/conversations/${conversationId}`);
-    data.messages.forEach(message => {
+    data.messages.forEach((message) => {
         message.key = message._id!;
     });
-    dispatch({ type: FETCH, payload: {...data, isFetching: false } });
+    dispatch({ type: FETCH, payload: { ...data, isFetching: false } });
     return data;
 };
 
 export const remove = (conversation: IConversation) => async (dispatch: Dispatch) => {
     dispatch({ type: Types.REMOVE, payload: conversation });
-    await Axios.delete("/api/conversations/" + conversation._id);
+    await Axios.delete(`/api/conversations/${conversation._id}`);
 };
 
 export const updateUser = (payload: any): IUpdateUser => ({ type: Types.UPDATE_USER, payload });
-export const update = (payload: Partial<IConversation>): IUpdate => {
-    return { type: UPDATE, payload };
-};
+export const update = (payload: Partial<IConversation>): IUpdate => ({ type: UPDATE, payload });
 
-export const addReply = (message: IMessage) => {
-    return { type: UPDATE, payload: {
+export const addReply = (message: IMessage) => ({
+    type: UPDATE,
+    payload: {
         _id: message.conversationId,
         reply: {
             _id: message._id,
             text: truncate(message.text, 180)
         }
-    }}
-}
+    }
+});
 
 export const sendMessage = (conversation: IConversation, text: string) => async (dispatch: Dispatch) => {
     console.log("sending message");
@@ -100,13 +99,13 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
         createdAt: new Date(),
         parent: conversation.reply,
         status: MessageStatus.SENDING,
-    }
+    };
     dispatch({
         type: ADD_MESSAGE,
         payload
     });
     if (conversation.reply) {
-        dispatch({type: UPDATE, payload: {_id: conversation._id, reply: undefined}});
+        dispatch({ type: UPDATE, payload: { _id: conversation._id, reply: undefined } });
     }
     await scrollToBottom();
     const message = await new Promise((res: (message: IMessage) => void, rej) => {
@@ -121,35 +120,31 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
     return message;
 };
 
-export const addMessage = (message: IMessage): IAddMessage  => {
-    return { type: ADD_MESSAGE, payload: message }
-};
+export const addMessage = (message: IMessage): IAddMessage => ({ type: ADD_MESSAGE, payload: message });
 
-export const updateMessage = (message: IMessage): IUpdateMessage => {
-    return { type: Types.UPDATE_MESSAGE, payload: message }
-};
+export const updateMessage = (message: IMessage): IUpdateMessage => ({ type: Types.UPDATE_MESSAGE, payload: message });
 
 export const updateSeen = (conversation: IConversation) => (dispatch: Dispatch) => {
-    conversation.unreads?.forEach(message => {
+    conversation.unreads?.forEach((message) => {
         socket.emit("update message", { _id: message, status: MessageStatus.SEEN });
     });
     dispatch({
         type: UPDATE,
-        payload: {  _id: conversation._id, unreads: [] }
+        payload: { _id: conversation._id, unreads: [] }
     });
-}
+};
 
-const conversationTyping: Map<string, { timer?: any, status: boolean }> = new Map(); 
+const conversationTyping: Map<string, { timer?: any, status: boolean }> = new Map();
 export const sendTyping = (conversationId: string, status: boolean) => {
     if (conversationTyping.has(conversationId)) {
         if (conversationTyping.get(conversationId)?.status === status) {
             return;
         }
     }
-    socket.emit("typing", { conversationId, typing: status});
-    conversationTyping.set(conversationId, {status});
+    socket.emit("typing", { conversationId, typing: status });
+    conversationTyping.set(conversationId, { status });
     clearTyping(conversationId);
-}
+};
 
 const clearTyping = (id: string) => {
     if (conversationTyping.get(id)?.timer) {
@@ -159,29 +154,28 @@ const clearTyping = (id: string) => {
     conversationTyping.get(id)!.timer = setTimeout(() => {
         conversationTyping.delete(id);
     }, typingTimeout * 1000);
-}
-
+};
 
 export const removeMessages = (conversationId: string, id: Map<string, boolean>) => async (dispatch: Dispatch) => {
-    const ids = [ ...id.keys() ];
+    const ids = [...id.keys()];
     dispatch({
         type: Types.REMOVE_MESSAGES,
         conversationId,
         payload: ids
     });
     await Axios.post(`/api/conversations/${conversationId}/messages/remove`, ids);
-}
+};
 
 export const fetchNextMessages = (conversation: IConversation) => async (dispatch: Dispatch) => {
     const message = conversation.messages[conversation.messages.length - 1];
     if (!message) {
         return [];
     }
-    const { data } = await Axios.get<IMessage[]>(`/api/conversations/${conversation._id}/messages?before=${message.createdAt}`)
+    const { data } = await Axios.get<IMessage[]>(`/api/conversations/${conversation._id}/messages?before=${message.createdAt}`);
     dispatch({
         type: Types.PREPEND_MESSAGES,
         conversationId: conversation._id,
         payload: data
-    })
+    });
     return data;
-}
+};

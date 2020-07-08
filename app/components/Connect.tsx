@@ -9,38 +9,36 @@ import { AppState } from "../store";
 import { connect } from "react-redux";
 import { IAuthState } from "../store/auth/types";
 
-const renderError = (message: string) => {
-    return (
-        <Center>
-            <Alert severity="error">
-                <AlertTitle style={{textAlign: "left"}}>Connect error</AlertTitle>
-                {message}
-            </Alert>
-        </Center>
-    );
-}
+const renderError = (message: string) => (
+    <Center>
+        <Alert severity="error">
+            <AlertTitle style={{ textAlign: "left" }}>Connect error</AlertTitle>
+            {message}
+        </Alert>
+    </Center>
+);
 
 interface IProps extends RouteComponentProps<{user: string}> {
     auth: IAuthState;
 }
 
 function Connect(props: IProps) {
-    const [ error, setError ] = useState("");
+    const [error, setError] = useState("");
     useEffect(() => {
         if (!props.auth.isLoggedIn) {
             return;
         }
-        Axios.post("/api/connect/" + props.match.params.user).then(({ data }) => {
-            props.history.replace("/" + data._id);
-        }).catch(err => {
+        Axios.post(`/api/connect/${props.match.params.user}`).then(({ data }) => {
+            props.history.replace(`/${data._id}`);
+        }).catch((err) => {
             setError(err.response?.data ?? err.message);
-        })
+        });
     }, [props.auth.isLoggedIn]);
     return (
         <App title="Let's connect">
             { error ? renderError(error) : <Loading /> }
         </App>
-    )
+    );
 }
 
-export default connect((state: AppState) => ({ auth: state.auth}))(Connect);
+export default connect((state: AppState) => ({ auth: state.auth }))(Connect);

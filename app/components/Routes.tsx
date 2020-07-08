@@ -8,6 +8,7 @@ import { TransitionGroup, CSSTransition } from "react-transition-group";
 import PhotoComponent from "./chat/Photo";
 import Connect from "./Connect";
 import Details from "./conversation/Details";
+
 export interface IHeader {
     back?: string;
     content: React.ReactNode;

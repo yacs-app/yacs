@@ -62,7 +62,8 @@ function AlertError({ children }: { children: any }) {
                     verticalAlign: "middle",
                 }}
             />
-            &nbsp;<span>{message}</span>
+            &nbsp;
+            <span>{message}</span>
         </span>
     );
 }
@@ -85,26 +86,26 @@ export const renderMessageStatus = (message: IMessage) => {
     }
     if (message.type === "file") {
         switch (message.status) {
-            case MessageStatus.SENDING:
-                return "requesting...";
-            case MessageStatus.SENT:
-                return "request sent";
-            case MessageStatus.DELIVERED:
-                return "request delivered";
-            case MessageStatus.SEEN:
-                return "not accepted yet.";
+        case MessageStatus.SENDING:
+            return "requesting...";
+        case MessageStatus.SENT:
+            return "request sent";
+        case MessageStatus.DELIVERED:
+            return "request delivered";
+        case MessageStatus.SEEN:
+            return "not accepted yet.";
         }
     }
 
     switch (message.status) {
-        case MessageStatus.SENDING:
-            return <Wait>sending</Wait>;
-        case MessageStatus.SENT:
-            return "sent";
-        case MessageStatus.DELIVERED:
-            return "delivered";
-        case MessageStatus.SEEN:
-            return "seen";
+    case MessageStatus.SENDING:
+        return <Wait>sending</Wait>;
+    case MessageStatus.SENT:
+        return "sent";
+    case MessageStatus.DELIVERED:
+        return "delivered";
+    case MessageStatus.SEEN:
+        return "seen";
     }
 };
 
@@ -169,24 +170,22 @@ function MessageUser(props: IMessageUserProps) {
     );
 }
 
-const useSelectable = (message: IMessage) => {
-    return useMemo(() => {
-        if (message.type === "info") {
-            return false;
-        }
-        if (message.status === MessageStatus.SENDING) {
-            return false;
-        }
-        if (
-            (message.type === "file" &&
-                message.status === MessageStatus.ACCEPTED) ||
-            message.status === MessageStatus.PROGRESS
-        ) {
-            return false;
-        }
-        return true;
-    }, [message.status]);
-};
+const useSelectable = (message: IMessage) => useMemo(() => {
+    if (message.type === "info") {
+        return false;
+    }
+    if (message.status === MessageStatus.SENDING) {
+        return false;
+    }
+    if (
+        (message.type === "file"
+                && message.status === MessageStatus.ACCEPTED)
+            || message.status === MessageStatus.PROGRESS
+    ) {
+        return false;
+    }
+    return true;
+}, [message.status]);
 
 interface IMessageProps {
     message: IMessage;
@@ -232,7 +231,9 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
             swipeRight={{
                 content: (
                     <div>
-                        Reply <ReplyIcon />
+                        Reply
+                        {' '}
+                        <ReplyIcon />
                     </div>
                 ),
                 action: handleReply,
@@ -260,9 +261,7 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
                             )}
                             {message.parent && (
                                 <ParentMessage
-                                    onClick={() =>
-                                        handleFocusMessage(message.parent?._id)
-                                    }
+                                    onClick={() => handleFocusMessage(message.parent?._id)}
                                 >
                                     {message.parent.text}
                                 </ParentMessage>
@@ -276,7 +275,12 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
                     </Tooltip>
                     <MessageFooter>
                         <Time value={message.createdAt} />
-                        {label && <span> {label}</span>}
+                        {label && (
+                            <span>
+                                {' '}
+                                {label}
+                            </span>
+                        )}
                         {message.label && <div>{message.label}</div>}
                     </MessageFooter>
                 </div>

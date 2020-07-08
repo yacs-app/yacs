@@ -22,6 +22,7 @@ import {
     CircularProgress as Loader,
 } from "@material-ui/core";
 import * as messageAction from "../../store/message/action";
+
 const styles = {
     icon: {
         fontSize: 50,
@@ -47,62 +48,60 @@ const styles = {
 };
 
 function humanFileSize(bytes: number) {
-    var thresh = 1024;
+    const thresh = 1024;
     if (Math.abs(bytes) < thresh) {
-        return bytes + " B";
+        return `${bytes} B`;
     }
-    var units = ["kB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
-    var u = -1;
+    const units = ["kB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
+    let u = -1;
     do {
         bytes /= thresh;
         ++u;
     } while (Math.abs(bytes) >= thresh && u < units.length - 1);
-    return bytes.toFixed(1) + " " + units[u];
+    return `${bytes.toFixed(1)} ${units[u]}`;
 }
 
 const cancellable = (message: IMessage) => {
     if (
-        message.status !== MessageStatus.CANCELLED &&
-        message.status !== MessageStatus.COMPLETED
+        message.status !== MessageStatus.CANCELLED
+        && message.status !== MessageStatus.COMPLETED
     ) {
         return true;
     }
     return false;
 };
-const acceptable = (message: IMessage) => {
-    return (
-        !message.isAuthor &&
-        message.status < MessageStatus.ACCEPTED &&
-        !message.error
-    );
-};
+const acceptable = (message: IMessage) => (
+    !message.isAuthor
+        && message.status < MessageStatus.ACCEPTED
+        && !message.error
+);
 
 function renderIcon(mime: string) {
     const [category, type] = mime.split("/");
 
     switch (type) {
-        case "pdf":
-            // cspell:disable-next
-            return <PDFICon style={styles.icon} />;
-        case "vnd.ms-excel":
-            return <SheetIcon style={styles.icon} />;
-        case "vnd.android.package-archive":
-            return <AndroidIcon style={styles.icon} />;
-        case "vnd.rar":
-            return <ArchiveIcon style={styles.icon} />;
-        case "x-ms-dos-executable":
-            return <ExeIcon style={styles.icon} />;
+    case "pdf":
+        // cspell:disable-next
+        return <PDFICon style={styles.icon} />;
+    case "vnd.ms-excel":
+        return <SheetIcon style={styles.icon} />;
+    case "vnd.android.package-archive":
+        return <AndroidIcon style={styles.icon} />;
+    case "vnd.rar":
+        return <ArchiveIcon style={styles.icon} />;
+    case "x-ms-dos-executable":
+        return <ExeIcon style={styles.icon} />;
     }
 
     switch (category) {
-        case "audio":
-            return <AudioIcon style={styles.icon} />;
-        case "video":
-            return <VideoIcon style={styles.icon} />;
-        case "image":
-            return <ImageIcon style={styles.icon} />;
-        default:
-            return <FileIcon style={styles.icon} />;
+    case "audio":
+        return <AudioIcon style={styles.icon} />;
+    case "video":
+        return <VideoIcon style={styles.icon} />;
+    case "image":
+        return <ImageIcon style={styles.icon} />;
+    default:
+        return <FileIcon style={styles.icon} />;
     }
 }
 
@@ -162,8 +161,16 @@ export default function ShareFile({ message }: IProps) {
             {message.status === MessageStatus.PROGRESS && (
                 <ProgressContainer>
                     <Progress variant="determinate" value={progress} />
-                    <span>{progress} %</span>
-                    &nbsp;|&nbsp;<span>{transferrate}/s</span>
+                    <span>
+                        {progress}
+                        {' '}
+                        %
+                    </span>
+                    &nbsp;|&nbsp;
+                    <span>
+                        {transferrate}
+                        /s
+                    </span>
                 </ProgressContainer>
             )}
             <div>{message.text}</div>
@@ -184,9 +191,7 @@ export default function ShareFile({ message }: IProps) {
                     <Button
                         size="small"
                         color="secondary"
-                        onClick={() =>
-                            dispatch(messageAction.cancelFile(message))
-                        }
+                        onClick={() => dispatch(messageAction.cancelFile(message))}
                     >
                         Cancel
                     </Button>

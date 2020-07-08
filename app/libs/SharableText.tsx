@@ -7,19 +7,19 @@ import ShareIcon from "@material-ui/icons/Share";
 import { makeStyles } from "@material-ui/core/styles";
 import classnames from "classnames";
 
-const useStyle = makeStyles(theme => ({
+const useStyle = makeStyles((theme) => ({
     root: {
-        color: theme.palette.primary.main
-    }
+        color: theme.palette.primary.main,
+    },
 }));
 
 const Code = styled.div`
-	padding-left: 10px;
+    padding-left: 10px;
     padding-right: 5px;
-	border: 1px dashed currentColor;
-	border-radius: 20px;
-	display: flex;
-	align-items: center;
+    border: 1px dashed currentColor;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
     > span {
         overflow-x: auto;
         flex: 1;
@@ -45,32 +45,39 @@ export default function SharableText(props: IProps) {
     const classes = useStyle();
     const handleCopy = (e: any) => {
         if (!container.current || !documentCopy(container.current)) {
-			return;
+            return;
         }
         if (props.onCopy) {
             props.onCopy();
         }
-    }
-    
+    };
+
     const share = "share" in navigator;
     const handleShare = async () => {
         const shareData = {
             title: props.title,
             text: props.text,
-            url: props.url
-        }
+            url: props.url,
+        };
         if (navigator.share) {
-            await navigator.share(shareData)
+            await navigator.share(shareData);
         }
-    }
-    
+    };
+
     return (
         <Code className={classnames(classes.root, props.className)}>
-            <span ref={container} onClick={handleCopy}>{props.url ?? props.text}</span>
-            { share
-                ? <IconButton size="small" color="inherit" onClick={handleShare}><ShareIcon /></IconButton>
-                : <IconButton size="small" color="inherit" onClick={handleCopy}><CopyIcon /></IconButton>
-            }
+            <span ref={container} onClick={handleCopy}>
+                {props.url ?? props.text}
+            </span>
+            {share ? (
+                <IconButton size="small" color="inherit" onClick={handleShare}>
+                    <ShareIcon />
+                </IconButton>
+            ) : (
+                <IconButton size="small" color="inherit" onClick={handleCopy}>
+                    <CopyIcon />
+                </IconButton>
+            )}
         </Code>
     );
 }

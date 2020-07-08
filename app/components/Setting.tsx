@@ -1,11 +1,12 @@
+/* eslint-disable react/require-default-props */
 import React, { useState } from "react";
 import { connect } from "react-redux";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import Button from "@material-ui/core/Button";
-import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
+import ExpansionPanel from "@material-ui/core/Accordion";
+import ExpansionPanelSummary from "@material-ui/core/AccordionSummary";
 import Typography from "@material-ui/core/Typography";
-import ExpansionPanelDetails from "@material-ui/core/ExpansionPanelDetails";
+import ExpansionPanelDetails from "@material-ui/core/AccordionDetails";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import App from "./layouts/App";
 import AppInstall from "./AppInstall";
@@ -15,7 +16,6 @@ import Account from "./setting/Account";
 import NotificationIcon from "@material-ui/icons/NotificationsActive";
 import UserIcon from "@material-ui/icons/Person";
 import AccountIcon from "@material-ui/icons/AccountCircle";
-import InvitationIcon from "@material-ui/icons/InsertInvitation";
 import PublicIcon from "@material-ui/icons/Public";
 import PublicProfile from "./setting/PublicProfile";
 import Loading from "./Loading";
@@ -23,90 +23,109 @@ import type { IUser } from "../store/user/types";
 import type { AppState } from "../store";
 
 interface IProps {
-	user?: IUser;
+    user?: IUser;
 }
 
 const Setting = (props: IProps) => {
-	if (!props.user) {
-		return <Loading />;
-	}
-	return (
-		<>
-			<AppInstall />
-			<ExpansionPanel defaultExpanded={true}>
-				<ExpansionPanelSummary
-					expandIcon={<ExpandMoreIcon />}
-				>
-					<UserIcon />&nbsp;&nbsp;
-					<Typography>Profile</Typography>
-				</ExpansionPanelSummary>
-				<ExpansionPanelDetails style={{flexDirection: "column"}}>
-					<Profile {...props} />
-				</ExpansionPanelDetails>
-			</ExpansionPanel>
-			<ExpansionPanel>
-				<ExpansionPanelSummary
-					expandIcon={<ExpandMoreIcon />}
-				>
-					<PublicIcon/>&nbsp;&nbsp;
-					<Typography>Public Profile</Typography>
-				</ExpansionPanelSummary>
-				<ExpansionPanelDetails style={{flexDirection: "column"}}>
-					<PublicProfile user={props.user} />
-				</ExpansionPanelDetails>
-			</ExpansionPanel>
-			<ExpansionPanel>
-				<ExpansionPanelSummary
-					expandIcon={<ExpandMoreIcon />}
-				>
-					<NotificationIcon />&nbsp;&nbsp;
-					<Typography>Notifications</Typography>
-				</ExpansionPanelSummary>
-				<ExpansionPanelDetails style={{flexDirection: "column"}}>
-					<Notifications />
-				</ExpansionPanelDetails>
-			</ExpansionPanel>
-			<ExpansionPanel>
-				<ExpansionPanelSummary
-					expandIcon={<ExpandMoreIcon />}
-				>
-					<AccountIcon />&nbsp;&nbsp;
-					<Typography>Account</Typography>
-				</ExpansionPanelSummary>
-				<ExpansionPanelDetails style={{flexDirection: "column"}}>
-					<Account user={props.user} />
-				</ExpansionPanelDetails>
-			</ExpansionPanel>
-		</>
-	)
+    if (!props.user) {
+        return <Loading />;
+    }
+    return (
+        <>
+            <AppInstall />
+            <ExpansionPanel defaultExpanded>
+                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+                    <UserIcon />
+                    &nbsp;&nbsp;
+                    <Typography>Profile</Typography>
+                </ExpansionPanelSummary>
+                <ExpansionPanelDetails style={{ flexDirection: "column" }}>
+                    <Profile user={props.user} />
+                </ExpansionPanelDetails>
+            </ExpansionPanel>
+            <ExpansionPanel>
+                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+                    <PublicIcon />
+                    &nbsp;&nbsp;
+                    <Typography>Public Profile</Typography>
+                </ExpansionPanelSummary>
+                <ExpansionPanelDetails style={{ flexDirection: "column" }}>
+                    <PublicProfile user={props.user} />
+                </ExpansionPanelDetails>
+            </ExpansionPanel>
+            <ExpansionPanel>
+                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+                    <NotificationIcon />
+                    &nbsp;&nbsp;
+                    <Typography>Notifications</Typography>
+                </ExpansionPanelSummary>
+                <ExpansionPanelDetails style={{ flexDirection: "column" }}>
+                    <Notifications user={props.user} />
+                </ExpansionPanelDetails>
+            </ExpansionPanel>
+            <ExpansionPanel>
+                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+                    <AccountIcon />
+                    &nbsp;&nbsp;
+                    <Typography>Account</Typography>
+                </ExpansionPanelSummary>
+                <ExpansionPanelDetails style={{ flexDirection: "column" }}>
+                    <Account user={props.user} />
+                </ExpansionPanelDetails>
+            </ExpansionPanel>
+        </>
+    );
 };
 
 export const SettingScreen = connect((state: AppState) => ({
-	user: state.auth.user
+    user: state.auth.user,
 }))(Setting);
 
-export default (props: any) => {
-	const [ updating, setUpdating ] = useState(false);
-	const handleUpdate = async () => {
-		if (updating) {
-			return;
-		}
-		setUpdating(true);
-		const r = await navigator.serviceWorker.getRegistration();
-		await r?.update();
-		location.reload(true);
-	}
-	return <App title="Settings">
-	<div style={{flex: "1 1 auto", overflow:"auto", padding: "15px 0"}}>
-		<SettingScreen />
-		<br />
-		<div style={{padding: 15}}>
-			No one is perfect, neither us. Please let us know what&nbsp;
-			<a href="https://github.com/yacslive/yacs/issues" target="yacs-issues">issues</a> you have?.
-		</div>
-		<div style={{textAlign: "right", padding: 15}}>
-			<Button color="primary" variant="contained" onClick={handleUpdate}>Update App &nbsp;{updating && <CircularProgress color="inherit" size={14} />}</Button>	
-		</div>
-	</div>
-</App>
-} 
+export default () => {
+    const [updating, setUpdating] = useState(false);
+    const handleUpdate = async () => {
+        if (updating) {
+            return;
+        }
+        setUpdating(true);
+        const r = await navigator.serviceWorker.getRegistration();
+        await r?.update();
+        location.reload(true);
+    };
+    return (
+        <App title="Settings">
+            <div
+                style={{
+                    flex: "1 1 auto",
+                    overflow: "auto",
+                    padding: "15px 0",
+                }}
+            >
+                <SettingScreen />
+                <br />
+                <div style={{ padding: 15 }}>
+                    No one is perfect, neither us. Please let us know what&nbsp;
+                    <a
+                        href="https://github.com/yacslive/yacs/issues"
+                        target="yacs-issues"
+                    >
+                        issues
+                    </a>
+                    &nbsp; you have?.
+                </div>
+                <div style={{ textAlign: "right", padding: 15 }}>
+                    <Button
+                        color="primary"
+                        variant="contained"
+                        onClick={handleUpdate}
+                    >
+                        Update App &nbsp;
+                        {updating && (
+                            <CircularProgress color="inherit" size={14} />
+                        )}
+                    </Button>
+                </div>
+            </div>
+        </App>
+    );
+};

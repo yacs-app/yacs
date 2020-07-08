@@ -1,6 +1,6 @@
 import User from "../models/User";
 import * as jwt from "../libs/jwt";
-import {Socket} from "socket.io";
+import { Socket } from "socket.io";
 
 export default () => async (socket: Socket, next: (err?: Error) => void) => {
     const payload = jwt.verify(socket.handshake.query.token);

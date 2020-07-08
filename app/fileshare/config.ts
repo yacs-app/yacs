@@ -8,6 +8,6 @@ const peerConfig = isDev ? {
     host: location.host,
     port: 443,
     path: "/app",
-}
+};
 
 export default peerConfig;

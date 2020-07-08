@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+
 const key = "lfsafsdafsda fjsdah fjiasilhf asjid";
 
 interface IPayload {
@@ -7,10 +8,6 @@ interface IPayload {
     auth?: boolean;
 }
 
-export const sign = (data: IPayload) => {
-    return jwt.sign(data, key);
-};
+export const sign = (data: IPayload) => jwt.sign(data, key);
 
-export const verify = (token: string): IPayload => {
-    return jwt.verify(token, key) as IPayload;
-};
+export const verify = (token: string): IPayload => jwt.verify(token, key) as IPayload;

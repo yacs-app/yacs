@@ -1,4 +1,6 @@
-import {createStore, combineReducers, applyMiddleware, Action } from "redux";
+import {
+    createStore, combineReducers, applyMiddleware, Action
+} from "redux";
 import thunk, { ThunkAction } from "redux-thunk";
 import conversation from "./conversation/reducer";
 import auth from "./auth/reducer";

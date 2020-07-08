@@ -91,13 +91,19 @@ export default function Launcher(props: IProps) {
                     )}
                 </ButtonBase>
                 <ButtonBase onClick={() => setAddGroup(true)}>
-                    New group <GroupIcon style={styles.icon} />
+                    New group
+                    {' '}
+                    <GroupIcon style={styles.icon} />
                 </ButtonBase>
                 <ButtonBase onClick={() => setInvitation(true)}>
-                    Accept invitation <InvitationIcon style={styles.icon} />
+                    Accept invitation
+                    {' '}
+                    <InvitationIcon style={styles.icon} />
                 </ButtonBase>
                 <ButtonBase onClick={() => setUsername(true)}>
-                    Username <UsernameIcon style={styles.icon} />
+                    Username
+                    {' '}
+                    <UsernameIcon style={styles.icon} />
                 </ButtonBase>
             </Action>
             <Fab

@@ -1,4 +1,6 @@
-import { IMessage, Types, MessageStatus, IConversation, ADD_MESSAGE, UPDATE } from "../conversation/types";
+import {
+    IMessage, Types, MessageStatus, IConversation, ADD_MESSAGE, UPDATE
+} from "../conversation/types";
 import { AppState, AsyncDispatch, Dispatch } from "..";
 import { socket } from "../../socket";
 import { MessageEvents } from "./types";
@@ -18,8 +20,7 @@ export const scrollToBottom = async () => {
         elementToScroll: objDiv,
         cancelOnUserAction: true
     });
-}
-
+};
 
 export const sendImage = (conversation: IConversation, file: File) => async (dispatch: Dispatch) => {
     const photo = await Photo.createFromFile(file);
@@ -36,13 +37,13 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
         parent: conversation.reply,
         status: MessageStatus.SENDING,
         thumb: photo?.resize(250, 200).url(80)!
-    }
+    };
     dispatch({
         type: ADD_MESSAGE,
         payload
     });
     if (conversation.reply) {
-        dispatch({type: UPDATE, payload: {_id: conversation._id, reply: undefined}});
+        dispatch({ type: UPDATE, payload: { _id: conversation._id, reply: undefined } });
     }
     await scrollToBottom();
     try {
@@ -52,15 +53,15 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
             payload: { ...message, key }
         });
         return message;
-    } catch(err) {
+    } catch (err) {
         dispatch({
             type: Types.UPDATE_MESSAGE_KEY,
             payload: { key, conversationId: conversation._id, error: err.response?.data ?? err.message }
         });
     }
-}
+};
 
-export const sendFile = (conversation: IConversation, file: File): AsyncDispatch => async dispatch => {
+export const sendFile = (conversation: IConversation, file: File): AsyncDispatch => async (dispatch) => {
     const key = shortid();
     const payload: IMessage = {
         key,
@@ -72,7 +73,7 @@ export const sendFile = (conversation: IConversation, file: File): AsyncDispatch
         conversationId: conversation._id,
         createdAt: new Date(),
         status: MessageStatus.SENDING,
-    }
+    };
 
     dispatch({
         type: ADD_MESSAGE,
@@ -99,7 +100,7 @@ export const sendFile = (conversation: IConversation, file: File): AsyncDispatch
         dispatch({
             type: Types.UPDATE_MESSAGE,
             payload: { ...minload, label: "connection open" }
-        })
+        });
     });
 
     sender.on("close", () => {
@@ -113,26 +114,27 @@ export const sendFile = (conversation: IConversation, file: File): AsyncDispatch
         dispatch({
             type: Types.UPDATE_MESSAGE,
             payload: { ...minload, label: "connected", error: "" }
-        })
-    });
-    
-    sender.on("progress", (file, bytes) => {
-        const progress = Math.ceil(bytes * 100 / message.size!);
-        dispatch({
-            type: Types.UPDATE_MESSAGE,
-            payload: { ...minload, label: "", status: MessageStatus.PROGRESS, progress }
-        })
+        });
     });
 
-    sender.on("transferrate", bytes => {
+    sender.on("progress", (_, bytes) => {
+        const progress = Math.ceil((bytes * 100) / message.size!);
+        dispatch({
+            type: Types.UPDATE_MESSAGE,
+            payload: {
+                ...minload, label: "", status: MessageStatus.PROGRESS, progress
+            }
+        });
+    });
+
+    sender.on("transferrate", (bytes) => {
         dispatch({
             type: Types.UPDATE_MESSAGE,
             payload: { ...minload, transferrate: bytes }
-        })
-    })
+        });
+    });
 
     sender.on("cancelled", () => {
-        console.log("cancelling by receiver.");
         dispatch({
             type: Types.UPDATE_MESSAGE,
             payload: { ...minload, status: MessageStatus.CANCELLED }
@@ -145,14 +147,10 @@ export const sendFile = (conversation: IConversation, file: File): AsyncDispatch
     sender.on("error", (err) => {
         dispatch({
             type: Types.UPDATE_MESSAGE,
-            payload: { ...minload, error: err.message, label: "waiting for retry..."}
+            payload: { ...minload, error: err.message, label: "waiting for retry..." }
         });
     });
-}
-
-const getMessage = ( payload: IMessage, getState: () => AppState ) => {
-    return getState().conversation.data.find(c => c._id === payload.conversationId)?.messages.find(m => m._id === payload._id);
-}
+};
 
 export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getState: () => AppState) => {
     try {
@@ -170,43 +168,48 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
         const receiver = fileshare.receive(message._id!);
         dispatch({
             type: Types.UPDATE_MESSAGE,
-            payload: {...updatedPayload, receiver, label: "opening connection..."}
+            payload: { ...updatedPayload, receiver, label: "opening connection..." }
         });
 
         receiver.on("open", () => {
             dispatch({
                 type: Types.UPDATE_MESSAGE,
-                payload: {...minload, label: "connection open, connecting..."}
+                payload: { ...minload, label: "connection open, connecting..." }
             });
         });
         receiver.on("disconnected", () => {
             dispatch({
                 type: Types.UPDATE_MESSAGE,
-                payload: {...minload, label: "disconnected"}
+                payload: { ...minload, label: "disconnected" }
             });
         });
-       
-        receiver.on("error", err => {
+
+        receiver.on("error", (err) => {
             socket.emit(MessageEvents.UPDATE, { _id: message._id, error: err });
-            dispatch({ type: Types.UPDATE_MESSAGE, payload: {
-                _id: message._id, conversationId: message.conversationId, error: err.message, label: ""
-            }});
+            dispatch({
+                type: Types.UPDATE_MESSAGE,
+                payload: {
+                    _id: message._id, conversationId: message.conversationId, error: err.message, label: ""
+                }
+            });
         });
 
         receiver.on("progress", (file, bytes) => {
-            const progress = Math.ceil(bytes * 100 / file.size);
+            const progress = Math.ceil((bytes * 100) / file.size);
             dispatch({
                 type: Types.UPDATE_MESSAGE,
-                payload: { _id: message._id, conversationId: message.conversationId, progress, status: MessageStatus.PROGRESS }
-            })
+                payload: {
+                    _id: message._id, conversationId: message.conversationId, progress, status: MessageStatus.PROGRESS
+                }
+            });
         });
 
-        receiver.on("transferrate", bytes => {
+        receiver.on("transferrate", (bytes) => {
             dispatch({
                 type: Types.UPDATE_MESSAGE,
                 payload: { ...minload, transferrate: bytes }
-            })
-        })
+            });
+        });
 
         receiver.on("completed", (file) => {
             receiver.download(file);
@@ -217,7 +220,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
             });
             dispatch({
                 type: Types.UPDATE_MESSAGE,
-                payload: {...minload, status: MessageStatus.COMPLETED}
+                payload: { ...minload, status: MessageStatus.COMPLETED }
             });
         });
 
@@ -225,7 +228,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
             dispatch({
                 type: Types.UPDATE_MESSAGE,
                 payload: { ...message, status: MessageStatus.CANCELLED, label: "" }
-            })
+            });
             socket.emit(MessageEvents.UPDATE, {
                 _id: message._id,
                 status: MessageStatus.CANCELLED
@@ -241,30 +244,29 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
             dispatch({
                 type: Types.UPDATE_MESSAGE,
                 payload: { ...minload, label: "connected", error: "" }
-            })
+            });
         });
 
         receiver.on("incoming", () => {
             dispatch({
-                type:Types.UPDATE_MESSAGE,
+                type: Types.UPDATE_MESSAGE,
                 payload: { ...minload, label: "incoming data", error: "" }
-            })
+            });
         });
 
         receiver.on("reconnect", () => {
             dispatch({
                 type: Types.UPDATE_MESSAGE,
-                payload: {...minload, label: "reconnecting..."}
+                payload: { ...minload, label: "reconnecting..." }
             });
             socket.emit(MessageEvents.UPDATE, {
                 _id: message._id!, label: "reconnecting..."
             });
-        })
-
-    } catch(err) {
+        });
+    } catch (err) {
         dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...message, error: err.message } });
     }
-}
+};
 
 export const cancelFile = (message: IMessage) => async (dispatch: Dispatch) => {
     const minload = { _id: message._id, conversationId: message.conversationId };
@@ -280,6 +282,8 @@ export const cancelFile = (message: IMessage) => async (dispatch: Dispatch) => {
     });
     dispatch({
         type: Types.UPDATE_MESSAGE,
-        payload: { ...minload, status: MessageStatus.CANCELLED, label:"", error: "" }
+        payload: {
+            ...minload, status: MessageStatus.CANCELLED, label: "", error: ""
+        }
     });
 };

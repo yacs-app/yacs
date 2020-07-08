@@ -31,16 +31,9 @@ export default function Chat({ onSend, conversation, ...props }: IProps) {
         <>
             <div onScroll={props.onScroll} className="chat chat-messages">
                 {conversation.messages.map((message) => (
-                    <Message
-                        key={message.key}
-                        onSelect={props.onSelect}
-                        selected={props.selected}
-                        message={message}
-                    />
+                    <Message key={message.key} onSelect={props.onSelect} selected={props.selected} message={message} />
                 ))}
-                {!conversation.isGroup && !conversation.user && (
-                    <Welcome conversation={conversation} />
-                )}
+                {!conversation.isGroup && !conversation.user && <Welcome conversation={conversation} />}
                 {props.isPaging && (
                     <LoadingNext>
                         <CircularProgress size={16} thickness={5} />

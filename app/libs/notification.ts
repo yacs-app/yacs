@@ -1,6 +1,7 @@
 // import * as config from "../config";
 import icon from "../assets/logo-512.png";
 import badge from "../assets/logo-128.png";
+
 interface INotification {
     title: string;
     body?: string;
@@ -13,14 +14,14 @@ export const addInstance = (key: string, n: Notification) => {
     } else {
         instances.set(key, [n]);
     }
-}
+};
 
 export const closeInstances = (key: string) => {
     if (instances.has(key)) {
-        instances.get(key)?.forEach(n => n.close());
+        instances.get(key)?.forEach((n) => n.close());
         instances.delete(key);
     }
-}
+};
 
 export const send = async (notify: INotification): Promise<void> => {
     if (typeof Notification === "undefined" || Notification.permission !== "granted") {

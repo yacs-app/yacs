@@ -3,7 +3,7 @@ import { RouteComponentProps } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import IconButton from "@material-ui/core/IconButton";
 import IconShare from "@material-ui/icons/Share";
-import IconDownlaod from "@material-ui/icons/CloudDownload";
+import IconDownload from "@material-ui/icons/CloudDownload";
 import IconBack from "@material-ui/icons/ArrowBack";
 import IconDelete from "@material-ui/icons/Delete";
 import "./photo.scss";
@@ -104,8 +104,11 @@ function Photo(props: IProps) {
                 className="photo-container"
                 style={maxWidth ? { display: "block" } : undefined}
             >
+                {/* eslint-disable jsx-a11y/click-events-have-key-events,
+                    jsx-a11y/no-noninteractive-element-interactions */}
                 <img
-                    onDoubleClick={() => setMaxWidth(!maxWidth)}
+                    onDoubleClick={(e) => setMaxWidth(!maxWidth)}
+                    alt="YACS"
                     onClick={handleFullscreen}
                     style={
                         !maxWidth
@@ -130,7 +133,7 @@ function Photo(props: IProps) {
                         style={{ color: "#fff" }}
                         onClick={handleDownload}
                     >
-                        <IconDownlaod />
+                        <IconDownload />
                     </IconButton>
                     <IconButton
                         style={{ color: "#fff" }}

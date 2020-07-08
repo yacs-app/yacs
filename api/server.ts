@@ -9,30 +9,29 @@ export const app = new Koa();
 app.proxy = true;
 
 app.use(ratelimit({
-	driver: 'redis',
-	db: new Redis(),
-	duration: 60000,
-	errorMessage: 'Sometimes You Just Have to Slow Down.',
-	id: (ctx: Context) => ctx.ip,
-	headers: {
-		remaining: 'Rate-Limit-Remaining',
-		reset: 'Rate-Limit-Reset',
-		total: 'Rate-Limit-Total'
-	},
-	max: 100,
-	disableHeader: false
+    driver: 'redis',
+    db: new Redis(),
+    duration: 60000,
+    errorMessage: 'Sometimes You Just Have to Slow Down.',
+    id: (ctx: Context) => ctx.ip,
+    headers: {
+        remaining: 'Rate-Limit-Remaining',
+        reset: 'Rate-Limit-Reset',
+        total: 'Rate-Limit-Total'
+    },
+    max: 100,
+    disableHeader: false
 }));
 
 export const server = http.createServer(app.callback());
 export const io = socket(server);
 
-
 export const peerServer = PeerServer({
-	port: 4337,
-	path: '/app',
-	proxied: true
+    port: 4337,
+    path: '/app',
+    proxied: true
 });
 
-peerServer.on('connection', (client) => { 
-	console.log("Connected client", client.getId());
+peerServer.on('connection', (client) => {
+    console.log("Connected client", client.getId());
 });

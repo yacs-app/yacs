@@ -1,7 +1,5 @@
 import React from "react";
 
-export default (props: any) => {
-    return (
-        <div />
-    );
-}
+export default (props: any) => (
+    <div />
+);

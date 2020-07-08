@@ -43,8 +43,8 @@ export const sendFile = async (ctx: Context) => {
     if (recipient) {
         io.to(recipient!._id).emit("message", message);
     }
-    ctx.body = message
-}
+    ctx.body = message;
+};
 
 export const removeMessages = async (ctx: Context) => {
     const currentUser = ctx.state.user;
@@ -86,8 +86,8 @@ export const removeMessages = async (ctx: Context) => {
     }
     ctx.body = {
         status: "ok"
-    }
-}
+    };
+};
 
 const isValidImage = async (file: Buffer) => {
     if (!file) {
@@ -106,4 +106,4 @@ const isValidImage = async (file: Buffer) => {
         return false;
     }
     return true;
-}
+};

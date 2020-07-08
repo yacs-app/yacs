@@ -1,6 +1,7 @@
 import type { IUser } from "../user/types";
 import type Sender from "webshare/src/Sender";
 import type Receiver from "webshare/src/Receiver";
+
 export const ADD = "@@conversation/add";
 export const FETCH_ALL = "@@conversation/fetch/all";
 export const FETCH = "@@conversation/fetch";
@@ -17,7 +18,7 @@ export enum Types {
     REMOVE = "@@conversation/remove",
     REMOVE_MESSAGES = "@@conversations/message/remove_all",
     UPDATE_MESSAGE = "@@conversation/message/update",
-    UPDATE_MESSAGE_KEY =  "@@conversation/message/key_update",
+    UPDATE_MESSAGE_KEY = "@@conversation/message/key_update",
     PREPEND_MESSAGES = "@@conversation/messages/prepend"
 }
 

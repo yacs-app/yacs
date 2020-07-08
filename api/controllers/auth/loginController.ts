@@ -69,7 +69,7 @@ export const loginWithGoogle = async (ctx: Context) => {
         expires: moment().add(1, "month").toDate(),
     });
     ctx.body = { token, user: user.payload() };
-}
+};
 
 export const loginWithToken = (ctx: Context) => {
     ctx.cookies.set(config.session.key, ctx.request.body.token, {

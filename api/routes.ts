@@ -51,5 +51,5 @@ app.post("/conversations/:conversation/users", conversationController.addUsers);
 app.delete("/conversations/:conversation/users/:user", conversationController.removeUser);
 app.post("/conversations/:conversation/connect", conversationController.connect);
 app.put("/messages/:message", conversationController.updateMessage);
-app.get("/test", testController.index)
+app.get("/test", testController.index);
 export default app;

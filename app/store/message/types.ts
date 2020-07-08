@@ -1,4 +1,5 @@
-import {Types as ConversationTypes } from "../conversation/types";
+import { Types as ConversationTypes } from "../conversation/types";
+
 export enum MessageEvents {
     UPDATE = "update message",
     SEND = "message",

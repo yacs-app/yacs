@@ -1,8 +1,8 @@
-declare var gapi: any;
-
 import type { IUser } from "./store/user/types";
 import Axios from "axios";
 import scriptLoader from "./libs/script-loader";
+
+declare let gapi: any;
 
 const GUEST_TOKEN_KEY = "auth:token";
 
@@ -21,23 +21,20 @@ const initialize = async () => {
         scope: "email"
     });
     return gapi;
-}
-
+};
 
 interface IAuthResponse {
     token: string;
     user: IUser;
 }
 
-export const isSupported = () => {
-    return true;
-}
+export const isSupported = () => true;
 
 const guestInitialize = async () => {
     const { data } = await Axios.get<IAuthResponse>("/api/init");
     localStorage.setItem(GUEST_TOKEN_KEY, data.token);
     return data;
-}
+};
 
 export const authenticate = async (): Promise<IAuthResponse> => {
     try {
@@ -48,11 +45,11 @@ export const authenticate = async (): Promise<IAuthResponse> => {
         }
     }
     return guestInitialize();
-}
+};
 
 export async function signin(user: IUser) {
     const gapi = await initialize();
-    const googleAuth = gapi.auth2.getAuthInstance()
+    const googleAuth = gapi.auth2.getAuthInstance();
     const googleUser = await googleAuth.signIn();
     const response = googleUser.getAuthResponse();
     const { data } = await Axios.post("/api/login/google", { token: response.id_token });
@@ -62,9 +59,7 @@ export async function signin(user: IUser) {
     return data;
 }
 
-const guestToken = () => {
-    return localStorage.getItem(GUEST_TOKEN_KEY);
-}
+const guestToken = () => localStorage.getItem(GUEST_TOKEN_KEY);
 
 export const guest = async () => {
     const token = guestToken();
@@ -73,4 +68,4 @@ export const guest = async () => {
     } else {
         await Axios.post("/api/logout");
     }
-}
+};

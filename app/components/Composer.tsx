@@ -1,9 +1,9 @@
 import * as React from "react";
 import "./composer.scss";
-import SendIcon from "@material-ui/icons/Send"
+import SendIcon from "@material-ui/icons/Send";
 import CloseIcon from "@material-ui/icons/Close";
 import IconButton from "@material-ui/core/IconButton";
-import TextareaAutosize from "@material-ui/core/TextareaAutosize"
+import TextareaAutosize from "@material-ui/core/TextareaAutosize";
 import { isMobile } from "../device";
 import { IConversation } from "../store/conversation/types";
 import styled from "styled-components";
@@ -18,12 +18,11 @@ interface IState {
 
 let textInput:any = null;
 export const focusInput = () => {
-    if(!textInput) {
+    if (!textInput) {
         return;
     }
     textInput.focus();
-}
-
+};
 
 const MessageBox = styled.div`
     padding: 15px;
@@ -40,33 +39,32 @@ const CloseButton = styled(IconButton)`
     right: 0;
 `;
 
-
 const ReplyMessage = (props: any) => {
     const c = props.conversation;
     const dispatch = useDispatch();
-    const [ isOpen, setOpen ] = React.useState(false);
+    const [isOpen, setOpen] = React.useState(false);
     React.useEffect(() => {
         setOpen(Boolean(c.reply));
     }, [c.reply]);
     const removeReply = () => {
-        dispatch(conversationAction.update({_id: props.conversation._id, reply: undefined}))
-    }
+        dispatch(conversationAction.update({ _id: props.conversation._id, reply: undefined }));
+    };
     const handleClose = () => {
         focusInput();
         setOpen(false);
-    }
+    };
     return (
         <CSSTransition timeout={300} onExited={removeReply} unmountOnExit classNames="tr-reply" in={isOpen}>
-            <div style={{overflow: "hidden"}}>
+            <div style={{ overflow: "hidden" }}>
                 <MessageBox>
                     <CloseButton onClick={handleClose}><CloseIcon /></CloseButton>
                     {c.reply?.text}
                 </MessageBox>
             </div>
         </CSSTransition>
-        
-    )
-}
+
+    );
+};
 
 interface IProps {
     conversation: IConversation;
@@ -83,7 +81,7 @@ class Composer extends React.Component<IProps, IState> {
         this.setState({ message: e.target.value });
         conversationAction.sendTyping(this.props.conversation._id, Boolean(e.target.value));
     }
-    
+
     public handleKeyDown = (e: any) => {
         if (isMobile()) {
             return;
@@ -93,7 +91,7 @@ class Composer extends React.Component<IProps, IState> {
             return this.handleSend();
         }
     }
-    
+
     public handleSend = () => {
         const message = this.state.message.trim();
         if (!message) {
@@ -101,12 +99,12 @@ class Composer extends React.Component<IProps, IState> {
             return null;
         }
         this.props.onSend(this.state.message);
-        this.setState({message: ""});
-        this.focus()
+        this.setState({ message: "" });
+        this.focus();
     }
 
     focus() {
-       focusInput();
+        focusInput();
     }
 
     public render() {
@@ -117,10 +115,13 @@ class Composer extends React.Component<IProps, IState> {
                 <div className="composer">
                     <FileUpload conversation={c} />
                     <TextareaAutosize
-                        ref={e => textInput = e}
+                        ref={(e) => textInput = e}
                         placeholder="Write your message"
                         value={this.state.message}
-                        onChange={this.handleMessage} onKeyDown={this.handleKeyDown} rowsMax={5} />
+                        onChange={this.handleMessage}
+                        onKeyDown={this.handleKeyDown}
+                        rowsMax={5}
+                    />
                     <div className="composer-action-container">
                         <IconButton color="primary" onClick={this.handleSend}><SendIcon /></IconButton>
                     </div>

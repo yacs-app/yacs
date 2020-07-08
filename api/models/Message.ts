@@ -62,7 +62,6 @@ export enum MessageStatus {
     COMPLETED = 8
 }
 
-
 interface IUpdateResponse {
     _id: string;
     conversationId: string;
@@ -71,10 +70,12 @@ interface IUpdateResponse {
 
 export default class Message {
     public static readonly model = model<IMessage>("Message", schema);
+
     static status = MessageStatus;
 
     constructor(public readonly attributes: IMessage, public isAuthor?: boolean, public user?: IUserProps) {
     }
+
     get text() {
         return this.attributes.text;
     }
@@ -84,7 +85,7 @@ export default class Message {
     }
 
     static async findOne(...args: any[]) {
-        const message = await this.model.findOne(...args)
+        const message = await this.model.findOne(...args);
         if (!message) {
             return null;
         }
@@ -124,7 +125,7 @@ export default class Message {
 
     async getConnectionId(user: User) {
         const conversation = await this.getConversation();
-        return conversation?.attributes.usersId.find(a => a.toString() !== user.id);
+        return conversation?.attributes.usersId.find((a) => a.toString() !== user.id);
     }
 
     async remove() {
@@ -145,6 +146,6 @@ export default class Message {
             isAuthor: this.isAuthor,
             user: this.user,
             ...this.attributes.toJSON()
-        }
+        };
     }
 }

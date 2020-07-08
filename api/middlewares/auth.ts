@@ -11,7 +11,7 @@ export default () => async (ctx: Context, next: () => void) => {
     if (!payload.sub) {
         return ctx.throw(401);
     }
-    const user = await User.findOne({_id: payload.sub});
+    const user = await User.findOne({ _id: payload.sub });
     if (!user) {
         return ctx.throw(401);
     }

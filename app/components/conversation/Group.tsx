@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import { connect, useDispatch } from "react-redux";
 import type { AppState, Dispatch } from "../../store";
 import type { IConversation, IMessage } from "../../store/conversation/types";
@@ -21,7 +21,7 @@ import DialogContent from "@material-ui/core/DialogContent";
 import DialogActions from "@material-ui/core/DialogActions";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import Checkbox from "@material-ui/core/Checkbox";
-import {toThumb, colors} from "../name";
+import { toThumb, colors } from "../name";
 import Button from "@material-ui/core/Button";
 import Divider from "@material-ui/core/Divider";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
@@ -39,15 +39,14 @@ import SharableText from "../../libs/SharableText";
 import GroupUsers from "./GroupUsers";
 import { AssignCode } from "../chat/Welcome";
 
-
 interface IGroupDetailProps {
     conversation: IConversation;
     user: IUser;
 }
 function GroupDetail(props: IGroupDetailProps) {
-    const [ isUpdating, setUpdating ] = useState(false);
-    const [ success, setSuccess ] = useState("");
-    const [ isPublic, setPublic ] = useState(props.conversation.isPublic);
+    const [isUpdating, setUpdating] = useState(false);
+    const [success, setSuccess] = useState("");
+    const [isPublic, setPublic] = useState(props.conversation.isPublic);
     const dispatch = useDispatch<Dispatch>();
     const isAdmin = props.conversation.userId === props.user._id;
     const handleSave = async (e: any) => {
@@ -61,27 +60,36 @@ function GroupDetail(props: IGroupDetailProps) {
         });
         setUpdating(false);
         setSuccess("Updated successfully");
-    }
+    };
 
     return (
-        <form onSubmit={handleSave} style={{flex: 1}}>
+        <form onSubmit={handleSave} style={{ flex: 1 }}>
             <TextField defaultValue={props.conversation.name} name="name" label="Group name" placeholder="Enter group name" fullWidth />
-            {isAdmin && <div className="text-right mt-5 mb-5">
-                Public group <Switch checked={isPublic} onChange={() => setPublic(!isPublic)} />
-            </div>}
-            { props.conversation.isPublic && <SharableText
-                className="mt-5"
-                title="YACS Group"
-                text={`Join ${props.conversation.name} group`}
-                url={`${location.origin}/${props.conversation._id}`}
-                onCopy={() => setSuccess("Link has been copied")}
-            /> }
+            {isAdmin && (
+                <div className="text-right mt-5 mb-5">
+                    Public group
+                    {' '}
+                    <Switch checked={isPublic} onChange={() => setPublic(!isPublic)} />
+                </div>
+            )}
+            { props.conversation.isPublic && (
+                <SharableText
+                    className="mt-5"
+                    title="YACS Group"
+                    text={`Join ${props.conversation.name} group`}
+                    url={`${location.origin}/${props.conversation._id}`}
+                    onCopy={() => setSuccess("Link has been copied")}
+                />
+            ) }
             {success && <Alert className="mt-5" onClose={() => setSuccess("")}>{success}</Alert>}
             <div className="text-right mt-5">
-                <Button type="submit" color="primary">Update&nbsp;{isUpdating && <CircularProgress color="inherit" size={12} />}</Button>
+                <Button type="submit" color="primary">
+                    Update&nbsp;
+                    {isUpdating && <CircularProgress color="inherit" size={12} />}
+                </Button>
             </div>
         </form>
-    )
+    );
 }
 
 interface IGroupProps {
@@ -93,8 +101,8 @@ interface IGroupProps {
 export default function Group(props: IGroupProps) {
     const isAdmin = props.user._id === props.conversation.userId;
     return (
-        <div style={{overflowX: "auto", padding: "15px 0"}}> 
-            <ExpansionPanel defaultExpanded={true}>
+        <div style={{ overflowX: "auto", padding: "15px 0" }}>
+            <ExpansionPanel defaultExpanded>
                 <ExpansionPanelSummary
                     expandIcon={<ExpandMoreIcon />}
                 >
@@ -118,7 +126,8 @@ export default function Group(props: IGroupProps) {
                     />
                 </ExpansionPanelDetails>
             </ExpansionPanel>
-            {isAdmin && <ExpansionPanel>
+            {isAdmin && (
+                <ExpansionPanel>
                     <ExpansionPanelSummary
                         expandIcon={<ExpandMoreIcon />}
                     >
@@ -128,7 +137,7 @@ export default function Group(props: IGroupProps) {
                         <AssignCode conversation={props.conversation} />
                     </ExpansionPanelDetails>
                 </ExpansionPanel>
-            }
+            )}
         </div>
     );
 }
