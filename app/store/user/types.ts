@@ -15,4 +15,5 @@ export interface IUser {
     username: string;
     notificationSetting?: INotificationSetting;
     isPublic: boolean;
+    avatar?: string;
 }
