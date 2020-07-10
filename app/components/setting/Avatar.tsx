@@ -8,10 +8,13 @@ import Dialog from "@material-ui/core/Drawer";
 import { Center } from "../Loading";
 import Cropper from "react-cropper";
 import fileReader from "../../libs/file-reader";
-import { Button } from "@material-ui/core";
+import { Button, IconButton } from "@material-ui/core";
+import CircularProgress from "@material-ui/core/CircularProgress";
 import styled from "styled-components";
+import CloseIcon from "@material-ui/icons/Close";
 
 import "cropperjs/dist/cropper.css";
+import Axios from "axios";
 
 const Actions = styled.div`
     position: fixed;
@@ -22,18 +25,40 @@ const Actions = styled.div`
 `;
 
 const AvatarPhoto = styled.img`
+    width: 100%;
+`;
+
+const AvatarContainer = styled.div`
+    position: relative;
     border-radius: 50%;
+    display: inline-block;
     width: 250px;
+    height: 250px;
     box-shadow: 2px 2px 5px #00000010;
+    overflow: hidden;
+    .btn-remove {
+        position: absolute;
+        bottom: 0;
+        box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        background: #fff;
+        left: 50%;
+        transform: translateX(-50%);
+    }
 `;
 
 interface IProps {
     user: IUser;
 }
 
+const getCropperBlob = (cropper: Cropper, type: string, quality?: number) => new Promise<Blob | null>((resolve) => {
+    cropper.getCroppedCanvas().toBlob(resolve, type, quality);
+});
+
 export default function Avatar({ user }: IProps) {
-    const avatar = user.avatar ?? avatarPlaceholder;
+    const avatar = user.photo?.large ?? avatarPlaceholder;
     const [isContainerReady, setContainerReady] = useState(false);
+    const [isRequesting, setRequesting] = useState(false);
+    const [isRemoveRequest, setRemoveRequest] = useState(false);
     const cropper = useRef<Cropper>(null);
     const [isCropping, setIsCropping] = useState(false);
     const [imageUrl, setImageUrl] = useState("");
@@ -47,24 +72,45 @@ export default function Avatar({ user }: IProps) {
         setIsCropping(false);
     };
 
-    const handleCrop = () => {
-        // eslint-disable-next-line no-unused-expressions
-        const newAvatar = cropper.current?.getCroppedCanvas().toDataURL("image/jpeg");
-        console.log({ newAvatar });
+    const handleCrop = async () => {
+        setRequesting(true);
+        const image = await getCropperBlob(cropper.current!, "image/jpeg");
+        const form = new FormData();
+        form.append("photo", image!, "photo.jpg");
+        const { data: newAvatar } = await Axios.put("/api/profile/avatar", form);
         dispatch({
             type: "@@auth/user/update",
-            payload: { avatar: newAvatar }
+            payload: { photo: newAvatar }
         });
+        setRequesting(false);
         handleCancel();
+    };
+
+    const handleRemove = async () => {
+        if (!confirm("Are you sure remove profile photo")) {
+            return;
+        }
+        setRemoveRequest(true);
+        await Axios.delete("/api/profile/avatar");
+        dispatch({
+            type: "@@auth/user/update",
+            payload: { photo: undefined }
+        });
+        setRemoveRequest(false);
     };
 
     return (
         <div>
             <input type="file" className="hidden" id="choose-avatar" onChange={handleFile} />
-            {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-            <label htmlFor="choose-avatar">
-                <AvatarPhoto alt={user.name} src={avatar} />
-            </label>
+            <AvatarContainer>
+                {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
+                <label htmlFor="choose-avatar">
+                    <AvatarPhoto alt={user.name} src={avatar} />
+                </label>
+                <IconButton size="small" className="btn-remove" onClick={handleRemove}>
+                    {isRemoveRequest ? <CircularProgress color="inherit" size={20} /> : <CloseIcon fontSize="small" /> }
+                </IconButton>
+            </AvatarContainer>
             <Dialog
                 anchor="bottom"
                 open={isCropping}
@@ -84,7 +130,10 @@ export default function Avatar({ user }: IProps) {
                                 src={imageUrl}
                             />
                             <Actions>
-                                <Button onClick={handleCrop} variant="contained" color="primary">Save</Button>
+                                <Button onClick={handleCrop} variant="contained" color="primary">
+                                    Save
+                                    {isRequesting && <CircularProgress color="inherit" style={{ marginLeft: 4 }} size={14} /> }
+                                </Button>
                                 &nbsp;&nbsp;
                                 <Button onClick={handleCancel} variant="contained" color="secondary">Cancel</Button>
                             </Actions>

@@ -1,9 +1,14 @@
+/* eslint-disable import/no-extraneous-dependencies */
 import { Context } from "../koa";
 import { io } from "../server";
 import User from "../models/User";
 import Conversation from "../models/Conversation";
 import Message from "../models/Message";
 import moment from "moment";
+import uuid from "uuid/v1";
+import { paths } from "../config";
+import sharp from "sharp";
+import { promises as fs } from "fs";
 
 import * as config from "../config";
 
@@ -92,5 +97,56 @@ export const destroy = async (ctx: Context) => {
     ctx.body = {
         status: "ok",
         message: "Account has been deleted successfully"
+    };
+};
+
+export const updateAvatar = async (ctx: Context) => {
+    const file = (ctx.req as any).file;
+    if (!await isValidImage(file?.buffer)) {
+        return ctx.throw(422, "Image file is not valid");
+    }
+    const ext = file.originalname.split(".").pop();
+    const name = `${uuid()}.${ext}`;
+    await fs.writeFile(`${paths.public}/media/${name}`, file.buffer);
+    await sharp(file.buffer).resize(100).toFile(`${paths.public}/media/thumb/${name}`);
+    ctx.state.user.attributes.photo = {
+        thumb: `/media/thumb/${name}`,
+        large: `/media/${name}`,
+    };
+    await ctx.state.user.save();
+    ctx.body = ctx.state.user.attributes.photo;
+};
+
+const isValidImage = async (file: Buffer) => {
+    if (!file) {
+        return false;
+    }
+    try {
+        const meta = await sharp(file).metadata();
+        if (!meta.size) {
+            return false;
+        }
+        if (meta.size > (1024 * 1024 * 1.5)) {
+            return false;
+        }
+    } catch (err) {
+        return false;
+    }
+    return true;
+};
+
+export const removeAvatar = async (ctx: Context) => {
+    const currentUser = ctx.state.user;
+    const p = currentUser.attributes.photo;
+    console.log({ p });
+    if (p && p.large) {
+        await fs.unlink(`${paths.public}${p.thumb}`);
+        await fs.unlink(`${paths.public}${p.large}`);
+    }
+    currentUser.attributes.photo = undefined;
+    await currentUser.save();
+    return ctx.body = {
+        status: "ok",
+        message: "Photo has been removed"
     };
 };

@@ -16,4 +16,5 @@ export interface IUser {
     notificationSetting?: INotificationSetting;
     isPublic: boolean;
     avatar?: string;
+    photo?: { thumb: string; large: string };
 }

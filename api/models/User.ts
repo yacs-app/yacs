@@ -31,6 +31,7 @@ export interface IUserProps {
         browser: IUAParser.IBrowser
     }
     isPublic: boolean;
+    photo?: {thumb: string, large: string}
 }
 export interface IUser extends Document, IUserProps {
     createdAt: Date;
@@ -44,6 +45,10 @@ const schema = new Schema({
     password: String,
     email: String,
     isOnline: Boolean,
+    photo: {
+        thumb: String,
+        large: String
+    },
     lastSeen: {
         type: Date,
         default: Date.now
