@@ -90,6 +90,7 @@ export const connect = async (ctx: Context) => {
 };
 
 export const destroy = async (ctx: Context) => {
+    await removeAvatar(ctx);
     await ctx.state.user.destroy();
     ctx.cookies.set(config.session.key, "", {
         expires: moment().subtract(1, "day").toDate()
@@ -138,7 +139,6 @@ const isValidImage = async (file: Buffer) => {
 export const removeAvatar = async (ctx: Context) => {
     const currentUser = ctx.state.user;
     const p = currentUser.attributes.photo;
-    console.log({ p });
     if (p && p.large) {
         await fs.unlink(`${paths.public}${p.thumb}`);
         await fs.unlink(`${paths.public}${p.large}`);

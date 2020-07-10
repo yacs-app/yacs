@@ -23,6 +23,7 @@ import InputBase from "@material-ui/core/InputBase";
 import BackIcon from "@material-ui/icons/ArrowBack";
 import SearchIcon from "@material-ui/icons/Search";
 import Time from "../../libs/Time";
+import CallIcon from "@material-ui/icons/Call";
 
 import "./app.scss";
 
@@ -77,6 +78,7 @@ interface IProps {
     className?: string;
     onSearch?: (query: string) => void;
     onBack?: () => void;
+    onCall?: () => void;
 }
 
 const handleNotification = (history: any, n: INotification) => {
@@ -159,6 +161,7 @@ function App(props: IProps) {
                             </Badge>
                         </IconButton>
                     )}
+                    { props.onCall && <IconButton onClick={props.onCall} color="inherit"><CallIcon /></IconButton> }
                 </Toolbar>
                 {props.notifications.length > 0 && (
                     <Menu

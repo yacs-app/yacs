@@ -35,7 +35,10 @@ export const index = async (ctx: Context) => {
         if (!conversation.isGroup) {
             const recipientId = conversation.usersId.find((a) => a.toString() !== user._id.toString());
             if (recipientId) {
-                out.user = await User.findById(recipientId, "name tmpName isOnline");
+                const currentUser = (await User.findById(recipientId, "name tmpName isOnline photo"))!.toJSON();
+                currentUser.avatar = currentUser.photo?.thumb;
+                delete currentUser.photo;
+                out.user = currentUser;
             }
         }
         const lastMessage = await Message.model.findOne({ conversationId: conversation._id }).sort("-createdAt");
@@ -112,7 +115,7 @@ export const find = async (ctx: Context) => {
     if (!user) {
         return ctx.throw(422);
     }
-    conversation.user = user;
+    conversation.user = user.payload();
     if (!authorId) {
         if (conversation.attributes.usersId.length > 1) {
             return ctx.throw(422);

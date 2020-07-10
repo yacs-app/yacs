@@ -34,6 +34,15 @@ import Time from "../../libs/Time";
 import Switch from "@material-ui/core/Switch";
 import SharableText from "../../libs/SharableText";
 import Group from "./Group";
+import defaultAvatar from "../../assets/avatar-male.webp";
+import styled from "styled-components";
+
+const Photo = styled.img`
+    align-self: center;
+    border-radius: 50%;
+    width: 250px;
+    box-shadow: 2px 2px 5px rgba(0,0,0,.3);
+`;
 
 interface IChatProps {
     conversation: IConversation;
@@ -41,15 +50,19 @@ interface IChatProps {
 
 function Chat(props: IChatProps) {
     const conversation = props.conversation;
+    const user = conversation.user;
     return (
         <div>
             <br />
             <Card>
                 <CardContent>
+                    <div className="text-center">
+                        <Photo alt={user?.name} src={conversation.user?.photo?.large ?? defaultAvatar} />
+                    </div>
                     <div><strong>{conversation.user?.name}</strong></div>
                     <Divider style={{ margin: "10px 0" }} />
                     <div>
-                        Created at
+                        Created at&nbsp;
                         <Time value={conversation.createdAt} />
                     </div>
                 </CardContent>
@@ -79,8 +92,12 @@ function Details(props: IProps) {
     }
 
     return (
-        <App title={conversation.isGroup ? conversation.name : conversation.user?.name ?? "No Name"} onBack={handleBack}>
-            { conversation.isGroup ? <Group user={props.user} conversations={props.conversations} conversation={conversation} />
+        <App
+            title={conversation.isGroup ? conversation.name : conversation.user?.name ?? "No Name"}
+            onBack={handleBack}
+        >
+            { conversation.isGroup
+                ? <Group user={props.user} conversations={props.conversations} conversation={conversation} />
                 : <Chat conversation={conversation} />}
         </App>
     );

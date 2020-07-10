@@ -1,3 +1,7 @@
+/* eslint-disable react/no-access-state-in-setstate */
+/* eslint-disable no-nested-ternary */
+/* eslint-disable no-unused-expressions */
+/* eslint-disable react/sort-comp */
 /* eslint-disable import/no-extraneous-dependencies */
 
 import React from "react";
@@ -305,6 +309,10 @@ class ChatContainer extends React.Component<IProps, IState> {
         this.setState({ isPaging: false });
     };
 
+    handleCall = () => {
+        alert("Calling started");
+    }
+
     public render() {
         if (this.state.error) {
             return (
@@ -330,6 +338,7 @@ class ChatContainer extends React.Component<IProps, IState> {
             <App
                 noControls={Boolean(this.state.selected.size)}
                 header={this.headerContent()}
+                onCall={this.handleCall}
             >
                 <Chat
                     onSend={this.handleSend}
@@ -350,7 +359,7 @@ const mapState = ({ conversation }: AppState, props: IProps) => ({
     ),
 });
 
-const mapDispath = (dispatch: any) => ({
+const mapDispatch = (dispatch: any) => ({
     dispatch,
 });
-export default connect(mapState, mapDispath)(ChatContainer);
+export default connect(mapState, mapDispatch)(ChatContainer);

@@ -141,7 +141,7 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
                         }}
                         variant="dot"
                     >
-                        <Avatar style={{ backgroundColor: color }}>
+                        <Avatar src={user.avatar} style={{ backgroundColor: color }}>
                             {thumb}
                         </Avatar>
                     </StyledBadge>

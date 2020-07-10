@@ -210,6 +210,9 @@ export default class User {
             json.verified = true;
             delete json.email;
         }
+        if (json.photo && json.photo.thumb) {
+            json.avatar = json.photo.thumb;
+        }
         return json;
     }
 
