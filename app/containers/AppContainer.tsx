@@ -15,7 +15,7 @@ import * as socket from "../socket";
 import type { AppState } from "../store";
 import Routes from "../components/Routes";
 import App from "../components/layouts/App";
-import styled from "styled-components";
+import CallScreen from "../components/chat/CallScreen";
 
 interface IPushMessageProps {
     data?: {
@@ -111,7 +111,12 @@ class AppContainer extends React.Component<IProps, IState> {
     }
 
     public render() {
-        return <ThemeProvider theme={theme}>{this.renderApp()}</ThemeProvider>;
+        return (
+            <ThemeProvider theme={theme}>
+                {this.renderApp()}
+                <CallScreen />
+            </ThemeProvider>
+        );
     }
 }
 

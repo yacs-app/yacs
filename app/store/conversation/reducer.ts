@@ -94,7 +94,8 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             return state;
         }
         conversation.updatedAt = new Date();
-        conversation.messages = conversation.messages.map((m) => (m.key === action.payload.key ? { ...m, ...action.payload } : m));
+        conversation.messages = conversation.messages
+            .map((m) => (m.key === action.payload.key ? { ...m, ...action.payload } : m));
         return { ...state };
     }
 
@@ -104,7 +105,8 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             return state;
         }
         conversation.updatedAt = new Date();
-        conversation.messages = conversation.messages.map((m) => (m._id === action.payload._id ? { ...m, ...action.payload } : m));
+        conversation.messages = conversation
+            .messages.map((m) => (m._id === action.payload._id ? { ...m, ...action.payload } : m));
         return { ...state };
     }
 

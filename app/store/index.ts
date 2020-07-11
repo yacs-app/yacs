@@ -5,9 +5,10 @@ import thunk, { ThunkAction } from "redux-thunk";
 import conversation from "./conversation/reducer";
 import auth from "./auth/reducer";
 import notifications from "./notification/reducer";
+import call from "./call/reducer";
 
 const rootReducer = combineReducers({
-    conversation, auth, notifications
+    conversation, auth, notifications, call
 });
 
 const store = createStore(rootReducer, applyMiddleware(thunk));

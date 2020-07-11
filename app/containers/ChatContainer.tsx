@@ -28,6 +28,7 @@ import SelectAllIcon from "@material-ui/icons/SelectAll";
 import AlertTitle from "@material-ui/lab/AlertTitle";
 import ButtonBase from "@material-ui/core/ButtonBase";
 import { sleep } from "../libs/timer";
+import * as call from "../store/call/action";
 
 interface IProps extends RouteComponentProps<{ conversation: string }> {
     dispatch?: any;
@@ -310,7 +311,7 @@ class ChatContainer extends React.Component<IProps, IState> {
     };
 
     handleCall = () => {
-        alert("Calling started");
+        call.make(this.props.conversation?._id!);
     }
 
     public render() {

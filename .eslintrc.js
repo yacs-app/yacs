@@ -35,7 +35,7 @@ module.exports = {
         "no-param-reassign": 0,
         "no-use-before-define": 0,
         "no-await-in-loop": 0,
-        "max-len": ["error", 120],
+        "max-len": ["error", 130],
         "no-useless-constructor": 0,
         "no-empty-function": 0,
         "no-continue": 0,

@@ -5,14 +5,12 @@ import avatarPlaceholder from "../../assets/avatar-male.webp";
 import { useDispatch } from "react-redux";
 import { Dispatch } from "../../store";
 import Dialog from "@material-ui/core/Drawer";
-import { Center } from "../Loading";
 import Cropper from "react-cropper";
 import fileReader from "../../libs/file-reader";
 import { Button, IconButton } from "@material-ui/core";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import styled from "styled-components";
 import CloseIcon from "@material-ui/icons/Close";
-
 import "cropperjs/dist/cropper.css";
 import Axios from "axios";
 
@@ -26,19 +24,21 @@ const Actions = styled.div`
 
 const AvatarPhoto = styled.img`
     width: 100%;
+    border-radius: 50%;
 `;
 
 const AvatarContainer = styled.div`
     position: relative;
+    background: #fff;
+    padding: 5px;
     border-radius: 50%;
     display: inline-block;
     width: 250px;
     height: 250px;
-    box-shadow: 2px 2px 5px #00000010;
-    overflow: hidden;
+    box-shadow: 2px 2px 5px #00000045;
     .btn-remove {
         position: absolute;
-        bottom: 0;
+        bottom: -10px;
         box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
         background: #fff;
         left: 50%;
@@ -101,7 +101,7 @@ export default function Avatar({ user }: IProps) {
 
     return (
         <div>
-            <input type="file" className="hidden" id="choose-avatar" onChange={handleFile} />
+            <input type="file" accept="image/*" className="hidden" id="choose-avatar" onChange={handleFile} />
             <AvatarContainer>
                 {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
                 <label htmlFor="choose-avatar">
@@ -132,7 +132,11 @@ export default function Avatar({ user }: IProps) {
                             <Actions>
                                 <Button onClick={handleCrop} variant="contained" color="primary">
                                     Save
-                                    {isRequesting && <CircularProgress color="inherit" style={{ marginLeft: 4 }} size={14} /> }
+                                    {isRequesting && <CircularProgress
+                                        color="inherit"
+                                        style={{ marginLeft: 4 }}
+                                        size={14}
+                                    /> }
                                 </Button>
                                 &nbsp;&nbsp;
                                 <Button onClick={handleCancel} variant="contained" color="secondary">Cancel</Button>

@@ -86,7 +86,9 @@ function UserSelection(props: IUserSelectionProps) {
                 <List style={{ margin: "0 -20px" }}>
                     {users.map((user) => (
                         <ListItem key={user._id} button onClick={() => handleSelect(user._id)}>
-                            <ListItemAvatar><Avatar style={{ backgroundColor: getUserColor(user._id) }}>{toThumb(user)}</Avatar></ListItemAvatar>
+                            <ListItemAvatar>
+                                <Avatar style={{ backgroundColor: getUserColor(user._id) }}>{toThumb(user)}</Avatar>
+                            </ListItemAvatar>
                             <ListItemText primary={user.name} />
                             <ListItemSecondaryAction>
                                 <Checkbox
@@ -148,8 +150,8 @@ export default function GroupUsers(props: IProps) {
         fetchUsers();
     }, []);
 
-    const handleAdd = async (users: string[]) => {
-        const { data } = await Axios.post<IMessage[]>(`/api/conversations/${props.conversation._id}/users`, users);
+    const handleAdd = async (allUsers: string[]) => {
+        const { data } = await Axios.post<IMessage[]>(`/api/conversations/${props.conversation._id}/users`, allUsers);
         data.forEach((message) => {
             dispatch({
                 type: "@@conversation/message/add",
@@ -177,10 +179,16 @@ export default function GroupUsers(props: IProps) {
                 <List style={{ margin: "0 -15px" }}>
                     { users.map((user) => (
                         <ListItem button key={user._id}>
-                            <ListItemAvatar><Avatar style={{ backgroundColor: getUserColor(user._id) }}>{toThumb(user)}</Avatar></ListItemAvatar>
+                            <ListItemAvatar>
+                                <Avatar style={{ backgroundColor: getUserColor(user._id) }}>{toThumb(user)}</Avatar>
+                            </ListItemAvatar>
                             <ListItemText
                                 primary={user.name}
-                                secondary={user._id === props.conversation.userId && <span style={{ color: "green", fontSize: "0.9em" }}>Admin</span>}
+                                secondary={
+                                    user._id === props.conversation.userId && (
+                                        <span style={{ color: "green", fontSize: "0.9em" }}>Admin</span>
+                                    )
+                                }
                             />
                             {isAdmin && user._id !== props.user._id && (
                                 <ListItemSecondaryAction>
