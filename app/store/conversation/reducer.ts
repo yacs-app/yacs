@@ -44,8 +44,10 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
         }
         return { ...state, data: [action.payload].concat(state.data) };
     }
+
     case ADD:
         return { ...state, data: [action.payload, ...state.data] };
+
     case Types.PREPEND_MESSAGES:
         return {
             ...state,

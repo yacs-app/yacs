@@ -48,8 +48,8 @@ export const authenticate = async (): Promise<IAuthResponse> => {
 };
 
 export async function signin(user: IUser) {
-    const gapi = await initialize();
-    const googleAuth = gapi.auth2.getAuthInstance();
+    const gapi_ = await initialize();
+    const googleAuth = gapi_.auth2.getAuthInstance();
     const googleUser = await googleAuth.signIn();
     const response = googleUser.getAuthResponse();
     const { data } = await Axios.post("/api/login/google", { token: response.id_token });

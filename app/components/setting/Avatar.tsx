@@ -1,7 +1,6 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import React, { useState, useRef } from "react";
 import { IUser } from "../../store/user/types";
-import avatarPlaceholder from "../../assets/avatar-male.webp";
 import { useDispatch } from "react-redux";
 import { Dispatch } from "../../store";
 import Dialog from "@material-ui/core/Drawer";
@@ -13,6 +12,7 @@ import styled from "styled-components";
 import CloseIcon from "@material-ui/icons/Close";
 import "cropperjs/dist/cropper.css";
 import Axios from "axios";
+import avatarPlaceholder from "../../assets/dummy-profile.png";
 
 const Actions = styled.div`
     position: fixed;

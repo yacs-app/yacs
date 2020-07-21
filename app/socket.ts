@@ -13,6 +13,7 @@ import tonePath from "./assets/chat-sound.mp3";
 import * as messageAction from "./store/message/action";
 import * as conversationAction from "./store/conversation/action";
 import * as notificationAction from "./store/notification/action";
+import * as callAction from "./store/call/action";
 
 const tone = new Audio(tonePath);
 
@@ -22,11 +23,16 @@ interface ITyping {
     conversationId: string;
     typing: boolean | string;
 }
+export enum Events {
+    CONNECT = "connect",
+    CALL_DISCONNECT = "call:disconnect"
+}
 
 export const connect = (token: string) => {
     socket = io(`?token=${token}`);
     socket.on("connect", handleConnect);
     socket.on("message", handleMessage);
+    socket.on("call", handleCall);
     socket.on("conversation", handleConversation);
     socket.on("update user", handleUpdateUser);
     socket.on("update message", handleUpdateMessage);
@@ -34,6 +40,16 @@ export const connect = (token: string) => {
     socket.on("remove messages", handleRemoveMessages);
     socket.on("remove conversation", handleRemoveConversation);
     socket.on("update conversation", handleUpdateConversation);
+    socket.on(Events.CALL_DISCONNECT, handleCallDisconnect);
+};
+
+const handleCallDisconnect = (payload: any) => {
+    callAction.handleDisconnect(payload);
+};
+
+const handleCall = (message: IMessage) => {
+    store.dispatch(conversationAction.addMessage({ ...message, key: message._id! }));
+    callAction.incoming(message);
 };
 
 const handleUpdateConversation = (payload: Partial<IConversation>) => {
@@ -75,6 +91,7 @@ const handleConnect = () => {
 };
 
 const handleUpdateMessage = (message: IMessage) => {
+    console.log("updating message", message);
     store.dispatch(conversationAction.updateMessage(message));
 };
 

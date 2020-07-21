@@ -1,13 +1,13 @@
+import Peer from "peerjs";
+
 export enum CallStatus {
-    PENDING = "pending",
+    CONNECTING = "connecting",
     CONNECTED = "connected",
 }
 
 export enum Types {
-    ACTIVE = "@call/active",
-    CONNECT = "@call/connect",
-    DISCONNECT = "@call/disconnect",
-    DECLINE = "@call/decline"
+    SET = "@call/set",
+    STATUS = "@call/status"
 }
 
 export interface ICallState {
@@ -16,19 +16,20 @@ export interface ICallState {
     conversationId?: string;
     status: CallStatus;
     type: "incoming" | "outgoing";
+    duration: number;
+    call?: Peer.MediaConnection;
+    peer?: Peer;
+    error?: string;
 }
 
-interface IActive {
-    type: Types.ACTIVE;
-    payload: false | { conversationId: string, messageId: string };
+interface IStatus {
+    type: Types.STATUS;
+    payload: CallStatus;
 }
 
-interface IConnect {
-    type: Types.CONNECT;
+interface ISet {
+    type: Types.SET,
+    payload: Partial<ICallState>;
 }
 
-interface IDisconnect {
-    type: Types.DISCONNECT;
-}
-
-export type CallAction = IActive | IConnect | IDisconnect;
+export type CallAction = IStatus | ISet;

@@ -31,6 +31,7 @@ export enum MessageStatus {
     CANCELLED = 6,
     PROGRESS = 7,
     COMPLETED = 8,
+    DECLINED = 9
 }
 
 interface IAdd {
@@ -86,7 +87,7 @@ export interface IUpdateUser {
     type: Types.UPDATE_USER;
     payload: Partial<IUser>;
 }
-export type MessageTypes = "message" | "info" | "image" | "file";
+export type MessageTypes = "message" | "info" | "image" | "file" | "call";
 export interface IParentMessage {
     _id: string;
     text: string;

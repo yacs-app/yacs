@@ -11,7 +11,9 @@
     "build:app": "webpack --config webpack.config.prod.js",
     "build:server": "tsc -p api",
     "serve": "concurrently 'tsc -p api -w' 'nodemon --watch dist dist'",
-    "app:test": "tsc --noEmit -p app"
+    "app:test": "tsc --noEmit -p app",
+    "server:compile": "tsc -p api -w",
+    "server:start": "nodemon --watch dist dist"
   },
   "dependencies": {
     "@babel/core": "^7.9.0",

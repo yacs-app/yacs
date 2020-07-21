@@ -1,3 +1,4 @@
+/* eslint-disable default-case */
 import React, { useMemo } from "react";
 import ReplyIcon from "@material-ui/icons/Reply";
 import Box from "@material-ui/core/Box";
@@ -20,6 +21,7 @@ import Linkify from "react-linkify";
 import type { IUser } from "../../store/user/types";
 import ButtonBase from "@material-ui/core/ButtonBase";
 import { getUserColor } from "../name";
+import CallHistory from "./CallHistory";
 
 interface IMessageOptionProps {
     message: IMessage;
@@ -71,6 +73,11 @@ export const renderMessageStatus = (message: IMessage) => {
     if (message.error) {
         return <AlertError>{message.error}</AlertError>;
     }
+
+    if (message.type === "call") {
+        return null;
+    }
+
     if (message.status === MessageStatus.COMPLETED) {
         return message.isAuthor ? "file sent" : "downloaded";
     }
@@ -136,13 +143,13 @@ const MessageContent = ({ message }: { message: IMessage }) => {
     if (message.type === "image") {
         return (
             <div>
-                <img
-                    style={{ maxWidth: "100%" }}
-                    onClick={handleOpen}
-                    src={message.thumb}
-                />
+                <img style={{ maxWidth: "100%" }} onClick={handleOpen} src={message.thumb} />
             </div>
         );
+    }
+
+    if (message.type === "call") {
+        return <CallHistory message={message} />;
     }
     return <Linkify>{message.text}</Linkify>;
 };

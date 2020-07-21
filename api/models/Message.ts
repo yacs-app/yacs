@@ -14,7 +14,7 @@ interface IParentMessage {
 interface IMessageProps {
     text: string;
     userId: string;
-    type: "message" | "info" | "image" | "file";
+    type: "message" | "info" | "image" | "file" | "call";
     conversationId: string;
     status?: MessageStatus;
     thumb?: string;
@@ -34,7 +34,7 @@ const schema = new Schema({
     userId: { type: Schema.Types.ObjectId, required: true },
     type: {
         type: String,
-        enum: ["message", "info", "image", "file"]
+        enum: ["message", "info", "image", "file", "call"]
     },
     parent: {
         _id: Schema.Types.ObjectId,
@@ -59,7 +59,8 @@ export enum MessageStatus {
     REJECTED = 5,
     CANCELLED = 6,
     PROGRESS = 7,
-    COMPLETED = 8
+    COMPLETED = 8,
+    DECLINED = 9
 }
 
 interface IUpdateResponse {

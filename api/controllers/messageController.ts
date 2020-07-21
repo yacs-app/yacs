@@ -1,4 +1,5 @@
 import fs from "fs";
+// eslint-disable-next-line import/no-extraneous-dependencies
 import uuid from "uuid/v1";
 import Debug from "debug";
 import { Context } from "../koa";
@@ -106,4 +107,46 @@ const isValidImage = async (file: Buffer) => {
         return false;
     }
     return true;
+};
+
+export const call = async (ctx: Context) => {
+    const currentUser = ctx.state.user;
+    const conversation = await Conversation.findById(ctx.params.conversation);
+    if (!conversation) {
+        ctx.throw(422, "Invalid conversation");
+    }
+    const message = await Message.create({
+        userId: currentUser._id,
+        conversationId: conversation._id,
+        type: "call",
+        text: "Call",
+        status: MessageStatus.SENT
+    });
+    const user = await conversation.getUser(currentUser);
+    if (!user) {
+        ctx.throw(422, "Call not possible to receiver found");
+    }
+    io.to(user.id).emit("call", message);
+    ctx.body = message;
+};
+
+export const update = async (ctx: Context) => {
+    const message = await Message.findById(ctx.params.message);
+    if (!message) {
+        ctx.throw(422);
+    }
+    const currentUser = ctx.state.user;
+    const conversation = await message.getConversation();
+    if (!conversation || !conversation.hasUser(currentUser)) {
+        ctx.throw(422);
+    }
+    const user = conversation.getUserId(currentUser);
+    if (!user) {
+        return;
+    }
+    const updatedMessage = await message.update(ctx.body);
+    if (updatedMessage) {
+        io.to(user).emit("update message", updatedMessage);
+    }
+    ctx.body = { status: "ok" };
 };

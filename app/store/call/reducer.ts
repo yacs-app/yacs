@@ -4,24 +4,20 @@ import {
 
 const defaultState: ICallState = {
     active: false,
-    status: CallStatus.PENDING,
-    type: "incoming"
+    status: CallStatus.CONNECTING,
+    type: "incoming",
+    duration: 0
 };
 
 export default function callReducer(state = defaultState, action: CallAction): ICallState {
     switch (action.type) {
-    case Types.ACTIVE:
-        if (!action.payload) {
-            return {
-                ...state, active: false, conversationId: undefined, messageId: undefined
-            };
-        }
+    case Types.SET:
         return {
-            ...state, active: true, conversationId: action.payload.conversationId, messageId: action.payload.messageId
+            ...state, ...action.payload
         };
 
-    case Types.CONNECT:
-        return { ...state, status: CallStatus.CONNECTED };
+    case Types.STATUS:
+        return { ...state, status: action.payload };
 
     default:
         return state;

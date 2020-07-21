@@ -185,20 +185,6 @@ export const silent = async (ctx: Context) => {
     };
 };
 
-export const updateMessage = async (ctx: Context) => {
-    const message = await Message.findById(ctx.params.message);
-    if (!message) {
-        ctx.status = 422;
-        ctx.body = {
-            status: "fail"
-        };
-        return;
-    }
-    await message.update(ctx.request.body);
-    io.to(message.userId).emit("update message", message);
-    ctx.body = message;
-};
-
 export const accept = async (ctx: Context) => {
     const code = ctx.request.body.code;
     if (!code) {

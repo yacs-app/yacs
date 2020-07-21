@@ -7,45 +7,82 @@ import defaultAvatar from "../../assets/avatar-male.webp";
 import { connect } from "react-redux";
 import { AppState } from "../../store";
 import * as callAction from "../../store/call/action";
-import { ICallState } from "../../store/call/types";
+import { ICallState, CallStatus } from "../../store/call/types";
+import Alert from "@material-ui/lab/Alert";
+import moment from "moment";
 
 const Container = styled.div`
     position: absolute;
     background-color: #fff;
     width: 300px;
+    &:focus {
+        outline: none;
+    }
 `;
 
 const Content = styled.div`
     padding: 15px;
 `;
 
-interface IProps {
-    conversation: IConversation;
+interface IIncomingCallProps {
     call: ICallState;
 }
 
-function IncomingCall() {
+function IncomingCall(props: IIncomingCallProps) {
+    if (props.call.status === CallStatus.CONNECTING) {
+        return (
+            <>
+                <Wait style={{ fontWeight: "bold" }}>Incoming call</Wait>
+                <div className="text-right">
+                    <Button color="primary" onClick={() => callAction.handleAnswer()}>Answer</Button>
+                    <Button color="secondary" onClick={() => callAction.cancel()}>Cancel</Button>
+                </div>
+            </>
+        );
+    }
+
     return (
         <>
-            <Wait style={{ fontWeight: "bold" }}>Calling</Wait>
+            <div>
+                {moment.duration(props.call.duration ?? 0 * 1000).humanize()}
+            </div>
             <div className="text-right">
-                <Button color="primary">Answer</Button>
-                <Button color="secondary" onClick={() => callAction.cancel()}>Cancel</Button>
+                <Button color="primary" onClick={() => callAction.disconnect()}>Disconnect</Button>
             </div>
         </>
     );
 }
 
-function OutgoingCall() {
+interface IOutgoingCallProps {
+    call: ICallState;
+}
+function OutgoingCall(props: IOutgoingCallProps) {
+    if (props.call.status === CallStatus.CONNECTING) {
+        return (
+            <>
+                <Wait style={{ fontWeight: "bold" }}>Calling</Wait>
+                <div className="text-right">
+                    <Button color="secondary" onClick={() => callAction.cancel()}>Cancel</Button>
+                </div>
+            </>
+        );
+    }
+
     return (
         <>
-            <Wait style={{ fontWeight: "bold" }}>Calling</Wait>
+            <div>
+                {moment.duration(props.call.duration ?? 0 * 1000).humanize()}
+            </div>
             <div className="text-right">
-                <Button color="primary">Answer</Button>
-                <Button color="secondary" onClick={() => callAction.cancel()}>Cancel</Button>
+                <Button color="secondary" onClick={() => callAction.disconnect()}>Disconnect</Button>
             </div>
         </>
     );
+}
+
+interface IProps {
+    conversation: IConversation;
+    call: ICallState;
 }
 
 function Call(props: IProps) {
@@ -61,7 +98,8 @@ function Call(props: IProps) {
                     <strong>{user.name}</strong>
                 </div>
                 <Divider style={{ margin: "10px 0" }} />
-                { props.call.type === "incoming" ? <IncomingCall /> : <OutgoingCall /> }
+                { props.call.type === "incoming" ? <IncomingCall call={props.call} /> : <OutgoingCall call={props.call} /> }
+                { props.call.error && <Alert severity="error">{props.call.error}</Alert> }
             </Content>
         </>
     );

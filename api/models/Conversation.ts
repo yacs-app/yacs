@@ -163,6 +163,10 @@ export default class Conversation {
         }, fields);
     }
 
+    hasUser(user: User) {
+        return !!this.attributes.usersId.find((oldId) => oldId.toString() === user.id);
+    }
+
     async withMessages(user: User) {
         this.messages = await this.getMessages(user);
     }

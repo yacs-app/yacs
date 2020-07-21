@@ -43,7 +43,7 @@ export default function Profile(props: { user: IUser }) {
                 />
             </div>
             <br />
-            <RadioGroup
+            {/* <RadioGroup
                 value={gender}
                 onChange={({ target }) => setGender(target.value)}
                 style={{ flexDirection: "row" }}
@@ -51,7 +51,7 @@ export default function Profile(props: { user: IUser }) {
                 <FormControlLabel value="male" control={<Radio />} label="Male" />
                 <FormControlLabel value="female" control={<Radio />} label="Female" />
                 <FormControlLabel value="other" control={<Radio />} label="Other" />
-            </RadioGroup>
+            </RadioGroup> */}
             <div style={{ textAlign: "right", paddingTop: 10 }}>
                 <Button type="submit" color="primary">
                     Save&nbsp;

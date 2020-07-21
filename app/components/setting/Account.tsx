@@ -4,7 +4,6 @@ import Button from "@material-ui/core/Button";
 import Progress from "@material-ui/core/CircularProgress";
 import Alert from "@material-ui/lab/Alert";
 import AlertTitle from "@material-ui/lab/AlertTitle";
-import Switch from "@material-ui/core/Switch";
 import * as authentication from "../../authentication";
 import { IUser } from "../../store/user/types";
 import Divider from "@material-ui/core/Divider";

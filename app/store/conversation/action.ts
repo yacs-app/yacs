@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-expressions */
 import {
     ADD_MESSAGE,
     IConversation,
@@ -149,7 +150,6 @@ export const sendTyping = (conversationId: string, status: boolean) => {
 const clearTyping = (id: string) => {
     if (conversationTyping.get(id)?.timer) {
         clearTimeout(conversationTyping.get(id)?.timer);
-        console.log("timeout clear");
     }
     conversationTyping.get(id)!.timer = setTimeout(() => {
         conversationTyping.delete(id);

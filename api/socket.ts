@@ -6,6 +6,11 @@ import User from "./models/User";
 import { io } from "./server";
 import { MessageEvents } from "./socketEvents";
 
+export enum Events {
+    CONNECT = "connect",
+    CALL_DISCONNECT = "call:disconnect"
+}
+
 const debug = Debug("app:socket");
 
 export default () => {
@@ -53,6 +58,7 @@ const handleConnect = async (socket: Socket) => {
     socket.on("typing", (payload: ITyping) => {
         handleTyping(socket, payload);
     });
+    socket.on(Events.CALL_DISCONNECT, (payload: { messageId: string }) => handleDisconnectCall(socket, payload));
 };
 
 const handleDeleteMessage = async (socket: Socket, payload: any) => {
@@ -113,7 +119,10 @@ const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
 
 const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const currentUser = socket.user;
-    const conversation = await Conversation.findOne({ _id: payload.conversationId || payload.conversation_id, usersId: socket.user._id });
+    const conversation = await Conversation.findOne({
+        _id: payload.conversationId || payload.conversation_id,
+        usersId: socket.user._id
+    });
     if (!conversation) {
         return;
     }
@@ -183,4 +192,22 @@ const handleTyping = async (socket: Socket, payload: ITyping) => {
         }
         io.to(userId).emit("typing", payload);
     }
+};
+
+const handleDisconnectCall = async (socket: Socket, payload: { messageId: string }) => {
+    console.log("disconnecting call");
+    const currentUser = socket.user;
+    const message = await Message.findById(payload.messageId);
+    if (!message) {
+        return;
+    }
+    const conversation = await message.getConversation();
+    if (!conversation || !conversation.hasUser(currentUser)) {
+        return;
+    }
+    const userId = conversation.getUserId(currentUser);
+    if (!userId) {
+        return;
+    }
+    io.to(userId).emit(Events.CALL_DISCONNECT, { messageId: message.attributes.id, conversationId: conversation.id });
 };
