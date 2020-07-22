@@ -18,6 +18,7 @@ module.exports = {
             ...common.module.rules,
             { test: /\.tsx?$/, loader: 'awesome-typescript-loader', options: { configFileName: 'app/tsconfig.json' } },
             { test: /\.scss$/, use: [MiniCssExtractPlugin.loader, 'css-loader', 'sass-loader'] },
+            { test: /\.css$/, use: ['style-loader', 'css-loader'] },
         ]
     },
     plugins: [
