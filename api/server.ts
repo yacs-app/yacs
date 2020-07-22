@@ -22,6 +22,7 @@ app.use(ratelimit({
     max: 100,
     disableHeader: false
 }));
+console.log("adil");
 
 export const server = http.createServer(app.callback());
 export const io = socket(server);

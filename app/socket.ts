@@ -14,6 +14,7 @@ import * as messageAction from "./store/message/action";
 import * as conversationAction from "./store/conversation/action";
 import * as notificationAction from "./store/notification/action";
 import * as callAction from "./store/call/action";
+import SocketEvents from "./socket-events";
 
 const tone = new Audio(tonePath);
 
@@ -30,7 +31,7 @@ export enum Events {
 
 export const connect = (token: string) => {
     socket = io(`?token=${token}`);
-    socket.on("connect", handleConnect);
+    socket.on(SocketEvents.Connect, handleConnect);
     socket.on("message", handleMessage);
     socket.on("call", handleCall);
     socket.on("conversation", handleConversation);
@@ -40,7 +41,8 @@ export const connect = (token: string) => {
     socket.on("remove messages", handleRemoveMessages);
     socket.on("remove conversation", handleRemoveConversation);
     socket.on("update conversation", handleUpdateConversation);
-    socket.on(Events.CALL_DISCONNECT, handleCallDisconnect);
+    socket.on(SocketEvents.CallDisconnect, handleCallDisconnect);
+    socket.on(SocketEvents.CallAnswer, callAction.handleAnswer);
 };
 
 const handleCallDisconnect = (payload: any) => {
@@ -114,7 +116,7 @@ const handleNotification = (message: IMessage, state: AppState) => {
         socket.emit("update message", { _id: message._id, status: MessageStatus.SEEN });
         return;
     }
-    socket.emit("update message", { _id: message._id, status: MessageStatus.DELIVERED });
+    socket.emit(SocketEvents.UpdateMessage, { _id: message._id, status: MessageStatus.DELIVERED });
     const conversation = state.conversation.data.find((c) => c._id === message.conversationId);
     const notifyPayload = notificationAction.add({
         ref: message.conversationId,

@@ -108,6 +108,7 @@ export default class Message {
     async update(data: Record<string, any>): Promise<IUpdateResponse | void> {
         let isDirty = false;
         for (const d in data) {
+            // eslint-disable-next-line no-prototype-builtins
             if (!data.hasOwnProperty(d)) {
                 continue;
             }

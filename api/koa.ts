@@ -2,5 +2,5 @@ import { Context as KoaContext } from "koa";
 import User from "./models/User";
 
 export interface Context extends KoaContext {
-	state: { user: User }
+    state: { user: User }
 }

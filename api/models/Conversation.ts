@@ -111,7 +111,7 @@ export default class Conversation {
             .sort("-createdAt")
             .limit(take);
         if (this.attributes.isGroup) {
-            console.log("getting groupo");
+            console.log("getting group");
             const users = new Map<string, { _id: string, name: string }>();
             for (const localUser of await User.model.find({ _id: rawMessages.map((m) => m.userId) })) {
                 users.set(localUser.id, { _id: localUser._id, name: localUser.name || localUser.tmpName! });
@@ -208,6 +208,7 @@ export default class Conversation {
     }
 
     update(data: Partial<IConversationProps>, attrs = ["name", "code", "isGroup", "userId", "isPublic"]) {
+        // eslint-disable-next-line guard-for-in
         for (const k in _.pick(data, attrs)) {
             this.attributes[k] = data[k];
         }

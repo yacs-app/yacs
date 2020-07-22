@@ -34,7 +34,7 @@ function IncomingCall(props: IIncomingCallProps) {
             <>
                 <Wait style={{ fontWeight: "bold" }}>Incoming call</Wait>
                 <div className="text-right">
-                    <Button color="primary" onClick={() => callAction.handleAnswer()}>Answer</Button>
+                    <Button color="primary" onClick={() => callAction.answer()}>Answer</Button>
                     <Button color="secondary" onClick={() => callAction.cancel()}>Cancel</Button>
                 </div>
             </>
@@ -47,7 +47,7 @@ function IncomingCall(props: IIncomingCallProps) {
                 {moment.duration(props.call.duration ?? 0 * 1000).humanize()}
             </div>
             <div className="text-right">
-                <Button color="primary" onClick={() => callAction.disconnect()}>Disconnect</Button>
+                <Button color="secondary" onClick={() => callAction.disconnect()}>Disconnect</Button>
             </div>
         </>
     );

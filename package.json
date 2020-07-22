@@ -6,7 +6,6 @@
   "scripts": {
     "start": "concurrently 'yarn build' 'yarn server'",
     "watch": "concurrently 'yarn watch:webpack' 'yarn serve'",
-    "server": "node api/dist/server.js",
     "watch:webpack": "webpack-dev-server",
     "build:app": "webpack --config webpack.config.prod.js",
     "build:server": "tsc -p api",

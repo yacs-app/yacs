@@ -7,14 +7,41 @@ import { IMessage, MessageStatus } from "../conversation/types";
 import * as timer from "../../libs/timer";
 import * as conversationAction from "../conversation/action";
 import { socket, Events } from "../../socket";
+import SocketEvents from "../../socket-events";
 
 const playStream = (stream: MediaStream) => {
-    console.log(stream);
     const audio = new Audio();
     audio.srcObject = stream;
-    // audio.src = URL.createObjectURL(stream);
     audio.play();
 };
+
+const getAudioStream = async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return null;
+    }
+    try {
+        return await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    } catch (err) {
+        return null;
+    }
+};
+
+const stopAudioTrack = (stream: MediaStream) => {
+    const tracks = stream.getAudioTracks();
+    if (tracks[0]) {
+        tracks[0].stop();
+    }
+};
+
+const setCallState = (payload: Partial<ICallState>) => {
+    store.dispatch({
+        type: Types.SET,
+        payload
+    });
+};
+
+let localStream: MediaStream | null;
+let remoteStream: MediaStream | null;
 
 export const make = async (conversationId: string) => {
     store.dispatch({
@@ -35,7 +62,6 @@ export const make = async (conversationId: string) => {
             }
         });
         store.dispatch(conversationAction.addMessage({ ...message, isAuthor: true, key: message._id }));
-        const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const peer = new Peer(peerConfig);
         peer.on("error", (err) => {
             store.dispatch({
@@ -46,15 +72,16 @@ export const make = async (conversationId: string) => {
             });
         });
         await timer.sleep(1000);
-        const call = peer.call(message.conversationId, mediaStream);
+        localStream = await getAudioStream();
+        if (!localStream) {
+            setCallState({ error: "Call not supported" });
+            return;
+        }
+        const call = peer.call(message.conversationId, localStream);
         call.on("stream", (stream) => {
+            remoteStream = stream;
             if (stream.active) {
                 playStream(stream);
-                store.dispatch({
-                    type: Types.STATUS,
-                    payload: CallStatus.CONNECTED
-                });
-                startClock();
             }
             console.log("stream", stream.active);
         });
@@ -71,6 +98,8 @@ export const make = async (conversationId: string) => {
                 type: Types.SET,
                 payload: { active: false }
             });
+            console.log("destroying peer on close");
+            peer.destroy();
         });
     } catch (err) {
         store.dispatch({
@@ -96,11 +125,11 @@ export const incoming = (message: IMessage) => {
     console.log("opening peer", message.conversationId);
     peer.on("call", (call) => {
         console.log("getting call");
-        askAnswer(message, call);
+        askAnswer(message, call, peer);
     });
 };
 
-const askAnswer = (message: IMessage, call: Peer.MediaConnection) => {
+const askAnswer = (message: IMessage, call: Peer.MediaConnection, peer: Peer) => {
     store.dispatch({
         type: Types.SET,
         payload: {
@@ -112,6 +141,7 @@ const askAnswer = (message: IMessage, call: Peer.MediaConnection) => {
             call
         }
     });
+
     call.on("close", () => {
         store.dispatch({
             type: Types.SET,
@@ -119,35 +149,48 @@ const askAnswer = (message: IMessage, call: Peer.MediaConnection) => {
                 active: false,
             }
         });
+        console.log("destroying peer on close");
+        peer.destroy();
     });
+
     call.on("stream", (stream) => {
+        remoteStream = stream;
         if (stream.active) {
             playStream(stream);
         }
     });
 };
 
-export const handleAnswer = async () => {
+export const answer = async () => {
     const callState = store.getState().call;
-    callState.call!.answer(await navigator.mediaDevices.getUserMedia({ audio: true }));
+    localStream = await getAudioStream();
     const call = callState.call!;
-    call.on("stream", (stream) => {
-        if (stream.active) {
-            store.dispatch({
-                type: Types.STATUS,
-                payload: CallStatus.CONNECTED
-            });
-            startClock();
-        }
+    call.answer(localStream || undefined);
+    store.dispatch({
+        type: Types.STATUS,
+        payload: CallStatus.CONNECTED
     });
-    await Axios.put(`/api/messages/${callState.messageId}`, { status: MessageStatus.ACCEPTED });
+    startClock();
+    socket.emit(SocketEvents.CallAnswer, { messageId: callState.messageId });
+};
+
+interface IAnswerPayload {
+    messageId: string;
+    conversation: string;
+}
+export const handleAnswer = (payload: IAnswerPayload) => {
+    console.log("Answering");
+    store.dispatch({
+        type: Types.STATUS,
+        payload: CallStatus.CONNECTED
+    });
+    startClock();
 };
 
 export const disconnect = async () => {
     const callState = store.getState().call;
     const call = callState.call;
     if (call) {
-        console.log("disconnecting call");
         call.close();
     }
     if (callState.peer) {
@@ -158,19 +201,21 @@ export const disconnect = async () => {
         type: Types.SET,
         payload: { active: false }
     });
+    if (localStream) {
+        stopAudioTrack(localStream);
+    }
+    localStream = null;
+    remoteStream = null;
     socket.emit(Events.CALL_DISCONNECT, { messageId: callState.messageId, duration: totalDuration });
 };
 
 export const handleDisconnect = (paylaod: any) => {
     const callState = store.getState().call;
     const call = callState.call;
-    console.log("disconnecting by user");
     if (call) {
-        console.log("disconnecting call connection");
         call.close();
     }
     if (callState.peer) {
-        console.log("Peer destorying");
         callState.peer.destroy();
     }
     stopClock();
@@ -178,6 +223,11 @@ export const handleDisconnect = (paylaod: any) => {
         type: Types.SET,
         payload: { active: false }
     });
+    if (localStream) {
+        stopAudioTrack(localStream);
+    }
+    localStream = null;
+    remoteStream = null;
 };
 
 export const decline = () => {

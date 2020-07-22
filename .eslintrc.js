@@ -52,7 +52,8 @@ module.exports = {
         "react/state-in-constructor": 0,
         "no-unescaped-entities": 0,
         "react/no-unescaped-entities": 0,
-        "react/require-default-props": 0
+        "react/require-default-props": 0,
+        "no-plusplus": 0
     },
     settings: {
         "import/resolver": {

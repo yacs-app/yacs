@@ -1,11 +1,11 @@
 // Connecting to mongodb
+import * as config from "./config";
 import koaStatic from "koa-static";
 import Debug from "debug";
 import historyApiFallback from "koa-history-api-fallback";
 import { server, app, io } from "./server";
 import socket from "./socket";
 import apiRouter from "./routes";
-import * as config from "./config";
 import "./models/connection";
 import authSocket from "./middlewares/socket-auth";
 

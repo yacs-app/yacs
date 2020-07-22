@@ -4,7 +4,7 @@ import { io } from "../server";
 import Conversation from "./Conversation";
 import { PushSubscription } from "web-push";
 import { UAParser } from "ua-parser-js";
-import { MessageEvents } from "../socketEvents";
+import SocketEvents from "../socket-events";
 import bcrypt from "bcrypt";
 import * as jwt from "../libs/jwt";
 
@@ -67,8 +67,8 @@ interface ICreateUserProps {
     ip: string;
 }
 
-type DeleteMessage = [MessageEvents.DELETE, { _id: string, conversationId: string }];
-type DeleteManyMessages = [MessageEvents.DELETE_MANY, { conversationId: string, messages: string[] }]
+type DeleteMessage = [SocketEvents.DeleteMessage, { _id: string, conversationId: string }];
+type DeleteManyMessages = [SocketEvents.DeleteManyMessage, { conversationId: string, messages: string[] }]
 
 type EventEmitterTypes = DeleteMessage | DeleteManyMessages;
 

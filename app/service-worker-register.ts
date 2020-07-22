@@ -5,16 +5,13 @@ import { INotificationSetting } from "./store/user/types";
 const isDev = process.env.NODE_ENV === "development";
 
 const urlBase64ToUint8Array = (base64String: string) => {
+    // eslint-disable-next-line no-mixed-operators
     const padding = '='.repeat((4 - base64String.length % 4) % 4);
-    const base64 = (base64String + padding)
-	  .replace(/\-/g, '+')
-	  .replace(/_/g, '/');
-
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
     const rawData = window.atob(base64);
-    const outputArray = new Uint8Array(rawData.length); /* global Uint8Array */
-
+    const outputArray = new Uint8Array(rawData.length);
     for (let i = 0; i < rawData.length; ++i) {
-	  outputArray[i] = rawData.charCodeAt(i);
+        outputArray[i] = rawData.charCodeAt(i);
     }
     return outputArray;
 };
@@ -37,6 +34,7 @@ export const subscribe = async (oldSubscription?: PushSubscription) => {
         return;
     }
     const serviceWorker = navigator.serviceWorker;
+    // eslint-disable-next-line max-len
     const publicKey = process.env.WEBPUSH_PUBLIC_KEY || "BDyB9sRDgyanAQH06gCnTCjrHJmpuZUd7fUxXHgjRpnyTvWnQZxqK3kGlC8tcufLUZj659beeus_qNDOOkc1BNU";
     if (!publicKey) {
         return;

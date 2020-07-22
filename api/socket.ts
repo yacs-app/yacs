@@ -4,17 +4,12 @@ import Message, { MessageStatus } from "./models/Message";
 import { Socket } from "socket.io";
 import User from "./models/User";
 import { io } from "./server";
-import { MessageEvents } from "./socketEvents";
-
-export enum Events {
-    CONNECT = "connect",
-    CALL_DISCONNECT = "call:disconnect"
-}
+import SocketEvents from "./socket-events";
 
 const debug = Debug("app:socket");
 
 export default () => {
-    io.on("connect", handleConnect);
+    io.on(SocketEvents.Connect, handleConnect);
 };
 
 interface ITyping {
@@ -26,18 +21,19 @@ const handleConnect = async (socket: Socket) => {
     socket.join(socket.user._id);
     await socket.user.online();
     updateOnlineStatus(socket.user, true);
-    socket.on("disconnect", () => {
+    socket.on(SocketEvents.Disconnect, () => {
         handleDisconnect(socket);
     });
-    socket.on("message", (message: any, ack: any) => {
+
+    socket.on(SocketEvents.NewMessage, (message: any, ack: any) => {
         handleMessage(socket, message, ack);
     });
 
-    socket.on("update message", (message, ack) => {
+    socket.on(SocketEvents.UpdateMessage, (message, ack) => {
         handleUpdateMessage(socket, message, ack);
     });
 
-    socket.on(MessageEvents.DELETE, (payload: any) => {
+    socket.on(SocketEvents.DeleteMessage, (payload: any) => {
         handleDeleteMessage(socket, payload);
     });
 
@@ -58,12 +54,14 @@ const handleConnect = async (socket: Socket) => {
     socket.on("typing", (payload: ITyping) => {
         handleTyping(socket, payload);
     });
-    socket.on(Events.CALL_DISCONNECT, (payload: { messageId: string }) => handleDisconnectCall(socket, payload));
+    socket.on(SocketEvents.CallAnswer, (payload: IAnswerPayload) => {
+        handleAnswerCall(socket, payload);
+    });
+    socket.on(SocketEvents.CallDisconnect, (payload: ICallDisconnectPayload) => handleDisconnectCall(socket, payload));
 };
 
 const handleDeleteMessage = async (socket: Socket, payload: any) => {
     const message = await Message.findById(payload._id);
-    console.log("deleting message", message);
     const conversation = await Conversation.findOne({
         _id: message!.attributes.conversationId,
         usersId: socket.user._id
@@ -73,7 +71,7 @@ const handleDeleteMessage = async (socket: Socket, payload: any) => {
     }
     await message!.remove();
     for (const user of await conversation.getUsers(socket.user)) {
-        user.emit(MessageEvents.DELETE_MANY, {
+        user.emit(SocketEvents.DeleteManyMessage, {
             messages: [payload._id],
             conversationId: conversation._id
         });
@@ -194,13 +192,20 @@ const handleTyping = async (socket: Socket, payload: ITyping) => {
     }
 };
 
-const handleDisconnectCall = async (socket: Socket, payload: { messageId: string }) => {
-    console.log("disconnecting call");
+interface IAnswerPayload {
+    messageId: string;
+}
+
+const handleAnswerCall = async (socket: Socket, payload: IAnswerPayload) => {
     const currentUser = socket.user;
     const message = await Message.findById(payload.messageId);
     if (!message) {
         return;
     }
+    await message.update({
+        status: MessageStatus.ACCEPTED
+    });
+
     const conversation = await message.getConversation();
     if (!conversation || !conversation.hasUser(currentUser)) {
         return;
@@ -209,5 +214,30 @@ const handleDisconnectCall = async (socket: Socket, payload: { messageId: string
     if (!userId) {
         return;
     }
-    io.to(userId).emit(Events.CALL_DISCONNECT, { messageId: message.attributes.id, conversationId: conversation.id });
+    io.to(userId).emit(SocketEvents.CallAnswer, { messageId: message.attributes.id, conversationId: conversation.id });
+};
+
+interface ICallDisconnectPayload {
+    messageId: string;
+    duration: number;
+}
+
+const handleDisconnectCall = async (socket: Socket, payload: ICallDisconnectPayload) => {
+    const currentUser = socket.user;
+    const message = await Message.findById(payload.messageId);
+    if (!message) {
+        return;
+    }
+    await message.update({
+        size: payload.duration
+    });
+    const conversation = await message.getConversation();
+    if (!conversation || !conversation.hasUser(currentUser)) {
+        return;
+    }
+    const userId = conversation.getUserId(currentUser);
+    if (!userId) {
+        return;
+    }
+    io.to(userId).emit(SocketEvents.CallDisconnect, { messageId: message.attributes.id, conversationId: conversation.id });
 };
