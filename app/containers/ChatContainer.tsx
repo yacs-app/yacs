@@ -339,7 +339,7 @@ class ChatContainer extends React.Component<IProps, IState> {
             <App
                 noControls={Boolean(this.state.selected.size)}
                 header={this.headerContent()}
-                onCall={!this.props.conversation.isGroup ? undefined : this.handleCall}
+                onCall={this.props.conversation.isGroup ? undefined : this.handleCall}
             >
                 <Chat
                     onSend={this.handleSend}
