@@ -8,6 +8,7 @@ import * as timer from "../../libs/timer";
 import * as conversationAction from "../conversation/action";
 import { socket, Events } from "../../socket";
 import SocketEvents from "../../socket-events";
+import * as ringtone from "../../libs/ringtone";
 
 const playStream = (stream: MediaStream) => {
     const audio = new Audio();
@@ -130,6 +131,7 @@ export const incoming = (message: IMessage) => {
 };
 
 const askAnswer = (message: IMessage, call: Peer.MediaConnection, peer: Peer) => {
+    ringtone.play();
     store.dispatch({
         type: Types.SET,
         payload: {
@@ -162,6 +164,7 @@ const askAnswer = (message: IMessage, call: Peer.MediaConnection, peer: Peer) =>
 };
 
 export const answer = async () => {
+    ringtone.stop();
     const callState = store.getState().call;
     localStream = await getAudioStream();
     const call = callState.call!;
@@ -189,6 +192,7 @@ export const handleAnswer = (payload: IAnswerPayload) => {
 
 export const disconnect = async () => {
     const callState = store.getState().call;
+    ringtone.stop();
     const call = callState.call;
     if (call) {
         call.close();
@@ -210,6 +214,7 @@ export const disconnect = async () => {
 };
 
 export const handleDisconnect = (paylaod: any) => {
+    ringtone.stop();
     const callState = store.getState().call;
     const call = callState.call;
     if (call) {

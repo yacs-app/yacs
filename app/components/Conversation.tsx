@@ -99,7 +99,7 @@ const ConversationAction = ({
 
 const Conversation = ({ conversation, onSelect }: IConversationProps) => {
     const user = conversation.isGroup
-        ? { _id: conversation._id, name: conversation.name }
+        ? { _id: conversation._id, name: conversation.name, avatar: undefined }
         : conversation.user || {
             _id: "0000",
             name: "Not Connected",
@@ -146,7 +146,7 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
                         </Avatar>
                     </StyledBadge>
                 ) : (
-                    <Avatar style={{ backgroundColor: color }}>{thumb}</Avatar>
+                    <Avatar src={user.avatar} style={{ backgroundColor: color }}>{thumb}</Avatar>
                 )}
             </ListItemAvatar>
             <ListItemText primary={primary} secondary={message} />
