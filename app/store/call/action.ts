@@ -45,6 +45,7 @@ let localStream: MediaStream | null;
 let remoteStream: MediaStream | null;
 
 export const make = async (conversationId: string) => {
+    ringtone.playDialTone();
     store.dispatch({
         type: Types.SET,
         payload: {
@@ -151,7 +152,6 @@ const askAnswer = (message: IMessage, call: Peer.MediaConnection, peer: Peer) =>
                 active: false,
             }
         });
-        console.log("destroying peer on close");
         peer.destroy();
     });
 
@@ -174,6 +174,7 @@ export const answer = async () => {
         payload: CallStatus.CONNECTED
     });
     startClock();
+    updateConnectedHistory();
     socket.emit(SocketEvents.CallAnswer, { messageId: callState.messageId });
 };
 
@@ -182,17 +183,20 @@ interface IAnswerPayload {
     conversation: string;
 }
 export const handleAnswer = (payload: IAnswerPayload) => {
+    ringtone.stopDialTone();
     console.log("Answering");
     store.dispatch({
         type: Types.STATUS,
         payload: CallStatus.CONNECTED
     });
+    updateConnectedHistory();
     startClock();
 };
 
 export const disconnect = async () => {
     const callState = store.getState().call;
     ringtone.stop();
+    ringtone.stopDialTone();
     const call = callState.call;
     if (call) {
         call.close();
@@ -201,9 +205,10 @@ export const disconnect = async () => {
         callState.peer.destroy();
     }
     const totalDuration = stopClock();
+    updateDurationHistory(totalDuration);
     store.dispatch({
         type: Types.SET,
-        payload: { active: false }
+        payload: { active: false, error: undefined }
     });
     if (localStream) {
         stopAudioTrack(localStream);
@@ -215,6 +220,7 @@ export const disconnect = async () => {
 
 export const handleDisconnect = (paylaod: any) => {
     ringtone.stop();
+    ringtone.stopDialTone();
     const callState = store.getState().call;
     const call = callState.call;
     if (call) {
@@ -223,10 +229,11 @@ export const handleDisconnect = (paylaod: any) => {
     if (callState.peer) {
         callState.peer.destroy();
     }
-    stopClock();
+    const d = stopClock();
+    updateDurationHistory(d);
     store.dispatch({
         type: Types.SET,
-        payload: { active: false }
+        payload: { active: false, error: undefined }
     });
     if (localStream) {
         stopAudioTrack(localStream);
@@ -236,7 +243,6 @@ export const handleDisconnect = (paylaod: any) => {
 };
 
 export const decline = () => {
-
 };
 
 export const cancel = () => {
@@ -264,4 +270,22 @@ const stopClock = () => {
         payload: { duration }
     });
     return totalDuration;
+};
+
+const updateDurationHistory = (d: number) => {
+    const callState = store.getState().call;
+    store.dispatch(conversationAction.updateMessage({
+        _id: callState.messageId!,
+        conversationId: callState.conversationId!,
+        size: d
+    } as any));
+};
+
+const updateConnectedHistory = () => {
+    const callState = store.getState().call;
+    store.dispatch(conversationAction.updateMessage({
+        _id: callState.messageId!,
+        conversationId: callState.conversationId!,
+        status: MessageStatus.ACCEPTED
+    } as any));
 };

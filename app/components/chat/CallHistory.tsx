@@ -5,6 +5,7 @@ import styled from "styled-components";
 import moment from "moment";
 import Wait from "../Wait";
 import Message from "./Message";
+import { timeConverter } from "../../libs/timer-converter";
 
 interface ICallHistoryProps {
     message: IMessage;
@@ -21,7 +22,7 @@ const renderStatus = (message: IMessage) => {
     case MessageStatus.ACCEPTED:
         return (
             <div>
-                {moment.duration(message.size ?? 0 * 1000).humanize()}
+                {timeConverter(message.size)}
             </div>
         );
     default:

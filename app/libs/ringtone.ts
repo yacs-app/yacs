@@ -4,6 +4,7 @@ import dialToneWav from "../assets/dial-tone.wav";
 import dialToneMp3 from "../assets/dial-tone.mp3";
 
 let tone: HTMLAudioElement;
+let dialTone: HTMLAudioElement;
 export const play = () => {
     if (!tone) {
         tone = new Audio(toneFile);
@@ -24,9 +25,21 @@ export const stop = () => {
 };
 
 export const playDialTone = () => {
-    
-}
+    if (!dialTone) {
+        dialTone = new Audio(dialToneMp3);
+        dialTone.src = dialToneWav;
+        dialTone.loop = true;
+    }
+    dialTone.play();
+};
 
 export const stopDialTone = () => {
-    
-}
+    if (!dialTone) {
+        return;
+    }
+    if (dialTone.paused) {
+        return;
+    }
+    dialTone.pause();
+    dialTone.currentTime = 0;
+};

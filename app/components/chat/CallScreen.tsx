@@ -10,6 +10,7 @@ import * as callAction from "../../store/call/action";
 import { ICallState, CallStatus } from "../../store/call/types";
 import Alert from "@material-ui/lab/Alert";
 import moment from "moment";
+import { timeConverter } from "../../libs/timer-converter";
 
 const Container = styled.div`
     position: absolute;
@@ -44,7 +45,7 @@ function IncomingCall(props: IIncomingCallProps) {
     return (
         <>
             <div>
-                {moment.duration(props.call.duration ?? 0 * 1000).humanize()}
+                {timeConverter(props.call.duration)}
             </div>
             <div className="text-right">
                 <Button color="secondary" onClick={() => callAction.disconnect()}>Disconnect</Button>
@@ -71,7 +72,7 @@ function OutgoingCall(props: IOutgoingCallProps) {
     return (
         <>
             <div>
-                {moment.duration(props.call.duration ?? 0 * 1000).humanize()}
+                {timeConverter(props.call.duration)}
             </div>
             <div className="text-right">
                 <Button color="secondary" onClick={() => callAction.disconnect()}>Disconnect</Button>

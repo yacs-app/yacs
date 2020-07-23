@@ -76,7 +76,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
                 conv.messages.unshift(action.payload);
                 if (
                     (state.active !== action.payload.conversationId || !device.isVisible())
-                        && !action.payload.isAuthor
+                        && !action.payload.isAuthor && action.payload.type !== "call"
                 ) {
                         conv.unreads?.push(action.payload._id!);
                 }
