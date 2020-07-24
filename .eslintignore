@@ -1,4 +1,7 @@
 /dist
+/.vscode
+/templates
+/node_modules
 /app/manifest.js
 /app/service-worker.js
 /webpack.*.js

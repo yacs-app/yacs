@@ -167,13 +167,8 @@ interface IProps {
     length: number;
 }
 
-export default function ConversationList({
-    conversations,
-    length,
-    onAdd,
-    onSelect,
-    isLoading,
-}: IProps) {
+// eslint-disable-next-line object-curly-newline
+export default function ConversationList({ conversations, length, onAdd, onSelect, isLoading }: IProps) {
     if (isLoading) {
         return <Loading />;
     }

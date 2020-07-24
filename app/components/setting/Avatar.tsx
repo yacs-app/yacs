@@ -77,13 +77,18 @@ export default function Avatar({ user }: IProps) {
         const image = await getCropperBlob(cropper.current!, "image/jpeg");
         const form = new FormData();
         form.append("photo", image!, "photo.jpg");
-        const { data: newAvatar } = await Axios.put("/api/profile/avatar", form);
-        dispatch({
-            type: "@@auth/user/update",
-            payload: { photo: newAvatar }
-        });
+        try {
+            const { data: newAvatar } = await Axios.put("/api/profile/avatar", form);
+            dispatch({
+                type: "@@auth/user/update",
+                payload: { photo: newAvatar }
+            });
+            handleCancel();
+        } catch (err) {
+            const message = err.response?.data ?? err.message;
+            alert(message);
+        }
         setRequesting(false);
-        handleCancel();
     };
 
     const handleRemove = async () => {

@@ -1,6 +1,6 @@
 import { precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
-import { CacheFirst } from 'workbox-strategies';
+import { CacheFirst, NetworkFirst } from 'workbox-strategies';
 import sound from "./assets/notification-sound.mp3";
 import icon from "./assets/logo-512.png";
 import badge from "./assets/logo-128.png";
@@ -11,7 +11,8 @@ registerRoute(
 	new CacheFirst()
 );
 
-console.log("Time", new Date());
+registerRoute(/\/me$|\/conversations/, new NetworkFirst());
+
 self.addEventListener('push', function(event) {
 	var payload = event.data ? event.data.text() : null;
 	if(payload && typeof payload === 'string') {
@@ -77,7 +78,6 @@ self.addEventListener("notificationclick", function(e) {
 
 
 const openURL = async (data) => {
-	console.log("getting click event");
 	const allClients = await self.clients.matchAll({ includeUncontrolled: true });
 	const uri = data.uri || '/';
 	for (const client of allClients) {
