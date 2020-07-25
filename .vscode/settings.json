@@ -10,6 +10,7 @@
         "gapi",
         "linkify",
         "middlewares",
+        "originalname",
         "peerjs",
         "ratelimit",
         "signin",

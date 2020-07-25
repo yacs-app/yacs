@@ -74,7 +74,7 @@ export default function PublicProfile(props: IProps) {
     return (
         <form onSubmit={handleSubmit}>
             <div className="row middle space-between">
-                <span>Allow anyone to conenct to you by your username.</span>
+                <span>Allow anyone to connect to you by your username.</span>
                 <span className="row middle" style={{ flexShrink: 0 }}>
                     {isSwitching && <CircularProgress color="secondary" size={16} thickness={4} />}
                     <Switch checked={isPublic} onChange={handleSwitch} />

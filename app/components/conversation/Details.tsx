@@ -1,4 +1,5 @@
-import React from "react";
+/* eslint-disable max-len */
+import React, { useState } from "react";
 import { RouteComponentProps } from "react-router-dom";
 import App from "../layouts/App";
 import { connect } from "react-redux";
@@ -13,11 +14,15 @@ import Time from "../../libs/Time";
 import Group from "./Group";
 import defaultAvatar from "../../assets/avatar-male.webp";
 import styled from "styled-components";
+import { Dialog, IconButton, useTheme } from "@material-ui/core";
+import IconClose from "@material-ui/icons/Close";
+import useMediaQuery from '@material-ui/core/useMediaQuery';
 
 const Photo = styled.img`
     align-self: center;
     border-radius: 50%;
     width: 250px;
+    border: 5px solid #fff;
     box-shadow: 2px 2px 5px rgba(0,0,0,.3);
 `;
 
@@ -28,13 +33,16 @@ interface IChatProps {
 function Chat(props: IChatProps) {
     const conversation = props.conversation;
     const user = conversation.user;
+    const [fullscreen, setFullscreen] = useState(false);
+    const theme = useTheme();
+    const fs = useMediaQuery(theme.breakpoints.down('sm'));
     return (
         <div>
             <br />
             <Card>
                 <CardContent>
                     <div className="text-center">
-                        <Photo alt={user?.name} src={conversation.user?.photo?.large ?? defaultAvatar} />
+                        <Photo onClick={() => setFullscreen(true)} alt={user?.name} src={conversation.user?.photo?.large ?? defaultAvatar} />
                     </div>
                     <div><strong>{conversation.user?.name}</strong></div>
                     <Divider style={{ margin: "10px 0" }} />
@@ -44,6 +52,14 @@ function Chat(props: IChatProps) {
                     </div>
                 </CardContent>
             </Card>
+            { conversation.user?.photo?.large && (
+                <Dialog fullScreen={fs} PaperProps={{ style: { background: "transparent", justifyContent: "center" } }} open={fullscreen} onClose={() => setFullscreen(false)}>
+                    <IconButton onClick={() => setFullscreen(false)} style={{ position: "fixed", right: 20, top: 20 }}><IconClose /></IconButton>
+                    <div>
+                        <img style={{ maxWidth: "100%" }} alt={conversation.user.name} src={conversation.user?.photo?.large} />
+                    </div>
+                </Dialog>
+            )}
         </div>
     );
 }

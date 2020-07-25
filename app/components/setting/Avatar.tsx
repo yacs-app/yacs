@@ -51,7 +51,8 @@ interface IProps {
 }
 
 const getCropperBlob = (cropper: Cropper, type: string, quality?: number) => new Promise<Blob | null>((resolve) => {
-    cropper.getCroppedCanvas().toBlob(resolve, type, quality);
+    const canvas = cropper.getCroppedCanvas({ height: 400, width: 400 });
+    canvas.toBlob(resolve, type, quality);
 });
 
 export default function Avatar({ user }: IProps) {
