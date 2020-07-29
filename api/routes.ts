@@ -4,6 +4,7 @@ import * as conversationController from "./controllers/conversationController";
 import * as messageController from "./controllers/messageController";
 import * as profileController from "./controllers/profileController";
 import * as loginController from "./controllers/auth/loginController";
+import * as ytdlController from "./controllers/ytdlController";
 import auth from "./middlewares/auth";
 import bodyParser from "koa-bodyparser";
 import testController from "./controllers/testController";
@@ -35,6 +36,8 @@ app.delete("/profile/avatar", profileController.removeAvatar);
 app.post("/notification/subscribe", profileController.subscribeNotification);
 app.post("/profile/notifications/subscribe", profileController.subscribeNotification);
 app.post("/profile/notifications/setting", profileController.updateNotificationSetting);
+app.get("/ytdl/info", ytdlController.info);
+app.post("/ytdl/download", ytdlController.download);
 app.get("/", homeController.index);
 
 // Conversation
