@@ -8,6 +8,7 @@ import { TransitionGroup, CSSTransition } from "react-transition-group";
 import PhotoComponent from "./chat/Photo";
 import Connect from "./Connect";
 import Details from "./conversation/Details";
+import Share from "./Share";
 
 export interface IHeader {
     back?: string;
@@ -25,6 +26,7 @@ const Routes = () => {
             <TransitionGroup className="app">
                 <CSSTransition timeout={200} key={key} classNames="tr-route">
                     <Switch location={location}>
+                        <Route path="/share" component={Share} />
                         <Route path="/setting" component={Setting} />
                         <Route path="/connect/:user" component={Connect} />
                         <Route
