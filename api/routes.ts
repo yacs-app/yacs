@@ -37,7 +37,7 @@ app.post("/notification/subscribe", profileController.subscribeNotification);
 app.post("/profile/notifications/subscribe", profileController.subscribeNotification);
 app.post("/profile/notifications/setting", profileController.updateNotificationSetting);
 app.get("/ytdl/info", ytdlController.info);
-app.post("/ytdl/download", ytdlController.download);
+app.get("/ytdl/download", ytdlController.download);
 app.get("/", homeController.index);
 
 // Conversation

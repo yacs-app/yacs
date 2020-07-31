@@ -4,9 +4,9 @@ module.exports = {
 	short_name: "YACS",
 	name: "Yet another chatting software",
 	description: "Chat with anyone without sharing any personal details",
-	categories: [ "Communications" ],
+	categories: ["Communications"],
 	icons: [
-	  {
+		{
 			"src": `${icon}/logo-128.png`,
 			"sizes": "128x128",
 			"type": "image/png"
@@ -32,5 +32,14 @@ module.exports = {
 	background_color: "#dfdfdf",
 	display: "standalone",
 	scope: "/",
-	theme_color: "#008080"
-  }
+	theme_color: "#008080",
+	share_target: {
+		action: "/share",
+		method: "GET",
+		params: {
+			"title": "title",
+			"text": "text",
+			"url": "url",
+		}
+	}
+}

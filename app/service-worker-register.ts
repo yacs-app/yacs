@@ -6,8 +6,8 @@ const isDev = process.env.NODE_ENV === "development";
 
 const urlBase64ToUint8Array = (base64String: string) => {
     // eslint-disable-next-line no-mixed-operators
-    const padding = '='.repeat((4 - base64String.length % 4) % 4);
-    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
     const rawData = window.atob(base64);
     const outputArray = new Uint8Array(rawData.length);
     for (let i = 0; i < rawData.length; ++i) {
@@ -18,16 +18,16 @@ const urlBase64ToUint8Array = (base64String: string) => {
 
 export const register = async () => {
     if (isDev) {
+        // return;
+    }
+    if (!("serviceWorker" in navigator)) {
         return;
     }
-    if (!('serviceWorker' in navigator)) {
-        return;
-    }
-    await navigator.serviceWorker.register('/service-worker.js');
+    await navigator.serviceWorker.register("/service-worker.js");
 };
 
 export const subscribe = async (oldSubscription?: PushSubscription) => {
-    if (!('serviceWorker' in navigator)) {
+    if (!("serviceWorker" in navigator)) {
         return;
     }
     if (Notification.permission !== "granted") {
@@ -35,7 +35,8 @@ export const subscribe = async (oldSubscription?: PushSubscription) => {
     }
     const serviceWorker = navigator.serviceWorker;
     // eslint-disable-next-line max-len
-    const publicKey = process.env.WEBPUSH_PUBLIC_KEY || "BDyB9sRDgyanAQH06gCnTCjrHJmpuZUd7fUxXHgjRpnyTvWnQZxqK3kGlC8tcufLUZj659beeus_qNDOOkc1BNU";
+    const publicKey = process.env.WEBPUSH_PUBLIC_KEY
+        || "BDyB9sRDgyanAQH06gCnTCjrHJmpuZUd7fUxXHgjRpnyTvWnQZxqK3kGlC8tcufLUZj659beeus_qNDOOkc1BNU";
     if (!publicKey) {
         return;
     }

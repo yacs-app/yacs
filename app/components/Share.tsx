@@ -1,13 +1,14 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { connect } from "react-redux";
 import type { AppState } from "../store";
 import type { IConversation } from "../store/conversation/types";
 import App from "./layouts/App";
 import { getUserColor, toThumb } from "./name";
 import {
-    Badge, ListItem, ListItemAvatar, Avatar, List, ListItemText
+    Badge, ListItem, ListItemAvatar, Avatar, List, ListItemText, Modal, Dialog, DialogTitle
 } from "@material-ui/core";
 import DownloadIcon from "@material-ui/icons/CloudDownload";
+import Youtube from "./downloaders/Youtube";
 
 interface IConversationProps {
     conversation: IConversation;
@@ -48,6 +49,7 @@ interface IProps {
 const isYoutubeLink = (link: string) => /^https?:\/\/(youtu\.be|www\.youtube\.com)/.test(link);
 
 function Share(props: IProps) {
+    const [isDownloading, setDownloading] = useState(false);
     const query = new URL(window.location as any).searchParams;
     const url = query.get("url");
     const isDownloadable = url && isYoutubeLink(url);
@@ -56,7 +58,7 @@ function Share(props: IProps) {
         <App>
             <List>
                 {isDownloadable && (
-                    <ListItem button>
+                    <ListItem button onClick={() => setDownloading(true)}>
                         <ListItemAvatar>
                             <Avatar>
                                 <DownloadIcon />
@@ -69,6 +71,10 @@ function Share(props: IProps) {
                     <Conversation key={conversation._id} conversation={conversation} />
                 ))}
             </List>
+            <Dialog open={isDownloading} onClose={() => setDownloading(false)}>
+                <DialogTitle id="simple-dialog-title">Select media quality</DialogTitle>
+                <Youtube link={url!} />
+            </Dialog>
         </App>
     );
 }

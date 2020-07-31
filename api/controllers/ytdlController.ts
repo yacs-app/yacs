@@ -2,11 +2,31 @@ import { Context } from "../koa";
 import ytdl from "ytdl-core";
 
 export const info = async (ctx: Context) => {
-    const data = await ytdl.getInfo(ctx.query.link);
-    ctx.body = data;
+    if (!ctx.query.link) {
+        ctx.throw(422, "Link is not valid or not found");
+    }
+    try {
+        const data = await ytdl.getInfo(ctx.query.link);
+        ctx.body = {
+            title: data.videoDetails.title,
+            formats: data.formats
+                .map((format) => ({
+                    itag: format.itag,
+                    container: format.container,
+                    quality: format.quality,
+                    qualityLabel: format.qualityLabel
+                }))
+                .filter((f) => f.qualityLabel)
+        };
+    } catch (err) {
+        ctx.throw(422, err.message);
+    }
 };
 
 export const download = async (ctx: Context) => {
-    const downloading = ytdl(ctx.body.link, { format: ctx.body.format });
-    downloading.pipe(ctx.res);
+    try {
+        ctx.body = ytdl(ctx.query.link, { quality: ctx.query.quality });
+    } catch (err) {
+        ctx.throw(422, err.message);
+    }
 };
