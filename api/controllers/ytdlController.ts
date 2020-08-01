@@ -10,6 +10,7 @@ export const info = async (ctx: Context) => {
         ctx.body = {
             title: data.videoDetails.title,
             formats: data.formats
+                .filter((format) => format.hasAudio && format.hasVideo)
                 .map((format) => ({
                     itag: format.itag,
                     container: format.container,
