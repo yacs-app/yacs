@@ -51,12 +51,12 @@ const isYoutubeLink = (link: string) => /^https?:\/\/(youtu\.be|www\.youtube\.co
 function Share(props: IProps) {
     const [isDownloading, setDownloading] = useState(false);
     const query = new URL(window.location as any).searchParams;
-    const url = query.get("url");
+    const url = query.get("text");
     const isDownloadable = url && isYoutubeLink(url);
 
     return (
-        <App>
-            <List>
+        <App title="Share">
+            <List style={{ flex: "1 1 auto", overflow: "auto" }}>
                 {isDownloadable && (
                     <ListItem button onClick={() => setDownloading(true)}>
                         <ListItemAvatar>

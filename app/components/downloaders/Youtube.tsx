@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import {
-    Modal, List, ListItem, Button
+    Modal, List, ListItem, Button, ListItemText
 } from "@material-ui/core";
 import Loading from "../Loading";
 import Axios from "axios";
+import Alert from "@material-ui/lab/Alert";
 
 interface IProps {
     link: string;
@@ -18,16 +19,22 @@ function Youtube(props: IProps) {
     const [isFetching, setFetching] = useState(false);
     const [infos, setInfos] = useState<IYoutubeInfo[]>([]);
     const [title, setTitle] = useState("");
+    const [error, setError] = useState("");
+    const [isDownloadStarted, setDownloadStarted] = useState(false);
     useEffect(() => {
         console.log("mounted");
         setFetching(true);
-        Axios.get<{ title: string; formats: IYoutubeInfo[] }>(`/api/ytdl/info?link=${encodeURIComponent(props.link)}`).then(
-            ({ data }) => {
+        setError("");
+        Axios.get<{ title: string; formats: IYoutubeInfo[] }>(`/api/ytdl/info?link=${encodeURIComponent(props.link)}`)
+            .then(({ data }) => {
                 setFetching(false);
                 setTitle(data.title);
                 setInfos(data.formats);
-            }
-        );
+            })
+            .catch((err) => {
+                setFetching(false);
+                setError(err.response?.data ?? err.message);
+            });
         return () => console.log("Unmounted");
     }, []);
 
@@ -36,6 +43,7 @@ function Youtube(props: IProps) {
     }
 
     const handleDownload = (info: IYoutubeInfo) => {
+        setDownloadStarted(true);
         const a = document.createElement("a");
         a.href = `/api/ytdl/download?link=${encodeURIComponent(props.link)}&quality=${info.itag}`;
         a.download = `${title}.${info.container}`;
@@ -44,17 +52,18 @@ function Youtube(props: IProps) {
 
     return (
         <List>
+            {isDownloadStarted && <ListItem>Please wait... download will be start soon.</ListItem>}
             {infos.map((info) => (
                 <ListItem>
-                    {info.qualityLabel}
-                    {' '}
-                    {info.container}
-                    {' '}
-                    -
-                    {' '}
                     <Button onClick={() => handleDownload(info)}>Download</Button>
+                    <ListItemText primary={`${info.qualityLabel}`} secondary={`${title}.${info.container}`} />
                 </ListItem>
             ))}
+            {error && (
+                <ListItem>
+                    <Alert severity="error">{error}</Alert>
+                </ListItem>
+            )}
         </List>
     );
 }
