@@ -52,10 +52,13 @@ function Youtube(props: IProps) {
 
     return (
         <List>
-            {isDownloadStarted && <ListItem>Please wait... download will be start soon.</ListItem>}
-            {infos.map((info) => (
+            {isDownloadStarted && (
                 <ListItem>
-                    <Button onClick={() => handleDownload(info)}>Download</Button>
+                    <span style={{ color: "green" }}>Please wait... download will be start soon.</span>
+                </ListItem>
+            )}
+            {infos.map((info) => (
+                <ListItem button onClick={() => handleDownload(info)}>
                     <ListItemText primary={`${info.qualityLabel}`} secondary={`${title}.${info.container}`} />
                 </ListItem>
             ))}
