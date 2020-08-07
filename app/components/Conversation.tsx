@@ -15,12 +15,15 @@ import Avatar from "@material-ui/core/Avatar";
 import Badge from "@material-ui/core/Badge";
 import StyledBadge from "./StyleBadge";
 import { toThumb, colors, getUserColor } from "./name";
-import { useDispatch } from "react-redux";
+import { useDispatch, connect } from "react-redux";
 import * as conversationAction from "../store/conversation/action";
 import Loading from "./Loading";
 import componentLoader from "./component-loader";
 import Wait from "./Wait";
 import Launcher from "./conversation/Launcher";
+import { AppState } from "../store";
+import { IDownload } from "../store/download/type";
+import DownloadListItem from "./conversation/DownloadListItem";
 
 const HomePage = componentLoader(() => import("./Home"));
 
@@ -29,8 +32,8 @@ const styles: Record<string, React.CSSProperties> = {
         display: "block",
         textOverflow: "ellipsis",
         whiteSpace: "nowrap",
-        overflow: "hidden",
-    },
+        overflow: "hidden"
+    }
 };
 
 interface IConversationProps {
@@ -52,24 +55,17 @@ const renderMessage = (messages: IMessage[], typing: false | string) => {
                     textAlign: "right",
                     flexDirection: "row-reverse",
                     fontSize: "0.85em",
-                    paddingRight: 10,
+                    paddingRight: 10
                 }}
             >
-                <Time
-                    style={{ fontWeight: "bold" }}
-                    value={message.createdAt}
-                />
+                <Time style={{ fontWeight: "bold" }} value={message.createdAt} />
                 {typing && <Wait style={{ color: "green" }}>{typing}</Wait>}
             </span>
         </>
     );
 };
 
-const ConversationAction = ({
-    conversation,
-}: {
-    conversation: IConversation;
-}) => {
+const ConversationAction = ({ conversation }: { conversation: IConversation }) => {
     const [el, setEl] = useState<any>(null);
     const dispatch = useDispatch();
 
@@ -86,9 +82,7 @@ const ConversationAction = ({
     return (
         <>
             <Menu open={Boolean(el)} anchorEl={el} onClose={() => setEl(null)}>
-                <MenuItem onClick={handleDelete}>
-                    {conversation.isGroup ? "Leave" : "Delete"}
-                </MenuItem>
+                <MenuItem onClick={handleDelete}>{conversation.isGroup ? "Leave" : "Delete"}</MenuItem>
             </Menu>
             <IconButton onClick={(e) => setEl(e.target)}>
                 <MoreVertIcon />
@@ -103,13 +97,10 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
         : conversation.user || {
             _id: "0000",
             name: "Not Connected",
-            isOnline: false,
+            isOnline: false
         };
     const color = getUserColor(user._id);
-    const message = useMemo(
-        () => renderMessage(conversation.messages, conversation.typing),
-        [conversation]
-    );
+    const message = useMemo(() => renderMessage(conversation.messages, conversation.typing), [conversation]);
     const thumb = useMemo(() => toThumb(user), [user.name]);
     const primary = (
         <span
@@ -117,7 +108,7 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                paddingRight: 25,
+                paddingRight: 25
             }}
         >
             {user.name}
@@ -137,7 +128,7 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
                         overlap="circle"
                         anchorOrigin={{
                             vertical: "bottom",
-                            horizontal: "right",
+                            horizontal: "right"
                         }}
                         variant="dot"
                     >
@@ -146,7 +137,9 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
                         </Avatar>
                     </StyledBadge>
                 ) : (
-                    <Avatar src={user.avatar} style={{ backgroundColor: color }}>{thumb}</Avatar>
+                    <Avatar src={user.avatar} style={{ backgroundColor: color }}>
+                        {thumb}
+                    </Avatar>
                 )}
             </ListItemAvatar>
             <ListItemText primary={primary} secondary={message} />
@@ -165,10 +158,11 @@ interface IProps {
     onAdd: () => any;
     onSelect: (c: IConversation) => void;
     length: number;
+    downloads: IDownload[];
 }
 
 // eslint-disable-next-line object-curly-newline
-export default function ConversationList({ conversations, length, onAdd, onSelect, isLoading }: IProps) {
+function ConversationList({ conversations, length, onAdd, onSelect, isLoading, downloads }: IProps) {
     if (isLoading) {
         return <Loading />;
     }
@@ -185,6 +179,9 @@ export default function ConversationList({ conversations, length, onAdd, onSelec
     return (
         <div className="conversations">
             <List>
+                {downloads.map((d) => (
+                    <DownloadListItem download={d} />
+                ))}
                 {conversations.map((conversation) => (
                     <ConversationMemo
                         onSelect={() => onSelect(conversation)}
@@ -199,3 +196,6 @@ export default function ConversationList({ conversations, length, onAdd, onSelec
         </div>
     );
 }
+
+const mapState = ({ download }: AppState) => ({ downloads: download });
+export default connect(mapState)(ConversationList);

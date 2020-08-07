@@ -5,12 +5,14 @@ import {
 import Loading from "../Loading";
 import Axios from "axios";
 import Alert from "@material-ui/lab/Alert";
+import * as downloadAction from "../../store/download/action";
 
 interface IProps {
     link: string;
 }
 interface IYoutubeInfo {
     itag: string;
+    url: string;
     container: string;
     quality: string;
     qualityLabel: string;
@@ -43,22 +45,24 @@ function Youtube(props: IProps) {
     }
 
     const handleDownload = (info: IYoutubeInfo) => {
-        setDownloadStarted(true);
-        const a = document.createElement("a");
-        a.href = `/api/ytdl/download?link=${encodeURIComponent(props.link)}&quality=${info.itag}`;
-        a.download = `${title}.${info.container}`;
-        a.click();
+        downloadAction.add(info.url, `${title}.${info.container}`);
+        // setDownloadStarted(true);
+        // const a = document.createElement("a");
+        // a.href = info.url;
+        // a.target = "_blank";
+        // a.download = ;
+        // a.click();
     };
 
     return (
         <List>
             {isDownloadStarted && (
                 <ListItem>
-                    <span style={{ color: "green" }}>Please wait... download will be start soon.</span>
+                    <span style={{ color: "green" }}>Please wait... download will be started soon.</span>
                 </ListItem>
             )}
             {infos.map((info) => (
-                <ListItem button onClick={() => handleDownload(info)}>
+                <ListItem key={info.itag} button onClick={() => handleDownload(info)}>
                     <ListItemText primary={`${info.qualityLabel}`} secondary={`${title}.${info.container}`} />
                 </ListItem>
             ))}

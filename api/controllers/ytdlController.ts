@@ -12,6 +12,7 @@ export const info = async (ctx: Context) => {
             formats: data.formats
                 .filter((format) => format.hasAudio && format.hasVideo)
                 .map((format) => ({
+                    url: format.url,
                     itag: format.itag,
                     container: format.container,
                     quality: format.quality,

@@ -6,18 +6,18 @@ import conversation from "./conversation/reducer";
 import auth from "./auth/reducer";
 import notifications from "./notification/reducer";
 import call from "./call/reducer";
+import download from "./download/reducer";
 
 const rootReducer = combineReducers({
-    conversation, auth, notifications, call
+    conversation,
+    auth,
+    notifications,
+    call,
+    download
 });
 
 const store = createStore(rootReducer, applyMiddleware(thunk));
 export type AppState = ReturnType<typeof rootReducer>;
 export type Dispatch = typeof store.dispatch;
-export type AsyncDispatch<ReturnType = void> = ThunkAction<
-  ReturnType,
-  AppState,
-  unknown,
-  Action<string>
->
+export type AsyncDispatch<ReturnType = void> = ThunkAction<ReturnType, AppState, unknown, Action<string>>;
 export default store;
