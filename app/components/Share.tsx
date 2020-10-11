@@ -9,12 +9,14 @@ import {
 } from "@material-ui/core";
 import DownloadIcon from "@material-ui/icons/CloudDownload";
 import Youtube from "./downloaders/Youtube";
-
+import * as conversationAction from "../store/conversation/action";
+import { RouteComponentProps } from "react-router-dom";
 interface IConversationProps {
     conversation: IConversation;
+    onSelect(): void;
 }
 
-function Conversation({ conversation }: IConversationProps) {
+function Conversation({ conversation, onSelect }: IConversationProps) {
     const user = conversation.isGroup
         ? { _id: conversation._id, name: conversation.name, avatar: undefined }
         : conversation.user || {
@@ -22,16 +24,12 @@ function Conversation({ conversation }: IConversationProps) {
             name: "Not Connected",
             isOnline: false
         };
-    const handleSelect = () => {
-        // Do send here
-    };
-
     const color = getUserColor(user._id);
 
     const thumb = useMemo(() => toThumb(user), [user.name]);
 
     return (
-        <ListItem button onClick={handleSelect}>
+        <ListItem button onClick={onSelect}>
             <ListItemAvatar>
                 <Avatar src={user.avatar} style={{ backgroundColor: color }}>
                     {thumb}
@@ -42,39 +40,34 @@ function Conversation({ conversation }: IConversationProps) {
     );
 }
 
-interface IProps {
+interface IProps extends RouteComponentProps {
     conversations: IConversation[];
 }
 
 const isYoutubeLink = (link: string) => /^https?:\/\/(youtu\.be|www\.youtube\.com)/.test(link);
 
 function Share(props: IProps) {
-    const [isDownloading, setDownloading] = useState(false);
-    const query = new URL(window.location as any).searchParams;
-    const url = query.get("text");
-    const isDownloadable = url && isYoutubeLink(url);
+    const query = (new URL(window.location as any)).searchParams;
+    const text = query.get("text");
+
+    const handleSelect = async (conversation: IConversation) => {
+        if (text) {
+            conversationAction.sendMessage(conversation, text);
+        }
+        props.history.replace(`/${conversation._id}`);
+    };
 
     return (
         <App title="Share">
             <List style={{ flex: "1 1 auto", overflow: "auto" }}>
-                {isDownloadable && (
-                    <ListItem button onClick={() => setDownloading(true)}>
-                        <ListItemAvatar>
-                            <Avatar>
-                                <DownloadIcon />
-                            </Avatar>
-                        </ListItemAvatar>
-                        <ListItemText primary="Download" />
-                    </ListItem>
-                )}
                 {props.conversations.map((conversation) => (
-                    <Conversation key={conversation._id} conversation={conversation} />
+                    <Conversation
+                        onSelect={() => handleSelect(conversation)}
+                        key={conversation._id}
+                        conversation={conversation}
+                    />
                 ))}
             </List>
-            <Dialog open={isDownloading} onClose={() => setDownloading(false)}>
-                <DialogTitle id="simple-dialog-title">Select media quality</DialogTitle>
-                <Youtube link={url!} />
-            </Dialog>
         </App>
     );
 }

@@ -43,6 +43,7 @@ class ConversationContainer extends React.Component<IProps, IState> {
     };
 
     public render() {
+        console.log("rendering conversations");
         let conversations = this.props.conversation.data;
         if (this.state.query) {
             conversations = this.props.conversation.data.filter((conv) => {

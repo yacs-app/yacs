@@ -12,7 +12,8 @@
     "serve": "concurrently 'tsc -p api -w' 'nodemon --watch dist dist'",
     "app:test": "tsc --noEmit -p app",
     "server:compile": "tsc -p api -w",
-    "server:start": "nodemon --watch dist dist"
+    "server:start": "nodemon --watch dist dist",
+    "link:deps": "ln -s $HOME/web/yacs/api/socket-events.ts $HOME/web/yacs/app/"
   },
   "dependencies": {
     "@babel/core": "^7.9.0",
@@ -73,7 +74,7 @@
     "socket.io": "^2.3.0",
     "socket.io-client": "^2.3.0",
     "styled-components": "^5.1.1",
-    "typescript": "^3.8.3",
+    "typescript": "^4.0.3",
     "ua-parser-js": "^0.7.21",
     "web-push": "^3.4.3",
     "webpack-manifest-plugin": "^2.2.0",

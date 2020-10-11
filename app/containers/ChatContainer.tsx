@@ -57,7 +57,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         this.onReady();
     }
 
-    componentDidUpdate(prev: IProps) {
+    public componentDidUpdate(prev: IProps) {
         if (
             this.props.match.params.conversation
             !== prev.match.params.conversation
@@ -66,7 +66,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         }
     }
 
-    componentWillUnmount() {
+    public componentWillUnmount() {
         if (this.originalTitle) {
             document.title = this.originalTitle;
         }
@@ -74,7 +74,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         this.setActiveConversation();
     }
 
-    async onReady() {
+    public async onReady() {
         if (!this.props.conversation) {
             const conversation = await this.loadConversation();
             if (conversation) {
@@ -93,7 +93,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         });
     }
 
-    async loadConversation() {
+    public async loadConversation() {
         const id = this.props.match.params.conversation;
         try {
             return await this.props.dispatch(conversationAction.fetch(id));
@@ -102,18 +102,18 @@ class ChatContainer extends React.Component<IProps, IState> {
         }
     }
 
-    updateSeen(conversation: IConversation) {
+    public updateSeen(conversation: IConversation) {
         this.props.dispatch(conversationAction.updateSeen(conversation));
     }
 
-    setActiveConversation(id?: string) {
+    public setActiveConversation(id?: string) {
         this.props.dispatch(conversationAction.setActive(id!));
         if (id) {
             this.props.dispatch(notificationAction.clearByRef(id));
         }
     }
 
-    handleBack = () => {
+    public handleBack = () => {
         this.props.history.push("/");
     };
 
@@ -123,7 +123,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         }
     };
 
-    handleDeleteSelected = async () => {
+    public handleDeleteSelected = async () => {
         if (!confirm("Only your messages will be deleted, sure to continue?")) {
             return;
         }
@@ -139,7 +139,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         this.handleClearSelection();
     };
 
-    handleCopySelected = () => {
+    public handleCopySelected = () => {
         let txt: string = "";
         for (const id of this.state.selected.keys()) {
             const message = this.props.conversation?.messages.find(
@@ -261,8 +261,7 @@ class ChatContainer extends React.Component<IProps, IState> {
                         "online"
                     ) : (
                         <span>
-                            Last seen
-                            <Time value={user.lastSeen} />
+                            Last seen&nbsp;<Time value={user.lastSeen} />
                         </span>
                     )}
                 </div>
@@ -270,11 +269,11 @@ class ChatContainer extends React.Component<IProps, IState> {
         );
     }
 
-    handleDetail = () => {
+    public handleDetail = () => {
         this.props.history.push(`/${this.props.conversation?._id}/details`);
     };
 
-    handleSelect = (id: string, isSelected: boolean) => {
+    public handleSelect = (id: string, isSelected: boolean) => {
         if (!isSelected) {
             const d = new Map(this.state.selected);
             d.delete(id);
@@ -290,7 +289,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         }
     };
 
-    handleScroll = async (e: any) => {
+    public handleScroll = async (e: any) => {
         if (this.hasFinishedMessage) {
             return;
         }
@@ -355,9 +354,7 @@ class ChatContainer extends React.Component<IProps, IState> {
 }
 
 const mapState = ({ conversation }: AppState, props: IProps) => ({
-    conversation: conversation.data.find(
-        (c) => c._id === props.match.params.conversation
-    ),
+    conversation: conversation.data.find((c) => c._id === props.match.params.conversation),
 });
 
 const mapDispatch = (dispatch: any) => ({

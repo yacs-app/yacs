@@ -92,6 +92,7 @@ const ConversationAction = ({ conversation }: { conversation: IConversation }) =
 };
 
 const Conversation = ({ conversation, onSelect }: IConversationProps) => {
+    console.log("Rendering conversation list item");
     const user = conversation.isGroup
         ? { _id: conversation._id, name: conversation.name, avatar: undefined }
         : conversation.user || {
@@ -158,15 +159,13 @@ interface IProps {
     onAdd: () => any;
     onSelect: (c: IConversation) => void;
     length: number;
-    downloads: IDownload[];
 }
 
 // eslint-disable-next-line object-curly-newline
-function ConversationList({ conversations, length, onAdd, onSelect, isLoading, downloads }: IProps) {
+function ConversationList({ conversations, length, onAdd, onSelect, isLoading }: IProps) {
     if (isLoading) {
         return <Loading />;
     }
-
     if (length === 0) {
         return (
             <>
@@ -179,9 +178,6 @@ function ConversationList({ conversations, length, onAdd, onSelect, isLoading, d
     return (
         <div className="conversations">
             <List>
-                {downloads.map((d) => (
-                    <DownloadListItem download={d} />
-                ))}
                 {conversations.map((conversation) => (
                     <ConversationMemo
                         onSelect={() => onSelect(conversation)}
@@ -197,5 +193,4 @@ function ConversationList({ conversations, length, onAdd, onSelect, isLoading, d
     );
 }
 
-const mapState = ({ download }: AppState) => ({ downloads: download });
-export default connect(mapState)(ConversationList);
+export default ConversationList;

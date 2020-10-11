@@ -89,7 +89,6 @@ export const addReply = (message: IMessage) => ({
 });
 
 export const sendMessage = (conversation: IConversation, text: string) => async (dispatch: Dispatch) => {
-    console.log("sending message");
     const key = shortid();
     const payload: IMessage = {
         key,

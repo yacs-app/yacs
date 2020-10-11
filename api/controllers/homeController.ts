@@ -4,12 +4,25 @@ import faker from "faker";
 import * as jwt from "../libs/jwt";
 import moment from "moment";
 import * as config from "../config";
-import Message from "../models/Message";
+
+const sessionToken = (ctx: Context, token: string) => {
+    ctx.cookies.set(config.session.key, token!, {
+        httpOnly: false,
+        expires: moment().add(1, "month").toDate(),
+        path: "/"
+    });
+}
 
 export const index = (ctx: Context) => {
+    const token = ctx.cookies.get(config.session.key);
+    sessionToken(ctx, token!);
     ctx.body = {
-        token: ctx.cookies.get(config.session.key),
-        user: { ...ctx.state.user.toJSON(), authenticated: ctx.state.user.isAuthenticated, device: undefined }
+        token,
+        user: {
+            ...ctx.state.user.toJSON(),
+            authenticated: ctx.state.user.isAuthenticated,
+            device: undefined
+        }
     };
 };
 
@@ -46,11 +59,7 @@ export const init = async (ctx: Context) => {
         }
     });
     token = jwt.sign({ sub: user._id, iat: Date.now() });
-    ctx.cookies.set(config.session.key, token!, {
-        httpOnly: false,
-        expires: moment().add(1, "year").toDate(),
-        path: "/"
-    });
+    sessionToken(ctx, token!);
     ctx.body = { user: user.payload(), token };
 };
 
@@ -62,10 +71,6 @@ export const auth = async (ctx: Context) => {
         return;
     }
     const token = jwt.sign({ sub: user._id, iat: Date.now() });
-    ctx.cookies.set(config.session.key, token, {
-        httpOnly: false,
-        expires: moment().add(1, "year").toDate(),
-        path: "/"
-    });
+    sessionToken(ctx, token);
     ctx.redirect("/");
 };
