@@ -11,7 +11,7 @@ const sessionToken = (ctx: Context, token: string) => {
         expires: moment().add(1, "month").toDate(),
         path: "/"
     });
-}
+};
 
 export const index = (ctx: Context) => {
     const token = ctx.cookies.get(config.session.key);

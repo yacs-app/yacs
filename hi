@@ -24,7 +24,23 @@ function ssl_renew {
 }
 
 # startAll;
+function setup {
+	install
+	link_deps
+	copy_config
+}
 
+function install {
+	yarn
+}
+
+function link_deps {
+	yarn link:deps
+}
+
+function copy_config {
+	cp .env.example .env
+}
 
 function help {
 	echo start : start development server

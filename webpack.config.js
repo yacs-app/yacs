@@ -1,6 +1,5 @@
 const common = require("./webpack.common");
 const path = require('path');
-const webpack = require("webpack");
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 
 module.exports = {
@@ -17,7 +16,6 @@ module.exports = {
     module: {
         rules: [
             ...common.module.rules,
-            tsLoader,
             { test: /\.scss$/, use: ['style-loader', 'css-loader', 'sass-loader'] },
             { test: /\.css$/, use: ['style-loader', 'css-loader'] },
         ]
