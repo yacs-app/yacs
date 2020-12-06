@@ -1,0 +1,40 @@
+#!/bin/bash
+name=yacs
+domain=$name.live
+url=https://$domain
+directory=/var/www/$name/public
+
+# if ! { [ "$TERM" = "screen" ] && [ -n "$TMUX" ]; } then
+# 	echo  "Tmux session is not running";
+# 	exit 1;
+# fi
+
+function startAll {
+	tmux split-window
+	tmux select-pane -t ".0"
+	tmux split-window -h
+	
+	tmux send-keys -t 0 "yarn server:compile" Enter
+	tmux send-keys -t 1 "yarn server:start" Enter
+	tmux send-keys -t 2 "yarn watch:webpack" Enter
+}
+
+function ssl_renew {
+	sudo certbot certonly --webroot -w $directory -d $domain
+}
+
+# startAll;
+
+
+function help {
+	echo start : start development server
+	echo ssl_renew : ssl renew 
+}
+
+if [ $# -eq 0 ]; then
+	help
+else
+	for fn in $@; do
+		$fn
+	done;
+fi

@@ -4,7 +4,7 @@
   "main": "index.js",
   "license": "MIT",
   "scripts": {
-    "start": "concurrently 'yarn build' 'yarn server'",
+    "start": "concurrently 'yarn build' 'yarn serve'",
     "watch": "concurrently 'yarn watch:webpack' 'yarn serve'",
     "watch:webpack": "webpack-dev-server",
     "build:app": "webpack --config webpack.config.prod.js",
@@ -13,7 +13,7 @@
     "app:test": "tsc --noEmit -p app",
     "server:compile": "tsc -p api -w",
     "server:start": "nodemon --watch dist dist",
-    "link:deps": "ln -s $HOME/web/yacs/api/socket-events.ts $HOME/web/yacs/app/"
+    "link:deps": "ln -s `pwd`/api/socket-events.ts `pwd`/app/"
   },
   "dependencies": {
     "@babel/core": "^7.9.0",

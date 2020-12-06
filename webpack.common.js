@@ -5,6 +5,32 @@ const webpack = require("webpack");
 const workbox = require('workbox-webpack-plugin');
 const WebpackPwaManifest = require('webpack-pwa-manifest');
 const MomentLocalesPlugin = require('moment-locales-webpack-plugin');
+const HTMLWebpackPlugin = require("html-webpack-plugin");
+
+const tsLoader = {
+    test: /\.tsx?$/,
+    use: {
+        loader: "babel-loader",
+        options: {
+            cacheDirectory: true,
+            babelrc: false,
+            presets: [
+                [
+                    "@babel/preset-env",
+                    { targets: { browsers: "last 2 versions" } } // or whatever your project requires
+                ],
+                "@babel/preset-typescript",
+                "@babel/preset-react"
+            ],
+            plugins: [
+                // plugin-proposal-decorators is only needed if you're using experimental decorators in TypeScript
+                "@babel/plugin-transform-runtime",
+                ["@babel/plugin-proposal-class-properties", { loose: true }],
+                "react-hot-loader/babel"
+            ]
+        }
+    }
+}
 
 const envs = ["WEBPUSH_PUBLIC_KEY"].reduce((data, env) => {
 	data[env] = JSON.stringify(process.env[env])
@@ -14,6 +40,7 @@ const envs = ["WEBPUSH_PUBLIC_KEY"].reduce((data, env) => {
 module.exports = {
 	module: {
 		rules: [
+			tsLoader,
 			{ test: /\.(mp3|wav)$/, loader: "file-loader" },
 			{ test: /\.png$/, loader: "file-loader" },
 			{ test: /\.jpe?g$/, loader: "file-loader" },
@@ -22,6 +49,10 @@ module.exports = {
 		]
 	},
 	plugins: [
+		new HTMLWebpackPlugin({
+            template: path.resolve(__dirname, "templates/index.html"),
+            favicon: path.resolve(__dirname, "app/assets/favicon.png")
+        }),
 		new workbox.InjectManifest({
 			swSrc: path.resolve(__dirname, 'app/service-worker.js'),
 		}),

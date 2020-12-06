@@ -16,16 +16,11 @@ module.exports = {
     module: {
         rules: [
             ...common.module.rules,
-            { test: /\.tsx?$/, loader: 'awesome-typescript-loader', options: { configFileName: 'app/tsconfig.json' } },
             { test: /\.scss$/, use: [MiniCssExtractPlugin.loader, 'css-loader', 'sass-loader'] },
             { test: /\.css$/, use: ['style-loader', 'css-loader'] },
         ]
     },
     plugins: [
-        new HTMLWebpackPlugin({
-            template: path.resolve(__dirname, "templates/index.html"),
-            favicon: path.resolve(__dirname, "app/assets/favicon.png")
-        }),
         new MiniCssExtractPlugin({
             // Options similar to the same options in webpackOptions.output
             // both options are optional

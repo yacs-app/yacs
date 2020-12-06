@@ -1,33 +1,7 @@
 const common = require("./webpack.common");
 const path = require('path');
 const webpack = require("webpack");
-const HTMLWebpackPlugin = require('html-webpack-plugin');
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
-
-const tsLoader = {
-    test: /\.tsx?$/,
-    use: {
-        loader: "babel-loader",
-        options: {
-            cacheDirectory: true,
-            babelrc: false,
-            presets: [
-                [
-                    "@babel/preset-env",
-                    { targets: { browsers: "last 2 versions" } } // or whatever your project requires
-                ],
-                "@babel/preset-typescript",
-                "@babel/preset-react"
-            ],
-            plugins: [
-                // plugin-proposal-decorators is only needed if you're using experimental decorators in TypeScript
-                "@babel/plugin-transform-runtime",
-                ["@babel/plugin-proposal-class-properties", { loose: true }],
-                "react-hot-loader/babel"
-            ]
-        }
-    }
-}
 
 module.exports = {
     context: `${__dirname}/app`,
@@ -49,10 +23,6 @@ module.exports = {
         ]
     },
     plugins: [
-        new HTMLWebpackPlugin({
-            template: path.resolve(__dirname, "templates/index.html"),
-            favicon: path.resolve(__dirname, "app/assets/favicon.png"),
-        }),
         new ForkTsCheckerWebpackPlugin(),
         ...common.plugins
     ],
