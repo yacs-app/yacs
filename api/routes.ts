@@ -19,14 +19,11 @@ const app = new Router({
 app.use(bodyParser());
 
 app.get("/init", homeController.init);
-app.post("/login/token", loginController.loginWithToken);
 app.post("/login", loginController.login);
 app.post("/logout", loginController.logout);
-app.get("/authenticate/:user", homeController.auth);
 app.use(auth());
 app.post("/login/google", loginController.loginWithGoogle);
 app.get("/me", homeController.index);
-app.post("/password", loginController.setPassword);
 app.post("/connect/:user", profileController.connect);
 app.delete("/account", profileController.destroy);
 app.get("/profile", profileController.profile);

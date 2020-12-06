@@ -13,7 +13,7 @@ const initialize = async () => {
     }
     isInit = true;
     await scriptLoader("https://apis.google.com/js/api.js");
-    await new Promise((resolve, reject) => {
+    await new Promise<void>((resolve, reject) => {
         gapi.load("client", () => resolve());
     });
     await gapi.client.init({

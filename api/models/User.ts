@@ -1,4 +1,6 @@
-import { Document, Schema, model } from "mongoose";
+import {
+    Document, Schema, model, Types
+} from "mongoose";
 import Notification from "./Notification";
 import { io } from "../server";
 import Conversation from "./Conversation";
@@ -9,10 +11,19 @@ import bcrypt from "bcrypt";
 import * as jwt from "../libs/jwt";
 
 export interface INotificationSetting {
-    subscription?: PushSubscription;
     message: boolean;
     online: boolean;
     accept: boolean;
+}
+interface IDeviceProps {
+    isOnline: boolean;
+    ip: string;
+    os: IUAParser.IOS;
+    browser: IUAParser.IBrowser;
+    notification?: PushSubscription;
+}
+export interface IDevice extends Document, IDeviceProps {
+
 }
 
 export interface IUserProps {
@@ -23,13 +34,9 @@ export interface IUserProps {
     email: string;
     isOnline: boolean;
     lastSeen: Date;
-    notificationSetting?: INotificationSetting;
     isInstalled: boolean;
-    device: {
-        ip: string,
-        os: IUAParser.IOS,
-        browser: IUAParser.IBrowser
-    }
+    notificationSetting?: INotificationSetting;
+    devices: Types.DocumentArray<IDevice>;
     isPublic: boolean;
     photo?: {thumb: string, large: string}
 }
@@ -37,6 +44,13 @@ export interface IUser extends Document, IUserProps {
     createdAt: Date;
     updatedAt: Date;
 }
+
+const deviceSchema = new Schema<IDevice>({
+    isOnline: Boolean,
+    ip: String,
+    os: Object,
+    browser: Object
+});
 
 const schema = new Schema({
     name: String,
@@ -54,18 +68,12 @@ const schema = new Schema({
         default: Date.now
     },
     notificationSetting: Object,
-    device: Object,
+    devices: [deviceSchema],
     isInstalled: Boolean,
     isPublic: Boolean
 }, {
     timestamps: true
 });
-
-interface ICreateUserProps {
-    name: string;
-    userAgent: string;
-    ip: string;
-}
 
 type DeleteMessage = [SocketEvents.DeleteMessage, { _id: string, conversationId: string }];
 type DeleteManyMessages = [SocketEvents.DeleteManyMessage, { conversationId: string, messages: string[] }]
@@ -136,6 +144,10 @@ export default class User {
         return this.attributes.isOnline;
     }
 
+    get devices() {
+        return this.attributes.devices;
+    }
+
     get isConnected() {
         return Boolean(io.sockets.adapter.rooms[this.id]);
     }
@@ -156,14 +168,19 @@ export default class User {
         return this;
     }
 
-    online() {
+    online(device: IDevice) {
+        device.isOnline = true;
         this.attributes.isOnline = true;
         return this.save();
     }
 
-    offline() {
-        this.attributes.isOnline = false;
-        this.attributes.lastSeen = new Date();
+    offline(device: IDevice) {
+        device.isOnline = false;
+        const isOnline = this.devices.some((d) => d.isOnline);
+        if (!isOnline) {
+            this.attributes.isOnline = false;
+            this.attributes.lastSeen = new Date();
+        }
         return this.save();
     }
 
@@ -228,8 +245,19 @@ export default class User {
         io.to(this.id).emit(args[0], args[1]);
     }
 
-    authToken(auth?: boolean) {
-        return jwt.sign({ sub: this.id, auth, iat: Date.now() });
+    sessionToken(auth?: boolean) {
+        const id = this.devices[0]._id;
+        return jwt.sign({ sub: id, auth, iat: Date.now() });
+    }
+
+    async createSession(ip: string, userAgent: string, auth?: boolean) {
+        const device = this.devices.create({
+            ip,
+            ...User.parseUserAgent(userAgent)
+        });
+        this.devices.push(device);
+        await this.save();
+        return jwt.sign({ sub: device._id, auth, iat: Date.now() });
     }
 
     toJSON() {

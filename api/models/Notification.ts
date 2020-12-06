@@ -1,5 +1,5 @@
 import * as config from "../config";
-import User, { INotificationSetting } from "./User";
+import User, { IDevice, INotificationSetting } from "./User";
 import webPush, { PushSubscription } from "web-push";
 
 webPush.setVapidDetails(
@@ -15,11 +15,13 @@ export default class Notification {
         online: false
     }
 
+    public device?: IDevice;
+
     constructor(private readonly user: User) {
     }
 
     get isSubscribed() {
-        return Boolean(this.user.attributes.notificationSetting?.subscription);
+        return Boolean(this.device?.notification);
     }
 
     get setting(): INotificationSetting {
@@ -33,27 +35,33 @@ export default class Notification {
         return this.user.attributes.notificationSetting || Notification.defaultSetting;
     }
 
-    async send(payload: Record<string, any>) {
-        const setting = this.user.attributes.notificationSetting;
-        if (!setting?.subscription) {
-            return null;
+    async send(payload: Record<string, any>, myDevice?: IDevice): Promise<webPush.SendResult[]> {
+        if (!this.isSubscribed) {
+            return [];
         }
-        let response: any = null;
-        try {
-            response = await webPush.sendNotification(setting.subscription, JSON.stringify(payload));
-        } catch (err) {
-            if (err.name === "WebPushError" && err.statusCode === 410) {
-                this.user.attributes.notificationSetting = undefined;
-                await this.user.save();
-                console.log("Error found, deleting subscription");
+        const devices = myDevice ? [myDevice] : this.user.devices;
+        const responses: webPush.SendResult[] = [];
+        for (const device of devices) {
+            if (!device.notification) {
+                continue;
+            }
+            try {
+                const response = await webPush.sendNotification(device.notification, JSON.stringify(payload));
+                responses.push(response);
+            } catch (err) {
+                if (err.name === "WebPushError" && err.statusCode === 410) {
+                    device.notification = undefined;
+                    await this.user.save();
+                }
             }
         }
-        return response;
+        return responses;
     }
 
-    async subscribe(subscription: PushSubscription) {
+    async subscribe(device: IDevice, subscription: PushSubscription) {
         const setting = this.user.attributes.notificationSetting!;
-        this.user.attributes.notificationSetting = { ...Notification.defaultSetting, ...setting, subscription };
+        this.user.attributes.notificationSetting = { ...Notification.defaultSetting, ...setting };
+        device.notification = subscription;
         await this.user.attributes.save();
         return this.user.attributes.notificationSetting;
     }

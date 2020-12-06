@@ -21,7 +21,7 @@ export const index = (ctx: Context) => {
         user: {
             ...ctx.state.user.toJSON(),
             authenticated: ctx.state.user.isAuthenticated,
-            device: undefined
+            devices: undefined
         }
     };
 };
@@ -34,7 +34,7 @@ const findUser = async (t?: string): Promise<User | null> => {
     if (!payload.sub) {
         return null;
     }
-    const user = await User.findOne({ _id: payload.sub });
+    const user = await User.findOne({ "devices._id": payload.sub });
     if (!user) {
         return null;
     }
@@ -53,24 +53,15 @@ export const init = async (ctx: Context) => {
 
     user = await User.create({
         tmpName: faker.name.findName(),
-        device: {
-            ip: ctx.ip,
-            ...User.parseUserAgent(ctx.request.headers["user-agent"])
-        }
+        devices: [
+            {
+                ip: ctx.ip,
+                ...User.parseUserAgent(ctx.request.headers["user-agent"])
+            }
+        ] as any
     });
-    token = jwt.sign({ sub: user._id, iat: Date.now() });
+    const sessionId = user.devices[0]._id;
+    token = jwt.sign({ sub: sessionId, iat: Date.now() });
     sessionToken(ctx, token!);
     ctx.body = { user: user.payload(), token };
-};
-
-export const auth = async (ctx: Context) => {
-    const user = await User.findById(ctx.params.user);
-    if (!user) {
-        ctx.status = 404;
-        ctx.res.end();
-        return;
-    }
-    const token = jwt.sign({ sub: user._id, iat: Date.now() });
-    sessionToken(ctx, token);
-    ctx.redirect("/");
 };

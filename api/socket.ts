@@ -19,7 +19,7 @@ interface ITyping {
 
 const handleConnect = async (socket: Socket) => {
     socket.join(socket.user._id);
-    await socket.user.online();
+    await socket.user.online(socket.device);
     updateOnlineStatus(socket.user, true);
     socket.on(SocketEvents.Disconnect, () => {
         handleDisconnect(socket);
@@ -44,9 +44,9 @@ const handleConnect = async (socket: Socket) => {
         }
         debug("%s from status", active);
         if (active) {
-            await socket.user.online();
+            await socket.user.online(socket.device);
         } else {
-            await socket.user.offline();
+            await socket.user.offline(socket.device);
         }
         updateOnlineStatus(socket.user, active, false);
     });
@@ -110,7 +110,7 @@ const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
     }
 
     if (!socket.user.isOnline) {
-        await socket.user.online();
+        await socket.user.online(socket.device);
         updateOnlineStatus(socket.user, true, false);
     }
 };
@@ -154,7 +154,7 @@ const handleDisconnect = async (socket: Socket) => {
     if (!socket.user.isOnline) {
         return;
     }
-    await socket.user.offline();
+    await socket.user.offline(socket.device);
     updateOnlineStatus(socket.user, false);
 };
 
