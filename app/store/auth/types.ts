@@ -1,4 +1,4 @@
-import { IUser } from "../user/types";
+import { IDevice, IUser } from "../user/types";
 import { Action } from "redux";
 
 export const LOGIN = "@@auth/login";
@@ -10,11 +10,12 @@ export const AUTHENTICATED = "@@auth/authenticated";
 export interface IAuthState {
     isLoggedIn: boolean;
     user?: IUser;
+    device?: IDevice
 }
 
 export interface ILoginAction extends Action {
     type: typeof LOGIN;
-    payload: IUser;
+    payload: { user: IUser, device: IDevice };
 }
 
 interface ILogout {

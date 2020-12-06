@@ -9,14 +9,14 @@ directory=/var/www/$name/public
 # 	exit 1;
 # fi
 
-function startAll {
+function start {
 	tmux split-window
-	tmux select-pane -t ".0"
+	tmux select-pane -t ".1"
 	tmux split-window -h
 	
-	tmux send-keys -t 0 "yarn server:compile" Enter
-	tmux send-keys -t 1 "yarn server:start" Enter
-	tmux send-keys -t 2 "yarn watch:webpack" Enter
+	tmux send-keys -t 1 "yarn server:compile" Enter
+	tmux send-keys -t 2 "yarn server:start" Enter
+	tmux send-keys -t 3 "yarn watch:webpack" Enter
 }
 
 function ssl_renew {

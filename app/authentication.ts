@@ -1,4 +1,4 @@
-import type { IUser } from "./store/user/types";
+import type { IDevice, IUser } from "./store/user/types";
 import Axios from "axios";
 import scriptLoader from "./libs/script-loader";
 
@@ -25,6 +25,7 @@ const initialize = async () => {
 
 interface IAuthResponse {
     token: string;
+    device: IDevice;
     user: IUser;
 }
 
@@ -38,7 +39,8 @@ const guestInitialize = async () => {
 
 export const authenticate = async (): Promise<IAuthResponse> => {
     try {
-        return await Axios.get<IAuthResponse>("/api/me").then(({ data }) => data);
+        const { data } = await Axios.get<IAuthResponse>("/api/me");
+        return data;
     } catch (err) {
         if (err.response?.status !== 401) {
             throw err;

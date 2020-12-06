@@ -62,7 +62,7 @@ export default class Notification {
         const setting = this.user.attributes.notificationSetting!;
         this.user.attributes.notificationSetting = { ...Notification.defaultSetting, ...setting };
         device.notification = subscription;
-        await this.user.attributes.save();
+        await this.user.save();
         return this.user.attributes.notificationSetting;
     }
 

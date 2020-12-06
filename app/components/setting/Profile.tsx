@@ -6,7 +6,6 @@ import Snackbar from "@material-ui/core/Snackbar";
 import Button from "@material-ui/core/Button";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import { IUser } from "../../store/user/types";
-import { Radio, RadioGroup, FormControlLabel } from "@material-ui/core";
 
 import Avatar from "./Avatar";
 

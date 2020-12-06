@@ -9,7 +9,9 @@ const defaultState: IAuthState = {
 export default (state: IAuthState = defaultState, action: IAuthAction): IAuthState => {
     switch (action.type) {
     case LOGIN:
-        return { ...state, isLoggedIn: true, user: action.payload };
+        return {
+            ...state, isLoggedIn: true, user: action.payload.user, device: action.payload.device
+        };
     case UPDATE_USER:
         return {
             ...state,

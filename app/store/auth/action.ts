@@ -8,8 +8,8 @@ import * as authentication from "../../authentication";
 export const login = () => async (dispatch: Dispatch) => {
     dispatch({ type: AUTHENTICATING });
     const data = await authentication.authenticate();
-    dispatch({ type: LOGIN, payload: data.user });
-    serviceWorker.subscribe(data.user.notificationSetting?.subscription)
+    dispatch({ type: LOGIN, payload: { user: data.user, device: data.device } });
+    serviceWorker.subscribe(data.device.notification)
         .then((notificationSetting) => {
             if (notificationSetting) {
                 dispatch({
@@ -31,7 +31,10 @@ export const update = (user: Partial<IUser>) => async (dispatch: Dispatch) => {
     });
 };
 
-export const updateNotificationSetting = (setting: Partial<INotificationSetting>, notificationSetting: INotificationSetting) => async (dispatch: Dispatch) => {
+export const updateNotificationSetting = (
+    setting: Partial<INotificationSetting>,
+    notificationSetting: INotificationSetting
+) => async (dispatch: Dispatch) => {
     dispatch({
         type: UPDATE_USER,
         payload: {

@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import Button from "@material-ui/core/Button";
 import Switch from "@material-ui/core/Switch";
-import { IUser } from "../../store/user/types";
+import { IDevice, IUser } from "../../store/user/types";
 import { Dispatch } from "redux";
-import { connect } from "react-redux";
+import { connect, useSelector } from "react-redux";
 import styled from "styled-components";
 import * as authAction from "../../store/auth/action";
 import Alert from "@material-ui/lab/Alert";
@@ -12,6 +12,7 @@ import Progress from "@material-ui/core/CircularProgress";
 import * as serviceWorker from "../../service-worker-register";
 import imgAllowHint from "../../assets/allow-notification-hint.png";
 import { UPDATE_USER } from "../../store/auth/types";
+import { AppState } from "../../store";
 
 interface IProps {
     user: IUser;
@@ -22,6 +23,8 @@ const Notifications = ({ user, dispatch }: IProps) => {
     if (!user) {
         return null;
     }
+    const device = useSelector<AppState, IDevice>((state) => state.auth.device!);
+
     if (typeof Notification === "undefined") {
         return <Alert severity="error">Notification is not supported in your browser.</Alert>;
     }
@@ -37,7 +40,7 @@ const Notifications = ({ user, dispatch }: IProps) => {
         const p = await Notification.requestPermission();
         if (p === "granted") {
             setIsEnable(true);
-            const notificationSetting = await serviceWorker.subscribe();
+            const notificationSetting = await serviceWorker.subscribe(false);
             if (notificationSetting) {
                 dispatch({
                     type: UPDATE_USER,
@@ -85,7 +88,7 @@ const Notifications = ({ user, dispatch }: IProps) => {
         );
     }
     const nSetting = user?.notificationSetting;
-    if (!nSetting?.subscription) {
+    if (!device?.notification) {
         return (
             <Alert
                 severity="warning"

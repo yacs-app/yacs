@@ -1,8 +1,11 @@
 export interface INotificationSetting {
-    subscription?: PushSubscription;
     message: boolean;
     online: boolean;
     accept: boolean;
+}
+export interface IDevice {
+    _id: string;
+    notification: boolean;
 }
 export interface IUser {
     _id: string;

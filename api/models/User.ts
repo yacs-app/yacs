@@ -49,7 +49,8 @@ const deviceSchema = new Schema<IDevice>({
     isOnline: Boolean,
     ip: String,
     os: Object,
-    browser: Object
+    browser: Object,
+    notification: Object
 });
 
 const schema = new Schema({

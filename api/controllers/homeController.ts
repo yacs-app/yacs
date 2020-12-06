@@ -18,6 +18,10 @@ export const index = (ctx: Context) => {
     sessionToken(ctx, token!);
     ctx.body = {
         token,
+        device: {
+            _id: ctx.state.device._id,
+            notification: Boolean(ctx.state.device.notification)
+        },
         user: {
             ...ctx.state.user.toJSON(),
             authenticated: ctx.state.user.isAuthenticated,
