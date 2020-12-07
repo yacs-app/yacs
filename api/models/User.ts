@@ -29,6 +29,7 @@ export interface IDevice extends Document, IDeviceProps {
 export interface IUserProps {
     name?: string;
     tmpName?: string;
+    isGuest: boolean,
     username: string;
     password?: string;
     email: string;
@@ -59,6 +60,7 @@ const schema = new Schema({
     username: String,
     password: String,
     email: String,
+    isGuest: { type: Boolean, default: true },
     isOnline: Boolean,
     photo: {
         thumb: String,
@@ -175,14 +177,18 @@ export default class User {
         return this.save();
     }
 
-    offline(device: IDevice) {
-        device.isOnline = false;
-        const isOnline = this.devices.some((d) => d.isOnline);
-        if (!isOnline) {
-            this.attributes.isOnline = false;
-            this.attributes.lastSeen = new Date();
+    async offline(device: IDevice) {
+        try {
+            device.isOnline = false;
+            const isOnline = this.devices.some((d) => d.isOnline);
+            if (!isOnline) {
+                this.attributes.isOnline = false;
+                this.attributes.lastSeen = new Date();
+            }
+            return await this.save();
+        } catch (err) {
+            return this;
         }
-        return this.save();
     }
 
     async save() {
@@ -214,12 +220,11 @@ export default class User {
 
     payload() {
         const json = this.attributes.toJSON();
-        delete json.device;
+        delete json.devices;
         if (json.password) {
             delete json.password;
             json.hasPassword = true;
         }
-        json.authenticated = this.isAuthenticated;
         if (!this.attributes.name) {
             json.name = this.attributes.tmpName;
             delete json.tmpName;
@@ -251,14 +256,28 @@ export default class User {
         return jwt.sign({ sub: id, auth, iat: Date.now() });
     }
 
-    async createSession(ip: string, userAgent: string, auth?: boolean) {
+    async addDevice(ip: string, userAgent: string) {
         const device = this.devices.create({
             ip,
             ...User.parseUserAgent(userAgent)
         });
         this.devices.push(device);
         await this.save();
-        return jwt.sign({ sub: device._id, auth, iat: Date.now() });
+        return device;
+    }
+
+    async removeDevice(id: string) {
+        const device = this.devices.id(id);
+        if (!device) {
+            return this;
+        }
+        device.remove();
+        return this.save();
+    }
+
+    async createSession(ip: string, userAgent: string) {
+        const device = await this.addDevice(ip, userAgent);
+        return jwt.sign({ sub: device._id, iat: Date.now() });
     }
 
     toJSON() {

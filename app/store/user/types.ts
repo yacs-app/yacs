@@ -10,9 +10,8 @@ export interface IDevice {
 export interface IUser {
     _id: string;
     name: string;
+    isGuest: boolean;
     email?: string;
-    authenticated: boolean;
-    hasPassword: boolean;
     isOnline: boolean;
     lastSeen: Date;
     username: string;

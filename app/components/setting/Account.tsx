@@ -14,7 +14,6 @@ interface IProps {
 
 const Credential = (props: IProps) => {
     const isSupported = useMemo(() => authentication.isSupported(), []);
-    const [isAuthenticated, setAuthenticated] = useState(props.user.authenticated && props.user.email);
     const [isLoading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
@@ -46,11 +45,11 @@ const Credential = (props: IProps) => {
                 This browser doesn't support authentication, you google chrome instead.
                 {' '}
                 <br />
-                You are signed in as a guest user, your account will be deleted automatically after 7 days of inactive.
+                You are signed in as a guest user, your account will be deleted automatically after 30 days of inactive.
             </Alert>
         );
     }
-    if (isAuthenticated) {
+    if (!props.user.isGuest) {
         return (
             <div>
                 <Alert

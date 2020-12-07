@@ -4,6 +4,7 @@ import User from "../../models/User";
 import * as config from "../../config";
 import moment from "moment";
 import { OAuth2Client } from "google-auth-library";
+import { isError } from "lodash";
 
 export const login = async (ctx: Context) => {
     const { id, password } = ctx.request.body;
@@ -38,25 +39,30 @@ export const loginWithGoogle = async (ctx: Context) => {
     let user = await User.findOne({
         email: payload.email
     });
-    let token: string;
-    if (!user) {
-        user = ctx.state.user;
-        user.attributes.email = payload.email!;
-        if (!user.attributes.name) {
-            user.attributes.name = payload.name;
+
+    if (user) {
+        if (user.attributes.isGuest) {
+            user.attributes.isGuest = false;
         }
-        await user.attributes.save();
-        token = user.sessionToken(true);
-    } else {
-        token = await user.createSession(ctx.ip, ctx.request.headers["user-agent"], true);
+        const token = await user.createSession(ctx.ip, ctx.request.headers["user-agent"]);
         user.isAuthenticated = true;
         ctx.cookies.set(config.session.key, token, {
             path: "/",
             httpOnly: false,
             expires: moment().add(1, "month").toDate(),
         });
+        ctx.body = { user: user.payload() };
+        return;
     }
-    ctx.body = { token, user: user.payload() };
+
+    user = ctx.state.user;
+    user.attributes.email = payload.email!;
+    user.attributes.isGuest = false;
+    if (!user.attributes.name) {
+        user.attributes.name = payload.name;
+    }
+    await user.attributes.save();
+    ctx.body = { user: user.payload() };
 };
 
 export const logout = (ctx: Context) => {

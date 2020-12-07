@@ -54,18 +54,9 @@ export const init = async (ctx: Context) => {
         ctx.body = { token, user: user.payload() };
         return;
     }
-
-    user = await User.create({
-        tmpName: faker.name.findName(),
-        devices: [
-            {
-                ip: ctx.ip,
-                ...User.parseUserAgent(ctx.request.headers["user-agent"])
-            }
-        ] as any
-    });
-    const sessionId = user.devices[0]._id;
-    token = jwt.sign({ sub: sessionId, iat: Date.now() });
+    user = await User.create({ tmpName: faker.name.findName(), isGuest: true });
+    const device = await user.addDevice(ctx.ip, ctx.headers['user-agent']);
+    token = jwt.sign({ sub: device.id, iat: Date.now() });
     sessionToken(ctx, token!);
-    ctx.body = { user: user.payload(), token };
+    ctx.body = { user: user.payload(), token, device: { _id: device.id, notification: false } };
 };
