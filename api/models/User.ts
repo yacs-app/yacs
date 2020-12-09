@@ -229,10 +229,6 @@ export default class User {
             json.name = this.attributes.tmpName;
             delete json.tmpName;
         }
-        if (json.email) {
-            json.verified = true;
-            delete json.email;
-        }
         if (json.photo && json.photo.thumb) {
             json.avatar = json.photo.thumb;
         }
@@ -251,9 +247,9 @@ export default class User {
         io.to(this.id).emit(args[0], args[1]);
     }
 
-    sessionToken(auth?: boolean) {
-        const id = this.devices[0]._id;
-        return jwt.sign({ sub: id, auth, iat: Date.now() });
+    sessionToken(device?: IDevice) {
+        const id = device ? device.id : this.devices[0].id;
+        return jwt.sign({ sub: id, iat: Date.now() });
     }
 
     async addDevice(ip: string, userAgent: string) {

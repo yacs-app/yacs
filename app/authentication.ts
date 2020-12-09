@@ -46,15 +46,60 @@ export const authenticate = async (): Promise<IAuthResponse> => {
             throw err;
         }
     }
+
+    const saved = await tryWithSavedCredential();
+    if (saved) {
+        return saved;
+    }
     return guestInitialize();
+};
+
+const saveCredential = async ({ id, name }: { name: string, id: string }) => {
+    const cred = await navigator.credentials.create({
+        federated: {
+            id,
+            name,
+            provider: "https://accounts.google.com"
+        }
+    });
+    if (!cred) {
+        return false;
+    }
+    await navigator.credentials.store(cred);
+};
+
+const tryWithSavedCredential = async () => {
+    const cred = await navigator.credentials.get({ federated: { providers: ['https://accounts.google.com'] } });
+    if (!cred) {
+        return false;
+    }
+    const gapi_ = await initialize();
+    const auth2 = gapi_.auth2.getAuthInstance();
+    if (!auth2.isSignedIn.get()) {
+        return false;
+    }
+    const googleUser = auth2.currentUser.get();
+    const email = googleUser.getBasicProfile().getEmail();
+
+    if (email !== cred.id) {
+        return false;
+    }
+
+    return signInWithGoogleUser(googleUser);
+};
+
+const signInWithGoogleUser = async (googleUser: any) => {
+    const response = googleUser.getAuthResponse();
+    const { data } = await Axios.post<IAuthResponse>("/api/login/google", { token: response.id_token });
+    return data;
 };
 
 export async function signin(user: IUser) {
     const gapi_ = await initialize();
     const googleAuth = gapi_.auth2.getAuthInstance();
     const googleUser = await googleAuth.signIn();
-    const response = googleUser.getAuthResponse();
-    const { data } = await Axios.post("/api/login/google", { token: response.id_token });
+    const data = await signInWithGoogleUser(googleUser);
+    await saveCredential({ id: data.user.email!, name: data.user.name });
     if (user._id === data.user._id) {
         localStorage.removeItem(GUEST_TOKEN_KEY);
     }
@@ -64,10 +109,12 @@ export async function signin(user: IUser) {
 const guestToken = () => localStorage.getItem(GUEST_TOKEN_KEY);
 
 export const guest = async () => {
-    const token = guestToken();
-    if (token) {
-        await Axios.post("/api/login/token", { token });
-    } else {
-        await Axios.post("/api/logout");
-    }
+    await Axios.post("/api/logout");
+
+    // const token = guestToken();
+    // if (token) {
+    //     await Axios.post("/api/login/token", { token });
+    // } else {
+    //     await Axios.post("/api/logout");
+    // }
 };
