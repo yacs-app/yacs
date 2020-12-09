@@ -1,6 +1,5 @@
 section.main {
     background: #f0f0f0;
-	position: absolute;
 	display: flex;
 	flex-direction: column;
 	z-index: 100;
@@ -25,4 +24,17 @@ section.main {
 	transition: all .2s;
 	opacity: 0;
 	transform: translateX(20%);
+}
+
+@media (max-width: 768px) {
+    section.main {
+		position: absolute;
+	}
+}
+@media screen and (min-width: 769px) {
+    section.main {
+		header.MuiPaper-elevation4 {
+			box-shadow: none;
+		}
+	}
 }

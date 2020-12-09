@@ -1,0 +1,14 @@
+.page-settings {
+    .container {
+        flex: 1 1 auto;
+        overflow: auto;
+        padding: 15px;
+    }
+}
+@media (max-width: 768px) {
+    .page-settings {
+        .container {
+            padding: 15px 0;
+        }
+    }
+}

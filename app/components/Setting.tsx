@@ -21,6 +21,7 @@ import PublicProfile from "./setting/PublicProfile";
 import Loading from "./Loading";
 import type { IUser } from "../store/user/types";
 import type { AppState } from "../store";
+import "./setting/settings.scss";
 
 interface IProps {
     user?: IUser;
@@ -93,14 +94,8 @@ export default () => {
         location.reload(true);
     };
     return (
-        <App title="Settings">
-            <div
-                style={{
-                    flex: "1 1 auto",
-                    overflow: "auto",
-                    padding: "15px 0",
-                }}
-            >
+        <App title="Settings" className="page-settings">
+            <div className="container">
                 <SettingScreen />
                 <br />
                 <div style={{ padding: 15 }}>

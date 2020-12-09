@@ -13,13 +13,20 @@ body {
 }
 
 #app {
-    height: calc(100vh - 20px);
-    max-width: 800px;
+    height: 100%;
     width: 100%;
-    border-radius: 5px;
     overflow: hidden;
-    box-shadow: 0 0 10px rgba(#000, .3);
     position: relative;
+    display: flex;
+    .main {
+        flex: 1;
+    }
+    .main.page-conversations {
+        min-width: 300px;
+    }
+    .main:nth-child(2) {
+        flex: 2.5;
+    }
 }
 
 .text {
@@ -85,7 +92,7 @@ body {
     width: 100%;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 768px) {
     #app {
         height: 100%;
         box-shadow: none;

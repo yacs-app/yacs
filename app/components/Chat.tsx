@@ -28,7 +28,7 @@ const LoadingNext = styled.div`
 
 export default function Chat({ onSend, conversation, ...props }: IProps) {
     return (
-        <>
+        <div className="chat-container">
             <div onScroll={props.onScroll} className="chat chat-messages">
                 {conversation.messages.map((message) => (
                     <Message key={message.key} onSelect={props.onSelect} selected={props.selected} message={message} />
@@ -43,6 +43,6 @@ export default function Chat({ onSend, conversation, ...props }: IProps) {
             <div style={{ flex: "none" }} className="chat-footer">
                 <Composer conversation={conversation} onSend={onSend} />
             </div>
-        </>
+        </div>
     );
 }

@@ -261,7 +261,8 @@ class ChatContainer extends React.Component<IProps, IState> {
                         "online"
                     ) : (
                         <span>
-                            Last seen&nbsp;<Time value={user.lastSeen} />
+                            last seen&nbsp;
+                            <Time value={user.lastSeen} />
                         </span>
                     )}
                 </div>
@@ -336,6 +337,7 @@ class ChatContainer extends React.Component<IProps, IState> {
 
         return (
             <App
+                className="page-chat"
                 noControls={Boolean(this.state.selected.size)}
                 header={this.headerContent()}
                 onCall={this.props.conversation.isGroup ? undefined : this.handleCall}

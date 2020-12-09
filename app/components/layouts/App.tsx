@@ -26,6 +26,7 @@ import Time from "../../libs/Time";
 import CallIcon from "@material-ui/icons/Call";
 
 import "./app.scss";
+import { Hidden } from "@material-ui/core";
 
 interface ISearchProps {
     active: boolean;
