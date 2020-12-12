@@ -10,7 +10,7 @@ import ExpansionPanelDetails from "@material-ui/core/AccordionDetails";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import App from "./layouts/App";
 import AppInstall from "./AppInstall";
-import Notifications from "./setting/Notifications";
+import Notifications from "./setting/notifications";
 import Profile from "./setting/Profile";
 import Account from "./setting/Account";
 import NotificationIcon from "@material-ui/icons/NotificationsActive";

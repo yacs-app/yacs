@@ -1,5 +1,5 @@
 import {
-    IAuthState, IAuthAction, LOGIN, UPDATE_USER
+    IAuthState, IAuthAction, LOGIN, UPDATE_USER, Types
 } from "./types";
 
 const defaultState: IAuthState = {
@@ -16,6 +16,11 @@ export default (state: IAuthState = defaultState, action: IAuthAction): IAuthSta
         return {
             ...state,
             user: { ...state.user!, ...action.payload }
+        };
+    case Types.updateDevice:
+        return {
+            ...state,
+            device: { ...state.device!, ...action.payload }
         };
     default:
         return state;
