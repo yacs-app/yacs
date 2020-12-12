@@ -1,3 +1,4 @@
+import * as config from "./config";
 import type { IDevice, IUser } from "./store/user/types";
 import Axios from "axios";
 import scriptLoader from "./libs/script-loader";
@@ -17,7 +18,7 @@ const initialize = async () => {
         gapi.load("client", () => resolve());
     });
     await gapi.client.init({
-        clientId: "70305303197-d52h7ku520p521qdamm58n43nv0kilrr.apps.googleusercontent.com",
+        clientId: config.google.clientId,
         scope: "email"
     });
     return gapi;
@@ -109,12 +110,10 @@ export async function signin(user: IUser) {
 const guestToken = () => localStorage.getItem(GUEST_TOKEN_KEY);
 
 export const guest = async () => {
-    await Axios.post("/api/logout");
-
-    // const token = guestToken();
-    // if (token) {
-    //     await Axios.post("/api/login/token", { token });
-    // } else {
-    //     await Axios.post("/api/logout");
-    // }
+    await navigator.credentials.preventSilentAccess();
+    await Axios.post("/api/logout").catch((err) => console.error(err));
+    const token = guestToken();
+    if (token) {
+        await Axios.post("/api/login/token", { token }).catch((err) => console.error(err));
+    }
 };

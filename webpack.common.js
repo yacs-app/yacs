@@ -2,7 +2,6 @@ const dotenv = require("dotenv");
 dotenv.config();
 const path = require('path');
 const webpack = require("webpack");
-const workbox = require('workbox-webpack-plugin');
 const WebpackPwaManifest = require('webpack-pwa-manifest');
 const MomentLocalesPlugin = require('moment-locales-webpack-plugin');
 const HTMLWebpackPlugin = require("html-webpack-plugin");

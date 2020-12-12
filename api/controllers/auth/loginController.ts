@@ -4,7 +4,6 @@ import User from "../../models/User";
 import * as config from "../../config";
 import moment from "moment";
 import { OAuth2Client } from "google-auth-library";
-import { isError } from "lodash";
 
 export const login = async (ctx: Context) => {
     const { id, password } = ctx.request.body;
@@ -23,6 +22,16 @@ export const login = async (ctx: Context) => {
     });
 
     ctx.body = { token, user: user.payload() };
+};
+
+export const loginWithToken = (ctx: Context) => {
+    const token = ctx.request.body.token;
+    ctx.cookies.set(config.session.key, token, {
+        path: "/",
+        httpOnly: false,
+        expires: moment().add(1, "month").toDate(),
+    });
+    ctx.body = { token };
 };
 
 export const loginWithGoogle = async (ctx: Context) => {
@@ -63,10 +72,11 @@ export const loginWithGoogle = async (ctx: Context) => {
     ctx.body = { user: user.payload(), device: ctx.state.device };
 };
 
-export const logout = (ctx: Context) => {
+export const logout = async (ctx: Context) => {
     ctx.cookies.set(config.session.key, "", {
         expires: moment().subtract(1, "day").toDate()
     });
+    await ctx.state.user.removeDevice(ctx.state.device._id);
     ctx.body = {
         status: "ok"
     };

@@ -4,6 +4,10 @@ export const app = {
     url: "https://yacs.live"
 };
 
+export const google = {
+    clientId: "70305303197-d52h7ku520p521qdamm58n43nv0kilrr.apps.googleusercontent.com"
+} as const;
+
 export const peerConfig = isDev ? {
     host: "localhost",
     port: 4337,

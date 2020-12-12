@@ -21,9 +21,10 @@ app.use(bodyParser());
 
 app.get("/init", homeController.init);
 app.post("/login", loginController.login);
-app.post("/logout", loginController.logout);
+app.post("/login/token", loginController.loginWithToken);
 app.post("/login/google", auth(true), loginController.loginWithGoogle);
 app.use(auth());
+app.post("/logout", loginController.logout);
 app.get("/me", homeController.index);
 app.get("/devices", deviceController.index);
 app.delete("/devices/:device", deviceController.remove);
