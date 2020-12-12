@@ -70,23 +70,27 @@ const saveCredential = async ({ id, name }: { name: string, id: string }) => {
 };
 
 const tryWithSavedCredential = async () => {
-    const cred = await navigator.credentials.get({ federated: { providers: ['https://accounts.google.com'] } });
-    if (!cred) {
-        return false;
-    }
-    const gapi_ = await initialize();
-    const auth2 = gapi_.auth2.getAuthInstance();
-    if (!auth2.isSignedIn.get()) {
-        return false;
-    }
-    const googleUser = auth2.currentUser.get();
-    const email = googleUser.getBasicProfile().getEmail();
+    try {
+        const cred = await navigator.credentials.get({ federated: { providers: ['https://accounts.google.com'] } });
+        if (!cred) {
+            return false;
+        }
+        const gapi_ = await initialize();
+        const auth2 = gapi_.auth2.getAuthInstance();
+        if (!auth2.isSignedIn.get()) {
+            return false;
+        }
+        const googleUser = auth2.currentUser.get();
+        const email = googleUser.getBasicProfile().getEmail();
 
-    if (email !== cred.id) {
+        if (email !== cred.id) {
+            return false;
+        }
+
+        return signInWithGoogleUser(googleUser);
+    } catch (err) {
         return false;
     }
-
-    return signInWithGoogleUser(googleUser);
 };
 
 const signInWithGoogleUser = async (googleUser: any) => {

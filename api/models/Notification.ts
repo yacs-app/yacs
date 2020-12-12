@@ -15,13 +15,11 @@ export default class Notification {
         online: false
     }
 
-    public device?: IDevice;
-
     constructor(private readonly user: User) {
     }
 
     get isSubscribed() {
-        return Boolean(this.device?.notification);
+        return this.user.devices.some((device) => Boolean(device));
     }
 
     get setting(): INotificationSetting {
@@ -36,9 +34,6 @@ export default class Notification {
     }
 
     async send(payload: Record<string, any>, myDevice?: IDevice): Promise<webPush.SendResult[]> {
-        if (!this.isSubscribed) {
-            return [];
-        }
         const devices = myDevice ? [myDevice] : this.user.devices;
         const responses: webPush.SendResult[] = [];
         for (const device of devices) {
