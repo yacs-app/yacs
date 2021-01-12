@@ -22,6 +22,6 @@ export const paths = {
 };
 
 export const database = {
-    redis: process.env.REDIS_HOST ?? 'redis://127.0.0.1',
+    redis: process.env.REDIS_HOST ?? 'localhost',
     mongo: process.env.MONGO_DB ?? 'mongodb://127.0.0.1'
 };

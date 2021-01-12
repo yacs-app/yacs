@@ -8333,10 +8333,10 @@ peer-file@^0.0.6:
     inherits "^2.0.1"
     uuid "^1.4.1"
 
-peer@^0.5.3:
-  version "0.5.3"
-  resolved "https://registry.yarnpkg.com/peer/-/peer-0.5.3.tgz#6e839629d11e69e6208dd3d7af6042d6a0636a8d"
-  integrity sha512-IA9dWni+fhsjLCfBrszAybMFMjVtcVmpqXdO3DiLQz/7eGMmY/tQED7keuPRdp5uBbq8abCzBFCMHuS94KBOOg==
+peer@^0.6.1:
+  version "0.6.1"
+  resolved "https://registry.yarnpkg.com/peer/-/peer-0.6.1.tgz#9952a8779ad39d6694eb62dc432206cc8569bfef"
+  integrity sha512-zPJSPoZvo+83sPJNrW8o93QTktx7dKk67965RRDDNAIelWw1ZwE6ZmmhsvRrdNRlK0knQb3rR8GBdZlbWzCYJw==
   dependencies:
     "@types/cors" "^2.8.6"
     "@types/express" "^4.17.3"
@@ -11171,9 +11171,9 @@ webrtc-adapter@^7.3.0:
     rtcpeerconnection-shim "^1.2.15"
     sdp "^2.12.0"
 
-"webshare@ssh://git@github.com:md-adil/webshare":
-  version "1.0.0"
-  resolved "ssh://git@github.com:md-adil/webshare#d3b1c3b8af5e13cd1c46c178b4c32456a3cf4296"
+webshare@md-adil/webshare:
+  version "0.0.1"
+  resolved "https://codeload.github.com/md-adil/webshare/tar.gz/45cfc4367c61e1577ecda41b8e20309feb1c361a"
   dependencies:
     peerjs "^1.2.0"
 
