@@ -14,11 +14,21 @@ services:
   redis:
     image: redis
   web:
+    restart: unless-stopped
+    # image: staticfloat/nginx-certbot
     image: nginx
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx:/etc/nginx/conf.d:ro
+      - letsencrypt:/etc/letsencrypt
     ports:
-      - 80:80
-      - 443:443
+      - 80:80/tcp
+      - 443:443/tcp
+    environment:
+      CERTBOT_EMAIL: adil.sudo@gmail.com
+      ENVSUBST_VARS: FQDN
+    env_file: .env.production
     depends_on:
       - app
+
+volumes:
+    letsencrypt:
