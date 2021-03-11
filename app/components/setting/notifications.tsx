@@ -23,13 +23,20 @@ const Row = styled.div`
     }
 `;
 
+const getDefaultPermission = (): NotificationPermission => {
+    if (typeof Notification === "undefined") {
+        return "denied";
+    }
+    return Notification.permission;
+};
+
 interface IProps {
     user: IUser;
 }
 
 const Notifications = ({ user }: IProps) => {
     const dispatch = useDispatch<Dispatch>();
-    const [permission, setPermission] = useState(Notification.permission);
+    const [permission, setPermission] = useState(getDefaultPermission());
     const [isEnabling, setIsEnable] = useState(false);
 
     if (!user) {
