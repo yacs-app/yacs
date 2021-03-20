@@ -1,5 +1,4 @@
-import Receiver from "webshare/src/Receiver";
-import Sender from "webshare/src/Sender";
+import { Receiver, Sender } from "webshare";
 import { peerConfig } from "../config";
 
 export const send = (id: string, file: File) => new Sender(peerConfig, file, id);

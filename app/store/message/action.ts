@@ -9,6 +9,7 @@ import shortid from "shortid";
 import Photo from "../../libs/Photo";
 import Axios from "axios";
 import scrollTo from "animated-scroll-to";
+import { humanFileSize } from "webshare";
 
 export const scrollToBottom = async () => {
     const objDiv = document.querySelector(".chat")!;
