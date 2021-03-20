@@ -77,7 +77,7 @@
     "ua-parser-js": "^0.7.21",
     "web-push": "^3.4.3",
     "webpack-manifest-plugin": "^2.2.0",
-    "webshare": "md-adil/webshare",
+    "webshare": "https://github.com/md-adil/webshare#fast-share",
     "workbox-webpack-plugin": "^5.1.2",
     "ytdl-core": "^3.2.0"
   },

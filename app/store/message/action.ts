@@ -9,6 +9,7 @@ import shortid from "shortid";
 import Photo from "../../libs/Photo";
 import Axios from "axios";
 import scrollTo from "animated-scroll-to";
+import { humanFileSize } from "webshare";
 
 export const scrollToBottom = async () => {
     const objDiv = document.querySelector(".chat")!;
@@ -118,20 +119,21 @@ export const sendFile = (conversation: IConversation, file: File): AsyncDispatch
     });
 
     sender.on("progress", (_, bytes) => {
-        const progress = Math.ceil((bytes * 100) / message.size!);
-        dispatch({
-            type: Types.UPDATE_MESSAGE,
-            payload: {
-                ...minload, label: "", status: MessageStatus.PROGRESS, progress
-            }
-        });
+        // const progress = Math.ceil((bytes * 100) / message.size!);
+        // dispatch({
+        //     type: Types.UPDATE_MESSAGE,
+        //     payload: {
+        //         ...minload, label: "", status: MessageStatus.PROGRESS, progress
+        //     }
+        // });
     });
 
     sender.on("transferrate", (bytes) => {
-        dispatch({
-            type: Types.UPDATE_MESSAGE,
-            payload: { ...minload, transferrate: bytes }
-        });
+        console.log("transfer rate", humanFileSize(bytes));
+        // dispatch({
+        //     type: Types.UPDATE_MESSAGE,
+        //     payload: { ...minload, transferrate: bytes }
+        // });
     });
 
     sender.on("cancelled", () => {
@@ -194,21 +196,22 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
             });
         });
 
-        receiver.on("progress", (file, bytes) => {
-            const progress = Math.ceil((bytes * 100) / file.size);
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: {
-                    _id: message._id, conversationId: message.conversationId, progress, status: MessageStatus.PROGRESS
-                }
-            });
-        });
+        // receiver.on("progress", (file, bytes) => {
+        //     const progress = Math.ceil((bytes * 100) / file.size);
+        //     dispatch({
+        //         type: Types.UPDATE_MESSAGE,
+        //         payload: {
+        //             _id: message._id, conversationId: message.conversationId, progress, status: MessageStatus.PROGRESS
+        //         }
+        //     });
+        // });
 
         receiver.on("transferrate", (bytes) => {
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, transferrate: bytes }
-            });
+            console.log("transfer rate", humanFileSize(bytes));
+            // dispatch({
+            //     type: Types.UPDATE_MESSAGE,
+            //     payload: { ...minload, transferrate: bytes }
+            // });
         });
 
         receiver.on("completed", (file) => {
