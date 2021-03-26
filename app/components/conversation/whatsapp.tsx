@@ -16,7 +16,7 @@ export default function WhatsApp(props: IProps) {
     action = `https://wa.me/${action}`;
 
     return (
-        <form action={action} onSubmit={props.onClose}>
+        <form action={action} onSubmit={props.onClose} target="whatsapp">
             <DialogTitle>WhatsApp</DialogTitle>
             <DialogContent>
                 <TextField
