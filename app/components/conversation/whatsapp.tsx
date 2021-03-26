@@ -9,7 +9,7 @@ interface IProps {
 export default function WhatsApp(props: IProps) {
     const [phone, setPhone] = useState("");
 
-    let action = phone.replace(/(\s|-)+/i, "");
+    let action = phone.replace(/(\s|-)+/gi, "");
     if (!action.startsWith("+")) {
         action = `+91${action}`;
     }
