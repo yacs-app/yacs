@@ -4,13 +4,14 @@ import socket from "socket.io";
 import Redis from "ioredis";
 import ratelimit from "koa-ratelimit";
 import { PeerServer } from "peer";
+import { database } from "./config";
 
 export const app = new Koa();
 app.proxy = true;
 
 app.use(ratelimit({
     driver: 'redis',
-    db: new Redis(),
+    db: new Redis({ host: database.redis }),
     duration: 60000,
     errorMessage: 'Sometimes You Just Have to Slow Down.',
     id: (ctx: Context) => ctx.ip,
@@ -22,7 +23,6 @@ app.use(ratelimit({
     max: 100,
     disableHeader: false
 }));
-console.log("adil");
 
 export const server = http.createServer(app.callback());
 export const io = socket(server);

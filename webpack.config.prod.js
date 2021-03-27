@@ -1,5 +1,5 @@
-const HTMLWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
+const workbox = require('workbox-webpack-plugin');
 const common = require("./webpack.common");
 
 const path = require('path');
@@ -21,9 +21,10 @@ module.exports = {
         ]
     },
     plugins: [
+        new workbox.InjectManifest({
+			swSrc: path.resolve(__dirname, 'app/service-worker.js'),
+		}),
         new MiniCssExtractPlugin({
-            // Options similar to the same options in webpackOptions.output
-            // both options are optional
             filename: '[name]-[hash].css',
             chunkFilename: '[id].css',
         }),

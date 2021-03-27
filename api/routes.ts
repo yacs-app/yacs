@@ -5,6 +5,7 @@ import * as messageController from "./controllers/messageController";
 import * as profileController from "./controllers/profileController";
 import * as loginController from "./controllers/auth/loginController";
 import * as ytdlController from "./controllers/ytdlController";
+import * as deviceController from "./controllers/profile/deviceController";
 import auth from "./middlewares/auth";
 import bodyParser from "koa-bodyparser";
 import testController from "./controllers/testController";
@@ -19,14 +20,14 @@ const app = new Router({
 app.use(bodyParser());
 
 app.get("/init", homeController.init);
-app.post("/login/token", loginController.loginWithToken);
 app.post("/login", loginController.login);
-app.post("/logout", loginController.logout);
-app.get("/authenticate/:user", homeController.auth);
+app.post("/login/token", loginController.loginWithToken);
+app.post("/login/google", auth(true), loginController.loginWithGoogle);
 app.use(auth());
-app.post("/login/google", loginController.loginWithGoogle);
+app.post("/logout", loginController.logout);
 app.get("/me", homeController.index);
-app.post("/password", loginController.setPassword);
+app.get("/devices", deviceController.index);
+app.delete("/devices/:device", deviceController.remove);
 app.post("/connect/:user", profileController.connect);
 app.delete("/account", profileController.destroy);
 app.get("/profile", profileController.profile);

@@ -1,4 +1,6 @@
-import { Document, Schema, model } from "mongoose";
+import {
+    Document, Schema, model, Types
+} from "mongoose";
 import Notification from "./Notification";
 import { io } from "../server";
 import Conversation from "./Conversation";
@@ -9,27 +11,33 @@ import bcrypt from "bcrypt";
 import * as jwt from "../libs/jwt";
 
 export interface INotificationSetting {
-    subscription?: PushSubscription;
     message: boolean;
     online: boolean;
     accept: boolean;
+}
+interface IDeviceProps {
+    isOnline: boolean;
+    ip: string;
+    os: IUAParser.IOS;
+    browser: IUAParser.IBrowser;
+    notification?: PushSubscription;
+}
+export interface IDevice extends Document, IDeviceProps {
+
 }
 
 export interface IUserProps {
     name?: string;
     tmpName?: string;
+    isGuest: boolean,
     username: string;
     password?: string;
     email: string;
     isOnline: boolean;
     lastSeen: Date;
-    notificationSetting?: INotificationSetting;
     isInstalled: boolean;
-    device: {
-        ip: string,
-        os: IUAParser.IOS,
-        browser: IUAParser.IBrowser
-    }
+    notificationSetting?: INotificationSetting;
+    devices: Types.DocumentArray<IDevice>;
     isPublic: boolean;
     photo?: {thumb: string, large: string}
 }
@@ -38,12 +46,21 @@ export interface IUser extends Document, IUserProps {
     updatedAt: Date;
 }
 
+const deviceSchema = new Schema<IDevice>({
+    isOnline: Boolean,
+    ip: String,
+    os: Object,
+    browser: Object,
+    notification: Object
+});
+
 const schema = new Schema({
     name: String,
     tmpName: String,
     username: String,
     password: String,
     email: String,
+    isGuest: { type: Boolean, default: true },
     isOnline: Boolean,
     photo: {
         thumb: String,
@@ -54,18 +71,12 @@ const schema = new Schema({
         default: Date.now
     },
     notificationSetting: Object,
-    device: Object,
+    devices: [deviceSchema],
     isInstalled: Boolean,
     isPublic: Boolean
 }, {
     timestamps: true
 });
-
-interface ICreateUserProps {
-    name: string;
-    userAgent: string;
-    ip: string;
-}
 
 type DeleteMessage = [SocketEvents.DeleteMessage, { _id: string, conversationId: string }];
 type DeleteManyMessages = [SocketEvents.DeleteManyMessage, { conversationId: string, messages: string[] }]
@@ -136,6 +147,10 @@ export default class User {
         return this.attributes.isOnline;
     }
 
+    get devices() {
+        return this.attributes.devices;
+    }
+
     get isConnected() {
         return Boolean(io.sockets.adapter.rooms[this.id]);
     }
@@ -156,15 +171,24 @@ export default class User {
         return this;
     }
 
-    online() {
+    online(device: IDevice) {
+        device.isOnline = true;
         this.attributes.isOnline = true;
         return this.save();
     }
 
-    offline() {
-        this.attributes.isOnline = false;
-        this.attributes.lastSeen = new Date();
-        return this.save();
+    async offline(device: IDevice) {
+        try {
+            device.isOnline = false;
+            const isOnline = this.devices.some((d) => d.isOnline);
+            if (!isOnline) {
+                this.attributes.isOnline = false;
+                this.attributes.lastSeen = new Date();
+            }
+            return await this.save();
+        } catch (err) {
+            return this;
+        }
     }
 
     async save() {
@@ -196,19 +220,14 @@ export default class User {
 
     payload() {
         const json = this.attributes.toJSON();
-        delete json.device;
+        delete json.devices;
         if (json.password) {
             delete json.password;
             json.hasPassword = true;
         }
-        json.authenticated = this.isAuthenticated;
         if (!this.attributes.name) {
             json.name = this.attributes.tmpName;
             delete json.tmpName;
-        }
-        if (json.email) {
-            json.verified = true;
-            delete json.email;
         }
         if (json.photo && json.photo.thumb) {
             json.avatar = json.photo.thumb;
@@ -228,8 +247,33 @@ export default class User {
         io.to(this.id).emit(args[0], args[1]);
     }
 
-    authToken(auth?: boolean) {
-        return jwt.sign({ sub: this.id, auth, iat: Date.now() });
+    sessionToken(device?: IDevice) {
+        const id = device ? device.id : this.devices[0].id;
+        return jwt.sign({ sub: id, iat: Date.now() });
+    }
+
+    async addDevice(ip: string, userAgent: string) {
+        const device = this.devices.create({
+            ip,
+            ...User.parseUserAgent(userAgent)
+        });
+        this.devices.push(device);
+        await this.save();
+        return device;
+    }
+
+    async removeDevice(id: string) {
+        const device = this.devices.id(id);
+        if (!device) {
+            return this;
+        }
+        device.remove();
+        return this.save();
+    }
+
+    async createSession(ip: string, userAgent: string) {
+        const device = await this.addDevice(ip, userAgent);
+        return jwt.sign({ sub: device._id, iat: Date.now() });
     }
 
     toJSON() {

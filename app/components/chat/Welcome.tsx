@@ -66,7 +66,9 @@ export const AssignCode = ({ conversation }: IProps) => {
             {success && (
                 <Alert severity="success">
                     Share your invitation code
+                    {' '}
                     <strong>{success}</strong>
+                    {' '}
                     with your friend / stranger to connect
                 </Alert>
             )}

@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import Button from "@material-ui/core/Button";
 import Switch from "@material-ui/core/Switch";
-import { IUser } from "../../store/user/types";
-import { Dispatch } from "redux";
-import { connect } from "react-redux";
+import { IDevice, IUser } from "../../store/user/types";
+import { useSelector, useDispatch } from "react-redux";
 import styled from "styled-components";
 import * as authAction from "../../store/auth/action";
 import Alert from "@material-ui/lab/Alert";
@@ -11,22 +10,44 @@ import AlertTitle from "@material-ui/lab/AlertTitle";
 import Progress from "@material-ui/core/CircularProgress";
 import * as serviceWorker from "../../service-worker-register";
 import imgAllowHint from "../../assets/allow-notification-hint.png";
-import { UPDATE_USER } from "../../store/auth/types";
+import { Types, UPDATE_USER } from "../../store/auth/types";
+import type { AppState, Dispatch } from "../../store";
+
+const Row = styled.div`
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #ccc;
+    padding: 15px 0;
+    small {
+        color: #666;
+    }
+`;
+
+const getDefaultPermission = (): NotificationPermission => {
+    if (typeof Notification === "undefined") {
+        return "denied";
+    }
+    return Notification.permission;
+};
 
 interface IProps {
     user: IUser;
-    dispatch: Dispatch;
 }
 
-const Notifications = ({ user, dispatch }: IProps) => {
+const Notifications = ({ user }: IProps) => {
+    const dispatch = useDispatch<Dispatch>();
+    const [permission, setPermission] = useState(getDefaultPermission());
+    const [isEnabling, setIsEnable] = useState(false);
+
     if (!user) {
         return null;
     }
+    const device = useSelector<AppState, IDevice>((state) => state.auth.device!);
+
     if (typeof Notification === "undefined") {
         return <Alert severity="error">Notification is not supported in your browser.</Alert>;
     }
-    const [permission, setPermission] = useState(Notification.permission);
-    const [isEnabling, setIsEnable] = useState(false);
+
     const handleReload = () => {
         location.reload(true);
     };
@@ -37,12 +58,13 @@ const Notifications = ({ user, dispatch }: IProps) => {
         const p = await Notification.requestPermission();
         if (p === "granted") {
             setIsEnable(true);
-            const notificationSetting = await serviceWorker.subscribe();
+            const notificationSetting = await serviceWorker.subscribe(false);
             if (notificationSetting) {
                 dispatch({
                     type: UPDATE_USER,
                     payload: { notificationSetting }
                 });
+                dispatch({ type: Types.updateDevice, payload: { notification: true } });
             }
         }
         setPermission(p);
@@ -85,7 +107,7 @@ const Notifications = ({ user, dispatch }: IProps) => {
         );
     }
     const nSetting = user?.notificationSetting;
-    if (!nSetting?.subscription) {
+    if (!device?.notification) {
         return (
             <Alert
                 severity="warning"
@@ -142,15 +164,4 @@ const Notifications = ({ user, dispatch }: IProps) => {
     );
 };
 
-const Row = styled.div`
-    display: flex;
-    justify-content: space-between;
-    border-bottom: 1px solid #ccc;
-    padding: 15px 0;
-    small {
-        color: #666;
-    }
-`;
-
-const mapDispatch = (dispatch: Dispatch) => ({ dispatch });
-export default connect(null, mapDispatch)(Notifications);
+export default Notifications;

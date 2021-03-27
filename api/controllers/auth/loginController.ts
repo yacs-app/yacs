@@ -14,8 +14,7 @@ export const login = async (ctx: Context) => {
     if (!bcrypt.compare(password, user.attributes.password!)) {
         ctx.throw(422, "Login is not possible");
     }
-    const token = user.authToken(true);
-    user.isAuthenticated = true;
+    const token = await user.createSession(ctx.ip, ctx.request.headers["user-agent"]);
     ctx.cookies.set(config.session.key, token, {
         path: "/",
         httpOnly: false,
@@ -25,19 +24,14 @@ export const login = async (ctx: Context) => {
     ctx.body = { token, user: user.payload() };
 };
 
-export const setPassword = async (ctx: Context) => {
-    const { user } = ctx.state;
-    await user.update({ password: ctx.request.body.password });
-
-    ctx.cookies.set(config.session.key, user.authToken(true), {
+export const loginWithToken = (ctx: Context) => {
+    const token = ctx.request.body.token;
+    ctx.cookies.set(config.session.key, token, {
         path: "/",
+        httpOnly: false,
         expires: moment().add(1, "month").toDate(),
     });
-
-    ctx.body = {
-        status: "ok",
-        message: "password has been updated"
-    };
+    ctx.body = { token };
 };
 
 export const loginWithGoogle = async (ctx: Context) => {
@@ -53,38 +47,36 @@ export const loginWithGoogle = async (ctx: Context) => {
     let user = await User.findOne({
         email: payload.email
     });
-    if (!user) {
-        user = ctx.state.user;
-        user.attributes.email = payload.email!;
-        if (!user.attributes.name) {
-            user.attributes.name = payload.name;
+
+    if (user) {
+        if (user.attributes.isGuest) {
+            user.attributes.isGuest = false;
         }
-        await user.attributes.save();
+        const device = await user.addDevice(ctx.ip, ctx.headers["user-agent"]);
+        const token = await user.sessionToken(device);
+        ctx.cookies.set(config.session.key, token, {
+            path: "/",
+            httpOnly: false,
+            expires: moment().add(1, "month").toDate(),
+        });
+        ctx.body = { user: user.payload(), token, device };
+        return;
     }
-    const token = user.authToken(true);
-    user.isAuthenticated = true;
-    ctx.cookies.set(config.session.key, token, {
-        path: "/",
-        httpOnly: false,
-        expires: moment().add(1, "month").toDate(),
-    });
-    ctx.body = { token, user: user.payload() };
+    user = ctx.state.user;
+    user.attributes.email = payload.email!;
+    user.attributes.isGuest = false;
+    if (!user.attributes.name) {
+        user.attributes.name = payload.name;
+    }
+    await user.attributes.save();
+    ctx.body = { user: user.payload(), device: ctx.state.device };
 };
 
-export const loginWithToken = (ctx: Context) => {
-    ctx.cookies.set(config.session.key, ctx.request.body.token, {
-        path: "/",
-        expires: moment().add(1, "year").toDate(),
-    });
-    ctx.body = {
-        status: "ok"
-    };
-};
-
-export const logout = (ctx: Context) => {
+export const logout = async (ctx: Context) => {
     ctx.cookies.set(config.session.key, "", {
         expires: moment().subtract(1, "day").toDate()
     });
+    await ctx.state.user.removeDevice(ctx.state.device._id);
     ctx.body = {
         status: "ok"
     };

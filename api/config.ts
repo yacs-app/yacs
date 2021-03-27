@@ -20,3 +20,8 @@ export const webPush = {
 export const paths = {
     public: path.resolve(__dirname, '../public')
 };
+
+export const database = {
+    redis: process.env.REDIS_HOST ?? 'localhost',
+    mongo: process.env.MONGO_DB ?? 'mongodb://127.0.0.1'
+};

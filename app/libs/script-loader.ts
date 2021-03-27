@@ -1,5 +1,5 @@
 const scripts = new Map<string, boolean>();
-export default function scriptLoader(path: string) {
+export default function scriptLoader(path: string): Promise<void> {
     if (scripts.has(path)) {
         return Promise.resolve();
     }
@@ -9,7 +9,7 @@ export default function scriptLoader(path: string) {
         script.type = 'text/javascript';
         script.async = true;
         script.src = path;
-        script.onload = resolve;
+        script.onload = () => resolve();
         script.onerror = reject;
         document.head.appendChild(script);
     }));

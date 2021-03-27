@@ -1,0 +1,34 @@
+services:
+  app:
+    build: .
+    env_file: .env.production
+    depends_on:
+      - mongo
+      - redis
+    ports:
+      - 4000:4000
+  mongo:
+    image: mongo
+    volumes:
+      - ./db:/data/db
+  redis:
+    image: redis
+  web:
+    restart: unless-stopped
+    # image: staticfloat/nginx-certbot
+    image: nginx
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+      - letsencrypt:/etc/letsencrypt
+    ports:
+      - 80:80/tcp
+      - 443:443/tcp
+    environment:
+      CERTBOT_EMAIL: adil.sudo@gmail.com
+      ENVSUBST_VARS: FQDN
+    env_file: .env.production
+    depends_on:
+      - app
+
+volumes:
+    letsencrypt:

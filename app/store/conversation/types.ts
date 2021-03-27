@@ -1,6 +1,5 @@
 import type { IUser } from "../user/types";
-import type Sender from "webshare/src/Sender";
-import type Receiver from "webshare/src/Receiver";
+import { Receiver, Sender } from "webshare";
 
 export const ADD = "@@conversation/add";
 export const FETCH_ALL = "@@conversation/fetch/all";

@@ -35,7 +35,7 @@ export const update = async (ctx: Context) => {
 };
 
 export const subscribeNotification = async (ctx: Context) => {
-    ctx.body = await ctx.state.user.notification.subscribe(ctx.request.body.subscription);
+    ctx.body = await ctx.state.user.notification.subscribe(ctx.state.device, ctx.request.body.subscription);
 };
 
 export const updateNotificationSetting = async (ctx: Context) => {

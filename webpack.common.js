@@ -2,7 +2,6 @@ const dotenv = require("dotenv");
 dotenv.config();
 const path = require('path');
 const webpack = require("webpack");
-const workbox = require('workbox-webpack-plugin');
 const WebpackPwaManifest = require('webpack-pwa-manifest');
 const MomentLocalesPlugin = require('moment-locales-webpack-plugin');
 const HTMLWebpackPlugin = require("html-webpack-plugin");
@@ -53,9 +52,6 @@ module.exports = {
             template: path.resolve(__dirname, "templates/index.html"),
             favicon: path.resolve(__dirname, "app/assets/favicon.png")
         }),
-		new workbox.InjectManifest({
-			swSrc: path.resolve(__dirname, 'app/service-worker.js'),
-		}),
 		new WebpackPwaManifest(require("./app/manifest")),
 		new MomentLocalesPlugin(),
 		new webpack.DefinePlugin(envs)

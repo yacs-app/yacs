@@ -2,6 +2,7 @@ import { Context } from "../koa";
 
 export default {
     index: async (ctx: Context) => {
-        ctx.body = ["hello"];
+        const user = ctx.state.user;
+        ctx.body = user.devices;
     }
 };

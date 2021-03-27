@@ -1,4 +1,4 @@
 import mongoose from "mongoose";
+import { database } from "../config";
 
-const connection = process.env.MONGO_DB || "mongodb://localhost/yacs";
-mongoose.connect(connection, { useNewUrlParser: true, useUnifiedTopology: true });
+mongoose.connect(database.mongo, { useNewUrlParser: true, useUnifiedTopology: true });

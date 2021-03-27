@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
 import styled from "styled-components";
 import Box from "@material-ui/core/Box";
@@ -16,17 +16,14 @@ import ArchiveIcon from "@material-ui/icons/Archive";
 import ExeIcon from "../../assets/exe.svg";
 
 import { IMessage, MessageStatus } from "../../store/conversation/types";
-import {
-    Button,
-    LinearProgress as Progress,
-    CircularProgress as Loader,
-} from "@material-ui/core";
+import { Button, LinearProgress as Progress, CircularProgress as Loader } from "@material-ui/core";
 import * as messageAction from "../../store/message/action";
+import { EventEmitter } from "events";
 
 const styles = {
     icon: {
         fontSize: 50,
-        fill: "teal",
+        fill: "teal"
     },
     description: {
         display: "flex",
@@ -34,17 +31,17 @@ const styles = {
         flexDirection: "column",
         justifyContent: "center",
         paddingLeft: 10,
-        width: 180,
+        width: 180
     },
     type: {
         color: "#666",
-        fontSize: "0.9em",
+        fontSize: "0.9em"
     },
     progress: {
         position: "absolute",
         top: 0,
-        left: 0,
-    },
+        left: 0
+    }
 };
 
 function humanFileSize(bytes: number) {
@@ -62,23 +59,17 @@ function humanFileSize(bytes: number) {
 }
 
 const cancellable = (message: IMessage) => {
-    if (
-        message.status !== MessageStatus.CANCELLED
-        && message.status !== MessageStatus.COMPLETED
-    ) {
+    if (message.status !== MessageStatus.CANCELLED && message.status !== MessageStatus.COMPLETED) {
         return true;
     }
     return false;
 };
-const acceptable = (message: IMessage) => (
-    !message.isAuthor
-        && message.status < MessageStatus.ACCEPTED
-        && !message.error
-);
+const acceptable = (message: IMessage) => !message.isAuthor && message.status < MessageStatus.ACCEPTED && !message.error;
 
 function renderIcon(mime: string) {
     const [category, type] = mime.split("/");
 
+    // eslint-disable-next-line default-case
     switch (type) {
     case "pdf":
         // cspell:disable-next
@@ -120,19 +111,13 @@ interface IProps {
 }
 
 export default function ShareFile({ message }: IProps) {
+    const [progress, transferRate] = useProgress(message.sender || message.receiver);
     const size = useMemo(() => humanFileSize(message.size ?? 0), []);
-    const transferrate = useMemo(
-        () => humanFileSize(message.transferrate ?? 0),
-        [message.transferrate]
-    );
     const icon = useMemo(() => renderIcon(message.mime!), []);
     const dispatch = useDispatch();
     const [isAccepting, setAccepting] = useState(false);
 
-    const isCancellable = useMemo(() => cancellable(message), [
-        message.status,
-        message.error,
-    ]);
+    const isCancellable = useMemo(() => cancellable(message), [message.status, message.error]);
     const isAcceptable = useMemo(() => acceptable(message), [message.status]);
 
     const handleAccept = async () => {
@@ -141,15 +126,9 @@ export default function ShareFile({ message }: IProps) {
         setAccepting(false);
     };
 
-    const progress = message.progress;
-
     return (
         <div>
-            <Box
-                display="flex"
-                flexDirection="row"
-                justifyContent="space-between"
-            >
+            <Box display="flex" flexDirection="row" justifyContent="space-between">
                 {icon}
                 <div style={styles.description as any}>
                     <div>
@@ -158,7 +137,7 @@ export default function ShareFile({ message }: IProps) {
                     <div style={styles.type}>{message.mime}</div>
                 </div>
             </Box>
-            {message.status === MessageStatus.PROGRESS && (
+            {progress > 0 && progress < 100 && (
                 <ProgressContainer>
                     <Progress variant="determinate" value={progress} />
                     <span>
@@ -168,7 +147,7 @@ export default function ShareFile({ message }: IProps) {
                     </span>
                     &nbsp;|&nbsp;
                     <span>
-                        {transferrate}
+                        {humanFileSize(transferRate)}
                         /s
                     </span>
                 </ProgressContainer>
@@ -178,25 +157,33 @@ export default function ShareFile({ message }: IProps) {
                 {isAcceptable && (
                     <Button onClick={handleAccept} size="small" color="primary">
                         Accept
-                        {isAccepting && (
-                            <Loader
-                                style={{ marginLeft: 2 }}
-                                size={12}
-                                thickness={4}
-                            />
-                        )}
+                        {isAccepting && <Loader style={{ marginLeft: 2 }} size={12} thickness={4} />}
                     </Button>
                 )}
                 {isCancellable && (
-                    <Button
-                        size="small"
-                        color="secondary"
-                        onClick={() => dispatch(messageAction.cancelFile(message))}
-                    >
+                    <Button size="small" color="secondary" onClick={() => dispatch(messageAction.cancelFile(message))}>
                         Cancel
                     </Button>
                 )}
             </div>
         </div>
     );
+}
+
+function useProgress(emitter?: EventEmitter) {
+    const [progress, setProgress] = useState(0);
+    const [transferRate, setTransferRate] = useState(0);
+    useEffect(() => {
+        if (!emitter) {
+            return;
+        }
+        const handleProgress = (file: File, bytes: number) => setProgress(Math.ceil((bytes * 100) / file.size));
+        emitter.on("progress", handleProgress);
+        emitter.on("transferrate", setTransferRate);
+        return () => {
+            emitter.off("transferrate", setTransferRate);
+            emitter.off("progress", handleProgress);
+        };
+    }, [emitter]);
+    return [progress, transferRate];
 }
