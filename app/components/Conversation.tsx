@@ -178,13 +178,16 @@ function ConversationList({ conversations, length, onAdd, onSelect, isLoading }:
     }
 
     return (
-        <div className="conversations">
+        <div className="conversations" style={{ paddingTop: 8 }}>
             <AutoSizer>
                 {({ width, height }) => (
                     <List disablePadding>
-                        <FixedSizeList height={height} width={width} itemCount={conversations.length} itemSize={80}>
+                        <FixedSizeList height={height} width={width} itemCount={conversations.length + 1} itemSize={84}>
                             {({ index, style }) => {
                                 const conversation = conversations[index];
+                                if (!conversation) {
+                                    return null;
+                                }
                                 return (
                                     <ConversationMemo
                                         style={style}
