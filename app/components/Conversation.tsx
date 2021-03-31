@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from "react";
-import "./conversation.scss";
 import { IConversation, IMessage } from "../store/conversation/types";
 import Time from "../libs/Time";
 import Menu from "@material-ui/core/Menu";
@@ -24,6 +23,9 @@ import Launcher from "./conversation/Launcher";
 import { AppState } from "../store";
 import { IDownload } from "../store/download/type";
 import DownloadListItem from "./conversation/DownloadListItem";
+import { FixedSizeList } from "react-window";
+import AutoSizer from "react-virtualized-auto-sizer";
+import "./conversation.scss";
 
 const HomePage = componentLoader(() => import("./Home"));
 
@@ -35,11 +37,6 @@ const styles: Record<string, React.CSSProperties> = {
         overflow: "hidden"
     }
 };
-
-interface IConversationProps {
-    conversation: IConversation;
-    onSelect: () => void;
-}
 
 const renderMessage = (messages: IMessage[], typing: false | string) => {
     if (!messages.length) {
@@ -91,8 +88,13 @@ const ConversationAction = ({ conversation }: { conversation: IConversation }) =
     );
 };
 
-const Conversation = ({ conversation, onSelect }: IConversationProps) => {
-    console.log("Rendering conversation list item");
+interface IConversationProps {
+    conversation: IConversation;
+    onSelect: () => void;
+    style?: React.CSSProperties;
+}
+
+const Conversation = ({ conversation, onSelect, style }: IConversationProps) => {
     const user = conversation.isGroup
         ? { _id: conversation._id, name: conversation.name, avatar: undefined }
         : conversation.user || {
@@ -122,7 +124,7 @@ const Conversation = ({ conversation, onSelect }: IConversationProps) => {
     );
 
     return (
-        <ListItem button onClick={onSelect}>
+        <ListItem button onClick={onSelect} style={{ height: "100%" }} ContainerProps={{ style }}>
             <ListItemAvatar>
                 {user.isOnline ? (
                     <StyledBadge
@@ -177,15 +179,25 @@ function ConversationList({ conversations, length, onAdd, onSelect, isLoading }:
 
     return (
         <div className="conversations">
-            <List>
-                {conversations.map((conversation) => (
-                    <ConversationMemo
-                        onSelect={() => onSelect(conversation)}
-                        key={conversation._id}
-                        conversation={conversation}
-                    />
-                ))}
-            </List>
+            <AutoSizer>
+                {({ width, height }) => (
+                    <List disablePadding>
+                        <FixedSizeList height={height} width={width} itemCount={conversations.length} itemSize={80}>
+                            {({ index, style }) => {
+                                const conversation = conversations[index];
+                                return (
+                                    <ConversationMemo
+                                        style={style}
+                                        onSelect={() => onSelect(conversation)}
+                                        key={conversation._id}
+                                        conversation={conversation}
+                                    />
+                                );
+                            }}
+                        </FixedSizeList>
+                    </List>
+                )}
+            </AutoSizer>
             <div style={{ height: 60 }}>
                 <Launcher onNewChat={onAdd} />
             </div>
