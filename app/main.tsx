@@ -8,6 +8,8 @@ import { BrowserRouter } from "react-router-dom";
 import "./libs/notification";
 import store from "./store";
 
+import "./refresh";
+
 document.getElementById("page-loader")!.remove();
 
 const app = document.createElement("div");
@@ -15,7 +17,7 @@ document.body.appendChild(app);
 app.id = "app";
 
 setConfig({
-    reloadHooks: false,
+    reloadHooks: false
 });
 
 const render = (App: any, root: HTMLDivElement) => {

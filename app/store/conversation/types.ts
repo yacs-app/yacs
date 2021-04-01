@@ -11,6 +11,7 @@ export const ONLINE_STATUS = "@@conversation/user/online-status";
 
 export enum Types {
     UPDATE_STATE = "@@conversation/state/update",
+    UPDATE_OR_APPEND = "@@conversation/update-or-add",
     SET_ACTIVE = "@@conversation/active",
     UPDATE_USER = "@@conversation/user/update",
     REMOVE_MESSAGE = "@@conversation/message/remove",
@@ -18,7 +19,8 @@ export enum Types {
     REMOVE_MESSAGES = "@@conversations/message/remove_all",
     UPDATE_MESSAGE = "@@conversation/message/update",
     UPDATE_MESSAGE_KEY = "@@conversation/message/key_update",
-    PREPEND_MESSAGES = "@@conversation/messages/prepend"
+    PREPEND_MESSAGES = "@@conversation/messages/prepend",
+    UPDATE_OR_APPEND_MESSAGES = "@@conversation/messages/update_or_append"
 }
 
 export enum MessageStatus {
@@ -53,7 +55,7 @@ export interface IRemove {
     payload: IConversation;
 }
 export interface IUpdateState {
-    type: Types.UPDATE_STATE,
+    type: Types.UPDATE_STATE;
     payload: Partial<IConversationState>;
 }
 
@@ -85,6 +87,19 @@ export interface IUpdateMessageKey {
 export interface IUpdateUser {
     type: Types.UPDATE_USER;
     payload: Partial<IUser>;
+}
+
+export interface IUpdateOrAppend {
+    type: Types.UPDATE_OR_APPEND;
+    payload: IConversation[];
+}
+
+export interface IUpdateOrAppendMessages {
+    type: Types.UPDATE_OR_APPEND_MESSAGES;
+    payload: {
+        conversation: string;
+        messages: IMessage[];
+    };
 }
 export type MessageTypes = "message" | "info" | "image" | "file" | "call";
 export interface IParentMessage {
@@ -150,18 +165,24 @@ interface IRemoveMessages {
 }
 
 interface IPrependMessages {
-    type: Types.PREPEND_MESSAGES,
+    type: Types.PREPEND_MESSAGES;
     conversationId: string;
     payload: IMessage[];
 }
-export type ConversationActionTypes = IAdd
+export type ConversationActionTypes =
+    | IAdd
     | IPrependMessages
-    | IRemove | IUpdate
-    | IAddMessage | IRemoveMessage | IRemoveMessages
+    | IRemove
+    | IUpdate
+    | IAddMessage
+    | IRemoveMessage
+    | IRemoveMessages
     | IFetchAll
     | IFetch
     | IUpdateUser
     | IUpdateMessageKey
     | ISetActive
     | IUpdateState
+    | IUpdateOrAppend
+    | IUpdateOrAppendMessages
     | IUpdateMessage;
