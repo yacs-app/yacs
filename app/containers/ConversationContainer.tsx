@@ -5,10 +5,7 @@ import { History } from "history";
 
 import Conversation from "../components/Conversation";
 import type { AppState, Dispatch } from "../store";
-import type {
-    IConversationState,
-    IConversation,
-} from "../store/conversation/types";
+import type { IConversationState, IConversation } from "../store/conversation/types";
 import * as conversation from "../store/conversation/action";
 import type { IAuthState } from "../store/auth/types";
 import App from "../components/layouts/App";
@@ -26,7 +23,7 @@ interface IState {
 
 class ConversationContainer extends React.Component<IProps, IState> {
     state: IState = {
-        query: "",
+        query: ""
     };
 
     private handleAddConversation = async () => {
@@ -37,6 +34,10 @@ class ConversationContainer extends React.Component<IProps, IState> {
     public handleSelectConversation = (c: IConversation) => {
         this.props.history.push(`/${c._id}`);
     };
+
+    shouldComponentUpdate(nextProps: IProps) {
+        return !nextProps.conversation.active;
+    }
 
     handleSearch = (query: string) => {
         this.setState({ query });
@@ -67,7 +68,7 @@ class ConversationContainer extends React.Component<IProps, IState> {
 
 const mapState = (state: AppState) => ({
     auth: state.auth,
-    conversation: state.conversation,
+    conversation: state.conversation
 });
 
 const mapDispatch = (dispatch: Dispatch) => ({ dispatch });
