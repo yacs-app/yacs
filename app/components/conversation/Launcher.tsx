@@ -14,7 +14,24 @@ import Dialog from "@material-ui/core/Dialog";
 import AddGroup from "./AddGroup";
 import AcceptCode from "./AcceptCode";
 import { Connect } from "./Connect";
+import WhatsAppIcon from "../../assets/whatsapp.svg";
 import classnames from "classnames";
+import WhatsApp from "./whatsapp";
+
+function getPlatform() {
+    if (!window.navigator?.userAgent) {
+        return false;
+    }
+    const platforms = ["Android", "iOS"];
+    for (const platform of platforms) {
+        if (navigator.userAgent.includes(platform)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+const isPortableDevice = getPlatform();
 
 const Container = styled.div`
     position: absolute;
@@ -64,7 +81,7 @@ interface IProps {
 }
 
 const styles = {
-    icon: { height: 14 },
+    icon: { height: 14, fill: "#fff" }
 };
 
 export default function Launcher(props: IProps) {
@@ -73,6 +90,7 @@ export default function Launcher(props: IProps) {
     const [addGroup, setAddGroup] = useState(false);
     const [username, setUsername] = useState(false);
     const [invitation, setInvitation] = useState(false);
+    const [whatsApp, setWhatsApp] = useState(false);
     const handleAdd = async () => {
         setLoader(true);
         await props.onNewChat();
@@ -84,11 +102,7 @@ export default function Launcher(props: IProps) {
             <Action className="launcher-options">
                 <ButtonBase disabled={loading} onClick={handleAdd}>
                     New chat&nbsp;
-                    {!loading ? (
-                        <ChatIcon style={styles.icon} />
-                    ) : (
-                        <Progress color="inherit" size={styles.icon.height} />
-                    )}
+                    {!loading ? <ChatIcon style={styles.icon} /> : <Progress color="inherit" size={styles.icon.height} />}
                 </ButtonBase>
                 <ButtonBase onClick={() => setAddGroup(true)}>
                     New group
@@ -105,20 +119,17 @@ export default function Launcher(props: IProps) {
                     {' '}
                     <UsernameIcon style={styles.icon} />
                 </ButtonBase>
+                {isPortableDevice && (
+                    <ButtonBase onClick={() => setWhatsApp(true)}>
+                        WhatsApp &nbsp;
+                        <WhatsAppIcon style={{ ...styles.icon, marginRight: 3 }} />
+                    </ButtonBase>
+                )}
             </Action>
-            <Fab
-                color="primary"
-                className="launcher-btn"
-                aria-label="add"
-                onClick={() => setActionOpen(!actionOpen)}
-            >
+            <Fab color="primary" className="launcher-btn" aria-label="add" onClick={() => setActionOpen(!actionOpen)}>
                 <AddIcon />
             </Fab>
-            <Dialog
-                fullWidth
-                open={addGroup}
-                onClose={() => setAddGroup(false)}
-            >
+            <Dialog fullWidth open={addGroup} onClose={() => setAddGroup(false)}>
                 <AddGroup
                     onClose={() => {
                         setActionOpen(false);
@@ -126,11 +137,7 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog
-                fullWidth
-                open={invitation}
-                onClose={() => setInvitation(false)}
-            >
+            <Dialog fullWidth open={invitation} onClose={() => setInvitation(false)}>
                 <AcceptCode
                     onClose={() => {
                         setActionOpen(false);
@@ -138,15 +145,19 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog
-                fullWidth
-                open={username}
-                onClose={() => setUsername(false)}
-            >
+            <Dialog fullWidth open={username} onClose={() => setUsername(false)}>
                 <Connect
                     onClose={() => {
                         setActionOpen(false);
                         setUsername(false);
+                    }}
+                />
+            </Dialog>
+            <Dialog fullWidth open={whatsApp} onClose={() => setWhatsApp(false)}>
+                <WhatsApp
+                    onClose={() => {
+                        setActionOpen(false);
+                        setWhatsApp(false);
                     }}
                 />
             </Dialog>
