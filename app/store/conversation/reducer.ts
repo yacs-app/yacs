@@ -14,6 +14,8 @@ import {
 import arrayMove from "array-move";
 import * as device from "../../device";
 import { updateMessages } from "../../refresh";
+import { updateSeen } from "./action";
+import store from "..";
 
 const PER_PAGE = 15;
 const MAX_IN_PAGE = PER_PAGE * 2;
@@ -175,15 +177,17 @@ function updateOrAppend(state: IConversationState, payload: IConversation[]) {
             actionConversation = conversation;
         }
     }
-    for (const conversation of payload) {
-        if (conversation._id === actionConversation?._id) {
-            updateMessages(actionConversation);
-            newConversations.push({
-                ...conversation, isFetched: true, messages: actionConversation.messages
-            });
-        } else {
-            newConversations.push(conversation);
+    if (actionConversation) {
+        updateMessages(actionConversation);
+        for (const conversation of payload) {
+            if (conversation._id === actionConversation._id) {
+                conversation.isFetched = true;
+                conversation.messages = actionConversation.messages;
+                setTimeout(() => {
+                    store.dispatch(updateSeen(conversation) as any);
+                }, 100);
+            }
         }
     }
-    return { ...state, data: newConversations };
+    return { ...state, data: [...payload, ...newConversations] };
 }
