@@ -255,20 +255,17 @@ class ChatContainer extends React.Component<IProps, IState> {
     };
 
     public handleScroll = async (e: any) => {
-        if (this.hasFinishedMessage) {
-            // return;
-        }
         if (this.state.isPaging) {
             return;
         }
-        const pos = Math.floor((e.target.scrollHeight + e.target.scrollTop) / 10);
-        console.log({ pos });
-        if (this.lastPosition === pos || pos > 22) {
+        const scrollHeight = e.target.scrollHeight - e.target.clientHeight;
+        const pos = Math.floor((scrollHeight + e.target.scrollTop) / 10);
+        if (this.lastPosition === pos || pos > 0) {
             this.lastPosition = pos;
             return;
         }
-        console.log("Reached to top");
         this.lastPosition = pos;
+        console.log("Reached to top");
         this.setState({ isPaging: true });
         await this.props.dispatch(conversationAction.fetchNextMessages(this.props.conversation!));
         this.setState({ isPaging: false });
