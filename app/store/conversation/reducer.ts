@@ -8,10 +8,15 @@ import {
     IConversation,
     FETCH,
     UPDATE,
-    Types
+    Types,
+    IMessage
 } from "./types";
 import arrayMove from "array-move";
 import * as device from "../../device";
+import { updateMessages } from "../../refresh";
+
+const PER_PAGE = 15;
+const MAX_IN_PAGE = PER_PAGE * 2;
 
 const defaultState: IConversationState = {
     isLoading: true,
@@ -73,7 +78,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
         const conversations = state.data.map((conv, i) => {
             if (conv._id === action.payload.conversationId) {
                 index = i;
-                conv.messages.unshift(action.payload);
+                conv.messages = addNewMessage(conv.messages, action.payload);
                 if (
                     (state.active !== action.payload.conversationId || !device.isVisible())
                         && !action.payload.isAuthor && action.payload.type !== "call"
@@ -131,7 +136,54 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
         return { ...state, data };
     }
 
+    case Types.UPDATE_OR_APPEND:
+        return updateOrAppend(state, action.payload);
+    case Types.UPDATE_OR_APPEND_MESSAGES:
+        return appendMessages(state, action.payload.conversation, action.payload.messages);
     default:
         return state;
     }
 };
+
+function addNewMessage(messages: IMessage[], message: IMessage) {
+    if (messages.length > MAX_IN_PAGE) {
+        return [message, ...messages.splice(0, PER_PAGE)];
+    }
+    return [message, ...messages];
+}
+
+function appendMessages(state: IConversationState, conversationId: string, messages: IMessage[]) {
+    const conversations = state.data.map((conversation) => {
+        if (conversation._id === conversationId) {
+            conversation.messages = [...messages, ...conversation.messages];
+        }
+        return conversation;
+    });
+    return { ...state, data: conversations };
+}
+
+function updateOrAppend(state: IConversationState, payload: IConversation[]) {
+    const newConversations: IConversation[] = [];
+    let actionConversation: IConversation | null = null;
+    for (const conversation of state.data) {
+        const existing = payload.find((x) => x._id === conversation._id);
+        if (!existing) {
+            newConversations.push(conversation);
+            continue;
+        }
+        if (existing._id === state.active) {
+            actionConversation = conversation;
+        }
+    }
+    for (const conversation of payload) {
+        if (conversation._id === actionConversation?._id) {
+            updateMessages(actionConversation);
+            newConversations.push({
+                ...conversation, isFetched: true, messages: actionConversation.messages
+            });
+        } else {
+            newConversations.push(conversation);
+        }
+    }
+    return { ...state, data: newConversations };
+}

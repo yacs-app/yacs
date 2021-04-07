@@ -7,6 +7,7 @@ import store, { AppState } from "./store";
 import { IUser } from "./store/user/types";
 import * as notify from "./libs/notification";
 import * as device from "./device";
+import * as refresh from "./refresh";
 
 import tonePath from "./assets/chat-sound.mp3";
 
@@ -31,7 +32,9 @@ export enum Events {
 
 export const connect = (token: string) => {
     socket = io(`?token=${token}`);
+    (window as any).socket = socket;
     socket.on(SocketEvents.Connect, handleConnect);
+    socket.on("disconnect", handleDisConnect);
     socket.on("message", handleMessage);
     socket.on("call", handleCall);
     socket.on("conversation", handleConversation);
@@ -87,9 +90,20 @@ const handleRemoveMessages = (data: any) => {
         payload: data.messages
     });
 };
-
+let isDisconnected = false;
 const handleConnect = () => {
-    // pass
+    if (isDisconnected) {
+        handleReconnect();
+    }
+};
+
+const handleDisConnect = () => {
+    isDisconnected = true;
+};
+
+const handleReconnect = () => {
+    refresh.updateConversation();
+    console.log('Reconnecting');
 };
 
 const handleUpdateMessage = (message: IMessage) => {

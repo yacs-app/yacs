@@ -171,6 +171,9 @@ export const fetchNextMessages = (conversation: IConversation) => async (dispatc
         return [];
     }
     const { data } = await Axios.get<IMessage[]>(`/api/conversations/${conversation._id}/messages?before=${message.createdAt}`);
+    if (!data.length) {
+        return;
+    }
     dispatch({
         type: Types.PREPEND_MESSAGES,
         conversationId: conversation._id,

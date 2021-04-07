@@ -29,7 +29,6 @@ import AlertTitle from "@material-ui/lab/AlertTitle";
 import ButtonBase from "@material-ui/core/ButtonBase";
 import { sleep } from "../libs/timer";
 import * as call from "../store/call/action";
-import { updateMessages } from "../refresh";
 
 interface IProps extends RouteComponentProps<{ conversation: string }> {
     dispatch?: any;
@@ -49,20 +48,15 @@ class ChatContainer extends React.Component<IProps, IState> {
         selected: new Map()
     };
 
+    lastPosition = Infinity;
+
     originalTitle?: string;
 
     private hasFinishedMessage = false;
 
-    handleRefresh = () => {
-        if (this.props.conversation) {
-            updateMessages(this.props.conversation);
-        }
-    };
-
     public componentDidMount() {
         this.originalTitle = document.title;
         this.onReady();
-        window.addEventListener("focus", this.handleRefresh);
     }
 
     public componentDidUpdate(prev: IProps) {
@@ -75,9 +69,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         if (this.originalTitle) {
             document.title = this.originalTitle;
         }
-        console.log("unmounting");
         this.setActiveConversation();
-        window.removeEventListener("focus", this.handleRefresh);
     }
 
     public async onReady() {
@@ -264,20 +256,20 @@ class ChatContainer extends React.Component<IProps, IState> {
 
     public handleScroll = async (e: any) => {
         if (this.hasFinishedMessage) {
-            return;
+            // return;
         }
         if (this.state.isPaging) {
             return;
         }
-        if (e.target.scrollTop > 5) {
+        const pos = Math.floor((e.target.scrollHeight + e.target.scrollTop) / 10);
+        if (this.lastPosition === pos || pos > 21) {
+            this.lastPosition = pos;
             return;
         }
+        this.lastPosition = pos;
         this.setState({ isPaging: true });
-        const updated = await this.props.dispatch(conversationAction.fetchNextMessages(this.props.conversation!));
-        if (updated.length < 20) {
-            this.hasFinishedMessage = true;
-        }
-        this.setState({ isPaging: false });
+        await this.props.dispatch(conversationAction.fetchNextMessages(this.props.conversation!));
+        // this.setState({ isPaging: false });
     };
 
     handleCall = () => {

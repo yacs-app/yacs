@@ -1,14 +1,9 @@
 import Axios from "axios";
-import * as device from "./device";
 import store from "./store";
 import qs from "querystring";
 import { IConversation, IMessage, Types } from "./store/conversation/types";
 
-device.onFocus(() => {
-    updateConversation();
-});
-
-async function updateConversation() {
+export async function updateConversation() {
     const { conversation } = store.getState();
     const lastConversation = conversation.data?.[0];
     if (!lastConversation) {
@@ -40,7 +35,7 @@ export async function updateMessages(conversation: IConversation) {
         type: Types.UPDATE_OR_APPEND_MESSAGES,
         payload: {
             conversation: conversation._id,
-            messages: data
+            messages: data.map((message) => ({ ...message, key: message._id! }))
         }
     });
 }
