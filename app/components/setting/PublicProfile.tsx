@@ -1,7 +1,6 @@
 /* eslint-disable no-useless-escape */
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
-import { IUser } from "../../store/user/types";
 import { UPDATE_USER } from "../../store/auth/types";
 import TextField from "@material-ui/core/TextField";
 import Switch from "@material-ui/core/Switch";
@@ -11,9 +10,10 @@ import Alert from "@material-ui/lab/Alert";
 import Axios from "axios";
 import { Dispatch } from "../../store";
 import SharableText from "../../libs/SharableText";
+import { IProfile } from "../../store/profile/types";
 
 interface IProps {
-    user: IUser;
+    user: IProfile;
 }
 
 export const filterUsername = (name: string) => {

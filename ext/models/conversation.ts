@@ -24,7 +24,7 @@ export class Conversation extends Schema<Conversation> {
     public userId?: string;
 
     @Field.d(7, Message, "repeated")
-    public messages!: Message[];
+    public messages?: Message[];
 
     @Field.d(8, User, "optional")
     public user?: User;
@@ -39,11 +39,11 @@ export class Conversation extends Schema<Conversation> {
     reply?: ParentMessage;
 
     @Field.d(12, "string", "repeated")
-    unreads!: string[];
+    unreads?: string[];
 }
 
 @Type.d("Conversations")
 export class Conversations extends Schema<Conversations> {
     @Field.d(1, Conversation, "repeated")
-    data!: Conversation[];
+    data?: Conversation[];
 }

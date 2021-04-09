@@ -24,6 +24,7 @@ import { truncate } from "../../libs/string";
 import { scrollToBottom } from "../message/action";
 import shortid from "shortid";
 import * as conversationService from "../../services/conversation";
+import * as messageService from "../../services/message";
 
 export const typingTimeout = 5;
 
@@ -56,10 +57,7 @@ export const fetchAll = () => async (dispatch: Dispatch) => {
 
 export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
     dispatch({ type: UPDATE, payload: { _id: conversationId, isFetching: true } });
-    const { data } = await Axios.get<IConversation>(`/api/conversations/${conversationId}`);
-    data.messages.forEach((message) => {
-        message.key = message._id!;
-    });
+    const data = await conversationService.fetch(conversationId);
     dispatch({ type: FETCH, payload: { ...data, isFetching: false } });
     return data;
 };
@@ -171,7 +169,7 @@ export const fetchNextMessages = (conversation: IConversation) => async (dispatc
     if (!message) {
         return [];
     }
-    const { data } = await Axios.get<IMessage[]>(`/api/conversations/${conversation._id}/messages?before=${message.createdAt}`);
+    const data = await messageService.fetchAll(conversation._id, { before: message.createdAt });
     if (!data.length) {
         return;
     }

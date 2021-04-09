@@ -19,11 +19,11 @@ import AccountIcon from "@material-ui/icons/AccountCircle";
 import PublicIcon from "@material-ui/icons/Public";
 import PublicProfile from "./setting/PublicProfile";
 import Loading from "./Loading";
-import type { IUser } from "../store/user/types";
 import type { AppState } from "../store";
+import { IProfile } from "../store/profile/types";
 
 interface IProps {
-    user?: IUser;
+    user?: IProfile;
 }
 
 const Setting = (props: IProps) => {
@@ -78,7 +78,7 @@ const Setting = (props: IProps) => {
 };
 
 export const SettingScreen = connect((state: AppState) => ({
-    user: state.auth.user,
+    user: state.auth.user
 }))(Setting);
 
 export default () => {
@@ -98,31 +98,22 @@ export default () => {
                 style={{
                     flex: "1 1 auto",
                     overflow: "auto",
-                    padding: "15px 0",
+                    padding: "15px 0"
                 }}
             >
                 <SettingScreen />
                 <br />
                 <div style={{ padding: 15 }}>
                     No one is perfect, neither us. Please let us know what&nbsp;
-                    <a
-                        href="https://github.com/yacslive/yacs/issues"
-                        target="yacs-issues"
-                    >
+                    <a href="https://github.com/yacslive/yacs/issues" target="yacs-issues">
                         issues
                     </a>
                     &nbsp; you have?.
                 </div>
                 <div style={{ textAlign: "right", padding: 15 }}>
-                    <Button
-                        color="primary"
-                        variant="contained"
-                        onClick={handleUpdate}
-                    >
+                    <Button color="primary" variant="contained" onClick={handleUpdate}>
                         Update App &nbsp;
-                        {updating && (
-                            <CircularProgress color="inherit" size={14} />
-                        )}
+                        {updating && <CircularProgress color="inherit" size={14} />}
                     </Button>
                 </div>
             </div>

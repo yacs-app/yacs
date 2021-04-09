@@ -1,7 +1,7 @@
 import * as config from "./config";
-import type { IDevice, IUser } from "./store/user/types";
 import Axios from "axios";
 import scriptLoader from "./libs/script-loader";
+import { IDevice, IProfile } from "./store/profile/types";
 
 declare let gapi: any;
 
@@ -27,7 +27,7 @@ const initialize = async () => {
 interface IAuthResponse {
     token: string;
     device: IDevice;
-    user: IUser;
+    user: IProfile;
 }
 
 export const isSupported = () => true;
@@ -55,7 +55,7 @@ export const authenticate = async (): Promise<IAuthResponse> => {
     return guestInitialize();
 };
 
-const saveCredential = async ({ id, name }: { name: string, id: string }) => {
+const saveCredential = async ({ id, name }: { name: string; id: string }) => {
     const cred = await navigator.credentials.create({
         federated: {
             id,
@@ -71,7 +71,7 @@ const saveCredential = async ({ id, name }: { name: string, id: string }) => {
 
 const tryWithSavedCredential = async () => {
     try {
-        const cred = await navigator.credentials.get({ federated: { providers: ['https://accounts.google.com'] } });
+        const cred = await navigator.credentials.get({ federated: { providers: ["https://accounts.google.com"] } });
         if (!cred) {
             return false;
         }
@@ -99,7 +99,7 @@ const signInWithGoogleUser = async (googleUser: any) => {
     return data;
 };
 
-export async function signin(user: IUser) {
+export async function signin(user: IProfile) {
     const gapi_ = await initialize();
     const googleAuth = gapi_.auth2.getAuthInstance();
     const googleUser = await googleAuth.signIn();

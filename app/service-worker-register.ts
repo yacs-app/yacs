@@ -1,6 +1,6 @@
 // * Only register a service worker if it's supported */
 import Axios from "axios";
-import { INotificationSetting } from "./store/user/types";
+import { INotificationSetting } from "./store/profile/types";
 
 const isDev = process.env.NODE_ENV === "development";
 

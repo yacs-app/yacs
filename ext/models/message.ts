@@ -34,7 +34,7 @@ export class Message extends Schema<Message> {
     user?: User;
 
     @Field.d(5, "string")
-    label?: string;
+    file?: string;
 
     @Field.d(6, "string")
     conversationId!: string;
@@ -42,7 +42,7 @@ export class Message extends Schema<Message> {
     @Field.d(7, "bool", "optional", false)
     isAuthor!: boolean;
 
-    @Field.d(8, MessageTypes)
+    @Field.d(8, "string", "optional")
     type!: MessageTypes;
 
     @Field.d(9, "string")
@@ -64,7 +64,7 @@ export class Message extends Schema<Message> {
 @Type.d("Messages")
 export class Messages extends Schema<Messages> {
     @Field.d(1, Message, "repeated")
-    data: Message[];
+    data?: Message[];
 
     constructor(messages: Message[]) {
         super();

@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import Button from "@material-ui/core/Button";
 import Switch from "@material-ui/core/Switch";
-import { IDevice, IUser } from "../../store/user/types";
 import { useSelector, useDispatch } from "react-redux";
 import styled from "styled-components";
 import * as authAction from "../../store/auth/action";
@@ -12,6 +11,7 @@ import * as serviceWorker from "../../service-worker-register";
 import imgAllowHint from "../../assets/allow-notification-hint.png";
 import { Types, UPDATE_USER } from "../../store/auth/types";
 import type { AppState, Dispatch } from "../../store";
+import { IDevice, IProfile } from "../../store/profile/types";
 
 const Row = styled.div`
     display: flex;
@@ -31,7 +31,7 @@ const getDefaultPermission = (): NotificationPermission => {
 };
 
 interface IProps {
-    user: IUser;
+    user: IProfile;
 }
 
 const Notifications = ({ user }: IProps) => {
@@ -84,9 +84,7 @@ const Notifications = ({ user }: IProps) => {
                 >
                     Notification is not enabled, enable now
                 </Alert>
-                <blockquote>
-                    Don't worry, you will get only notification what you need and can be disabled anytime.
-                </blockquote>
+                <blockquote>Don't worry, you will get only notification what you need and can be disabled anytime.</blockquote>
             </div>
         );
     }
@@ -95,9 +93,7 @@ const Notifications = ({ user }: IProps) => {
         return (
             <div>
                 <h4>Allow notification</h4>
-                <Alert severity="error">
-                    Notification permission is denied, you need allow in your browser setting
-                </Alert>
+                <Alert severity="error">Notification permission is denied, you need allow in your browser setting</Alert>
                 <br />
                 <div>
                     <b>How to allow: </b>

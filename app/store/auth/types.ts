@@ -1,4 +1,4 @@
-import { IDevice, IUser } from "../user/types";
+import { IDevice, IProfile } from "../profile/types";
 import { Action } from "redux";
 
 export enum Types {
@@ -13,13 +13,13 @@ export const AUTHENTICATED = "@@auth/authenticated";
 
 export interface IAuthState {
     isLoggedIn: boolean;
-    user?: IUser;
-    device?: IDevice
+    user?: IProfile;
+    device?: IDevice;
 }
 
 export interface ILoginAction extends Action {
     type: typeof LOGIN;
-    payload: { user: IUser, device: IDevice };
+    payload: { user: IProfile; device: IDevice };
 }
 
 interface ILogout {
@@ -28,7 +28,7 @@ interface ILogout {
 
 interface IUpdateUser {
     type: typeof UPDATE_USER;
-    payload: Partial<IUser>;
+    payload: Partial<IProfile>;
 }
 interface IUpdateDevice {
     type: Types.updateDevice;

@@ -1,10 +1,11 @@
 import { Context } from "../koa";
-import User, { IDevice } from "../models/User";
+import User from "../models/User";
 import Conversation from "../models/Conversation";
 import Message, { MessageStatus } from "../models/Message";
 import { io } from "../server";
 import Debug from "debug";
-import { Conversations } from "../ext/models/conversation";
+import { Conversations, Conversation as ConversationSchema } from "../ext/models/conversation";
+import { Messages } from "../ext/models/message";
 
 const debug = Debug("app:controllers:conversation");
 
@@ -66,14 +67,14 @@ export const index = async (ctx: Context) => {
         delete out.usersId;
         return out;
     });
-    const data = Conversations.fromObject({ data: await Promise.all(conversations) });
+    const data = toPlainObject(await Promise.all(conversations));
     const error = Conversations.verify(data);
     if (error) {
         return ctx.throw({
             message: error
         });
     }
-    const response = Conversations.encode(data).finish();
+    const response = Conversations.encode({ data }).finish();
     ctx.body = response;
 };
 
@@ -87,6 +88,8 @@ export const create = async (ctx: Context) => {
     });
     ctx.body = { ...conversation.toObject(), messages: [] };
 };
+
+const buildConversationResponse = (conversation: Conversation) => ConversationSchema.encode(toPlainObject(conversation)).finish();
 
 export const find = async (ctx: Context) => {
     const currentUser = ctx.state.user;
@@ -114,7 +117,7 @@ export const find = async (ctx: Context) => {
                 io.to(user.id).emit("message", info);
             }
         }
-        ctx.body = conversation;
+        ctx.body = ConversationSchema.encode(toPlainObject(conversation)).finish();
         return;
     }
 
@@ -128,7 +131,7 @@ export const find = async (ctx: Context) => {
         }
     });
     if (!recipientId) {
-        ctx.body = conversation;
+        ctx.body = buildConversationResponse(conversation);
         return;
     }
     const user = await conversation.getUser(ctx.state.user);
@@ -140,9 +143,9 @@ export const find = async (ctx: Context) => {
         if (conversation.attributes.usersId.length > 1) {
             return ctx.throw(422);
         }
-        return (ctx.body = await acceptConversation(conversation, ctx.state.user));
+        return (ctx.body = buildConversationResponse(await acceptConversation(conversation, ctx.state.user)));
     }
-    ctx.body = conversation;
+    ctx.body = buildConversationResponse(conversation);
 };
 
 export const messages = async (ctx: Context) => {
@@ -160,7 +163,7 @@ export const messages = async (ctx: Context) => {
     if (ctx.query.after) {
         queries.createdAt = { $gt: ctx.query.after };
     }
-    ctx.body = await conversation.getMessages(ctx.state.user, queries);
+    ctx.body = Messages.encode({ data: toPlainObject(await conversation.getMessages(ctx.state.user, queries)) }).finish();
 };
 
 export const remove = async (ctx: Context) => {

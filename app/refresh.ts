@@ -2,6 +2,8 @@ import Axios from "axios";
 import store from "./store";
 import qs from "querystring";
 import { IConversation, IMessage, Types } from "./store/conversation/types";
+import * as conversationService from "./services/conversation";
+import * as messageService from "./services/message";
 
 export async function updateConversation() {
     const { conversation } = store.getState();
@@ -11,13 +13,13 @@ export async function updateConversation() {
     }
     // eslint-disable-next-line max-len
     const after = getDateJson(lastConversation.updatedAt);
-    const { data } = await Axios.get<{ rows: IConversation[] }>(`/api/conversations?${qs.stringify({ after })}`);
-    if (data.rows.length === 0) {
+    const conversations = await conversationService.fetchAll({ after });
+    if (conversations.length === 0) {
         return;
     }
     store.dispatch({
         type: Types.UPDATE_OR_APPEND,
-        payload: data.rows
+        payload: conversations
     });
 }
 
@@ -27,7 +29,7 @@ export async function updateMessages(conversation: IConversation) {
     }
     const lastMessage = conversation.messages[0];
     const after = getDateJson(lastMessage.createdAt);
-    const { data } = await Axios.get<IMessage[]>(`/api/conversations/${conversation._id}/messages?${qs.stringify({ after })}`);
+    const data = await messageService.fetchAll(conversation._id, { after });
     if (!data.length) {
         return;
     }
