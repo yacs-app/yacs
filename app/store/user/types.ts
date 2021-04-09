@@ -14,7 +14,7 @@ export interface IUser {
     email?: string;
     isOnline: boolean;
     lastSeen: Date;
-    username: string;
+    username?: string;
     notificationSetting?: INotificationSetting;
     isPublic: boolean;
     avatar?: string;

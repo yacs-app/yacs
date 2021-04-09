@@ -3,7 +3,8 @@ import {
     ADD_MESSAGE,
     IConversation,
     ADD,
-    FETCH, FETCH_ALL,
+    FETCH,
+    FETCH_ALL,
     IMessage,
     UPDATE,
     IAddMessage,
@@ -22,17 +23,20 @@ import * as notification from "../../libs/notification";
 import { truncate } from "../../libs/string";
 import { scrollToBottom } from "../message/action";
 import shortid from "shortid";
+import * as conversationService from "../../services/conversation";
 
 export const typingTimeout = 5;
 
 export const updateState = (payload: Partial<IConversationState>) => ({
-    type: Types.UPDATE_STATE, payload
+    type: Types.UPDATE_STATE,
+    payload
 });
 
 export const setActive = (id: string) => {
     notification.closeInstances(id);
     return {
-        type: Types.SET_ACTIVE, payload: id
+        type: Types.SET_ACTIVE,
+        payload: id
     };
 };
 
@@ -43,20 +47,11 @@ export const add = () => async (dispatch: Dispatch) => {
 };
 
 export const fetchAll = () => async (dispatch: Dispatch) => {
-    const { data } = await Axios.get<{rows: IConversation[]}>("/api/conversations");
+    const data = await conversationService.fetchAll({});
     dispatch(updateState({ isLoading: true }));
-    data.rows.forEach((c) => {
-        c.isFetching = false;
-        c.isFetched = false;
-        c.messages.forEach((m) => {
-            m.key = m._id!;
-        });
-        c.createdAt = new Date(c.createdAt);
-        c.updatedAt = new Date(c.updatedAt);
-    });
-    dispatch({ type: FETCH_ALL, payload: data.rows });
+    dispatch({ type: FETCH_ALL, payload: data });
     dispatch(updateState({ isLoading: false }));
-    return data.rows;
+    return data;
 };
 
 export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
@@ -98,7 +93,7 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
         conversationId: conversation._id,
         createdAt: new Date(),
         parent: conversation.reply,
-        status: MessageStatus.SENDING,
+        status: MessageStatus.SENDING
     };
     dispatch({
         type: ADD_MESSAGE,
@@ -109,9 +104,15 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
     }
     await scrollToBottom();
     const message = await new Promise((res: (message: IMessage) => void, rej) => {
-        socket.emit("message", {
-            conversationId: conversation._id, text, parent: conversation.reply
-        }, res);
+        socket.emit(
+            "message",
+            {
+                conversationId: conversation._id,
+                text,
+                parent: conversation.reply
+            },
+            res
+        );
     });
     dispatch({
         type: Types.UPDATE_MESSAGE_KEY,
@@ -134,7 +135,7 @@ export const updateSeen = (conversation: IConversation) => (dispatch: Dispatch) 
     });
 };
 
-const conversationTyping: Map<string, { timer?: any, status: boolean }> = new Map();
+const conversationTyping: Map<string, { timer?: any; status: boolean }> = new Map();
 export const sendTyping = (conversationId: string, status: boolean) => {
     if (conversationTyping.has(conversationId)) {
         if (conversationTyping.get(conversationId)?.status === status) {

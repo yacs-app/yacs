@@ -1,4 +1,5 @@
 type Data = Record<string, any>;
+
 const data: Data = {};
 const prefix = "YACS_STORAGE_";
 const save = (d: Data) => {
@@ -31,5 +32,8 @@ const contains = (key: string, value: any): boolean => {
 const has = (key: string) => key in data;
 
 export default {
-    set, get, add, contains
+    set,
+    get,
+    add,
+    contains
 };

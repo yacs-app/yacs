@@ -136,8 +136,8 @@ export interface IConversation {
     name?: string;
     code?: string;
     userId?: string;
-    isFetched: boolean;
-    isFetching: boolean;
+    isFetched?: boolean;
+    isFetching?: boolean;
     messages: IMessage[];
     user?: IUser;
     typing: string | false;

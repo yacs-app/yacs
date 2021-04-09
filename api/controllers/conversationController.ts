@@ -4,6 +4,7 @@ import Conversation from "../models/Conversation";
 import Message, { MessageStatus } from "../models/Message";
 import { io } from "../server";
 import Debug from "debug";
+import { Conversations } from "../ext/models/conversation";
 
 const debug = Debug("app:controllers:conversation");
 
@@ -34,7 +35,7 @@ export const index = async (ctx: Context) => {
         queries.updatedAt = { $gt: new Date(ctx.query.after) };
     }
     const rawConversation = await Conversation.model.find(queries).sort("-updatedAt");
-    const conversations: any = rawConversation.map(async (conversation) => {
+    const conversations: any[] = rawConversation.map(async (conversation) => {
         const out: any = conversation.toObject();
         if (!conversation.isGroup) {
             const recipientId = conversation.usersId.find((a) => a.toString() !== user._id.toString());
@@ -42,12 +43,14 @@ export const index = async (ctx: Context) => {
                 const currentUser = (await User.findById(recipientId, "name tmpName isOnline photo"))!.toJSON();
                 currentUser.avatar = currentUser.photo?.thumb;
                 delete currentUser.photo;
+                currentUser._id = String(currentUser._id);
                 out.user = currentUser;
             }
         }
-        const lastMessage = await Message.model.findOne({ conversationId: conversation._id }).sort("-createdAt");
+        const lastMessage = await Message.model.findOne({ conversationId: conversation._id }).sort("-createdAt").findOne();
         out.messages = [];
         if (lastMessage) {
+            lastMessage._id = String(lastMessage._id);
             out.messages = [lastMessage];
         }
         const unreadMessages = await Message.model.find(
@@ -60,13 +63,13 @@ export const index = async (ctx: Context) => {
             "_id"
         );
         out.unreads = unreadMessages.map((message) => message.id);
+        out._id = String(out._id);
         delete out.usersId;
+        out.userId = String(out.userId);
         return out;
     });
-    ctx.body = {
-        count: rawConversation.length,
-        rows: await Promise.all(conversations)
-    };
+    const data = await Promise.all(conversations);
+    ctx.body = Conversations.encode({ data }).finish();
 };
 
 export const create = async (ctx: Context) => {

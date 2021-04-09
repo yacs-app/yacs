@@ -9,6 +9,7 @@ import "./libs/notification";
 import store from "./store";
 
 import "./refresh";
+import { fetchAll } from "./services/conversation";
 
 document.getElementById("page-loader")!.remove();
 

@@ -4,4 +4,6 @@
 /app/webshare
 /stats.json
 /app/socket-events.ts
+/app/ext
+/api/ext
 /db
