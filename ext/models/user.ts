@@ -4,22 +4,22 @@ import { Photo } from "./photo";
 
 @Type.d("User")
 export class User extends Schema<User> {
-    @Field.d(1, "string")
+    @Field.d(0, "string", "required")
     _id!: string;
 
-    @Field.d(2, "string")
+    @Field.d(1, "string", "required")
     name!: string;
+
+    @Field.d(2, "bool", "required")
+    isOnline!: boolean;
 
     @Field.d(3, "bool")
     isGuest!: boolean;
 
-    @Field.d(4, "bool")
-    isOnline!: boolean;
-
     @Field.d(5, "string")
     lastSeen!: string;
 
-    @Field.d(6, "bool", "required")
+    @Field.d(6, "bool")
     isPublic!: boolean;
 
     @Field.d(7, "string")

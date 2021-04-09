@@ -36,21 +36,21 @@ export const index = async (ctx: Context) => {
     }
     const rawConversation = await Conversation.model.find(queries).sort("-updatedAt");
     const conversations: any[] = rawConversation.map(async (conversation) => {
-        const out: any = conversation.toObject();
+        const out = conversation.toObject();
         if (!conversation.isGroup) {
             const recipientId = conversation.usersId.find((a) => a.toString() !== user._id.toString());
             if (recipientId) {
-                const currentUser = (await User.findById(recipientId, "name tmpName isOnline photo"))!.toJSON();
-                currentUser.avatar = currentUser.photo?.thumb;
-                delete currentUser.photo;
-                currentUser._id = String(currentUser._id);
-                out.user = currentUser;
+                const currentUser: any = await User.findById(recipientId, "name tmpName isOnline photo");
+                if (currentUser) {
+                    currentUser.avatar = currentUser.photo?.thumb;
+                    delete currentUser.photo;
+                    out.user = currentUser;
+                }
             }
         }
         const lastMessage = await Message.model.findOne({ conversationId: conversation._id }).sort("-createdAt").findOne();
         out.messages = [];
         if (lastMessage) {
-            lastMessage._id = String(lastMessage._id);
             out.messages = [lastMessage];
         }
         const unreadMessages = await Message.model.find(
@@ -63,14 +63,21 @@ export const index = async (ctx: Context) => {
             "_id"
         );
         out.unreads = unreadMessages.map((message) => message.id);
-        out._id = String(out._id);
         delete out.usersId;
-        out.userId = String(out.userId);
         return out;
     });
-    const data = await Promise.all(conversations);
-    ctx.body = Conversations.encode({ data }).finish();
+    const data = Conversations.fromObject({ data: await Promise.all(conversations) });
+    const error = Conversations.verify(data);
+    if (error) {
+        return ctx.throw({
+            message: error
+        });
+    }
+    const response = Conversations.encode(data).finish();
+    ctx.body = response;
 };
+
+const toPlainObject = <T>(data: T): T => JSON.parse(JSON.stringify(data));
 
 export const create = async (ctx: Context) => {
     const conversation = await Conversation.model.create({

@@ -21,14 +21,14 @@ export class ParentMessage extends Schema<ParentMessage> {
 
 @Type.d("Message")
 export class Message extends Schema<Message> {
-    @Field.d(1, "string")
-    _id?: string;
+    @Field.d(1, "string", "required")
+    _id!: string;
 
-    @Field.d(2, "string")
+    @Field.d(2, "string", "required")
     text!: string;
 
-    @Field.d(3, "string")
-    status!: string;
+    @Field.d(3, "uint32")
+    status!: number;
 
     @Field.d(4, User)
     user?: User;
@@ -39,7 +39,7 @@ export class Message extends Schema<Message> {
     @Field.d(6, "string")
     conversationId!: string;
 
-    @Field.d(7, "bool", "required")
+    @Field.d(7, "bool", "optional", false)
     isAuthor!: boolean;
 
     @Field.d(8, MessageTypes)
