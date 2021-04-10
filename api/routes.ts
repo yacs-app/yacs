@@ -10,6 +10,7 @@ import auth from "./middlewares/auth";
 import bodyParser from "koa-bodyparser";
 import testController from "./controllers/testController";
 import multer from "koa-multer";
+import compress from "koa-compress";
 
 const upload = multer();
 
@@ -18,6 +19,14 @@ const app = new Router({
 });
 
 app.use(bodyParser());
+app.use(
+    compress({
+        filter(type: string) {
+            return /octet-stream/i.test(type);
+        },
+        threshold: 2048
+    })
+);
 
 app.get("/init", homeController.init);
 app.post("/login", loginController.login);
