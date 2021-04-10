@@ -22,10 +22,7 @@ export class User extends Schema<User> {
     @Field.d(6, "bool")
     isPublic!: boolean;
 
-    @Field.d(7, "string")
-    avatar?: string;
-
-    @Field.d(8, Photo)
+    @Field.d(7, Photo)
     photo?: Photo;
 }
 

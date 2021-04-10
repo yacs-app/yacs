@@ -14,6 +14,7 @@ export const messageSchemaToMessage = (message: Message): IMessage => ({
 
 export const userSchemaToUser = (user: User): IUser => ({
     ...user,
+    avatar: user.photo?.thumb,
     lastSeen: new Date(user.lastSeen)
 });
 

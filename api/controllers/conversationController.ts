@@ -41,12 +41,7 @@ export const index = async (ctx: Context) => {
         if (!conversation.isGroup) {
             const recipientId = conversation.usersId.find((a) => a.toString() !== user._id.toString());
             if (recipientId) {
-                const currentUser: any = await User.findById(recipientId, "name tmpName isOnline photo");
-                if (currentUser) {
-                    currentUser.avatar = currentUser.photo?.thumb;
-                    delete currentUser.photo;
-                    out.user = currentUser;
-                }
+                out.user = await User.findById(recipientId, "name tmpName isOnline photo");
             }
         }
         const lastMessage = await Message.model.findOne({ conversationId: conversation._id }).sort("-createdAt").findOne();
