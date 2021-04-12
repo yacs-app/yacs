@@ -192,7 +192,7 @@ function ConversationList({ conversations, length, onAdd, onSelect, isLoading }:
                                     <ConversationMemo
                                         style={style}
                                         onSelect={() => onSelect(conversation)}
-                                        // key={conversation._id}
+                                        key={conversation._id}
                                         conversation={conversation}
                                     />
                                 );
