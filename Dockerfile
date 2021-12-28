@@ -6,8 +6,8 @@ COPY yarn.lock ./
 
 RUN yarn
 COPY . .
-RUN yarn build:server
 RUN yarn link:deps
+RUN yarn build:server
 RUN yarn build:app
 EXPOSE 4337
 EXPOSE 4000

@@ -13,7 +13,7 @@
     "app:test": "tsc --noEmit -p app",
     "server:compile": "tsc -p api -w",
     "server:start": "nodemon --watch dist dist",
-    "link:deps": "ln -s `pwd`/api/socket-events.ts `pwd`/app/ && ln -s `pwd`/ext api/ && ln -s `pwd`/ext app/"
+    "link:deps": "ln -s $(pwd)/api/socket-events.ts $(pwd)/app && ln -s $(pwd)/ext api/ && ln -s $(pwd)/ext app/"
   },
   "dependencies": {
     "@babel/core": "^7.9.0",
