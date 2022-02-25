@@ -1,6 +1,4 @@
-import {
-    Document, Schema, model, Types
-} from "mongoose";
+import { Document, Schema, model, Types } from "mongoose";
 import Notification from "./Notification";
 import { io } from "../server";
 import Conversation from "./Conversation";
@@ -22,14 +20,12 @@ interface IDeviceProps {
     browser: IUAParser.IBrowser;
     notification?: PushSubscription;
 }
-export interface IDevice extends Document, IDeviceProps {
-
-}
+export interface IDevice extends Document, IDeviceProps {}
 
 export interface IUserProps {
     name?: string;
     tmpName?: string;
-    isGuest: boolean,
+    isGuest: boolean;
     username: string;
     password?: string;
     email: string;
@@ -39,7 +35,7 @@ export interface IUserProps {
     notificationSetting?: INotificationSetting;
     devices: Types.DocumentArray<IDevice>;
     isPublic: boolean;
-    photo?: {thumb: string, large: string}
+    photo?: { thumb: string; large: string };
 }
 export interface IUser extends Document, IUserProps {
     createdAt: Date;
@@ -51,35 +47,38 @@ const deviceSchema = new Schema<IDevice>({
     ip: String,
     os: Object,
     browser: Object,
-    notification: Object
+    notification: Object,
 });
 
-const schema = new Schema({
-    name: String,
-    tmpName: String,
-    username: String,
-    password: String,
-    email: String,
-    isGuest: { type: Boolean, default: true },
-    isOnline: Boolean,
-    photo: {
-        thumb: String,
-        large: String
+const schema = new Schema(
+    {
+        name: String,
+        tmpName: String,
+        username: String,
+        password: String,
+        email: String,
+        isGuest: { type: Boolean, default: true },
+        isOnline: Boolean,
+        photo: {
+            thumb: String,
+            large: String,
+        },
+        lastSeen: {
+            type: Date,
+            default: Date.now,
+        },
+        notificationSetting: Object,
+        devices: [deviceSchema],
+        isInstalled: Boolean,
+        isPublic: Boolean,
     },
-    lastSeen: {
-        type: Date,
-        default: Date.now
-    },
-    notificationSetting: Object,
-    devices: [deviceSchema],
-    isInstalled: Boolean,
-    isPublic: Boolean
-}, {
-    timestamps: true
-});
+    {
+        timestamps: true,
+    }
+);
 
-type DeleteMessage = [SocketEvents.DeleteMessage, { _id: string, conversationId: string }];
-type DeleteManyMessages = [SocketEvents.DeleteManyMessage, { conversationId: string, messages: string[] }]
+type DeleteMessage = [SocketEvents.DeleteMessage, { _id: string; conversationId: string }];
+type DeleteManyMessages = [SocketEvents.DeleteManyMessage, { conversationId: string; messages: string[] }];
 
 type EventEmitterTypes = DeleteMessage | DeleteManyMessages;
 
@@ -97,7 +96,7 @@ export default class User {
         const result = a.getResult();
         return {
             os: result.os,
-            browser: result.browser
+            browser: result.browser,
         };
     }
 
@@ -122,9 +121,10 @@ export default class User {
         return new this(user);
     }
 
-    static async find(...args: any[]) {
-        const users = await this.model.find(...args);
-        return users.map((user) => new this(user));
+    static async *find(...args: any[]) {
+        for await (const user of this.model.find(...args).cursor()) {
+            yield new this(user);
+        }
     }
 
     get _id() {
@@ -197,19 +197,20 @@ export default class User {
     }
 
     async getConnectionsId() {
-        const data = await Conversation.model.aggregate()
+        const data = await Conversation.model
+            .aggregate()
             .match({
-                usersId: this._id
+                usersId: this._id,
             })
             .unwind("usersId")
             .match({
-                usersId: { $ne: this._id }
+                usersId: { $ne: this._id },
             })
             .group({
-                _id: "$usersId"
+                _id: "$usersId",
             })
             .project({
-                _id: 1
+                _id: 1,
             });
         return data.map((d) => d._id);
     }
@@ -236,8 +237,8 @@ export default class User {
     }
 
     async destroy() {
-        const conversations = await Conversation.find({ usersId: this._id });
-        for (const c of conversations) {
+        const conversations = Conversation.find({ usersId: this._id });
+        for await (const c of conversations) {
             await c.remove(this);
         }
         await this.attributes.remove();
@@ -255,7 +256,7 @@ export default class User {
     async addDevice(ip: string, userAgent: string) {
         const device = this.devices.create({
             ip,
-            ...User.parseUserAgent(userAgent)
+            ...User.parseUserAgent(userAgent),
         });
         this.devices.push(device);
         await this.save();

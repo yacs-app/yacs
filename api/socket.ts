@@ -70,7 +70,7 @@ const handleDeleteMessage = async (socket: Socket, payload: any) => {
         return;
     }
     await message!.remove();
-    for (const user of await conversation.getUsers(socket.user)) {
+    for await (const user of conversation.getUsers(socket.user)) {
         user.emit(SocketEvents.DeleteManyMessage, {
             messages: [payload._id],
             conversationId: conversation._id,
@@ -133,7 +133,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     }
     await conversation.touch();
     ack({ ...message.toObject(), isAuthor: true });
-    for (const user of await conversation.getUsers(socket.user)) {
+    for await (const user of conversation.getUsers(socket.user)) {
         io.to(user.id).emit("message", messagePayload);
         if (!user.isConnected && user.notification.setting.message) {
             user.notification
@@ -160,7 +160,7 @@ const handleDisconnect = async (socket: Socket) => {
 
 const updateOnlineStatus = async (currentUser: User, isOnline: boolean, notify: boolean = true) => {
     const users = await currentUser.getConnections();
-    for (const user of users) {
+    for await (const user of users) {
         io.to(user.id).emit("update user", { _id: currentUser._id, lastSeen: user.lastSeen, isOnline });
         if (!user.isOnline && isOnline && notify) {
             sendOnlineNotification(currentUser, user);
