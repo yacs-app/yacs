@@ -10,6 +10,6 @@ export default () => async (socket: Socket, next: (err?: Error) => void) => {
     }
     const device = user.devices.id(payload.sub);
     socket.user = user;
-    socket.device = device;
+    socket.device = device!;
     next();
 };

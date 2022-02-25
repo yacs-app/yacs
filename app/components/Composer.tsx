@@ -16,7 +16,7 @@ interface IState {
     message: string;
 }
 
-let textInput:any = null;
+let textInput: any = null;
 export const focusInput = () => {
     if (!textInput) {
         return;
@@ -57,12 +57,13 @@ const ReplyMessage = (props: any) => {
         <CSSTransition timeout={300} onExited={removeReply} unmountOnExit classNames="tr-reply" in={isOpen}>
             <div style={{ overflow: "hidden" }}>
                 <MessageBox>
-                    <CloseButton onClick={handleClose}><CloseIcon /></CloseButton>
+                    <CloseButton onClick={handleClose}>
+                        <CloseIcon />
+                    </CloseButton>
                     {c.reply?.text}
                 </MessageBox>
             </div>
         </CSSTransition>
-
     );
 };
 
@@ -72,7 +73,7 @@ interface IProps {
 }
 class Composer extends React.Component<IProps, IState> {
     public state = {
-        message: "",
+        message: ""
     };
 
     public handleMessage = (e: any) => {
@@ -80,7 +81,7 @@ class Composer extends React.Component<IProps, IState> {
         e.stopPropagation();
         this.setState({ message: e.target.value });
         conversationAction.sendTyping(this.props.conversation._id, Boolean(e.target.value));
-    }
+    };
 
     public handleKeyDown = (e: any) => {
         if (isMobile()) {
@@ -88,21 +89,22 @@ class Composer extends React.Component<IProps, IState> {
         }
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
-            return this.handleSend();
+            this.handleSend();
         }
-    }
+    };
 
     public handleSend = () => {
         const message = this.state.message.trim();
         if (!message) {
             this.focus();
-            return null;
+            return;
         }
         this.props.onSend(this.state.message);
         this.setState({ message: "" });
         this.focus();
-    }
+    };
 
+    // eslint-disable-next-line class-methods-use-this
     focus() {
         focusInput();
     }
@@ -115,7 +117,7 @@ class Composer extends React.Component<IProps, IState> {
                 <div className="composer">
                     <FileUpload conversation={c} />
                     <TextareaAutosize
-                        ref={(e) => textInput = e}
+                        ref={(e) => (textInput = e)}
                         placeholder="Write your message"
                         value={this.state.message}
                         onChange={this.handleMessage}
@@ -123,7 +125,9 @@ class Composer extends React.Component<IProps, IState> {
                         rowsMax={5}
                     />
                     <div className="composer-action-container">
-                        <IconButton color="primary" onClick={this.handleSend}><SendIcon /></IconButton>
+                        <IconButton color="primary" onClick={this.handleSend}>
+                            <SendIcon />
+                        </IconButton>
                     </div>
                 </div>
             </div>

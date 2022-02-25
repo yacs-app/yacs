@@ -1,4 +1,6 @@
-import { Document, Schema, model, Types } from "mongoose";
+import {
+    Document, Schema, model, Types, FilterQuery
+} from "mongoose";
 import Notification from "./Notification";
 import { io } from "../server";
 import Conversation from "./Conversation";
@@ -21,7 +23,7 @@ interface IDeviceProps {
     notification?: PushSubscription;
 }
 export interface IDevice extends Document, IDeviceProps {}
-
+type Coordinates = [number, number];
 export interface IUserProps {
     name?: string;
     tmpName?: string;
@@ -36,6 +38,10 @@ export interface IUserProps {
     devices: Types.DocumentArray<IDevice>;
     isPublic: boolean;
     photo?: { thumb: string; large: string };
+    location?: {
+        device: string;
+        coordinates: Coordinates;
+    };
 }
 export interface IUser extends Document, IUserProps {
     createdAt: Date;
@@ -47,7 +53,14 @@ const deviceSchema = new Schema<IDevice>({
     ip: String,
     os: Object,
     browser: Object,
-    notification: Object,
+    notification: Object
+});
+const locationSchema = new Schema({
+    type: { type: String, enum: ["Point"], default: "Point" },
+    coordinates: {
+        type: [Number],
+        required: true
+    }
 });
 
 const schema = new Schema(
@@ -61,22 +74,23 @@ const schema = new Schema(
         isOnline: Boolean,
         photo: {
             thumb: String,
-            large: String,
+            large: String
         },
         lastSeen: {
             type: Date,
-            default: Date.now,
+            default: Date.now
         },
         notificationSetting: Object,
         devices: [deviceSchema],
         isInstalled: Boolean,
         isPublic: Boolean,
+        location: locationSchema
     },
     {
-        timestamps: true,
+        timestamps: true
     }
 );
-
+schema.index({ location: "2dsphere" });
 type DeleteMessage = [SocketEvents.DeleteMessage, { _id: string; conversationId: string }];
 type DeleteManyMessages = [SocketEvents.DeleteManyMessage, { conversationId: string; messages: string[] }];
 
@@ -96,7 +110,7 @@ export default class User {
         const result = a.getResult();
         return {
             os: result.os,
-            browser: result.browser,
+            browser: result.browser
         };
     }
 
@@ -121,10 +135,14 @@ export default class User {
         return new this(user);
     }
 
-    static async *find(...args: any[]) {
-        for await (const user of this.model.find(...args).cursor()) {
+    static async* find(query: FilterQuery<IUserProps>, projection?: any) {
+        for await (const user of this.model.find(query, projection).cursor()) {
             yield new this(user);
         }
+    }
+
+    static near(coordinates: Coordinates, distance: number) {
+        return this.find({ location: { $near: coordinates, $maxDistance: distance } });
     }
 
     get _id() {
@@ -149,6 +167,10 @@ export default class User {
 
     get devices() {
         return this.attributes.devices;
+    }
+
+    get location() {
+        return this.attributes.location;
     }
 
     get isConnected() {
@@ -200,17 +222,17 @@ export default class User {
         const data = await Conversation.model
             .aggregate()
             .match({
-                usersId: this._id,
+                usersId: this._id
             })
             .unwind("usersId")
             .match({
-                usersId: { $ne: this._id },
+                usersId: { $ne: this._id }
             })
             .group({
-                _id: "$usersId",
+                _id: "$usersId"
             })
             .project({
-                _id: 1,
+                _id: 1
             });
         return data.map((d) => d._id);
     }
@@ -220,7 +242,7 @@ export default class User {
     }
 
     payload() {
-        const json = this.attributes.toJSON();
+        const json = this.attributes.toJSON() as any;
         delete json.devices;
         if (json.password) {
             delete json.password;
@@ -256,7 +278,7 @@ export default class User {
     async addDevice(ip: string, userAgent: string) {
         const device = this.devices.create({
             ip,
-            ...User.parseUserAgent(userAgent),
+            ...User.parseUserAgent(userAgent)
         });
         this.devices.push(device);
         await this.save();

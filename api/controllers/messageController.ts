@@ -16,13 +16,13 @@ export const sendFile = async (ctx: Context) => {
     const user = ctx.state.user;
     const conversation = await Conversation.findOne({
         usersId: ctx.state.user._id,
-        _id: ctx.params.conversation
+        _id: ctx.params.conversation,
     });
     if (!conversation) {
         return ctx.throw(422, "Invalid conversation");
     }
     const file = (ctx.req as any).file;
-    if (!await isValidImage(file?.buffer)) {
+    if (!(await isValidImage(file?.buffer))) {
         return ctx.throw(422, "Image file is not valid");
     }
     const ext = file.originalname.split(".").pop();
@@ -38,7 +38,7 @@ export const sendFile = async (ctx: Context) => {
         mime: file.mimetype,
         thumb: `/media/thumb/${name}`,
         file: `/media/${name}`,
-        status: MessageStatus.SENT
+        status: MessageStatus.SENT,
     });
     const recipient = await conversation.getUser(user);
     if (recipient) {
@@ -58,7 +58,7 @@ export const removeMessages = async (ctx: Context) => {
         userId: currentUser._id,
         conversationId: conversation._id,
         _id: { $in: ctx.request.body },
-        type: "image"
+        type: "image",
     });
 
     for (const message of messagesWithFile) {
@@ -68,7 +68,7 @@ export const removeMessages = async (ctx: Context) => {
         try {
             await fs.promises.unlink(`${paths.public}${message.file}`);
             await fs.promises.unlink(`${paths.public}${message.thumb}`);
-        } catch (err) {
+        } catch (err: any) {
             debug("Error %s", err.message);
             // let it go
         }
@@ -76,17 +76,17 @@ export const removeMessages = async (ctx: Context) => {
     await Message.model.deleteMany({
         conversationId: conversation._id,
         userId: currentUser._id,
-        _id: { $in: ctx.request.body }
+        _id: { $in: ctx.request.body },
     });
     const user = await conversation.getUser(ctx.state.user);
     if (user) {
         io.to(user.id).emit("remove messages", {
             conversationId: conversation.id,
-            messages: ctx.request.body
+            messages: ctx.request.body,
         });
     }
     ctx.body = {
-        status: "ok"
+        status: "ok",
     };
 };
 
@@ -99,7 +99,7 @@ const isValidImage = async (file: Buffer) => {
         if (!meta.size) {
             return false;
         }
-        if (meta.size > (1024 * 1024 * 1.5)) {
+        if (meta.size > 1024 * 1024 * 1.5) {
             debug("File size too large");
             return false;
         }
@@ -120,7 +120,7 @@ export const call = async (ctx: Context) => {
         conversationId: conversation._id,
         type: "call",
         text: "Call",
-        status: MessageStatus.SENT
+        status: MessageStatus.SENT,
     });
     const user = await conversation.getUser(currentUser);
     if (!user) {

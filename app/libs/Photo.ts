@@ -13,7 +13,7 @@ export default class Photo {
         }
         const i = new Image();
         i.src = dataURL;
-        await new Promise((rs) => {
+        await new Promise<void>((rs) => {
             i.onload = () => rs();
         });
         return new this(i, file.name, file.type, file.size);

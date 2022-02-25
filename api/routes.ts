@@ -11,11 +11,12 @@ import bodyParser from "koa-bodyparser";
 import testController from "./controllers/testController";
 import multer from "koa-multer";
 import compress from "koa-compress";
+import { discoverRoutes } from "./modules/discover/routes";
 
 const upload = multer();
 
 const app = new Router({
-    prefix: "/api"
+    prefix: "/api",
 });
 
 app.use(bodyParser());
@@ -24,7 +25,7 @@ app.use(
         filter(type: string) {
             return /octet-stream/i.test(type);
         },
-        threshold: 2048
+        threshold: 2048,
     })
 );
 
@@ -33,6 +34,7 @@ app.post("/login", loginController.login);
 app.post("/login/token", loginController.loginWithToken);
 app.post("/login/google", auth(true), loginController.loginWithGoogle);
 app.use(auth());
+app.use(discoverRoutes);
 app.post("/logout", loginController.logout);
 app.get("/me", homeController.index);
 app.get("/devices", deviceController.index);

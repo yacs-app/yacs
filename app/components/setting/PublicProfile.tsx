@@ -46,7 +46,7 @@ export default function PublicProfile(props: IProps) {
             });
             setSuccess("Profile has been updated");
             setError("");
-        } catch (err) {
+        } catch (err: any) {
             setError(err.response?.data ?? err.message);
             setSuccess("");
         }
@@ -63,7 +63,7 @@ export default function PublicProfile(props: IProps) {
                     type: UPDATE_USER,
                     payload: { isPublic: !isPublic }
                 });
-            } catch (err) {
+            } catch (err: any) {
                 setError(err.response?.data ?? err.message);
             }
             setSwitching(false);

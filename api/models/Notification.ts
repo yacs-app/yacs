@@ -2,21 +2,16 @@ import * as config from "../config";
 import User, { IDevice, INotificationSetting } from "./User";
 import webPush, { PushSubscription } from "web-push";
 
-webPush.setVapidDetails(
-    'mailto:adil.sudo@gmail.com',
-    config.webPush.publicKey!,
-    config.webPush.privateKey!
-);
+webPush.setVapidDetails("mailto:adil.sudo@gmail.com", config.webPush.publicKey!, config.webPush.privateKey!);
 
 export default class Notification {
     static defaultSetting: INotificationSetting = {
         message: true,
         accept: true,
-        online: false
-    }
+        online: false,
+    };
 
-    constructor(private readonly user: User) {
-    }
+    constructor(private readonly user: User) {}
 
     get isSubscribed() {
         return this.user.devices.some((device) => Boolean(device));
@@ -43,7 +38,7 @@ export default class Notification {
             try {
                 const response = await webPush.sendNotification(device.notification, JSON.stringify(payload));
                 responses.push(response);
-            } catch (err) {
+            } catch (err: any) {
                 if (err.name === "WebPushError" && err.statusCode === 410) {
                     device.notification = undefined;
                     await this.user.save();

@@ -61,7 +61,7 @@ function AlertError({ children }: { children: any }) {
                 style={{
                     fontSize: "0.8rem",
                     display: "inline-block",
-                    verticalAlign: "middle",
+                    verticalAlign: "middle"
                 }}
             />
             &nbsp;
@@ -114,6 +114,7 @@ export const renderMessageStatus = (message: IMessage) => {
     case MessageStatus.SEEN:
         return "seen";
     }
+    return null;
 };
 
 const handleFocusMessage = (id?: string) => {
@@ -122,7 +123,7 @@ const handleFocusMessage = (id?: string) => {
         return;
     }
     el.scrollIntoView({
-        behavior: "smooth",
+        behavior: "smooth"
     });
     el.classList.add("highlight");
     setTimeout(() => {
@@ -136,9 +137,7 @@ const MessageContent = ({ message }: { message: IMessage }) => {
         if (message.status === MessageStatus.SENDING) {
             return;
         }
-        history.push(
-            `/${message.conversationId}/photos/${message._id}?path=${message.file}`
-        );
+        history.push(`/${message.conversationId}/photos/${message._id}?path=${message.file}`);
     };
     if (message.type === "image") {
         return (
@@ -168,7 +167,7 @@ function MessageUser(props: IMessageUserProps) {
                     padding: 3,
                     marginLeft: -3,
                     marginRight: -3,
-                    borderRadius: 3,
+                    borderRadius: 3
                 }}
             >
                 {props.user.name}
@@ -184,11 +183,7 @@ const useSelectable = (message: IMessage) => useMemo(() => {
     if (message.status === MessageStatus.SENDING) {
         return false;
     }
-    if (
-        (message.type === "file"
-                && message.status === MessageStatus.ACCEPTED)
-            || message.status === MessageStatus.PROGRESS
-    ) {
+    if ((message.type === "file" && message.status === MessageStatus.ACCEPTED) || message.status === MessageStatus.PROGRESS) {
         return false;
     }
     return true;
@@ -204,11 +199,7 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
     const dispatch = useDispatch();
     const hasSelection = Boolean(selected.size);
     const isSelected = message._id && selected.has(message._id);
-    const label = useMemo(() => renderMessageStatus(message), [
-        message.label,
-        message.status,
-        message.error,
-    ]);
+    const label = useMemo(() => renderMessageStatus(message), [message.label, message.status, message.error]);
     const isSelectable = useSelectable(message);
     const hint = useHint(message);
     const handleReply = () => {
@@ -219,7 +210,7 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
 
     const className = classnames(message.type || "text", "chat-message-item", {
         "is-author": message.isAuthor,
-        selected: isSelected,
+        selected: isSelected
     });
 
     const handleSelect = (e: any) => {
@@ -243,51 +234,33 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
                         <ReplyIcon />
                     </div>
                 ),
-                action: handleReply,
+                action: handleReply
             }}
         >
-            <LongPress
-                onPress={hasSelection ? handleSelect : undefined}
-                onLongPress={handleSelect}
-            >
+            <LongPress onPress={hasSelection ? handleSelect : undefined} onLongPress={handleSelect}>
                 <div
                     style={{ userSelect: "none" }}
                     id={message._id ?? message.key}
                     onDoubleClick={handleSelect}
                     className={className}
                 >
-                    <Tooltip
-                        arrow
-                        title={hint.title}
-                        open={hint.open}
-                        placement={hint.placement as any}
-                    >
+                    <Tooltip arrow title={hint.title} open={hint.open} placement={hint.placement as any}>
                         <Box className="chat-message-text">
-                            {message.user && (
-                                <MessageUser user={message.user} />
-                            )}
+                            {message.user && <MessageUser user={message.user} />}
                             {message.parent && (
-                                <ParentMessage
-                                    onClick={() => handleFocusMessage(message.parent?._id)}
-                                >
+                                <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>
                                     {message.parent.text}
                                 </ParentMessage>
                             )}
-                            {message.type === "file" ? (
-                                <ShareFile message={message} />
-                            ) : (
-                                <MessageContent message={message} />
-                            )}
+                            {message.type === "file" ? <ShareFile message={message} /> : <MessageContent message={message} />}
                         </Box>
                     </Tooltip>
                     <MessageFooter>
                         <Time value={message.createdAt} />
-                        {label && (
-                            <span>
-                                {' '}
-                                {label}
-                            </span>
-                        )}
+                        {label && <span>
+                            {' '}
+                            {label}
+                        </span>}
                         {message.label && <div>{message.label}</div>}
                     </MessageFooter>
                 </div>

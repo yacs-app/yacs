@@ -23,7 +23,7 @@ const Credential = (props: IProps) => {
         try {
             await authentication.signin(props.user);
             location.reload();
-        } catch (err) {
+        } catch (err: any) {
             setLoading(false);
             setError(err.response?.data ?? err.message);
         }
@@ -116,7 +116,7 @@ export default function Account(props: IProps) {
                 setPending(false);
                 alert("Account has been deleted successfully along with all messages and conversations");
                 window.close();
-            } catch (err) {
+            } catch (err: any) {
                 setPending(false);
                 alert(err.response?.data ?? err.message);
             }

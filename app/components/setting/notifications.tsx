@@ -49,7 +49,7 @@ const Notifications = ({ user }: IProps) => {
     }
 
     const handleReload = () => {
-        location.reload(true);
+        location.reload();
     };
     const handleRequestPermission = async () => {
         if (isEnabling) {

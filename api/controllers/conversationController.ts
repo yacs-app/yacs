@@ -37,7 +37,7 @@ export const index = async (ctx: Context) => {
     }
     const rawConversation = await Conversation.model.find(queries).sort("-updatedAt");
     const conversations: any[] = rawConversation.map(async (conversation) => {
-        const out = conversation.toObject();
+        const out: any = conversation.toObject();
         if (!conversation.isGroup) {
             const recipientId = conversation.usersId.find((a) => a.toString() !== user._id.toString());
             if (recipientId) {
@@ -133,7 +133,7 @@ export const find = async (ctx: Context) => {
     if (!user) {
         return ctx.throw(422);
     }
-    conversation.user = user.payload();
+    conversation.user = user.payload() as any;
     if (!authorId) {
         if (conversation.attributes.usersId.length > 1) {
             return ctx.throw(422);
@@ -217,7 +217,7 @@ export const accept = async (ctx: Context) => {
         try {
             ctx.body = await acceptHelp(ctx.state.user);
             return;
-        } catch (err) {
+        } catch (err: any) {
             return ctx.throw(422, err.message);
         }
     }

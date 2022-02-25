@@ -127,7 +127,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
         userId: socket.user._id,
         status: MessageStatus.SENT,
     });
-    const messagePayload = message.toJSON();
+    const messagePayload = message.toJSON() as any;
     if (conversation.attributes.isGroup) {
         messagePayload.user = { _id: currentUser.id, name: currentUser.name };
     }

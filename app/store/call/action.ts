@@ -103,7 +103,7 @@ export const make = async (conversationId: string) => {
             console.log("destroying peer on close");
             peer.destroy();
         });
-    } catch (err) {
+    } catch (err: any) {
         store.dispatch({
             type: Types.SET,
             payload: {
@@ -149,7 +149,7 @@ const askAnswer = (message: IMessage, call: Peer.MediaConnection, peer: Peer) =>
         store.dispatch({
             type: Types.SET,
             payload: {
-                active: false,
+                active: false
             }
         });
         peer.destroy();
@@ -242,8 +242,7 @@ export const handleDisconnect = (paylaod: any) => {
     remoteStream = null;
 };
 
-export const decline = () => {
-};
+export const decline = () => {};
 
 export const cancel = () => {
     disconnect();
@@ -274,18 +273,22 @@ const stopClock = () => {
 
 const updateDurationHistory = (d: number) => {
     const callState = store.getState().call;
-    store.dispatch(conversationAction.updateMessage({
-        _id: callState.messageId!,
-        conversationId: callState.conversationId!,
-        size: d
-    } as any));
+    store.dispatch(
+        conversationAction.updateMessage({
+            _id: callState.messageId!,
+            conversationId: callState.conversationId!,
+            size: d
+        } as any)
+    );
 };
 
 const updateConnectedHistory = () => {
     const callState = store.getState().call;
-    store.dispatch(conversationAction.updateMessage({
-        _id: callState.messageId!,
-        conversationId: callState.conversationId!,
-        status: MessageStatus.ACCEPTED
-    } as any));
+    store.dispatch(
+        conversationAction.updateMessage({
+            _id: callState.messageId!,
+            conversationId: callState.conversationId!,
+            status: MessageStatus.ACCEPTED
+        } as any)
+    );
 };

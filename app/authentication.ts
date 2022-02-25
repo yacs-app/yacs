@@ -19,7 +19,7 @@ const initialize = async () => {
     });
     await gapi.client.init({
         clientId: config.google.clientId,
-        scope: "email",
+        scope: "email"
     });
     return gapi;
 };
@@ -42,7 +42,7 @@ export const authenticate = async (): Promise<IAuthResponse> => {
     try {
         const { data } = await Axios.get<IAuthResponse>("/api/me");
         return data;
-    } catch (err) {
+    } catch (err: any) {
         if (err.response?.status !== 401) {
             throw err;
         }
@@ -61,13 +61,14 @@ const saveCredential = async ({ id, name }: { name: string; id: string }) => {
             federated: {
                 id,
                 name,
-                provider: "https://accounts.google.com",
-            },
+                provider: "https://accounts.google.com"
+            }
         });
         if (!cred) {
             return false;
         }
         await navigator.credentials.store(cred);
+        return true;
     } catch (err) {
         return false;
     }
@@ -118,7 +119,6 @@ export async function signin(user: IProfile) {
 const guestToken = () => localStorage.getItem(GUEST_TOKEN_KEY);
 
 export const guest = async () => {
-    console.log("Logging out");
     await preventSilentAccess();
     await Axios.post("/api/logout").catch((err) => console.error(err));
     const token = guestToken();
@@ -129,7 +129,7 @@ export const guest = async () => {
 
 async function preventSilentAccess() {
     try {
-        await navigator.credentials.preventSilentAccess();
+        return await navigator.credentials.preventSilentAccess();
     } catch (err) {
         return false;
     }

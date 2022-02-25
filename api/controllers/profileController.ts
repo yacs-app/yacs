@@ -19,7 +19,7 @@ export const profile = (ctx: Context) => {
 export const update = async (ctx: Context) => {
     try {
         await ctx.state.user.update(ctx.request.body);
-    } catch (err) {
+    } catch (err: any) {
         ctx.throw(422, err.message);
         return;
     }
@@ -30,7 +30,7 @@ export const update = async (ctx: Context) => {
         }
     }
     ctx.body = {
-        message: "Updated successfully"
+        message: "Updated successfully",
     };
 };
 
@@ -40,10 +40,10 @@ export const subscribeNotification = async (ctx: Context) => {
 
 export const updateNotificationSetting = async (ctx: Context) => {
     await ctx.state.user.notification.updateSetting(ctx.request.body);
-    return ctx.body = {
+    return (ctx.body = {
         status: "ok",
-        message: "Notification updated"
-    };
+        message: "Notification updated",
+    });
 };
 
 export const connect = async (ctx: Context) => {
@@ -51,14 +51,14 @@ export const connect = async (ctx: Context) => {
     const user = await User.findOne({
         username: ctx.params.user,
         _id: { $ne: currentUser._id },
-        isPublic: true
+        isPublic: true,
     });
     if (!user) {
         ctx.throw(422, "The user is not available for now.");
         return;
     }
     let conversation = await Conversation.findOne({
-        usersId: [user._id, ctx.state.user._id]
+        usersId: [user._id, ctx.state.user._id],
     });
     if (conversation) {
         ctx.body = { _id: conversation._id };
@@ -66,13 +66,13 @@ export const connect = async (ctx: Context) => {
     }
     conversation = await Conversation.create({
         userId: ctx.state.user._id,
-        usersId: [user._id, ctx.state.user._id]
+        usersId: [user._id, ctx.state.user._id],
     });
     const message = await Message.model.create({
         userId: ctx.state.user._id,
         conversationId: conversation._id,
         type: "info",
-        text: "New connection"
+        text: "New connection",
     });
     conversation.messages = [new Message(message)];
     conversation.user = ctx.state.user;
@@ -82,8 +82,8 @@ export const connect = async (ctx: Context) => {
             title: `${ctx.state.user.name}`,
             body: `Hi, let's connect`,
             data: {
-                uri: `/${conversation.id}`
-            }
+                uri: `/${conversation.id}`,
+            },
         });
     }
     ctx.body = { _id: conversation._id };
@@ -93,17 +93,17 @@ export const destroy = async (ctx: Context) => {
     await removeAvatar(ctx);
     await ctx.state.user.destroy();
     ctx.cookies.set(config.session.key, "", {
-        expires: moment().subtract(1, "day").toDate()
+        expires: moment().subtract(1, "day").toDate(),
     });
     ctx.body = {
         status: "ok",
-        message: "Account has been deleted successfully"
+        message: "Account has been deleted successfully",
     };
 };
 
 export const updateAvatar = async (ctx: Context) => {
     const file = (ctx.req as any).file;
-    if (!await isValidImage(file?.buffer)) {
+    if (!(await isValidImage(file?.buffer))) {
         return ctx.throw(422, "Image file is not valid");
     }
     const ext = file.originalname.split(".").pop();
@@ -127,7 +127,7 @@ const isValidImage = async (file: Buffer) => {
         if (!meta.size) {
             return false;
         }
-        if (meta.size > (1024 * 1024 * 1.5)) {
+        if (meta.size > 1024 * 1024 * 1.5) {
             return false;
         }
     } catch (err) {
@@ -145,8 +145,18 @@ export const removeAvatar = async (ctx: Context) => {
     }
     currentUser.attributes.photo = undefined;
     await currentUser.save();
-    return ctx.body = {
+    return (ctx.body = {
         status: "ok",
-        message: "Photo has been removed"
-    };
+        message: "Photo has been removed",
+    });
 };
+
+export async function location(ctx: Context) {
+    await ctx.state.user.update({
+        location: {
+            type: "Point",
+            location: [ctx.body.lng, ctx.body.lat],
+        },
+    });
+    ctx.body = { message: "Location has been updated", location: ctx.state.user.location };
+}

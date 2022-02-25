@@ -90,7 +90,7 @@ export default () => {
         setUpdating(true);
         const r = await navigator.serviceWorker.getRegistration();
         await r?.update();
-        location.reload(true);
+        location.reload();
     };
     return (
         <App title="Settings">

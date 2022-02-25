@@ -27,9 +27,9 @@ interface IPushMessageProps {
 const theme = createMuiTheme({
     palette: {
         primary: {
-            main: "#008080",
-        },
-    },
+            main: "#008080"
+        }
+    }
 });
 
 interface IProps extends RouteComponentProps {
@@ -43,7 +43,7 @@ interface IState {
 }
 class AppContainer extends React.Component<IProps, IState> {
     state: IState = {
-        isLoading: true,
+        isLoading: true
     };
 
     public async componentDidMount() {
@@ -60,10 +60,10 @@ class AppContainer extends React.Component<IProps, IState> {
             }
             this.registerPushMessage();
             this.setState({ isLoading: false });
-        } catch (err) {
+        } catch (err: any) {
             this.setState({
                 isLoading: false,
-                error: err.response?.data ?? err.message,
+                error: err.response?.data ?? err.message
             });
         }
     }
@@ -72,17 +72,14 @@ class AppContainer extends React.Component<IProps, IState> {
         if (!("serviceWorker" in navigator)) {
             return;
         }
-        navigator.serviceWorker.addEventListener(
-            "message",
-            ({ data }: IPushMessageProps) => {
-                if (!data) {
-                    return;
-                }
-                if (data.type === "redirect") {
-                    this.props.history.replace(data.uri);
-                }
+        navigator.serviceWorker.addEventListener("message", ({ data }: IPushMessageProps) => {
+            if (!data) {
+                return;
             }
-        );
+            if (data.type === "redirect") {
+                this.props.history.replace(data.uri);
+            }
+        });
     }
 
     renderError() {

@@ -54,7 +54,7 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
             payload: { ...message, key }
         });
         return message;
-    } catch (err) {
+    } catch (err: any) {
         dispatch({
             type: Types.UPDATE_MESSAGE_KEY,
             payload: { key, conversationId: conversation._id, error: err.response?.data ?? err.message }
@@ -244,7 +244,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
                 label: "reconnecting..."
             });
         });
-    } catch (err) {
+    } catch (err: any) {
         dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...message, error: err.message } });
     }
 };

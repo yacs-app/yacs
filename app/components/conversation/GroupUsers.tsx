@@ -130,7 +130,7 @@ export default function GroupUsers(props: IProps) {
     const isAdmin = props.conversation.userId === props.user._id;
     const handleRemove = async (user: IUser) => {
         if (!confirm("Are you sure to remove")) {
-            return null;
+            return;
         }
         Axios.delete<IMessage>(`/api/conversations/${props.conversation._id}/users/${user._id}`).then(({ data }) => {
             dispatch({

@@ -1,8 +1,5 @@
 import React, { useState } from "react";
-import {
-    IConversation,
-    ADD as ADD_CONVERSATION,
-} from "../../store/conversation/types";
+import { IConversation, ADD as ADD_CONVERSATION } from "../../store/conversation/types";
 import Button from "@material-ui/core/Button";
 import Progress from "@material-ui/core/CircularProgress";
 import TextField from "@material-ui/core/TextField";
@@ -30,17 +27,14 @@ export default (props: IProps) => {
         }
         setLoading(true);
         try {
-            const { data } = await Axios.post<IConversation>(
-                "/api/conversations/accept",
-                { code }
-            );
+            const { data } = await Axios.post<IConversation>("/api/conversations/accept", { code });
             dispatch({
                 type: ADD_CONVERSATION,
-                payload: data,
+                payload: data
             });
             props.onClose();
             history.push(`/${data._id}`);
-        } catch (err) {
+        } catch (err: any) {
             setError(err.response.data ?? err.message);
         }
         setLoading(false);
@@ -57,20 +51,14 @@ export default (props: IProps) => {
                     style={{ width: "100%" }}
                     placeholder="Enter your invitation code"
                 />
-                <div
-                    style={{ paddingTop: 10, color: "#666", fontSize: "0.9em" }}
-                >
+                <div style={{ paddingTop: 10, color: "#666", fontSize: "0.9em" }}>
                     Type
                     <strong>Help</strong>
                     to talk to the developer.
                 </div>
 
                 {error && (
-                    <Alert
-                        style={{ marginTop: 10 }}
-                        onClose={() => setError("")}
-                        severity="error"
-                    >
+                    <Alert style={{ marginTop: 10 }} onClose={() => setError("")} severity="error">
                         {error}
                     </Alert>
                 )}

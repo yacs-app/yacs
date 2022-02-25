@@ -36,20 +36,17 @@ export const AssignCode = ({ conversation }: IProps) => {
         setError(false);
         try {
             await Axios.put(`/api/conversations/${conversation._id}`, {
-                code,
+                code
             });
             setSuccess(code);
-        } catch (err) {
+        } catch (err: any) {
             setError(err.response?.data ?? err.message);
         }
         setLoading(false);
     };
     return (
         <div style={{ flex: 1 }}>
-            <form
-                style={{ display: "flex", justifyContent: "space-between" }}
-                onSubmit={handleSave}
-            >
+            <form style={{ display: "flex", justifyContent: "space-between" }} onSubmit={handleSave}>
                 <TextField
                     label="Set your invitation code"
                     value={code}
@@ -86,21 +83,9 @@ const ShareCode = (props: IProps) => {
     return (
         <Center style={{ maxWidth: "100%" }}>
             <div style={{ textAlign: "center", maxWidth: "100%" }}>
-                <p style={{ color: "#666" }}>
-                    Share this link to your friend / stranger to start
-                    conversation.
-                </p>
-                <SharableText
-                    onCopy={handleCopy}
-                    title="YACS Chat"
-                    text="Let's chat"
-                    url={location.href}
-                />
-                {copied && (
-                    <Alert style={{ marginTop: 10 }}>
-                        Link has been copied to your clipboard
-                    </Alert>
-                )}
+                <p style={{ color: "#666" }}>Share this link to your friend / stranger to start conversation.</p>
+                <SharableText onCopy={handleCopy} title="YACS Chat" text="Let's chat" url={location.href} />
+                {copied && <Alert style={{ marginTop: 10 }}>Link has been copied to your clipboard</Alert>}
             </div>
         </Center>
     );
@@ -114,14 +99,11 @@ export default function Welcome(props: IProps) {
                 flex: 0,
                 display: "flex",
                 justifyContent: "center",
-                padding: "15px",
+                padding: "15px"
             }}
         >
             <div style={{ width: 600, maxWidth: "100%" }}>
-                <ExpansionPanel
-                    expanded={mode === "link"}
-                    onChange={() => setMode("link")}
-                >
+                <ExpansionPanel expanded={mode === "link"} onChange={() => setMode("link")}>
                     <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
                         <Typography>Share link to connect</Typography>
                     </ExpansionPanelSummary>
@@ -130,10 +112,7 @@ export default function Welcome(props: IProps) {
                         <ShareCode {...props} />
                     </ExpansionPanelDetails>
                 </ExpansionPanel>
-                <ExpansionPanel
-                    expanded={mode === "code"}
-                    onChange={() => setMode("code")}
-                >
+                <ExpansionPanel expanded={mode === "code"} onChange={() => setMode("code")}>
                     <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
                         <Typography>Send invitation code instead</Typography>
                     </ExpansionPanelSummary>

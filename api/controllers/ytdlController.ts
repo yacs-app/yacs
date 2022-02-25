@@ -16,11 +16,11 @@ export const info = async (ctx: Context) => {
                     itag: format.itag,
                     container: format.container,
                     quality: format.quality,
-                    qualityLabel: format.qualityLabel
+                    qualityLabel: format.qualityLabel,
                 }))
-                .filter((f) => f.qualityLabel)
+                .filter((f) => f.qualityLabel),
         };
-    } catch (err) {
+    } catch (err: any) {
         ctx.throw(422, err.message);
     }
 };
@@ -28,7 +28,7 @@ export const info = async (ctx: Context) => {
 export const download = async (ctx: Context) => {
     try {
         ctx.body = ytdl(ctx.query.link, { quality: ctx.query.quality });
-    } catch (err) {
+    } catch (err: any) {
         ctx.throw(422, err.message);
     }
 };

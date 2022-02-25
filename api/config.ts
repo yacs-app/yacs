@@ -10,7 +10,7 @@ export const session = {
     key: "YACSSESSION"
 };
 export const app = {
-    port: process.env.PORT || 3000,
+    port: process.env.PORT || 3000
 };
 export const webPush = {
     publicKey: process.env.WEBPUSH_PUBLIC_KEY,
@@ -18,10 +18,10 @@ export const webPush = {
 };
 
 export const paths = {
-    public: path.resolve(__dirname, '../public')
+    public: path.resolve(__dirname, "../public")
 };
 
 export const database = {
-    redis: process.env.REDIS_HOST ?? 'localhost',
-    mongo: process.env.MONGO_DB ?? 'mongodb://127.0.0.1'
+    redis: process.env.REDIS_HOST ?? "localhost",
+    mongo: process.env.MONGO_DB ?? "mongodb://127.0.0.1/yacs"
 };

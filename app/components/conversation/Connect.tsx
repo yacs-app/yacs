@@ -32,7 +32,7 @@ export function Connect(props: IProps) {
             });
             props.onClose();
             history.push(`/${data._id}`);
-        } catch (err) {
+        } catch (err: any) {
             setError(err.response?.data ?? err.message);
             setConnecting(false);
         }
@@ -50,13 +50,19 @@ export function Connect(props: IProps) {
                     placeholder="username"
                     label="Enter username here"
                 />
-                { error && <Alert style={{ marginTop: 10 }} severity="error">{error}</Alert> }
+                {error && (
+                    <Alert style={{ marginTop: 10 }} severity="error">
+                        {error}
+                    </Alert>
+                )}
             </DialogContent>
             <DialogActions>
-                <Button onClick={props.onClose} color="secondary">Cancel</Button>
+                <Button onClick={props.onClose} color="secondary">
+                    Cancel
+                </Button>
                 <Button type="submit" disabled={!username} color="primary">
                     Connect
-                    { isConnecting && <CircularProgress size={14} /> }
+                    {isConnecting && <CircularProgress size={14} />}
                 </Button>
             </DialogActions>
         </form>

@@ -39,7 +39,7 @@ const AvatarContainer = styled.div`
     .btn-remove {
         position: absolute;
         bottom: -10px;
-        box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
         background: #fff;
         left: 50%;
         transform: translateX(-50%);
@@ -85,7 +85,7 @@ export default function Avatar({ user }: IProps) {
                 payload: { photo: newAvatar }
             });
             handleCancel();
-        } catch (err) {
+        } catch (err: any) {
             const message = err.response?.data ?? err.message;
             alert(message);
         }
@@ -114,7 +114,7 @@ export default function Avatar({ user }: IProps) {
                     <AvatarPhoto alt={user.name} src={avatar} />
                 </label>
                 <IconButton size="small" className="btn-remove" onClick={handleRemove}>
-                    {isRemoveRequest ? <CircularProgress color="inherit" size={20} /> : <CloseIcon fontSize="small" /> }
+                    {isRemoveRequest ? <CircularProgress color="inherit" size={20} /> : <CloseIcon fontSize="small" />}
                 </IconButton>
             </AvatarContainer>
             <Dialog
@@ -138,14 +138,12 @@ export default function Avatar({ user }: IProps) {
                             <Actions>
                                 <Button onClick={handleCrop} variant="contained" color="primary">
                                     Save
-                                    {isRequesting && <CircularProgress
-                                        color="inherit"
-                                        style={{ marginLeft: 4 }}
-                                        size={14}
-                                    /> }
+                                    {isRequesting && <CircularProgress color="inherit" style={{ marginLeft: 4 }} size={14} />}
                                 </Button>
                                 &nbsp;&nbsp;
-                                <Button onClick={handleCancel} variant="contained" color="secondary">Cancel</Button>
+                                <Button onClick={handleCancel} variant="contained" color="secondary">
+                                    Cancel
+                                </Button>
                             </Actions>
                         </>
                     )}

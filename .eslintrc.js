@@ -4,22 +4,16 @@ module.exports = {
         node: true,
         es2020: true,
     },
-    extends: [
-        'plugin:react/recommended',
-        'airbnb',
-    ],
-    parser: '@typescript-eslint/parser',
+    extends: ["plugin:react/recommended", "airbnb"],
+    parser: "@typescript-eslint/parser",
     parserOptions: {
         ecmaFeatures: {
             jsx: true,
         },
         ecmaVersion: 11,
-        sourceType: 'module',
+        sourceType: "module",
     },
-    plugins: [
-        'react',
-        '@typescript-eslint',
-    ],
+    plugins: ["react", "@typescript-eslint"],
     rules: {
         indent: ["error", 4],
         quotes: 0,
@@ -53,13 +47,13 @@ module.exports = {
         "no-unescaped-entities": 0,
         "react/no-unescaped-entities": 0,
         "react/require-default-props": 0,
-        "no-plusplus": 0
+        "no-plusplus": 0,
     },
     settings: {
         "import/resolver": {
             node: {
-                extensions: [".js", ".ts", ".tsx"]
-            }
-        }
-    }
+                extensions: [".js", ".ts", ".tsx"],
+            },
+        },
+    },
 };
