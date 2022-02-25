@@ -39,7 +39,7 @@ const handleConnect = async (socket: Socket) => {
 
     socket.on("user status", async ({ active }) => {
         if (active === socket.user.isOnline) {
-            debug(`Already ${active ? 'online' : 'offline'} skipping`);
+            debug(`Already ${active ? "online" : "offline"} skipping`);
             return;
         }
         debug("%s from status", active);
@@ -64,7 +64,7 @@ const handleDeleteMessage = async (socket: Socket, payload: any) => {
     const message = await Message.findById(payload._id);
     const conversation = await Conversation.findOne({
         _id: message!.attributes.conversationId,
-        usersId: socket.user._id
+        usersId: socket.user._id,
     });
     if (!conversation) {
         return;
@@ -73,7 +73,7 @@ const handleDeleteMessage = async (socket: Socket, payload: any) => {
     for (const user of await conversation.getUsers(socket.user)) {
         user.emit(SocketEvents.DeleteManyMessage, {
             messages: [payload._id],
-            conversationId: conversation._id
+            conversationId: conversation._id,
         });
     }
 };
@@ -87,9 +87,7 @@ const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
         }
         return;
     }
-    const updated = noPersist
-        ? { _id, conversationId: message.attributes.conversationId, ...data }
-        : await message.update(data);
+    const updated = noPersist ? { _id, conversationId: message.attributes.conversationId, ...data } : await message.update(data);
     if (!updated) {
         if (ack) {
             ack(updated);
@@ -119,7 +117,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const currentUser = socket.user;
     const conversation = await Conversation.findOne({
         _id: payload.conversationId || payload.conversation_id,
-        usersId: socket.user._id
+        usersId: socket.user._id,
     });
     if (!conversation) {
         return;
@@ -127,7 +125,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const message = await Message.model.create({
         ...payload,
         userId: socket.user._id,
-        status: MessageStatus.SENT
+        status: MessageStatus.SENT,
     });
     const messagePayload = message.toJSON();
     if (conversation.attributes.isGroup) {
@@ -138,13 +136,15 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     for (const user of await conversation.getUsers(socket.user)) {
         io.to(user.id).emit("message", messagePayload);
         if (!user.isConnected && user.notification.setting.message) {
-            user.notification.send({
-                title: `${socket.user.name}`,
-                body: message.text,
-                data: { uri: `/${message.conversationId}`, messageId: message.id }
-            }).catch((err) => {
-                debug("Push Notification error %o", err);
-            });
+            user.notification
+                .send({
+                    title: `${socket.user.name}`,
+                    body: message.text,
+                    data: { uri: `/${message.conversationId}`, messageId: message.id },
+                })
+                .catch((err) => {
+                    debug("Push Notification error %o", err);
+                });
             debug("Notification sent to %s", user?.name);
         }
     }
@@ -203,7 +203,7 @@ const handleAnswerCall = async (socket: Socket, payload: IAnswerPayload) => {
         return;
     }
     await message.update({
-        status: MessageStatus.ACCEPTED
+        status: MessageStatus.ACCEPTED,
     });
 
     const conversation = await message.getConversation();
@@ -229,7 +229,7 @@ const handleDisconnectCall = async (socket: Socket, payload: ICallDisconnectPayl
         return;
     }
     await message.update({
-        size: payload.duration
+        size: payload.duration,
     });
     const conversation = await message.getConversation();
     if (!conversation || !conversation.hasUser(currentUser)) {

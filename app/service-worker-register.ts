@@ -38,8 +38,7 @@ export const subscribe = async (isSubscribed: boolean) => {
     }
     const serviceWorker = navigator.serviceWorker;
     // eslint-disable-next-line max-len
-    const publicKey = process.env.WEBPUSH_PUBLIC_KEY
-        || "BDyB9sRDgyanAQH06gCnTCjrHJmpuZUd7fUxXHgjRpnyTvWnQZxqK3kGlC8tcufLUZj659beeus_qNDOOkc1BNU";
+    const publicKey = process.env.WEBPUSH_PUBLIC_KEY || "BDyB9sRDgyanAQH06gCnTCjrHJmpuZUd7fUxXHgjRpnyTvWnQZxqK3kGlC8tcufLUZj659beeus_qNDOOkc1BNU";
     if (!publicKey) {
         return;
     }
@@ -52,4 +51,4 @@ export const subscribe = async (isSubscribed: boolean) => {
     }
 };
 
-register();
+register().catch((err) => console.log("Unable to register service worker", err.message));

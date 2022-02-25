@@ -19,7 +19,7 @@ const initialize = async () => {
     });
     await gapi.client.init({
         clientId: config.google.clientId,
-        scope: "email"
+        scope: "email",
     });
     return gapi;
 };
@@ -56,17 +56,21 @@ export const authenticate = async (): Promise<IAuthResponse> => {
 };
 
 const saveCredential = async ({ id, name }: { name: string; id: string }) => {
-    const cred = await navigator.credentials.create({
-        federated: {
-            id,
-            name,
-            provider: "https://accounts.google.com"
+    try {
+        const cred = await navigator.credentials.create({
+            federated: {
+                id,
+                name,
+                provider: "https://accounts.google.com",
+            },
+        });
+        if (!cred) {
+            return false;
         }
-    });
-    if (!cred) {
+        await navigator.credentials.store(cred);
+    } catch (err) {
         return false;
     }
-    await navigator.credentials.store(cred);
 };
 
 const tryWithSavedCredential = async () => {
@@ -114,10 +118,19 @@ export async function signin(user: IProfile) {
 const guestToken = () => localStorage.getItem(GUEST_TOKEN_KEY);
 
 export const guest = async () => {
-    await navigator.credentials.preventSilentAccess();
+    console.log("Logging out");
+    await preventSilentAccess();
     await Axios.post("/api/logout").catch((err) => console.error(err));
     const token = guestToken();
     if (token) {
         await Axios.post("/api/login/token", { token }).catch((err) => console.error(err));
     }
 };
+
+async function preventSilentAccess() {
+    try {
+        await navigator.credentials.preventSilentAccess();
+    } catch (err) {
+        return false;
+    }
+}

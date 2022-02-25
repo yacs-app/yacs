@@ -17,9 +17,7 @@ export interface IHeader {
 
 const Routes = () => {
     const location = useLocation();
-    const key = useMemo(() => location.pathname.split("/")[1], [
-        location.pathname,
-    ]);
+    const key = useMemo(() => location.pathname.split("/")[1], [location.pathname]);
     return (
         <>
             <Route path="/" component={ConversationContainer} />
@@ -29,26 +27,13 @@ const Routes = () => {
                         <Route path="/share" component={Share} />
                         <Route path="/setting" component={Setting} />
                         <Route path="/connect/:user" component={Connect} />
-                        <Route
-                            path="/:conversation"
-                            component={ChatContainer}
-                        />
+                        <Route path="/:conversation" component={ChatContainer} />
                     </Switch>
                 </CSSTransition>
-                <CSSTransition
-                    timeout={200}
-                    key={location.key}
-                    classNames="tr-route"
-                >
+                <CSSTransition timeout={200} key={location.key} classNames="tr-route">
                     <Switch location={location}>
-                        <Route
-                            path="/:conversation/photos"
-                            component={PhotoComponent}
-                        />
-                        <Route
-                            path="/:conversation/details"
-                            component={Details}
-                        />
+                        <Route path="/:conversation/photos/:photo" component={PhotoComponent} />
+                        <Route path="/:conversation/details" component={Details} />
                     </Switch>
                 </CSSTransition>
             </TransitionGroup>

@@ -20,8 +20,7 @@ const urlFile = async (url: string, name: string) => {
     return new File([blob], name, { type: blob.type });
 };
 
-interface IProps
-    extends RouteComponentProps<{ conversation: string; photo: string }> {}
+interface IProps extends RouteComponentProps<{ conversation: string; photo: string }> {}
 
 function Photo(props: IProps) {
     const photo = useRef<any>();
@@ -31,6 +30,8 @@ function Photo(props: IProps) {
     const [maxWidth, setMaxWidth] = useState(false);
     const dispatch = useDispatch<Dispatch>();
     const sharable = "share" in navigator;
+
+    console.log("photo", props.match.params);
     useEffect(() => {
         const q = qs.parse(props.location.search.substr(1));
         setPath(q.path as string);
@@ -63,12 +64,12 @@ function Photo(props: IProps) {
             return;
         }
         socket.emit("delete message", {
-            _id: props.match.params.photo,
+            _id: props.match.params.photo
         });
         dispatch({
             type: Types.REMOVE_MESSAGES,
             conversationId: props.match.params.conversation,
-            payload: [props.match.params.photo],
+            payload: [props.match.params.photo]
         });
         props.history.goBack();
     };
@@ -84,7 +85,7 @@ function Photo(props: IProps) {
             setSharing(false);
             await navigator.share({
                 title: name,
-                files: [file],
+                files: [file]
             } as any);
         } catch (err) {
             // alert(err.message);
@@ -100,45 +101,28 @@ function Photo(props: IProps) {
                     </IconButton>
                 </header>
             )}
-            <div
-                className="photo-container"
-                style={maxWidth ? { display: "block" } : undefined}
-            >
+            <div className="photo-container" style={maxWidth ? { display: "block" } : undefined}>
                 {/* eslint-disable jsx-a11y/click-events-have-key-events,
                     jsx-a11y/no-noninteractive-element-interactions */}
                 <img
                     onDoubleClick={(e) => setMaxWidth(!maxWidth)}
                     alt="YACS"
                     onClick={handleFullscreen}
-                    style={
-                        !maxWidth
-                            ? { maxWidth: "100%", maxHeight: "100%" }
-                            : undefined
-                    }
+                    style={!maxWidth ? { maxWidth: "100%", maxHeight: "100%" } : undefined}
                     src={path}
                 />
             </div>
             {!isFullscreen && (
                 <footer className="photo-footer">
                     {sharable && (
-                        <IconButton
-                            disabled={sharing}
-                            onClick={handleShare}
-                            style={{ color: "#fff" }}
-                        >
+                        <IconButton disabled={sharing} onClick={handleShare} style={{ color: "#fff" }}>
                             <IconShare />
                         </IconButton>
                     )}
-                    <IconButton
-                        style={{ color: "#fff" }}
-                        onClick={handleDownload}
-                    >
+                    <IconButton style={{ color: "#fff" }} onClick={handleDownload}>
                         <IconDownload />
                     </IconButton>
-                    <IconButton
-                        style={{ color: "#fff" }}
-                        onClick={handleDelete}
-                    >
+                    <IconButton style={{ color: "#fff" }} onClick={handleDelete}>
                         <IconDelete />
                     </IconButton>
                 </footer>
