@@ -18,7 +18,7 @@ export const webPush = {
 };
 
 export const paths = {
-    public: path.resolve(__dirname, '../public')
+    public: path.resolve(process.cwd(), 'public')
 };
 
 export const database = {

@@ -13,8 +13,8 @@ export default {
     input: "./api/index.ts",
     output: {
         dir: 'output',
-        format: 'cjs'
+        format: 'module'
     },
-    external: ['sharp', 'util'],
+    external: ['sharp', 'util', 'koa', "@protobufjs", 'socket.io', 'mongoose', 'bcrypt'],
     plugins: [typescript({ tsconfig: './api/tsconfig.json' }), nodeResolve(), commonjs(), json() ]
 };

@@ -1,5 +1,5 @@
-import {
-    Document, Schema, model, Types
+import mongoose, {
+    Document, Types
 } from "mongoose";
 import Notification from "./Notification";
 import { io } from "../server";
@@ -10,6 +10,7 @@ import SocketEvents from "../socket-events";
 import bcrypt from "bcrypt";
 import * as jwt from "../libs/jwt";
 
+const {Schema, model} = mongoose;
 export interface INotificationSetting {
     message: boolean;
     online: boolean;

@@ -1,10 +1,12 @@
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose, { Document } from "mongoose";
 import _ from "lodash";
 import fs from "fs";
 import Debug from "debug";
 import User from "./User";
 import Message from "./Message";
 import { paths } from "../config";
+
+const { Schema } = mongoose;
 
 const debug = Debug("app:model:conversation");
 
@@ -23,17 +25,20 @@ export interface IConversation extends Document, IConversationProps {
     updatedAt: Date;
 }
 
-const schema = new Schema<IConversation>({
-    userId: Schema.Types.ObjectId,
-    name: String,
-    usersId: [Schema.Types.ObjectId],
-    code: String,
-    isGroup: Boolean,
-    isPublic: Boolean,
-    option: Object
-}, {
-    timestamps: true
-});
+const schema = new Schema<IConversation>(
+    {
+        userId: Schema.Types.ObjectId,
+        name: String,
+        usersId: [Schema.Types.ObjectId],
+        code: String,
+        isGroup: Boolean,
+        isPublic: Boolean,
+        option: Object,
+    },
+    {
+        timestamps: true,
+    }
+);
 
 export default class Conversation {
     public static readonly model = mongoose.model<IConversation>("Conversation", schema);
@@ -72,8 +77,7 @@ export default class Conversation {
 
     public user?: User;
 
-    constructor(public readonly attributes: IConversation, public messages?: Message[]) {
-    }
+    constructor(public readonly attributes: IConversation, public messages?: Message[]) {}
 
     get id() {
         return this.attributes.id;
@@ -96,7 +100,7 @@ export default class Conversation {
             userId: user._id,
             conversationId: this._id,
             type: "info",
-            text: this.isGroup ? `${user.name} joined` : "Accepted"
+            text: this.isGroup ? `${user.name} joined` : "Accepted",
         });
         this.attributes.usersId.push(user._id);
         if (!this.isGroup) {
@@ -107,12 +111,13 @@ export default class Conversation {
     }
 
     async getMessages(user?: User, query: Record<string, any> = {}, take = 20) {
-        const rawMessages = await Message.model.find({ ...query, conversationId: this._id })
+        const rawMessages = await Message.model
+            .find({ ...query, conversationId: this._id })
             .sort("-createdAt")
             .limit(take);
         if (this.attributes.isGroup) {
             console.log("getting group");
-            const users = new Map<string, { _id: string, name: string }>();
+            const users = new Map<string, { _id: string; name: string }>();
             for (const localUser of await User.model.find({ _id: rawMessages.map((m) => m.userId) })) {
                 users.set(localUser.id, { _id: localUser._id, name: localUser.name || localUser.tmpName! });
             }
@@ -155,12 +160,12 @@ export default class Conversation {
         if (!currentUser) {
             return User.find({ _id: { $in: this.attributes.usersId } }, fields);
         }
-        return User.find({
-            $and: [
-                { _id: { $in: this.attributes.usersId } },
-                { _id: { $ne: currentUser._id } }
-            ]
-        }, fields);
+        return User.find(
+            {
+                $and: [{ _id: { $in: this.attributes.usersId } }, { _id: { $ne: currentUser._id } }],
+            },
+            fields
+        );
     }
 
     hasUser(user: User) {
@@ -177,7 +182,7 @@ export default class Conversation {
         }
         const messagesWithFile = await Message.model.find({
             conversationId: this._id,
-            type: "image"
+            type: "image",
         });
 
         for (const message of messagesWithFile) {
