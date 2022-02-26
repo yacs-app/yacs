@@ -8,6 +8,7 @@ import socket from "./socket";
 import apiRouter from "./routes";
 import "./models/connection";
 import authSocket from "./middlewares/socket-auth";
+import "./modules/user";
 
 const debug = Debug("app:server");
 io.use(authSocket());

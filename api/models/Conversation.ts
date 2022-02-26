@@ -1,4 +1,4 @@
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose, { Document, Schema, FilterQuery } from "mongoose";
 import _ from "lodash";
 import fs from "fs";
 import Debug from "debug";
@@ -31,10 +31,10 @@ const schema = new Schema<IConversation>(
         code: String,
         isGroup: Boolean,
         isPublic: Boolean,
-        option: Object,
+        option: Object
     },
     {
-        timestamps: true,
+        timestamps: true
     }
 );
 
@@ -69,8 +69,8 @@ export default class Conversation {
         return this.findOne({ _id: id });
     }
 
-    static async *find(...attributes: any[]) {
-        for await (const conversation of this.model.find(...attributes).cursor()) {
+    static async* find(query: FilterQuery<IConversationProps>, projection?: any) {
+        for await (const conversation of this.model.find(query, projection).cursor()) {
             yield new this(conversation);
         }
     }
@@ -100,7 +100,7 @@ export default class Conversation {
             userId: user._id,
             conversationId: this._id,
             type: "info",
-            text: this.isGroup ? `${user.name} joined` : "Accepted",
+            text: this.isGroup ? `${user.name} joined` : "Accepted"
         });
         this.attributes.usersId.push(user._id);
         if (!this.isGroup) {
@@ -162,7 +162,7 @@ export default class Conversation {
         }
         return User.find(
             {
-                $and: [{ _id: { $in: this.attributes.usersId } }, { _id: { $ne: currentUser._id } }],
+                $and: [{ _id: { $in: this.attributes.usersId } }, { _id: { $ne: currentUser._id } }]
             },
             fields
         );
@@ -182,7 +182,7 @@ export default class Conversation {
         }
         const messagesWithFile = await Message.model.find({
             conversationId: this._id,
-            type: "image",
+            type: "image"
         });
 
         for (const message of messagesWithFile) {

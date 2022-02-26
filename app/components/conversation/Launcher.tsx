@@ -15,8 +15,10 @@ import AddGroup from "./AddGroup";
 import AcceptCode from "./AcceptCode";
 import { Connect } from "./Connect";
 import WhatsAppIcon from "../../assets/whatsapp.svg";
+import TravelExplore from "@material-ui/icons/Public";
 import classnames from "classnames";
 import WhatsApp from "./whatsapp";
+import { DiscoverPermission } from "../../modules/discover/components/permission";
 
 function getPlatform() {
     if (!window.navigator?.userAgent) {
@@ -91,6 +93,7 @@ export default function Launcher(props: IProps) {
     const [username, setUsername] = useState(false);
     const [invitation, setInvitation] = useState(false);
     const [whatsApp, setWhatsApp] = useState(false);
+    const [discoverPermission, setDiscoverPermission] = useState(false);
     const handleAdd = async () => {
         setLoader(true);
         await props.onNewChat();
@@ -119,6 +122,12 @@ export default function Launcher(props: IProps) {
                     {' '}
                     <UsernameIcon style={styles.icon} />
                 </ButtonBase>
+                <ButtonBase onClick={() => setDiscoverPermission(true)}>
+                    Find near you
+                    {' '}
+                    <TravelExplore style={styles.icon} />
+                </ButtonBase>
+
                 {isPortableDevice && (
                     <ButtonBase onClick={() => setWhatsApp(true)}>
                         WhatsApp &nbsp;
@@ -158,6 +167,14 @@ export default function Launcher(props: IProps) {
                     onClose={() => {
                         setActionOpen(false);
                         setWhatsApp(false);
+                    }}
+                />
+            </Dialog>
+            <Dialog fullWidth open={discoverPermission} onClose={() => setWhatsApp(false)}>
+                <DiscoverPermission
+                    onClose={() => {
+                        setActionOpen(false);
+                        setDiscoverPermission(false);
                     }}
                 />
             </Dialog>

@@ -42,6 +42,7 @@ export interface IUserProps {
         device: string;
         coordinates: Coordinates;
     };
+    isSearchable: boolean;
 }
 export interface IUser extends Document, IUserProps {
     createdAt: Date;
@@ -84,6 +85,7 @@ const schema = new Schema(
         devices: [deviceSchema],
         isInstalled: Boolean,
         isPublic: Boolean,
+        isSearchable: Boolean,
         location: locationSchema
     },
     {
@@ -189,6 +191,7 @@ export default class User {
         if (data.name) {
             data.tmpName = undefined;
         }
+        console.log({ data });
         await this.attributes.update(data);
         return this;
     }

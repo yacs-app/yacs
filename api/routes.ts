@@ -16,7 +16,7 @@ import { discoverRoutes } from "./modules/discover/routes";
 const upload = multer();
 
 const app = new Router({
-    prefix: "/api",
+    prefix: "/api"
 });
 
 app.use(bodyParser());
@@ -25,7 +25,7 @@ app.use(
         filter(type: string) {
             return /octet-stream/i.test(type);
         },
-        threshold: 2048,
+        threshold: 2048
     })
 );
 
@@ -48,6 +48,8 @@ app.delete("/profile/avatar", profileController.removeAvatar);
 app.post("/notification/subscribe", profileController.subscribeNotification);
 app.post("/profile/notifications/subscribe", profileController.subscribeNotification);
 app.post("/profile/notifications/setting", profileController.updateNotificationSetting);
+app.put("/profile/location", profileController.updateLocation);
+app.put("/profile/searchable", profileController.updateSearchable);
 app.get("/ytdl/info", ytdlController.info);
 app.get("/ytdl/download", ytdlController.download);
 app.get("/", homeController.index);

@@ -1,3 +1,4 @@
+import { DeckSharp } from "@material-ui/icons";
 import Axios from "axios";
 import qs from "querystring";
 import { Conversation, Conversations } from "../ext/models/conversation";
@@ -23,10 +24,18 @@ export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
 };
 
 export const fetch = async (id: string) => {
-    const { data } = await Axios.get<Uint8Array>(`/api/conversations/${id}`, {
-        responseType: "arraybuffer"
-    });
-    const conversation = Conversation.decode(Buffer.from(data));
-    // console.log(conversation);
-    return conversationSchemaToConversation(conversation);
+    try {
+        const { data } = await Axios.get<Uint8Array>(`/api/conversations/${id}`, {
+            responseType: "arraybuffer"
+        });
+        const conversation = Conversation.decode(Buffer.from(data));
+        return conversationSchemaToConversation(conversation);
+    } catch (err: any) {
+        throw err.response ? new Error(bufferToString(err.response.data)) : err;
+    }
 };
+
+function bufferToString(buff: ArrayBuffer) {
+    const decoder = new TextDecoder();
+    return decoder.decode(buff);
+}

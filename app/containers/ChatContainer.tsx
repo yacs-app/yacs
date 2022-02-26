@@ -96,7 +96,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         try {
             return await this.props.dispatch(conversationAction.fetch(id));
         } catch (err: any) {
-            this.setState({ error: err.response?.data ?? err.message });
+            this.setState({ error: err.message });
         }
     }
 
