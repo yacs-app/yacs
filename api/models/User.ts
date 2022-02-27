@@ -30,6 +30,7 @@ interface IGeoLocation {
 export interface IUserProps {
     name?: string;
     tmpName?: string;
+    about: string;
     isGuest: boolean;
     username: string;
     password?: string;
@@ -84,6 +85,7 @@ const schema = new Schema<IUser>(
             type: Date,
             default: Date.now
         },
+        about: String,
         notificationSetting: Object,
         devices: [deviceSchema],
         isInstalled: Boolean,

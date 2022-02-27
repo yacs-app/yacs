@@ -55,14 +55,11 @@ export function DiscoverProfile({ user }: IProps) {
         <Container>
             <Card>
                 <div style={{ position: "relative" }}>
-                    <CardMedia component="img" image={user.photo?.large} alt={user.name} />
+                    <CardMedia component="img" image={user.photo?.large ?? avatarMale} alt={user.name} />
                     <Name>{user.name}</Name>
                 </div>
                 <Content>
-                    <About variant="body2">
-                        Self taught Computer Programmer, Motivated and Dedicated to Computer and Science, Code Enthusiasts,
-                        Philanthropist, Tech Junkie.
-                    </About>
+                    <About variant="body2">{user.about}</About>
                     {error && <Alert severity="error">{error}</Alert>}
                     <Button onClick={handleSend} color="primary" loading={loading} size="small">
                         send

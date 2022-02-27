@@ -19,6 +19,8 @@ import TravelExplore from "@material-ui/icons/Public";
 import classnames from "classnames";
 import WhatsApp from "./whatsapp";
 import { DiscoverPermission } from "../../modules/discover/components/permission";
+import { useHistory } from "react-router-dom";
+import { useProfile } from "../../modules/profile/profile.hooks";
 
 function getPlatform() {
     if (!window.navigator?.userAgent) {
@@ -87,6 +89,7 @@ const styles = {
 };
 
 export default function Launcher(props: IProps) {
+    const [profile] = useProfile();
     const [loading, setLoader] = useState(false);
     const [actionOpen, setActionOpen] = useState(false);
     const [addGroup, setAddGroup] = useState(false);
@@ -94,11 +97,20 @@ export default function Launcher(props: IProps) {
     const [invitation, setInvitation] = useState(false);
     const [whatsApp, setWhatsApp] = useState(false);
     const [discoverPermission, setDiscoverPermission] = useState(false);
+    const router = useHistory();
     const handleAdd = async () => {
         setLoader(true);
         await props.onNewChat();
         setLoader(false);
         setActionOpen(false);
+    };
+
+    const handleDiscover = () => {
+        if (profile.allowDiscover) {
+            router.push("/discover");
+        } else {
+            setDiscoverPermission(true);
+        }
     };
     return (
         <Container className={classnames({ open: actionOpen })}>
@@ -122,7 +134,7 @@ export default function Launcher(props: IProps) {
                     {' '}
                     <UsernameIcon style={styles.icon} />
                 </ButtonBase>
-                <ButtonBase onClick={() => setDiscoverPermission(true)}>
+                <ButtonBase onClick={handleDiscover}>
                     Find near you
                     {' '}
                     <TravelExplore style={styles.icon} />
@@ -170,7 +182,7 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog open={discoverPermission} onClose={() => setWhatsApp(false)}>
+            <Dialog open={discoverPermission} onClose={() => setDiscoverPermission(false)}>
                 <DiscoverPermission
                     onClose={() => {
                         setActionOpen(false);

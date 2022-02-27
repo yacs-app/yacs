@@ -6,22 +6,22 @@ import Snackbar from "@material-ui/core/Snackbar";
 import Button from "@material-ui/core/Button";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import { IUser } from "../../store/user/types";
-
 import Avatar from "./Avatar";
 
 export default function Profile(props: { user: IUser }) {
     const [name, setName] = useState(props.user.name);
-    const [gender, setGender] = useState("female");
+    const [about, setAbout] = useState("");
     const [progressing, setProgress] = useState(false);
     useEffect(() => {
-        setName(props.user?.name!);
+        setName(props.user?.name ?? "");
+        setAbout(props.user.about ?? "");
     }, [props.user]);
     const [message, setMessage] = useState("");
     const dispatch = useDispatch();
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setProgress(true);
-        await dispatch(authAction.update({ name }));
+        await dispatch(authAction.update({ name, about }));
         setMessage("Updated successfully");
         setProgress(false);
     };
@@ -34,11 +34,20 @@ export default function Profile(props: { user: IUser }) {
             <div>
                 <TextField
                     label="Your name"
-                    style={{ width: "100%" }}
+                    fullWidth
                     type="text"
                     placeholder="Enter your name"
-                    value={name ?? ""}
+                    value={name}
                     onChange={(e) => setName(e.target.value)}
+                />
+                <TextField
+                    label="About your self"
+                    fullWidth
+                    style={{ marginTop: "0.25rem" }}
+                    placeholder="Write something about yourself"
+                    value={about}
+                    multiline
+                    onChange={(e) => setAbout(e.target.value)}
                 />
             </div>
             <br />
