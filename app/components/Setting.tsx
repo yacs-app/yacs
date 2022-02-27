@@ -21,6 +21,7 @@ import PublicProfile from "./setting/PublicProfile";
 import Loading from "./Loading";
 import type { AppState } from "../store";
 import { IProfile } from "../store/profile/types";
+import { DiscoverProfileSetting } from "../modules/discover/components/profile-setting";
 
 interface IProps {
     user?: IProfile;
@@ -55,6 +56,16 @@ const Setting = (props: IProps) => {
             </ExpansionPanel>
             <ExpansionPanel>
                 <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+                    <PublicIcon />
+                    &nbsp;&nbsp;
+                    <Typography>Find near you</Typography>
+                </ExpansionPanelSummary>
+                <ExpansionPanelDetails style={{ flexDirection: "column" }}>
+                    <DiscoverProfileSetting user={props.user} />
+                </ExpansionPanelDetails>
+            </ExpansionPanel>
+            <ExpansionPanel>
+                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
                     <NotificationIcon />
                     &nbsp;&nbsp;
                     <Typography>Notifications</Typography>
@@ -81,7 +92,7 @@ export const SettingScreen = connect((state: AppState) => ({
     user: state.auth.user
 }))(Setting);
 
-export default () => {
+export default function SettingsPage() {
     const [updating, setUpdating] = useState(false);
     const handleUpdate = async () => {
         if (updating) {
@@ -119,4 +130,4 @@ export default () => {
             </div>
         </App>
     );
-};
+}

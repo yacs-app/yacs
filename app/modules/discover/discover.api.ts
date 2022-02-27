@@ -1,9 +1,54 @@
 import Axios from "axios";
 
+export async function fetchUsers() {
+    try {
+        const { data } = await Axios.get("/api/discover/users");
+        return data;
+    } catch (err: any) {
+        throw err.response?.data ? new Error(err.response.data) : err;
+    }
+}
+
 export async function allowDiscoverable(geo: GeolocationPosition) {
     const { data } = await Axios.put("/api/profile/searchable", {
         lat: geo.coords.latitude,
         lng: geo.coords.longitude
     });
     return data;
+}
+
+export async function disallowDiscoverable() {
+    const { data } = await Axios.put("/api/profile", {
+        allowDiscover: false
+    });
+    return data;
+}
+
+export async function connect(userId: string) {
+    try {
+        const { data } = await Axios.get<{ _id: string }>(`/api/discover/users/${userId}/connect`);
+        return data;
+    } catch (err: any) {
+        throw err.response?.data ? new Error(err.response.data) : err;
+    }
+}
+
+export function getLocation() {
+    if (!navigator.geolocation) {
+        return Promise.reject("Not supported");
+    }
+    return new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject);
+    });
+}
+
+export async function hasPermission() {
+    if (!("navigator" in window)) {
+        return false;
+    }
+    const permission = await navigator.permissions.query({ name: "geolocation" });
+    if (permission.state === "granted") {
+        return true;
+    }
+    return false;
 }

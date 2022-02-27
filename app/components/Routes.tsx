@@ -9,6 +9,7 @@ import PhotoComponent from "./chat/Photo";
 import Connect from "./Connect";
 import Details from "./conversation/Details";
 import Share from "./Share";
+import DiscoverPage from "../modules/discover/components/discover.page";
 
 export interface IHeader {
     back?: string;
@@ -26,6 +27,7 @@ const Routes = () => {
                     <Switch location={location}>
                         <Route path="/share" component={Share} />
                         <Route path="/setting" component={Setting} />
+                        <Route path="/discover" component={DiscoverPage} />
                         <Route path="/connect/:user" component={Connect} />
                         <Route path="/:conversation" component={ChatContainer} />
                     </Switch>

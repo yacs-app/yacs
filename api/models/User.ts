@@ -23,7 +23,10 @@ interface IDeviceProps {
     notification?: PushSubscription;
 }
 export interface IDevice extends Document, IDeviceProps {}
-type Coordinates = [number, number];
+interface IGeoLocation {
+    type: "Point";
+    coordinates: [number, number];
+}
 export interface IUserProps {
     name?: string;
     tmpName?: string;
@@ -38,11 +41,8 @@ export interface IUserProps {
     devices: Types.DocumentArray<IDevice>;
     isPublic: boolean;
     photo?: { thumb: string; large: string };
-    location?: {
-        device: string;
-        coordinates: Coordinates;
-    };
-    isSearchable: boolean;
+    location?: IGeoLocation;
+    allowDiscover: boolean;
 }
 export interface IUser extends Document, IUserProps {
     createdAt: Date;
@@ -56,15 +56,18 @@ const deviceSchema = new Schema<IDevice>({
     browser: Object,
     notification: Object
 });
-const locationSchema = new Schema({
-    type: { type: String, enum: ["Point"], default: "Point" },
-    coordinates: {
-        type: [Number],
-        required: true
-    }
-});
+const locationSchema = new Schema(
+    {
+        type: { type: String, enum: ["Point"], default: "Point" },
+        coordinates: {
+            type: [Number],
+            required: true
+        }
+    },
+    { id: false, _id: false }
+);
 
-const schema = new Schema(
+const schema = new Schema<IUser>(
     {
         name: String,
         tmpName: String,
@@ -85,7 +88,7 @@ const schema = new Schema(
         devices: [deviceSchema],
         isInstalled: Boolean,
         isPublic: Boolean,
-        isSearchable: Boolean,
+        allowDiscover: Boolean,
         location: locationSchema
     },
     {
@@ -129,8 +132,8 @@ export default class User {
         return new this(user);
     }
 
-    static async findOne(...args: any[]) {
-        const user = await this.model.findOne(...args);
+    static async findOne(query: FilterQuery<IUserProps>, projection?: any) {
+        const user = await this.model.findOne(query, projection);
         if (!user) {
             return null;
         }
@@ -143,8 +146,16 @@ export default class User {
         }
     }
 
-    static near(coordinates: Coordinates, distance: number) {
-        return this.find({ location: { $near: coordinates, $maxDistance: distance } });
+    static near(user: User, distance: number) {
+        return this.find({
+            _id: { $ne: user._id },
+            location: {
+                $near: {
+                    $geometry: user.attributes.location!,
+                    $maxDistance: distance
+                }
+            }
+        });
     }
 
     get _id() {
@@ -179,7 +190,7 @@ export default class User {
         return Boolean(io.sockets.adapter.rooms[this.id]);
     }
 
-    async update(data: Record<string, any>) {
+    async update(data: Partial<IUser>) {
         if (data.username) {
             if (await User.model.count({ username: data.username, _id: { $ne: this._id } })) {
                 throw new Error("Username can't assign");
@@ -191,7 +202,6 @@ export default class User {
         if (data.name) {
             data.tmpName = undefined;
         }
-        console.log({ data });
         await this.attributes.update(data);
         return this;
     }

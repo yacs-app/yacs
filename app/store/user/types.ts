@@ -4,5 +4,6 @@ export interface IUser {
     isOnline: boolean;
     lastSeen: Date;
     avatar?: string;
+    about?: string;
     photo?: { thumb: string; large: string };
 }

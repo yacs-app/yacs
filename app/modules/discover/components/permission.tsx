@@ -1,36 +1,29 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-    Button, Checkbox, CircularProgress, DialogActions, DialogContent, FormLabel, Switch
+    Button, CircularProgress, DialogActions, DialogContent, FormLabel, Switch
 } from "@material-ui/core";
 import { Alert } from "@material-ui/lab";
-import { allowDiscoverable } from "../discover.api";
+import { allowDiscoverable, getLocation, hasPermission } from "../discover.api";
+import { useProfile } from "../../profile/profile.hooks";
+import { useHistory } from "react-router-dom";
 
 interface IProps {
     onClose(): void;
 }
 export function DiscoverPermission(props: IProps) {
     const [isLoading, setLoading] = useState(false);
+    const [profile, updateProfile] = useProfile();
     const [locationPermission, setLocationPermission] = useState(false);
-    const [position, setPosition] = useState<GeolocationPosition>();
-    const [isDiscoverable, setDiscoverable] = useState(false);
+    const [isDiscoverable, setDiscoverable] = useState(() => profile.allowDiscover);
     const [error, setError] = useState<string>();
-    const handleLocationPermission = async (e: any) => {
-        setError(undefined);
-        const isChecked = e.target.checked;
-        setLocationPermission(isChecked);
-        if (isChecked) {
-            getLocation()
-                .then(setPosition)
-                .catch((err) => {
-                    setError(err.message);
-                    setLocationPermission(false);
-                });
-        }
-    };
+    const router = useHistory();
+    useEffect(() => {
+        hasPermission().then(setLocationPermission);
+    }, []);
 
     const handleSubmit = async () => {
         setError(undefined);
-        if (!position || !locationPermission) {
+        if (!locationPermission) {
             setError("Please allow location");
             return;
         }
@@ -40,9 +33,12 @@ export function DiscoverPermission(props: IProps) {
         }
         try {
             setLoading(true);
+            const position = await getLocation();
             await allowDiscoverable(position);
+            updateProfile({ allowDiscover: true });
             setLoading(false);
             props.onClose();
+            router.push("/discover");
         } catch (err: any) {
             setError(err.message);
             setLoading(false);
@@ -53,12 +49,23 @@ export function DiscoverPermission(props: IProps) {
             <DialogContent style={{ textAlign: "right" }}>
                 <div>
                     <FormLabel htmlFor="discover-permission">Allow others to find you</FormLabel>
-                    <Switch onChange={(e) => setDiscoverable(e.target.checked)} id="discover-permission" />
+                    <Switch
+                        checked={isDiscoverable}
+                        onChange={(e) => setDiscoverable(e.target.checked)}
+                        id="discover-permission"
+                    />
                 </div>
                 <div>
                     <FormLabel htmlFor="location-permission">Allow location permission</FormLabel>
-                    <Switch checked={locationPermission} onChange={handleLocationPermission} id="location-permission" />
+                    <Switch
+                        checked={locationPermission}
+                        onChange={(e) => setLocationPermission(e.target.checked)}
+                        id="location-permission"
+                    />
                 </div>
+                <small style={{ color: "#444", marginBottom: "1rem", display: "block" }}>
+                    Don't worry! you can disable anytime in profile setting.
+                </small>
                 {error && <Alert severity="error">{error}</Alert>}
             </DialogContent>
             <DialogActions>
@@ -72,13 +79,4 @@ export function DiscoverPermission(props: IProps) {
             </DialogActions>
         </div>
     );
-}
-
-function getLocation() {
-    if (!navigator.geolocation) {
-        return Promise.reject("Not supported");
-    }
-    return new Promise<GeolocationPosition>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject);
-    });
 }

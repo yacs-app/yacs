@@ -1,5 +1,6 @@
 import { Context } from "../../koa";
 import User from "../../models/User";
+import { createConnection } from "../conversation/user";
 
 export async function getUsers(context: Context) {
     const authUser = context.state.user;
@@ -8,8 +9,28 @@ export async function getUsers(context: Context) {
         return;
     }
     const users: any[] = [];
-    for await (const user of User.near(authUser.location.coordinates, 0.1)) {
+    for await (const user of User.near(authUser, 100)) {
         users.push(user);
     }
     context.body = users;
+}
+
+export async function connect(context: Context) {
+    const params = context.params;
+    if (!params.user) {
+        context.throw(422, "Invalid user");
+    }
+    const user = await User.findOne({
+        allowDiscover: true,
+        _id: params.user
+    });
+    if (!user) {
+        context.throw(422, "Something went wrong. this user doesn't accept any new request");
+    }
+    try {
+        const conversation = await createConnection(context.state.user, user);
+        context.body = { _id: conversation.id };
+    } catch (err: any) {
+        context.throw(422, err.message);
+    }
 }

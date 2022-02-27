@@ -170,7 +170,7 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog fullWidth open={discoverPermission} onClose={() => setWhatsApp(false)}>
+            <Dialog open={discoverPermission} onClose={() => setWhatsApp(false)}>
                 <DiscoverPermission
                     onClose={() => {
                         setActionOpen(false);

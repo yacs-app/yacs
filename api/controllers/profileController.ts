@@ -155,7 +155,7 @@ export async function updateLocation(ctx: Context) {
     await ctx.state.user.update({
         location: {
             type: "Point",
-            location: [ctx.body.lng, ctx.body.lat]
+            coordinates: [ctx.body.lng, ctx.body.lat]
         }
     });
     ctx.body = { message: "Location has been updated", location: ctx.state.user.location };
@@ -164,7 +164,7 @@ export async function updateLocation(ctx: Context) {
 export async function updateSearchable(ctx: Context) {
     const body = ctx.request.body;
     await ctx.state.user.update({
-        isSearchable: true,
+        allowDiscover: true,
         location: {
             type: "Point",
             coordinates: [body.lng, body.lat]
