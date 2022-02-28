@@ -69,11 +69,11 @@ export function DiscoverProfile({ user }: IProps) {
                                     overlap="circle"
                                     anchorOrigin={{
                                         vertical: "top",
-                                        horizontal: "left"
+                                        horizontal: "right"
                                     }}
                                     variant="dot"
                                 >
-                                    <span style={{ color: "#555" }}>Online</span>
+                                    <span style={{ color: "#555", paddingRight: "0.6rem" }}>Online</span>
                                 </StyleBadge>
                             ) : (
                                 <span style={{ color: "#555" }}>Offline</span>
