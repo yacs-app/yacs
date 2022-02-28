@@ -2,9 +2,11 @@ import Debug from "debug";
 import Conversation from "./models/Conversation";
 import Message, { MessageStatus } from "./models/Message";
 import { Socket } from "socket.io";
-import User from "./models/User";
+import User, { IDevice } from "./models/User";
 import { io } from "./server";
 import SocketEvents from "./socket-events";
+import _ from "lodash";
+import timer from "./libs/timer";
 
 const debug = Debug("app:socket");
 
@@ -43,12 +45,7 @@ const handleConnect = async (socket: Socket) => {
             return;
         }
         debug("%s from status", active);
-        if (active) {
-            await socket.user.online(socket.device);
-        } else {
-            await socket.user.offline(socket.device);
-        }
-        updateOnlineStatus(socket.user, active, false);
+        handleOnlineStatusChanged(socket.user, socket.device, active);
     });
 
     socket.on("typing", (payload: ITyping) => {
@@ -64,7 +61,7 @@ const handleDeleteMessage = async (socket: Socket, payload: any) => {
     const message = await Message.findById(payload._id);
     const conversation = await Conversation.findOne({
         _id: message!.attributes.conversationId,
-        usersId: socket.user._id,
+        usersId: socket.user._id
     });
     if (!conversation) {
         return;
@@ -73,7 +70,7 @@ const handleDeleteMessage = async (socket: Socket, payload: any) => {
     for await (const user of conversation.getUsers(socket.user)) {
         user.emit(SocketEvents.DeleteManyMessage, {
             messages: [payload._id],
-            conversationId: conversation._id,
+            conversationId: conversation._id
         });
     }
 };
@@ -102,11 +99,9 @@ const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
         const conversation = await message.getConversation();
         userId = conversation?.getUserId(socket.user)!;
     }
-
     if (userId) {
         io.to(userId).emit("update message", updated);
     }
-
     if (!socket.user.isOnline) {
         await socket.user.online(socket.device);
         updateOnlineStatus(socket.user, true, false);
@@ -117,7 +112,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const currentUser = socket.user;
     const conversation = await Conversation.findOne({
         _id: payload.conversationId || payload.conversation_id,
-        usersId: socket.user._id,
+        usersId: socket.user._id
     });
     if (!conversation) {
         return;
@@ -125,7 +120,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const message = await Message.model.create({
         ...payload,
         userId: socket.user._id,
-        status: MessageStatus.SENT,
+        status: MessageStatus.SENT
     });
     const messagePayload = message.toJSON() as any;
     if (conversation.attributes.isGroup) {
@@ -140,7 +135,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
                 .send({
                     title: `${socket.user.name}`,
                     body: message.text,
-                    data: { uri: `/${message.conversationId}`, messageId: message.id },
+                    data: { uri: `/${message.conversationId}`, messageId: message.id }
                 })
                 .catch((err) => {
                     debug("Push Notification error %o", err);
@@ -158,6 +153,19 @@ const handleDisconnect = async (socket: Socket) => {
     updateOnlineStatus(socket.user, false);
 };
 
+const handleOnlineStatusChanged = (u: User, ...other: [IDevice, boolean]) => {
+    const debounced = timer(`active:${u.id}`).debounce(async (user: User, device: IDevice, active: boolean) => {
+        debug("updating status %s", active);
+        if (active) {
+            await user.online(device);
+        } else {
+            await user.offline(device);
+        }
+        updateOnlineStatus(user, active, false);
+    }, 1000);
+    debounced(u, ...other);
+};
+
 const updateOnlineStatus = async (currentUser: User, isOnline: boolean, notify: boolean = true) => {
     const users = await currentUser.getConnections();
     for await (const user of users) {
@@ -171,7 +179,7 @@ const updateOnlineStatus = async (currentUser: User, isOnline: boolean, notify: 
 const sendOnlineNotification = async (author: User, user: User) => {
     if (user.notification.setting.online) {
         await user.notification.send({
-            title: `${author.name} is online`,
+            title: `${author.name} is online`
         });
     }
 };
@@ -203,7 +211,7 @@ const handleAnswerCall = async (socket: Socket, payload: IAnswerPayload) => {
         return;
     }
     await message.update({
-        status: MessageStatus.ACCEPTED,
+        status: MessageStatus.ACCEPTED
     });
 
     const conversation = await message.getConversation();
@@ -229,7 +237,7 @@ const handleDisconnectCall = async (socket: Socket, payload: ICallDisconnectPayl
         return;
     }
     await message.update({
-        size: payload.duration,
+        size: payload.duration
     });
     const conversation = await message.getConversation();
     if (!conversation || !conversation.hasUser(currentUser)) {

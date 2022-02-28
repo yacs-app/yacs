@@ -1,27 +1,38 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import App from "../../../components/layouts/App";
-import { IUser } from "../../../store/user/types";
+import Loading, { Center } from "../../../components/Loading";
 import { fetchUsers } from "../discover.api";
 import { DiscoverProfile } from "./discover.profile";
+import { useAsync } from "react-use";
+import { Alert } from "@material-ui/lab";
 
 export default function DiscoverPage() {
-    const [users, setUsers] = useState<IUser[]>([]);
-    const [isLoading, setLoading] = useState(false);
-    useEffect(() => {
-        setLoading(true);
-        fetchUsers().then((data) => {
-            setUsers(data);
-            setLoading(false);
-        });
-    }, []);
     return (
         <App title="Find near you">
             <div style={{ flex: "1 1 auto", overflow: "auto" }}>
-                {isLoading && <div>Loading...</div>}
-                {users.map((user) => (
-                    <DiscoverProfile user={user} />
-                ))}
+                <Discover />
             </div>
         </App>
+    );
+}
+
+function Discover() {
+    const user = useAsync(async () => fetchUsers(), []);
+    if (user.loading) {
+        return <Loading />;
+    }
+    if (user.error) {
+        return (
+            <Center>
+                <Alert>{user.error.message}</Alert>
+            </Center>
+        );
+    }
+    return (
+        <>
+            {user.value!.map((u) => (
+                <DiscoverProfile key={u._id} user={u} />
+            ))}
+        </>
     );
 }

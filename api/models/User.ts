@@ -148,16 +148,19 @@ export default class User {
         }
     }
 
-    static near(user: User, distance: number) {
-        return this.find({
-            _id: { $ne: user._id },
-            location: {
-                $near: {
-                    $geometry: user.attributes.location!,
-                    $maxDistance: distance
+    static near(user: User, distance: number, projection?: any) {
+        return this.find(
+            {
+                _id: { $ne: user._id },
+                location: {
+                    $near: {
+                        $geometry: user.attributes.location!,
+                        $maxDistance: distance
+                    }
                 }
-            }
-        });
+            },
+            projection
+        );
     }
 
     get _id() {

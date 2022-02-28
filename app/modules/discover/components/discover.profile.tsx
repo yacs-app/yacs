@@ -2,13 +2,14 @@ import React, { useState } from "react";
 import { IUser } from "../../../store/user/types";
 import styled from "styled-components";
 import {
-    Card, CardContent, CardMedia, Typography
+    Card, CardContent, CardMedia, Grid, Typography
 } from "@material-ui/core";
 import { Button } from "../../../components/ui/button";
 import avatarMale from "../../../assets/avatar-male.webp";
 import { useHistory } from "react-router-dom";
 import { connect } from "../discover.api";
 import { Alert } from "@material-ui/lab";
+import StyleBadge from "../../../components/StyleBadge";
 
 const Container = styled.div`
     padding: 0.5rem 1rem;
@@ -61,9 +62,29 @@ export function DiscoverProfile({ user }: IProps) {
                 <Content>
                     <About variant="body2">{user.about}</About>
                     {error && <Alert severity="error">{error}</Alert>}
-                    <Button onClick={handleSend} color="primary" loading={loading} size="small">
-                        send
-                    </Button>
+                    <Grid container justify="space-between" alignItems="center">
+                        <Grid item>
+                            {user.isOnline ? (
+                                <StyleBadge
+                                    overlap="circle"
+                                    anchorOrigin={{
+                                        vertical: "top",
+                                        horizontal: "left"
+                                    }}
+                                    variant="dot"
+                                >
+                                    <span style={{ color: "#555" }}>Online</span>
+                                </StyleBadge>
+                            ) : (
+                                <span style={{ color: "#555" }}>Offline</span>
+                            )}
+                        </Grid>
+                        <Grid>
+                            <Button onClick={handleSend} color="primary" loading={loading} size="small">
+                                send
+                            </Button>
+                        </Grid>
+                    </Grid>
                 </Content>
             </Card>
         </Container>

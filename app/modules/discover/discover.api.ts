@@ -1,8 +1,9 @@
 import Axios from "axios";
+import { IUser } from "../../store/user/types";
 
 export async function fetchUsers() {
     try {
-        const { data } = await Axios.get("/api/discover/users");
+        const { data } = await Axios.get<IUser[]>("/api/discover/users");
         return data;
     } catch (err: any) {
         throw err.response?.data ? new Error(err.response.data) : err;

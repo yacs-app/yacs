@@ -64,6 +64,7 @@
         "react-redux": "^7.2.0",
         "react-router-dom": "^5.1.2",
         "react-transition-group": "^4.3.0",
+        "react-use": "^17.3.2",
         "react-virtualized": "^9.21.2",
         "react-virtualized-auto-sizer": "^1.0.5",
         "react-window": "^1.8.6",

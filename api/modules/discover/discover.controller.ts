@@ -9,7 +9,12 @@ export async function getUsers(context: Context) {
         return;
     }
     const users: any[] = [];
-    for await (const user of User.near(authUser, 100)) {
+    for await (const user of User.near(authUser, 100, {
+        name: 1,
+        isOnline: 1,
+        photo: 1,
+        tmpName: 1
+    })) {
         users.push(user);
     }
     context.body = users;
@@ -25,7 +30,7 @@ export async function connect(context: Context) {
         _id: params.user
     });
     if (!user) {
-        context.throw(422, "Something went wrong. this user doesn't accept any new request");
+        context.throw(422, "Something went wrong. this user doesn't accept any new requests");
     }
     try {
         const conversation = await createConnection(context.state.user, user);
