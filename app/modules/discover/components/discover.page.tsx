@@ -30,7 +30,7 @@ function Discover() {
             </Center>
         );
     }
-    if (user.value!.length) {
+    if (!user.value!.length) {
         return (
             <Center>
                 <Card>
