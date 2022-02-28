@@ -53,9 +53,9 @@ export default class Conversation {
         return new this(c);
     }
 
-    static async findOne(...attributes: any[]) {
+    static async findOne(query: FilterQuery<IConversationProps>, projection?: any) {
         try {
-            const conversation = await this.model.findOne(...attributes);
+            const conversation = await this.model.findOne(query, projection);
             if (!conversation) {
                 return null;
             }
@@ -116,7 +116,6 @@ export default class Conversation {
             .sort("-createdAt")
             .limit(take);
         if (this.attributes.isGroup) {
-            console.log("getting group");
             const users = new Map<string, { _id: string; name: string }>();
             for (const localUser of await User.model.find({ _id: rawMessages.map((m) => m.userId) })) {
                 users.set(localUser.id, { _id: localUser._id, name: localUser.name || localUser.tmpName! });

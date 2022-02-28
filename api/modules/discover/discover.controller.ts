@@ -9,7 +9,7 @@ export async function getUsers(context: Context) {
         return;
     }
     const users: any[] = [];
-    for await (const user of User.near(authUser, 100, {
+    for await (const user of User.near(authUser, 1000, {
         name: 1,
         isOnline: 1,
         photo: 1,

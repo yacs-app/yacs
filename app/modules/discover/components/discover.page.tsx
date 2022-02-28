@@ -5,6 +5,8 @@ import { fetchUsers } from "../discover.api";
 import { DiscoverProfile } from "./discover.profile";
 import { useAsync } from "react-use";
 import { Alert } from "@material-ui/lab";
+import Card from "@material-ui/core/Card";
+import CardContent from "@material-ui/core/CardContent";
 
 export default function DiscoverPage() {
     return (
@@ -25,6 +27,15 @@ function Discover() {
         return (
             <Center>
                 <Alert>{user.error.message}</Alert>
+            </Center>
+        );
+    }
+    if (user.value!.length) {
+        return (
+            <Center>
+                <Card>
+                    <CardContent> Seems someone doesn't want to be poked right now.</CardContent>
+                </Card>
             </Center>
         );
     }
