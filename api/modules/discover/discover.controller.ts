@@ -13,7 +13,8 @@ export async function getUsers(context: Context) {
         name: 1,
         isOnline: 1,
         photo: 1,
-        tmpName: 1
+        tmpName: 1,
+        about: 1
     })) {
         users.push(user);
     }

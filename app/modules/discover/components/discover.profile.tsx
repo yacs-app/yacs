@@ -10,13 +10,10 @@ import { useHistory } from "react-router-dom";
 import { connect } from "../discover.api";
 import { Alert } from "@material-ui/lab";
 import StyleBadge from "../../../components/StyleBadge";
+import { Text } from "../../../components/ui/text";
 
 const Container = styled.div`
     padding: 0.5rem 1rem;
-`;
-
-const About = styled(Typography)`
-    /* background-color: rgba(0, 0, 0, 0.4); */
 `;
 
 const Content = styled(CardContent)`
@@ -60,7 +57,7 @@ export function DiscoverProfile({ user }: IProps) {
                     <Name>{user.name}</Name>
                 </div>
                 <Content>
-                    <About variant="body2">{user.about}</About>
+                    <Text variant="body2">{user.about}</Text>
                     {error && <Alert severity="error">{error}</Alert>}
                     <Grid container justify="space-between" alignItems="center">
                         <Grid item>

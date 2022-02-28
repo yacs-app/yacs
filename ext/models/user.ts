@@ -24,6 +24,9 @@ export class User extends Schema<User> {
 
     @Field.d(7, Photo)
     photo?: Photo;
+
+    @Field.d(8, "string")
+    about?: string;
 }
 
 @Type.d("Users")
