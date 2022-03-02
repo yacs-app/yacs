@@ -97,6 +97,7 @@
         "@types/gapi": "^0.0.39",
         "@types/ioredis": "^4.14.9",
         "@types/koa": "^2.11.3",
+        "@types/koa-compress": "^4.0.3",
         "@types/koa-multer": "^1.0.0",
         "@types/koa-ratelimit": "^4.2.1",
         "@types/koa-router": "^7.4.0",

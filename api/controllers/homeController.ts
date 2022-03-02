@@ -34,16 +34,20 @@ const findUser = async (t?: string): Promise<User | null> => {
     if (!t) {
         return null;
     }
-    const payload = jwt.verify(t);
-    if (!payload.sub) {
+    try {
+        const payload = jwt.verify(t);
+        if (!payload.sub) {
+            return null;
+        }
+        const user = await User.findOne({ "devices._id": payload.sub });
+        if (!user) {
+            return null;
+        }
+        user.isAuthenticated = payload.auth;
+        return user;
+    } catch (e) {
         return null;
     }
-    const user = await User.findOne({ "devices._id": payload.sub });
-    if (!user) {
-        return null;
-    }
-    user.isAuthenticated = payload.auth;
-    return user;
 };
 
 export const init = async (ctx: Context) => {
@@ -55,7 +59,7 @@ export const init = async (ctx: Context) => {
         return;
     }
     user = await User.create({ tmpName: faker.name.findName(), isGuest: true });
-    const device = await user.addDevice(ctx.ip, ctx.headers['user-agent']);
+    const device = await user.addDevice(ctx.ip, ctx.headers["user-agent"]);
     token = jwt.sign({ sub: device.id, iat: Date.now() });
     sessionToken(ctx, token!);
     ctx.body = { user: user.payload(), token, device: { _id: device.id, notification: false } };

@@ -18,7 +18,7 @@ export const login = async (ctx: Context) => {
     ctx.cookies.set(config.session.key, token, {
         path: "/",
         httpOnly: false,
-        expires: moment().add(1, "month").toDate(),
+        expires: moment().add(1, "month").toDate()
     });
 
     ctx.body = { token, user: user.payload() };
@@ -29,9 +29,19 @@ export const loginWithToken = (ctx: Context) => {
     ctx.cookies.set(config.session.key, token, {
         path: "/",
         httpOnly: false,
-        expires: moment().add(1, "month").toDate(),
+        expires: moment().add(1, "month").toDate()
     });
     ctx.body = { token };
+};
+
+export const loginWithTokenQuery = (ctx: Context) => {
+    const token = ctx.request.query.token;
+    ctx.cookies.set(config.session.key, token, {
+        path: "/",
+        httpOnly: false,
+        expires: moment().add(1, "month").toDate()
+    });
+    return ctx.redirect("/");
 };
 
 export const loginWithGoogle = async (ctx: Context) => {
@@ -57,7 +67,7 @@ export const loginWithGoogle = async (ctx: Context) => {
         ctx.cookies.set(config.session.key, token, {
             path: "/",
             httpOnly: false,
-            expires: moment().add(1, "month").toDate(),
+            expires: moment().add(1, "month").toDate()
         });
         ctx.body = { user: user.payload(), token, device };
         return;

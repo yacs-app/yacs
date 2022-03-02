@@ -32,12 +32,14 @@ app.use(
 app.get("/init", homeController.init);
 app.post("/login", loginController.login);
 app.post("/login/token", loginController.loginWithToken);
+app.get("/login/token", loginController.loginWithTokenQuery);
 app.post("/login/google", auth(true), loginController.loginWithGoogle);
 app.use(auth());
 app.use(discoverRoutes);
 app.post("/logout", loginController.logout);
 app.get("/me", homeController.index);
 app.get("/devices", deviceController.index);
+app.post("/devices", deviceController.create);
 app.delete("/devices/:device", deviceController.remove);
 app.post("/connect/:user", profileController.connect);
 app.delete("/account", profileController.destroy);

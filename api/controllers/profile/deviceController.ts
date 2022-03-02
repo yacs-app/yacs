@@ -14,5 +14,10 @@ export const index = (ctx: Context) => {
 
 export const remove = async (ctx: Context) => {
     await ctx.state.user.removeDevice(ctx.params.device);
-    ctx.body = { message: 'Device has been removed' };
+    ctx.body = { message: "Device has been removed" };
+};
+
+export const create = async (ctx: Context) => {
+    const device = await ctx.state.user.addDevice(ctx.ip, ctx.request.headers["user-agent"]);
+    ctx.body = { device, token: ctx.state.user.createToken(device) };
 };

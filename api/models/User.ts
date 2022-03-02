@@ -225,9 +225,10 @@ export default class User {
                 this.attributes.isOnline = false;
                 this.attributes.lastSeen = new Date();
             }
-            return await this.save();
+            await this.save();
+            return isOnline;
         } catch (err) {
-            return this;
+            return false;
         }
     }
 
@@ -314,6 +315,11 @@ export default class User {
 
     async createSession(ip: string, userAgent: string) {
         const device = await this.addDevice(ip, userAgent);
+        return jwt.sign({ sub: device._id, iat: Date.now() });
+    }
+
+    // eslint-disable-next-line class-methods-use-this
+    createToken(device: IDevice) {
         return jwt.sign({ sub: device._id, iat: Date.now() });
     }
 

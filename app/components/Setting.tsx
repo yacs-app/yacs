@@ -22,6 +22,8 @@ import Loading from "./Loading";
 import type { AppState } from "../store";
 import { IProfile } from "../store/profile/types";
 import { DiscoverProfileSetting } from "../modules/discover/components/profile-setting";
+import { Devices } from "../modules/device/components/device";
+import DeviceIcon from "@material-ui/icons/DeviceHub";
 
 interface IProps {
     user?: IProfile;
@@ -72,6 +74,16 @@ const Setting = (props: IProps) => {
                 </ExpansionPanelSummary>
                 <ExpansionPanelDetails style={{ flexDirection: "column" }}>
                     <Notifications user={props.user} />
+                </ExpansionPanelDetails>
+            </ExpansionPanel>
+            <ExpansionPanel>
+                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+                    <DeviceIcon />
+                    &nbsp;&nbsp;
+                    <Typography>Devices</Typography>
+                </ExpansionPanelSummary>
+                <ExpansionPanelDetails style={{ flexDirection: "column" }}>
+                    <Devices />
                 </ExpansionPanelDetails>
             </ExpansionPanel>
             <ExpansionPanel>

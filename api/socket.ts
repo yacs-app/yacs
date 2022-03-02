@@ -157,11 +157,15 @@ const handleOnlineStatusChanged = (u: User, ...other: [IDevice, boolean]) => {
     const debounced = timer(`active:${u.id}`).debounce(async (user: User, device: IDevice, active: boolean) => {
         debug("updating status %s", active);
         if (active) {
-            await user.online(device);
+            await user.online(device).catch(() => {
+                debug("unable to change the status");
+            });
         } else {
-            await user.offline(device);
+            active = await user.offline(device);
         }
-        updateOnlineStatus(user, active, false);
+        await updateOnlineStatus(user, active, false).catch(() => {
+            debug("unable to update locatiobn");
+        });
     }, 1000);
     debounced(u, ...other);
 };
