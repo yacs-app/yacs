@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 import { v1 as uuid } from "uuid";
+import { daily } from "../../libs/scheduler";
 
 export type Payload = Record<string, string>;
 
@@ -38,6 +39,12 @@ export class Token {
                 expiresAt
             })
         );
+    }
+
+    static async cleanup() {
+        for await (const token of this.model.find({ expiresAt: { $lt: new Date() } })) {
+            await token.remove();
+        }
     }
 
     static async find(id: string) {
@@ -78,3 +85,7 @@ export class Token {
         return this.attributes.payload;
     }
 }
+
+daily(() => {
+    Token.cleanup();
+});

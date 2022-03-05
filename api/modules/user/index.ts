@@ -1,3 +1,0 @@
-import "./schedule.user";
-
-export {};
