@@ -1,6 +1,6 @@
 import fs from "fs";
 // eslint-disable-next-line import/no-extraneous-dependencies
-import uuid from "uuid/v1";
+import { v1 as uuid } from "uuid";
 import Debug from "debug";
 import { Context } from "../koa";
 import sharp from "sharp";
@@ -16,7 +16,7 @@ export const sendFile = async (ctx: Context) => {
     const user = ctx.state.user;
     const conversation = await Conversation.findOne({
         usersId: ctx.state.user._id,
-        _id: ctx.params.conversation,
+        _id: ctx.params.conversation
     });
     if (!conversation) {
         return ctx.throw(422, "Invalid conversation");
@@ -38,7 +38,7 @@ export const sendFile = async (ctx: Context) => {
         mime: file.mimetype,
         thumb: `/media/thumb/${name}`,
         file: `/media/${name}`,
-        status: MessageStatus.SENT,
+        status: MessageStatus.SENT
     });
     const recipient = await conversation.getUser(user);
     if (recipient) {
@@ -58,7 +58,7 @@ export const removeMessages = async (ctx: Context) => {
         userId: currentUser._id,
         conversationId: conversation._id,
         _id: { $in: ctx.request.body },
-        type: "image",
+        type: "image"
     });
 
     for (const message of messagesWithFile) {
@@ -76,17 +76,17 @@ export const removeMessages = async (ctx: Context) => {
     await Message.model.deleteMany({
         conversationId: conversation._id,
         userId: currentUser._id,
-        _id: { $in: ctx.request.body },
+        _id: { $in: ctx.request.body }
     });
     const user = await conversation.getUser(ctx.state.user);
     if (user) {
         io.to(user.id).emit("remove messages", {
             conversationId: conversation.id,
-            messages: ctx.request.body,
+            messages: ctx.request.body
         });
     }
     ctx.body = {
-        status: "ok",
+        status: "ok"
     };
 };
 
@@ -120,7 +120,7 @@ export const call = async (ctx: Context) => {
         conversationId: conversation._id,
         type: "call",
         text: "Call",
-        status: MessageStatus.SENT,
+        status: MessageStatus.SENT
     });
     const user = await conversation.getUser(currentUser);
     if (!user) {

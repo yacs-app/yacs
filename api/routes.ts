@@ -30,9 +30,9 @@ app.use(
 );
 
 app.get("/init", homeController.init);
+app.get("/login/:token", loginController.loginWithTokenQuery);
 app.post("/login", loginController.login);
 app.post("/login/token", loginController.loginWithToken);
-app.get("/login/token", loginController.loginWithTokenQuery);
 app.post("/login/google", auth(true), loginController.loginWithGoogle);
 app.use(auth());
 app.use(discoverRoutes);

@@ -121,6 +121,10 @@ export default class User {
         };
     }
 
+    static createToken(device: IDevice) {
+        return jwt.sign({ sub: device._id, iat: Date.now() });
+    }
+
     static async create(args: Partial<IUserProps>) {
         const user = await this.model.create(args as any);
         return new this(user);
@@ -140,6 +144,14 @@ export default class User {
             return null;
         }
         return new this(user);
+    }
+
+    static async findDeviceById(id: string) {
+        const user = await this.findOne({ "devices._id": id });
+        if (!user) {
+            return [null, user!] as const;
+        }
+        return [user.attributes.devices.id(id), user!] as const;
     }
 
     static async* find(query: FilterQuery<IUserProps>, projection?: any) {
@@ -315,11 +327,6 @@ export default class User {
 
     async createSession(ip: string, userAgent: string) {
         const device = await this.addDevice(ip, userAgent);
-        return jwt.sign({ sub: device._id, iat: Date.now() });
-    }
-
-    // eslint-disable-next-line class-methods-use-this
-    createToken(device: IDevice) {
         return jwt.sign({ sub: device._id, iat: Date.now() });
     }
 

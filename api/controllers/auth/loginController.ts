@@ -4,6 +4,7 @@ import User from "../../models/User";
 import * as config from "../../config";
 import moment from "moment";
 import { OAuth2Client } from "google-auth-library";
+import { Token } from "../../modules/token/token.schema";
 
 export const login = async (ctx: Context) => {
     const { id, password } = ctx.request.body;
@@ -34,8 +35,22 @@ export const loginWithToken = (ctx: Context) => {
     ctx.body = { token };
 };
 
-export const loginWithTokenQuery = (ctx: Context) => {
-    const token = ctx.request.query.token;
+export const loginWithTokenQuery = async (ctx: Context) => {
+    const payload = await Token.use(ctx.params.token);
+    if (!payload) {
+        ctx.throw(404);
+    }
+    const [device, user] = await User.findDeviceById(payload.deviceId);
+    if (!device) {
+        ctx.throw(404);
+    }
+    device.ip = ctx.ip;
+    Object.assign(device, {
+        ip: ctx.ip,
+        ...User.parseUserAgent(ctx.request.headers["user-agent"])
+    });
+    await user!.save();
+    const token = User.createToken(device);
     ctx.cookies.set(config.session.key, token, {
         path: "/",
         httpOnly: false,

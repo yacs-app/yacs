@@ -7,7 +7,13 @@ import { useAsync } from "react-use";
 import Loading from "../../../components/Loading";
 import { useAsyncPost } from "../../../hooks/async";
 import {
-    CircularProgress, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText
+    CircularProgress,
+    IconButton,
+    List,
+    ListItem,
+    ListItemSecondaryAction,
+    ListItemText,
+    Typography
 } from "@material-ui/core";
 import { Close } from "@material-ui/icons";
 import { Alert } from "@material-ui/lab";
@@ -41,12 +47,15 @@ export function Devices() {
                 <Device onRemove={handleRemove} key={d._id} device={d} active={d._id === dev._id} />
             ))}
             {create.value && (
-                <SharableText
-                    text="Let's login"
-                    title="Login token"
-                    onCopy={() => alert("Text copied")}
-                    url={`${location.origin}/api/login/token?token=${create.value.token}`}
-                />
+                <div>
+                    <SharableText
+                        text="Let's login"
+                        title="Login token"
+                        onCopy={() => alert("Text copied")}
+                        url={`${location.origin}/api/login/${create.value.token}`}
+                    />
+                    <div style={{ padding: "0.25rem", color: "#666", fontSize: "0.85em" }}>Will be valid for 2 hours.</div>
+                </div>
             )}
             <Button color="primary" onClick={() => create()} loading={create.loading}>
                 Create
@@ -71,9 +80,15 @@ function Device({ device, active, onRemove }: IDeviceProps) {
     return (
         <ListItem>
             <ListItemText>
-                <div>{device.name}</div>
+                <div>{device.name ?? "No name"}</div>
                 <div>
-                    <small>{device.ip}</small>
+                    {device.ip ? (
+                        <small>{device.ip}</small>
+                    ) : (
+                        <Typography variant="body2" color="error">
+                            pending
+                        </Typography>
+                    )}
                 </div>
             </ListItemText>
             {!active && (

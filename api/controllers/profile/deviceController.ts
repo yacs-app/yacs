@@ -1,4 +1,6 @@
+import moment from "moment";
 import { Context } from "../../koa";
+import { Token } from "../../modules/token/token.schema";
 
 export const index = (ctx: Context) => {
     const devices: any[] = [];
@@ -18,6 +20,7 @@ export const remove = async (ctx: Context) => {
 };
 
 export const create = async (ctx: Context) => {
-    const device = await ctx.state.user.addDevice(ctx.ip, ctx.request.headers["user-agent"]);
-    ctx.body = { device, token: ctx.state.user.createToken(device) };
+    const device = await ctx.state.user.addDevice("", "");
+    const token = await Token.create({ deviceId: device._id }, moment().add(2, "hours").toDate());
+    ctx.body = { device, token: token.id };
 };

@@ -5,7 +5,7 @@ import User from "../models/User";
 import Conversation from "../models/Conversation";
 import Message from "../models/Message";
 import moment from "moment";
-import uuid from "uuid/v1";
+import { v1 as uuid } from "uuid";
 import { paths } from "../config";
 import sharp from "sharp";
 import { promises as fs } from "fs";
