@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import {
     createDevice, fetchDevices, IDevice, removeDevice
 } from "../device.api";
-import styled from "styled-components";
 import { useAsync } from "react-use";
 import Loading from "../../../components/Loading";
 import { useAsyncPost } from "../../../hooks/async";
@@ -80,7 +79,7 @@ function Device({ device, active, onRemove }: IDeviceProps) {
     return (
         <ListItem>
             <ListItemText>
-                <div>{device.name ?? "No name"}</div>
+                <div>{device.name}</div>
                 <div>
                     {device.ip ? (
                         <small>{device.ip}</small>

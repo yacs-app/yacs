@@ -306,10 +306,11 @@ export default class User {
         return jwt.sign({ sub: id, iat: Date.now() });
     }
 
-    async addDevice(ip: string, userAgent: string) {
+    async addDevice(ip: string, userAgent?: string) {
+        const ua = userAgent ? User.parseUserAgent(userAgent) : {};
         const device = this.devices.create({
             ip,
-            ...User.parseUserAgent(userAgent)
+            ...ua
         });
         this.devices.push(device);
         await this.save();
