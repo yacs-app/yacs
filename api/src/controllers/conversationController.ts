@@ -5,8 +5,8 @@ import Conversation from "../models/Conversation";
 import Message, { MessageStatus } from "../models/Message";
 import { io } from "../server";
 import Debug from "debug";
-import { Conversation as ConversationSchema, Conversations, Messages } from "dto";
-
+import { Conversation as ConversationSchema, Messages } from "dto";
+import { Conversations } from "dto/lib/conversation";
 import { toArray } from "../libs/iterator";
 
 const debug = Debug("app:controllers:conversation");
@@ -65,6 +65,7 @@ export const index = async (ctx: Context) => {
         return out;
     });
     const data = toPlainObject(await Promise.all(conversations));
+    console.log("verifying", { Conversations });
     const error = Conversations.verify(data);
     if (error) {
         return ctx.throw({

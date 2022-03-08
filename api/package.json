@@ -2,10 +2,11 @@
     "name": "api",
     "version": "1.0.0",
     "private": true,
+    "main": "./dist/index.js",
     "scripts": {
-        "dev": "tsc-watch --onSuccess 'node ../dist'",
+        "dev": "tsc-watch --onSuccess 'node .'",
         "build": "tsc",
-        "start": "node ../dist"
+        "start": "node ."
     },
     "dependencies": {
         "bcrypt": "^4.0.1",
@@ -28,5 +29,8 @@
         "peer": "^0.6.1",
         "socket.io": "^2.3.0",
         "ua-parser-js": "^0.7.21"
+    },
+    "devDependencies": {
+        "tsc-watch": "^4.6.0"
     }
 }
