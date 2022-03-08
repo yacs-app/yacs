@@ -3,16 +3,16 @@ import { model, FilterQuery } from "mongoose";
 import { UAParser } from "ua-parser-js";
 import * as jwt from "../../libs/jwt";
 import Notification from "../../models/Notification";
-import SocketEvents from "../../socket-events";
 import { IDevice } from "./device.schema";
 import { IUser, IUserProps, schema } from "./user.schema";
 import bcrypt from "bcrypt";
 import { io } from "../../server";
 import Conversation from "../../models/Conversation";
 import { daily } from "../../libs/scheduler";
+import { MessageEvent } from "dto/lib/events";
 
-type DeleteMessage = [SocketEvents.DeleteMessage, { _id: string; conversationId: string }];
-type DeleteManyMessages = [SocketEvents.DeleteManyMessage, { conversationId: string; messages: string[] }];
+type DeleteMessage = [MessageEvent.DELETE, { _id: string; conversationId: string }];
+type DeleteManyMessages = [MessageEvent.DELETE_ALL, { conversationId: string; messages: string[] }];
 
 type EventEmitterTypes = DeleteMessage | DeleteManyMessages;
 export default class User {
@@ -27,7 +27,7 @@ export default class User {
     static async cleanup() {
         for await (const user of this.find({
             email: { $exists: false },
-            lastSeen: { $lt: moment().subtract(30, "days") }
+            lastSeen: { $lt: moment().subtract(30, "days") },
         })) {
             await user.destroy();
         }
@@ -38,7 +38,7 @@ export default class User {
         const result = a.getResult();
         return {
             os: result.os,
-            browser: result.browser
+            browser: result.browser,
         };
     }
 
@@ -75,7 +75,7 @@ export default class User {
         return [user.attributes.devices.id(id), user!] as const;
     }
 
-    static async* find(query: FilterQuery<IUserProps>, projection?: any) {
+    static async *find(query: FilterQuery<IUserProps>, projection?: any) {
         for await (const user of this.model.find(query, projection).cursor()) {
             yield new this(user);
         }
@@ -88,9 +88,9 @@ export default class User {
                 location: {
                     $near: {
                         $geometry: user.attributes.location!,
-                        $maxDistance: distance
-                    }
-                }
+                        $maxDistance: distance,
+                    },
+                },
             },
             projection
         );
@@ -174,17 +174,17 @@ export default class User {
         const data = await Conversation.model
             .aggregate()
             .match({
-                usersId: this._id
+                usersId: this._id,
             })
             .unwind("usersId")
             .match({
-                usersId: { $ne: this._id }
+                usersId: { $ne: this._id },
             })
             .group({
-                _id: "$usersId"
+                _id: "$usersId",
             })
             .project({
-                _id: 1
+                _id: 1,
             });
         return data.map((d) => d._id);
     }
@@ -231,7 +231,7 @@ export default class User {
         const ua = userAgent ? User.parseUserAgent(userAgent) : {};
         const device = this.devices.create({
             ip,
-            ...ua
+            ...ua,
         });
         this.devices.push(device);
         await this.save();

@@ -1,7 +1,7 @@
 import { DeckSharp } from "@material-ui/icons";
 import Axios from "axios";
 import qs from "querystring";
-import { Conversation, Conversations } from "../ext/models/conversation";
+import { Conversation, Conversations } from "dto/lib/conversation";
 import { IConversation } from "../store/conversation/types";
 import { dateToJson } from "./libs";
 import { conversationSchemaToConversation } from "./schema-converter";
@@ -9,7 +9,7 @@ import { conversationSchemaToConversation } from "./schema-converter";
 export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
     dateToJson(query);
     const { data } = await Axios.get<Uint8Array>(`/api/conversations?${qs.stringify(query)}`, {
-        responseType: "arraybuffer"
+        responseType: "arraybuffer",
     });
     let conversations: Conversations;
     try {
@@ -26,7 +26,7 @@ export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
 export const fetch = async (id: string) => {
     try {
         const { data } = await Axios.get<Uint8Array>(`/api/conversations/${id}`, {
-            responseType: "arraybuffer"
+            responseType: "arraybuffer",
         });
         const conversation = Conversation.decode(Buffer.from(data));
         return conversationSchemaToConversation(conversation);

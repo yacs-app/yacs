@@ -1,8 +1,6 @@
 /* eslint-disable no-nested-ternary,import/no-mutable-exports */
 import io from "socket.io-client";
-import {
-    IMessage, MessageStatus, UPDATE, Types as ConversationTypes, IConversation, ADD
-} from "./store/conversation/types";
+import { IMessage, MessageStatus, UPDATE, Types as ConversationTypes, IConversation, ADD } from "./store/conversation/types";
 import store, { AppState } from "./store";
 import { IUser } from "./store/user/types";
 import * as notify from "./libs/notification";
@@ -15,7 +13,8 @@ import * as messageAction from "./store/message/action";
 import * as conversationAction from "./store/conversation/action";
 import * as notificationAction from "./store/notification/action";
 import * as callAction from "./store/call/action";
-import SocketEvents from "./socket-events";
+
+import { ConnectionEvent, CallEvent, MessageEvent } from "dto/lib/events";
 
 const tone = new Audio(tonePath);
 
@@ -27,13 +26,13 @@ interface ITyping {
 }
 export enum Events {
     CONNECT = "connect",
-    CALL_DISCONNECT = "call:disconnect"
+    CALL_DISCONNECT = "call:disconnect",
 }
 
 export const connect = (token: string) => {
     socket = io(`?token=${token}`);
     (window as any).socket = socket;
-    socket.on(SocketEvents.Connect, handleConnect);
+    socket.on(ConnectionEvent.Connect, handleConnect);
     socket.on("disconnect", handleDisConnect);
     socket.on("message", handleMessage);
     socket.on("call", handleCall);
@@ -44,8 +43,8 @@ export const connect = (token: string) => {
     socket.on("remove messages", handleRemoveMessages);
     socket.on("remove conversation", handleRemoveConversation);
     socket.on("update conversation", handleUpdateConversation);
-    socket.on(SocketEvents.CallDisconnect, handleCallDisconnect);
-    socket.on(SocketEvents.CallAnswer, callAction.handleAnswer);
+    socket.on(CallEvent.DISCONNECT, handleCallDisconnect);
+    socket.on(CallEvent.ANSWER, callAction.handleAnswer);
 };
 
 const handleCallDisconnect = (payload: any) => {
@@ -60,26 +59,26 @@ const handleCall = (message: IMessage) => {
 const handleUpdateConversation = (payload: Partial<IConversation>) => {
     store.dispatch({
         type: UPDATE,
-        payload
+        payload,
     });
 };
 
 const handleConversation = (payload: IConversation) => {
     store.dispatch({
         type: ADD,
-        payload
+        payload,
     });
     notify.send({
         title: payload.user?.name ?? "User",
         body: "New conversation",
-        uri: `/${payload._id}`
+        uri: `/${payload._id}`,
     });
 };
 
 const handleRemoveConversation = (payload: any) => {
     store.dispatch({
         type: ConversationTypes.REMOVE,
-        payload
+        payload,
     });
 };
 
@@ -87,7 +86,7 @@ const handleRemoveMessages = (data: any) => {
     store.dispatch({
         type: ConversationTypes.REMOVE_MESSAGES,
         conversationId: data.conversationId,
-        payload: data.messages
+        payload: data.messages,
     });
 };
 let isDisconnected = false;
@@ -103,7 +102,7 @@ const handleDisConnect = () => {
 
 const handleReconnect = () => {
     refresh.updateConversation();
-    console.log('Reconnecting');
+    console.log("Reconnecting");
 };
 
 const handleUpdateMessage = (message: IMessage) => {
@@ -130,13 +129,13 @@ const handleNotification = (message: IMessage, state: AppState) => {
         socket.emit("update message", { _id: message._id, status: MessageStatus.SEEN });
         return;
     }
-    socket.emit(SocketEvents.UpdateMessage, { _id: message._id, status: MessageStatus.DELIVERED });
+    socket.emit(MessageEvent.UPDATE, { _id: message._id, status: MessageStatus.DELIVERED });
     const conversation = state.conversation.data.find((c) => c._id === message.conversationId);
     const notifyPayload = notificationAction.add({
         ref: message.conversationId,
         title: conversation?.user?.name ?? "User",
         body: message.text,
-        uri: `/${message.conversationId}`
+        uri: `/${message.conversationId}`,
     });
 
     store.dispatch(notifyPayload);
@@ -145,7 +144,7 @@ const handleNotification = (message: IMessage, state: AppState) => {
         notify.send({
             title: conversation?.user?.name ?? "User",
             body: message.text,
-            uri: `/${conversation?.user}`
+            uri: `/${conversation?.user}`,
         });
         return;
     }
@@ -153,7 +152,7 @@ const handleNotification = (message: IMessage, state: AppState) => {
         notify.send({
             title: conversation?.user?.name ?? "User",
             body: message.text,
-            uri: `/${message.conversationId}`
+            uri: `/${message.conversationId}`,
         });
     }
 };
@@ -169,22 +168,25 @@ const handleTyping = (payload: ITyping) => {
         type: UPDATE,
         payload: {
             _id: payload.conversationId,
-            typing: payload.typing === true ? "typing" : (payload.typing ? `${payload.typing} is typing` : false)
-        }
+            typing: payload.typing === true ? "typing" : payload.typing ? `${payload.typing} is typing` : false,
+        },
     });
     if (payload.typing) {
         if (conversationTimers.has(payload.conversationId)) {
             clearTimeout(conversationTimers.get(payload.conversationId)!);
         }
-        conversationTimers.set(payload.conversationId, setTimeout(() => {
-            store.dispatch({
-                type: UPDATE,
-                payload: {
-                    _id: payload.conversationId,
-                    typing: false
-                }
-            });
-        }, conversationAction.typingTimeout * 1000));
+        conversationTimers.set(
+            payload.conversationId,
+            setTimeout(() => {
+                store.dispatch({
+                    type: UPDATE,
+                    payload: {
+                        _id: payload.conversationId,
+                        typing: false,
+                    },
+                });
+            }, conversationAction.typingTimeout * 1000)
+        );
     }
 };
 

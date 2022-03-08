@@ -1,5 +1,6 @@
+.turbo
 /.env
-/node_modules
+node_modules
 /dist
 /app/webshare
 /stats.json

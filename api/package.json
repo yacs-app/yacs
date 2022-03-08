@@ -1,0 +1,32 @@
+{
+    "name": "api",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "dev": "tsc-watch --onSuccess 'node ../dist'",
+        "build": "tsc",
+        "start": "node ../dist"
+    },
+    "dependencies": {
+        "bcrypt": "^4.0.1",
+        "debug": "^4.1.1",
+        "dto": "*",
+        "google-auth-library": "^6.0.0",
+        "ioredis": "^4.16.3",
+        "jsonwebtoken": "^8.5.1",
+        "koa": "^2.11.0",
+        "koa-bodyparser": "^4.3.0",
+        "koa-compress": "^5.0.1",
+        "koa-history-api-fallback": "^1.0.0",
+        "koa-multer": "^1.0.2",
+        "koa-ratelimit": "^4.2.1",
+        "koa-router": "^8.0.8",
+        "koa-static": "^5.0.0",
+        "lodash": "^4.17.15",
+        "moment": "^2.24.0",
+        "mongoose": "^6.2.3",
+        "peer": "^0.6.1",
+        "socket.io": "^2.3.0",
+        "ua-parser-js": "^0.7.21"
+    }
+}

@@ -4,14 +4,14 @@ import Message, { MessageStatus } from "./models/Message";
 import { Socket } from "socket.io";
 import User, { IDevice } from "./models/User";
 import { io } from "./server";
-import SocketEvents from "./socket-events";
 import _ from "lodash";
 import timer from "./libs/timer";
+import { CallEvent, ConnectionEvent, MessageEvent } from "dto/lib/events";
 
 const debug = Debug("app:socket");
 
 export default () => {
-    io.on(SocketEvents.Connect, handleConnect);
+    io.on(ConnectionEvent.Connect, handleConnect);
 };
 
 interface ITyping {
@@ -23,19 +23,19 @@ const handleConnect = async (socket: Socket) => {
     socket.join(socket.user._id);
     await socket.user.online(socket.device);
     updateOnlineStatus(socket.user, true);
-    socket.on(SocketEvents.Disconnect, () => {
+    socket.on(ConnectionEvent.Disconnect, () => {
         handleDisconnect(socket);
     });
 
-    socket.on(SocketEvents.NewMessage, (message: any, ack: any) => {
+    socket.on(MessageEvent.CREATE, (message: any, ack: any) => {
         handleMessage(socket, message, ack);
     });
 
-    socket.on(SocketEvents.UpdateMessage, (message, ack) => {
+    socket.on(MessageEvent.UPDATE, (message, ack) => {
         handleUpdateMessage(socket, message, ack);
     });
 
-    socket.on(SocketEvents.DeleteMessage, (payload: any) => {
+    socket.on(MessageEvent.DELETE, (payload: any) => {
         handleDeleteMessage(socket, payload);
     });
 
@@ -51,26 +51,26 @@ const handleConnect = async (socket: Socket) => {
     socket.on("typing", (payload: ITyping) => {
         handleTyping(socket, payload);
     });
-    socket.on(SocketEvents.CallAnswer, (payload: IAnswerPayload) => {
+    socket.on(CallEvent.ANSWER, (payload: IAnswerPayload) => {
         handleAnswerCall(socket, payload);
     });
-    socket.on(SocketEvents.CallDisconnect, (payload: ICallDisconnectPayload) => handleDisconnectCall(socket, payload));
+    socket.on(CallEvent.DISCONNECT, (payload: ICallDisconnectPayload) => handleDisconnectCall(socket, payload));
 };
 
 const handleDeleteMessage = async (socket: Socket, payload: any) => {
     const message = await Message.findById(payload._id);
     const conversation = await Conversation.findOne({
         _id: message!.attributes.conversationId,
-        usersId: socket.user._id
+        usersId: socket.user._id,
     });
     if (!conversation) {
         return;
     }
     await message!.remove();
     for await (const user of conversation.getUsers(socket.user)) {
-        user.emit(SocketEvents.DeleteManyMessage, {
+        user.emit(MessageEvent.DELETE_ALL, {
             messages: [payload._id],
-            conversationId: conversation._id
+            conversationId: conversation._id,
         });
     }
 };
@@ -112,7 +112,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const currentUser = socket.user;
     const conversation = await Conversation.findOne({
         _id: payload.conversationId || payload.conversation_id,
-        usersId: socket.user._id
+        usersId: socket.user._id,
     });
     if (!conversation) {
         return;
@@ -120,7 +120,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     const message = await Message.model.create({
         ...payload,
         userId: socket.user._id,
-        status: MessageStatus.SENT
+        status: MessageStatus.SENT,
     });
     const messagePayload = message.toJSON() as any;
     if (conversation.attributes.isGroup) {
@@ -135,7 +135,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
                 .send({
                     title: `${socket.user.name}`,
                     body: message.text,
-                    data: { uri: `/${message.conversationId}`, messageId: message.id }
+                    data: { uri: `/${message.conversationId}`, messageId: message.id },
                 })
                 .catch((err) => {
                     debug("Push Notification error %o", err);
@@ -183,7 +183,7 @@ const updateOnlineStatus = async (currentUser: User, isOnline: boolean, notify: 
 const sendOnlineNotification = async (author: User, user: User) => {
     if (user.notification.setting.online) {
         await user.notification.send({
-            title: `${author.name} is online`
+            title: `${author.name} is online`,
         });
     }
 };
@@ -215,7 +215,7 @@ const handleAnswerCall = async (socket: Socket, payload: IAnswerPayload) => {
         return;
     }
     await message.update({
-        status: MessageStatus.ACCEPTED
+        status: MessageStatus.ACCEPTED,
     });
 
     const conversation = await message.getConversation();
@@ -226,7 +226,7 @@ const handleAnswerCall = async (socket: Socket, payload: IAnswerPayload) => {
     if (!userId) {
         return;
     }
-    io.to(userId).emit(SocketEvents.CallAnswer, { messageId: message.attributes.id, conversationId: conversation.id });
+    io.to(userId).emit(CallEvent.ANSWER, { messageId: message.attributes.id, conversationId: conversation.id });
 };
 
 interface ICallDisconnectPayload {
@@ -241,7 +241,7 @@ const handleDisconnectCall = async (socket: Socket, payload: ICallDisconnectPayl
         return;
     }
     await message.update({
-        size: payload.duration
+        size: payload.duration,
     });
     const conversation = await message.getConversation();
     if (!conversation || !conversation.hasUser(currentUser)) {
@@ -251,5 +251,5 @@ const handleDisconnectCall = async (socket: Socket, payload: ICallDisconnectPayl
     if (!userId) {
         return;
     }
-    io.to(userId).emit(SocketEvents.CallDisconnect, { messageId: message.attributes.id, conversationId: conversation.id });
+    io.to(userId).emit(CallEvent.DISCONNECT, { messageId: message.attributes.id, conversationId: conversation.id });
 };
