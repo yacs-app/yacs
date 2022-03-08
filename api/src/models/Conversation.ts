@@ -31,10 +31,10 @@ const schema = new Schema<IConversation>(
         code: String,
         isGroup: Boolean,
         isPublic: Boolean,
-        option: Object
+        option: Object,
     },
     {
-        timestamps: true
+        timestamps: true,
     }
 );
 
@@ -69,7 +69,7 @@ export default class Conversation {
         return this.findOne({ _id: id });
     }
 
-    static async* find(query: FilterQuery<IConversationProps>, projection?: any) {
+    static async *find(query: FilterQuery<IConversationProps>, projection?: any) {
         for await (const conversation of this.model.find(query, projection).cursor()) {
             yield new this(conversation);
         }
@@ -100,7 +100,7 @@ export default class Conversation {
             userId: user._id,
             conversationId: this._id,
             type: "info",
-            text: this.isGroup ? `${user.name} joined` : "Accepted"
+            text: this.isGroup ? `${user.name} joined` : "Accepted",
         });
         this.attributes.usersId.push(user._id);
         if (!this.isGroup) {
@@ -161,7 +161,7 @@ export default class Conversation {
         }
         return User.find(
             {
-                $and: [{ _id: { $in: this.attributes.usersId } }, { _id: { $ne: currentUser._id } }]
+                $and: [{ _id: { $in: this.attributes.usersId } }, { _id: { $ne: currentUser._id } }],
             },
             fields
         );
@@ -181,7 +181,7 @@ export default class Conversation {
         }
         const messagesWithFile = await Message.model.find({
             conversationId: this._id,
-            type: "image"
+            type: "image",
         });
 
         for (const message of messagesWithFile) {
@@ -214,7 +214,7 @@ export default class Conversation {
     update(data: Partial<IConversationProps>, attrs = ["name", "code", "isGroup", "userId", "isPublic"]) {
         // eslint-disable-next-line guard-for-in
         for (const k in _.pick(data, attrs)) {
-            this.attributes[k] = data[k];
+            (this.attributes as any)[k] = (data as any)[k];
         }
         return this.save();
     }

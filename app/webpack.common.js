@@ -39,6 +39,9 @@ module.exports = {
         }),
         new WebpackPwaManifest(require("./manifest")),
         new MomentLocalesPlugin(),
+        new webpack.ProvidePlugin({
+            Buffer: ["buffer", "Buffer"],
+        }),
         new webpack.DefinePlugin(envs),
     ],
 };

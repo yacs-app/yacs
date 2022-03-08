@@ -25,30 +25,32 @@ interface IMessageProps {
     error?: string;
 }
 
-export interface IMessage extends IMessageProps, Document {
-}
+export interface IMessage extends IMessageProps, Document {}
 
-const schema = new Schema({
-    text: String,
-    conversationId: Schema.Types.ObjectId,
-    userId: { type: Schema.Types.ObjectId, required: true },
-    type: {
-        type: String,
-        enum: ["message", "info", "image", "file", "call"]
+const schema = new Schema(
+    {
+        text: String,
+        conversationId: Schema.Types.ObjectId,
+        userId: { type: Schema.Types.ObjectId, required: true },
+        type: {
+            type: String,
+            enum: ["message", "info", "image", "file", "call"],
+        },
+        parent: {
+            _id: Schema.Types.ObjectId,
+            text: String,
+        },
+        status: Number,
+        thumb: String,
+        mime: String,
+        file: String,
+        size: Number,
+        error: String,
     },
-    parent: {
-        _id: Schema.Types.ObjectId,
-        text: String
-    },
-    status: Number,
-    thumb: String,
-    mime: String,
-    file: String,
-    size: Number,
-    error: String
-}, {
-    timestamps: true,
-});
+    {
+        timestamps: true,
+    }
+);
 
 export enum MessageStatus {
     SENDING = 0,
@@ -60,7 +62,7 @@ export enum MessageStatus {
     CANCELLED = 6,
     PROGRESS = 7,
     COMPLETED = 8,
-    DECLINED = 9
+    DECLINED = 9,
 }
 
 interface IUpdateResponse {
@@ -74,8 +76,7 @@ export default class Message {
 
     static status = MessageStatus;
 
-    constructor(public readonly attributes: IMessage, public isAuthor?: boolean, public user?: IUserProps) {
-    }
+    constructor(public readonly attributes: IMessage, public isAuthor?: boolean, public user?: IUserProps) {}
 
     get text() {
         return this.attributes.text;
@@ -116,7 +117,7 @@ export default class Message {
                 continue;
             }
             isDirty = true;
-            this.attributes[d] = data[d];
+            (this.attributes as any)[d] = data[d];
         }
         if (!isDirty) {
             return;
@@ -147,7 +148,7 @@ export default class Message {
         return {
             isAuthor: this.isAuthor,
             user: this.user,
-            ...this.attributes.toJSON()
+            ...this.attributes.toJSON(),
         };
     }
 }

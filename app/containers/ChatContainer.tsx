@@ -265,7 +265,6 @@ class ChatContainer extends React.Component<IProps, IState> {
             return;
         }
         this.lastPosition = pos;
-        console.log("Reached to top");
         this.setState({ isPaging: true });
         await this.props.dispatch(conversationAction.fetchNextMessages(this.props.conversation!));
         this.setState({ isPaging: false });

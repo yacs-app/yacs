@@ -1,4 +1,3 @@
-import { DeckSharp } from "@material-ui/icons";
 import Axios from "axios";
 import qs from "querystring";
 import { Conversation, Conversations } from "dto/lib/conversation";

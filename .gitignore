@@ -8,3 +8,4 @@ node_modules
 /app/ext
 /api/ext
 /db
+tsconfig.tsbuildinfo

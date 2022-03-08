@@ -5,8 +5,8 @@ import Conversation from "../models/Conversation";
 import Message, { MessageStatus } from "../models/Message";
 import { io } from "../server";
 import Debug from "debug";
-import { Conversation as ConversationSchema, Messages } from "dto";
-import { Conversations } from "dto/lib/conversation";
+import { Messages } from "dto/lib/message";
+import { Conversations, Conversation as ConversationSchema } from "dto/lib/conversation";
 import { toArray } from "../libs/iterator";
 
 const debug = Debug("app:controllers:conversation");
