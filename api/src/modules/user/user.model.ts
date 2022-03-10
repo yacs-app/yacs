@@ -75,7 +75,7 @@ export default class User {
         return [user.attributes.devices.id(id), user!] as const;
     }
 
-    static async *find(query: FilterQuery<IUserProps>, projection?: any) {
+    static async* find(query: FilterQuery<IUserProps>, projection?: any) {
         for await (const user of this.model.find(query, projection).cursor()) {
             yield new this(user);
         }

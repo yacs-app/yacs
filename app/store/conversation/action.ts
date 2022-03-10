@@ -13,7 +13,7 @@ import {
     IUpdateMessage,
     Types,
     MessageStatus,
-    IConversationState
+    IConversationState,
 } from "./types";
 
 import { Dispatch } from "redux";
@@ -23,21 +23,22 @@ import * as notification from "../../libs/notification";
 import { truncate } from "../../libs/string";
 import { scrollToBottom } from "../message/action";
 import shortid from "shortid";
-import * as conversationService from "../../services/conversation";
+import * as conversationService from "../../modules/conversation/conversation.service";
 import * as messageService from "../../services/message";
+import { MessageEvent } from "dto/lib/events";
 
 export const typingTimeout = 5;
 
 export const updateState = (payload: Partial<IConversationState>) => ({
     type: Types.UPDATE_STATE,
-    payload
+    payload,
 });
 
 export const setActive = (id: string) => {
     notification.closeInstances(id);
     return {
         type: Types.SET_ACTIVE,
-        payload: id
+        payload: id,
     };
 };
 
@@ -76,9 +77,9 @@ export const addReply = (message: IMessage) => ({
         _id: message.conversationId,
         reply: {
             _id: message._id,
-            text: truncate(message.text, 180)
-        }
-    }
+            text: truncate(message.text, 180),
+        },
+    },
 });
 
 export const sendMessage = (conversation: IConversation, text: string) => async (dispatch: Dispatch) => {
@@ -91,11 +92,11 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
         conversationId: conversation._id,
         createdAt: new Date(),
         parent: conversation.reply,
-        status: MessageStatus.SENDING
+        status: MessageStatus.SENDING,
     };
     dispatch({
         type: ADD_MESSAGE,
-        payload
+        payload,
     });
     if (conversation.reply) {
         dispatch({ type: UPDATE, payload: { _id: conversation._id, reply: undefined } });
@@ -103,18 +104,18 @@ export const sendMessage = (conversation: IConversation, text: string) => async 
     await scrollToBottom();
     const message = await new Promise((res: (message: IMessage) => void, rej) => {
         socket.emit(
-            "message",
+            MessageEvent.CREATE,
             {
                 conversationId: conversation._id,
                 text,
-                parent: conversation.reply
+                parent: conversation.reply,
             },
             res
         );
     });
     dispatch({
         type: Types.UPDATE_MESSAGE_KEY,
-        payload: { ...message, key }
+        payload: { ...message, key },
     });
     return message;
 };
@@ -129,7 +130,7 @@ export const updateSeen = (conversation: IConversation) => (dispatch: Dispatch) 
     });
     dispatch({
         type: UPDATE,
-        payload: { _id: conversation._id, unreads: [] }
+        payload: { _id: conversation._id, unreads: [] },
     });
 };
 
@@ -159,7 +160,7 @@ export const removeMessages = (conversationId: string, id: Map<string, boolean>)
     dispatch({
         type: Types.REMOVE_MESSAGES,
         conversationId,
-        payload: ids
+        payload: ids,
     });
     await Axios.post(`/api/conversations/${conversationId}/messages/remove`, ids);
 };
@@ -176,7 +177,7 @@ export const fetchNextMessages = (conversation: IConversation) => async (dispatc
     dispatch({
         type: Types.PREPEND_MESSAGES,
         conversationId: conversation._id,
-        payload: data
+        payload: data,
     });
     return data;
 };

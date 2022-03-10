@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-props-no-spreading */
 import React from "react";
 import IconButton from "@material-ui/core/IconButton";
 import ImageIcon from "@material-ui/icons/Image";
@@ -10,7 +11,7 @@ import Tooltip from "@material-ui/core/Tooltip";
 import { useComposerHint } from "../chat/hint";
 
 interface IProps {
-	conversation: IConversation;
+    conversation: IConversation;
 }
 export default (props: IProps) => {
     const dispatch = useDispatch();
@@ -35,7 +36,14 @@ export default (props: IProps) => {
                 </IconButton>
             </Tooltip>
             <IconButton size="small" component="label">
-                <input multiple onChange={handleFileUpload} style={{ display: "none" }} accept="image/*" type="file" name="image" />
+                <input
+                    multiple
+                    onChange={handleFileUpload}
+                    style={{ display: "none" }}
+                    accept="image/*"
+                    type="file"
+                    name="image"
+                />
                 <ImageIcon />
             </IconButton>
         </Box>

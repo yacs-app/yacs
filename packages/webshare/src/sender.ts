@@ -1,8 +1,10 @@
+/* eslint-disable no-shadow */
 import { EventEmitter } from "events";
 import Peer, { DataConnection, PeerJSOption } from "peerjs";
 import { EventTypes, FileEvent, ReceiverEvent } from "./types";
 import { sleep } from "./timer";
 import _chunk from "lodash/chunk";
+// eslint-disable-next-line object-curly-newline
 import { getBlock, getBytesPerSecond, getTotal, slice } from "./chunks";
 
 interface Sender {
@@ -13,39 +15,48 @@ interface Sender {
     on(event: "error", listener: (error: Error) => void): this;
 
     on(event: "transferrate", listener: (bytes: number) => void): this;
-    on(event: 'progress', listener: (file: File, bytes: number) => void): this;
-    on(event: 'completed', listener: (file: File) => void): this;
+    on(event: "progress", listener: (file: File, bytes: number) => void): this;
+    on(event: "completed", listener: (file: File) => void): this;
     on(event: "cancelled", listener: () => void): this;
 }
 
 class Sender extends EventEmitter {
     peer: Peer;
+
     connection?: DataConnection;
+
     public isConnected = false;
+
     currentTime = 0;
+
     isCompleted = false;
+
     isCancelled = false;
+
     chunks: number;
+
     bytesSent = 0;
+
     constructor(public readonly peerConfig: PeerJSOption, private readonly file: File, public readonly id?: string) {
         super();
         this.chunks = getTotal(file.size);
-        const peer = this.peer = new Peer(id, peerConfig);
+        const peer = new Peer(id, peerConfig);
+        this.peer = peer;
         peer.on("close", () => {
             this.emit("close");
         });
 
-        peer.on("error", err => {
+        peer.on("error", (err) => {
             if (this.isActive) {
                 this.emit("error", err);
             }
         });
-        
+
         peer.on("disconnected", () => {
-            peer.reconnect()
+            peer.reconnect();
         });
 
-        peer.on("open", id => {
+        peer.on("open", (id) => {
             this.emit("open", id);
         });
 
@@ -62,7 +73,7 @@ class Sender extends EventEmitter {
     get isActive() {
         return !this.isCancelled && !this.isCompleted;
     }
-  
+
     handleConnection(connection: DataConnection) {
         this.connection = connection;
         connection.on("open", () => {
@@ -82,7 +93,7 @@ class Sender extends EventEmitter {
                 this.peer.destroy();
             });
         });
-        
+
         connection.on("error", (err) => {
             this.isConnected = false;
             if (this.isActive) {
@@ -90,23 +101,27 @@ class Sender extends EventEmitter {
             }
         });
     }
-   
+
     connected() {
         this.connection?.on("data", this.handleData);
         if (this.isCancelled) {
-            this.connection?.send(JSON.stringify({
-                type: EventTypes.CANCEL
-            }));
+            this.connection?.send(
+                JSON.stringify({
+                    type: EventTypes.CANCEL,
+                })
+            );
             return;
         }
-        this.connection?.send(JSON.stringify({
-            type: EventTypes.START,
-            meta: {
-                name: this.file.name,
-                size: this.file.size,
-                type: this.file.type
-            }
-        }));
+        this.connection?.send(
+            JSON.stringify({
+                type: EventTypes.START,
+                meta: {
+                    name: this.file.name,
+                    size: this.file.size,
+                    type: this.file.type,
+                },
+            })
+        );
     }
 
     handleData = (data: ReceiverEvent) => {
@@ -122,10 +137,10 @@ class Sender extends EventEmitter {
         if (data >= 0) {
             this.sendChunks(data as number);
         }
-    }
+    };
 
     async sendChunks(index: number) {
-        const time = (new Date().getTime());
+        const time = new Date().getTime();
         if (this.currentTime) {
             this.emit("transferrate", getBytesPerSecond(this.currentTime, time));
         }
@@ -147,23 +162,23 @@ class Sender extends EventEmitter {
         const buffers = new Promise<ArrayBuffer>((resolve, reject) => {
             reader.onload = () => {
                 resolve(reader.result as ArrayBuffer);
-            }
+            };
             reader.onerror = () => {
                 reject(reader.error);
-            }
-        })
-        reader.readAsArrayBuffer(this.file.slice(
-            from, Math.min(to, this.file.size)
-        ));
+            };
+        });
+        reader.readAsArrayBuffer(this.file.slice(from, Math.min(to, this.file.size)));
         return buffers;
     }
 
     cancel() {
         this.isCancelled = true;
         if (this.connection) {
-            this.connection.send(JSON.stringify({
-                type: EventTypes.CANCEL
-            }));
+            this.connection.send(
+                JSON.stringify({
+                    type: EventTypes.CANCEL,
+                })
+            );
         } else {
             this.close();
         }

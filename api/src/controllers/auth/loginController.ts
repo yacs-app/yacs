@@ -15,11 +15,11 @@ export const login = async (ctx: Context) => {
     if (!bcrypt.compare(password, user.attributes.password!)) {
         ctx.throw(422, "Login is not possible");
     }
-    const token = await user.createSession(ctx.ip, ctx.request.headers["user-agent"]);
+    const token = await user.createSession(ctx.ip, ctx.request.headers["user-agent"]!);
     ctx.cookies.set(config.session.key, token, {
         path: "/",
         httpOnly: false,
-        expires: moment().add(1, "month").toDate()
+        expires: moment().add(1, "month").toDate(),
     });
 
     ctx.body = { token, user: user.payload() };
@@ -30,7 +30,7 @@ export const loginWithToken = (ctx: Context) => {
     ctx.cookies.set(config.session.key, token, {
         path: "/",
         httpOnly: false,
-        expires: moment().add(1, "month").toDate()
+        expires: moment().add(1, "month").toDate(),
     });
     ctx.body = { token };
 };
@@ -47,14 +47,14 @@ export const loginWithTokenQuery = async (ctx: Context) => {
     device.ip = ctx.ip;
     Object.assign(device, {
         ip: ctx.ip,
-        ...User.parseUserAgent(ctx.request.headers["user-agent"])
+        ...User.parseUserAgent(ctx.request.headers["user-agent"]!),
     });
     await user!.save();
     const token = User.createToken(device);
     ctx.cookies.set(config.session.key, token, {
         path: "/",
         httpOnly: false,
-        expires: moment().add(1, "month").toDate()
+        expires: moment().add(1, "month").toDate(),
     });
     return ctx.redirect("/");
 };
@@ -63,14 +63,14 @@ export const loginWithGoogle = async (ctx: Context) => {
     const client = new OAuth2Client(config.google.clientId);
     const ticket = await client.verifyIdToken({
         audience: config.google.clientId,
-        idToken: ctx.request.body.token
+        idToken: ctx.request.body.token,
     });
     const payload = ticket.getPayload();
     if (!payload) {
         ctx.throw(422, "Could not retrieve data");
     }
     let user = await User.findOne({
-        email: payload.email
+        email: payload.email,
     });
 
     if (user) {
@@ -82,7 +82,7 @@ export const loginWithGoogle = async (ctx: Context) => {
         ctx.cookies.set(config.session.key, token, {
             path: "/",
             httpOnly: false,
-            expires: moment().add(1, "month").toDate()
+            expires: moment().add(1, "month").toDate(),
         });
         ctx.body = { user: user.payload(), token, device };
         return;
@@ -99,10 +99,10 @@ export const loginWithGoogle = async (ctx: Context) => {
 
 export const logout = async (ctx: Context) => {
     ctx.cookies.set(config.session.key, "", {
-        expires: moment().subtract(1, "day").toDate()
+        expires: moment().subtract(1, "day").toDate(),
     });
     await ctx.state.user.removeDevice(ctx.state.device._id);
     ctx.body = {
-        status: "ok"
+        status: "ok",
     };
 };

@@ -122,7 +122,7 @@ class Composer extends React.Component<IProps, IState> {
                         value={this.state.message}
                         onChange={this.handleMessage}
                         onKeyDown={this.handleKeyDown}
-                        rowsMax={5}
+                        maxRows={5}
                     />
                     <div className="composer-action-container">
                         <IconButton color="primary" onClick={this.handleSend}>

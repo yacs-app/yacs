@@ -35,7 +35,7 @@ export const index = async (ctx: Context) => {
         usersId: ctx.state.user._id,
     };
     if (ctx.query.after) {
-        queries.updatedAt = { $gt: new Date(ctx.query.after) };
+        queries.updatedAt = { $gt: new Date(ctx.query.after as string) };
     }
     const rawConversation = await Conversation.model.find(queries).sort("-updatedAt");
     const conversations: any[] = rawConversation.map(async (conversation) => {

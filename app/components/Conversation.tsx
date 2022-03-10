@@ -157,17 +157,13 @@ const ConversationMemo = React.memo(Conversation, (prev: any, next: any) => prev
 
 interface IProps {
     conversations: IConversation[];
-    isLoading: boolean;
     onAdd: () => any;
     onSelect: (c: IConversation) => void;
     length: number;
 }
 
 // eslint-disable-next-line object-curly-newline
-function ConversationList({ conversations, length, onAdd, onSelect, isLoading }: IProps) {
-    if (isLoading) {
-        return <Loading />;
-    }
+function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
     if (length === 0) {
         return (
             <>

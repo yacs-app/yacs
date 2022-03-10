@@ -26,18 +26,18 @@ class ConversationContainer extends React.Component<IProps, IState> {
         query: ""
     };
 
-    private handleAddConversation = async () => {
-        const c: IConversation = await this.props.dispatch(conversation.add());
-        this.props.history.push(`/${c._id}`);
-    };
+    shouldComponentUpdate(nextProps: IProps) {
+        return !nextProps.conversation.active;
+    }
 
     public handleSelectConversation = (c: IConversation) => {
         this.props.history.push(`/${c._id}`);
     };
 
-    shouldComponentUpdate(nextProps: IProps) {
-        return !nextProps.conversation.active;
-    }
+    private handleAddConversation = async () => {
+        const c: IConversation = await this.props.dispatch(conversation.add());
+        this.props.history.push(`/${c._id}`);
+    };
 
     handleSearch = (query: string) => {
         this.setState({ query });
@@ -56,7 +56,6 @@ class ConversationContainer extends React.Component<IProps, IState> {
             <App title="YACS" root onSearch={this.handleSearch}>
                 <Conversation
                     length={this.props.conversation.data.length}
-                    isLoading={this.props.conversation.isLoading}
                     onAdd={this.handleAddConversation}
                     onSelect={this.handleSelectConversation}
                     conversations={conversations}

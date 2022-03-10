@@ -8,8 +8,7 @@ import socket from "./socket";
 import apiRouter from "./routes";
 import "./models/connection";
 import authSocket from "./middlewares/socket-auth";
-
-console.log(process.cwd());
+import path from "path";
 
 const debug = Debug("app:server");
 io.use(authSocket());
@@ -18,7 +17,7 @@ socket();
 app.use(apiRouter.routes());
 app.use(apiRouter.allowedMethods());
 app.use(historyApiFallback());
-app.use(koaStatic("public", { hidden: true }));
+app.use(koaStatic(path.resolve("../public"), { hidden: true }));
 
 server.listen(config.app.port, () => {
     debug("Server is listening on %s", config.app.port);

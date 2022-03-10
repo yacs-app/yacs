@@ -1,11 +1,9 @@
-
-
 export enum EventTypes {
     START = "file:start",
     END = "file:end",
     PAUSE = "file:pause",
     CANCEL = -9,
-    COMPLETED = -1
+    COMPLETED = -1,
 }
 
 export interface IFileMeta {
@@ -16,18 +14,17 @@ export interface IFileMeta {
 }
 
 interface IStart {
-    type: EventTypes.START,
-    meta: IFileMeta
+    type: EventTypes.START;
+    meta: IFileMeta;
 }
 interface IEnd {
-    type: EventTypes.END,
+    type: EventTypes.END;
 }
 
 interface ICancel {
-    type: EventTypes.CANCEL
+    type: EventTypes.CANCEL;
 }
 
-export type FileEvent = IStart | IEnd | ICancel 
-
+export type FileEvent = IStart | IEnd | ICancel;
 
 export type ReceiverEvent = number | EventTypes.CANCEL | EventTypes.COMPLETED;

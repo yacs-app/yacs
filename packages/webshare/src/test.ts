@@ -1,5 +1,7 @@
-import 'babel-regenerator-runtime';
-import { Sender, Receiver } from "./";
+/* eslint-disable */
+
+import "babel-regenerator-runtime";
+import { Sender, Receiver } from ".";
 import { humanFileSize } from "./util";
 
 const labelInfo = document.getElementById("label:info")!;
@@ -10,10 +12,9 @@ const input = document.getElementById("input:file") as HTMLInputElement;
 const labelProgress = document.getElementById("label:progress")!;
 const labelRate = document.getElementById("label:rate")!;
 
-
 const peerConfig = {
     host: "192.168.0.112",
-    port: 4112
+    port: 4112,
 };
 
 let file: File;
@@ -25,34 +26,33 @@ input.addEventListener("change", (e) => {
     sendFile(input.files[0]);
 });
 
-
-const generateId = () => (new Date()).getTime().toString();
+const generateId = () => new Date().getTime().toString();
 let sender: Sender;
 const sendFile = (file: File) => {
     const id = "sender";
     sender = new Sender(peerConfig, file, id);
     sender.on("open", (id) => {
-        labelInfo.innerText = `Connection opened at ${id}`
+        labelInfo.innerText = `Connection opened at ${id}`;
     });
-    sender.on("connected", connection => {
+    sender.on("connected", (connection) => {
         labelInfo.innerText = `Connection with connection id ${connection.label}`;
     });
     sender.on("disconnected", () => {
         labelInfo.innerText = `Disconnected`;
     });
-    sender.on("error", err => {
+    sender.on("error", (err) => {
         labelError.innerText = err.message;
     });
-    sender.on("transferrate", rate => {
+    sender.on("transferrate", (rate) => {
         labelRate.innerText = humanFileSize(rate);
     });
     sender.on("progress", (f, byte) => {
         labelProgress.innerText = `${humanFileSize(byte)} / ${humanFileSize(f.size)}`;
-    })
+    });
     sender.on("completed", () => {
         labelInfo.innerText = "File has been sent successfully";
-    })
-}
+    });
+};
 
 let receiver: Receiver;
 const receiveFile = () => {
@@ -62,10 +62,10 @@ const receiveFile = () => {
         return;
     }
     receiver = new Receiver(peerConfig, id);
-    receiver.on("open", rId => {
+    receiver.on("open", (rId) => {
         labelInfo.innerText = `Receiver is open on ${rId}`;
     });
-    receiver.on("connected", connection => {
+    receiver.on("connected", (connection) => {
         labelInfo.innerText = `Receiver is connected ${connection.label}`;
         labelError.innerText = "";
     });
@@ -74,26 +74,26 @@ const receiveFile = () => {
     });
     receiver.on("close", () => {
         labelError.innerText = "Closed connection";
-    })
-    receiver.on("error", err => {
+    });
+    receiver.on("error", (err) => {
         labelError.innerText = err.message;
     });
     receiver.on("progress", (f, byte) => {
         labelProgress.innerText = `${humanFileSize(byte)} / ${humanFileSize(f.size)}`;
-    })
-    receiver.on("completed", file => {
-        console.log(file)
+    });
+    receiver.on("completed", (file) => {
+        console.log(file);
         receiver.download(file);
     });
-    receiver.on("transferrate", byte => {
+    receiver.on("transferrate", (byte) => {
         labelRate.innerText = humanFileSize(byte);
     });
-}
+};
 
 const handleClose = () => {
     receiver && receiver.close();
     sender && sender.close();
-}
+};
 
 btnReceive.addEventListener("click", receiveFile);
 document.getElementById("btn:close")!.addEventListener("click", handleClose);

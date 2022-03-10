@@ -1,9 +1,9 @@
 import Axios from "axios";
 import qs from "querystring";
 import { Conversation, Conversations } from "dto/lib/conversation";
-import { IConversation } from "../store/conversation/types";
-import { dateToJson } from "./libs";
-import { conversationSchemaToConversation } from "./schema-converter";
+import { IConversation } from "../../store/conversation/types";
+import { dateToJson } from "../../services/libs";
+import { conversationSchemaToConversation } from "../../services/schema-converter";
 
 export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
     dateToJson(query);

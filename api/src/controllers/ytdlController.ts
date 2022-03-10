@@ -6,7 +6,7 @@ export const info = async (ctx: Context) => {
         ctx.throw(422, "Link is not valid or not found");
     }
     try {
-        const data = await ytdl.getInfo(ctx.query.link);
+        const data = await ytdl.getInfo(ctx.query.link as string);
         ctx.body = {
             title: data.videoDetails.title,
             formats: data.formats
@@ -27,7 +27,7 @@ export const info = async (ctx: Context) => {
 
 export const download = async (ctx: Context) => {
     try {
-        ctx.body = ytdl(ctx.query.link, { quality: ctx.query.quality });
+        ctx.body = ytdl(ctx.query.link as string, { quality: ctx.query.quality });
     } catch (err: any) {
         ctx.throw(422, err.message);
     }

@@ -64,7 +64,13 @@ function GroupDetail(props: IGroupDetailProps) {
 
     return (
         <form onSubmit={handleSave} style={{ flex: 1 }}>
-            <TextField defaultValue={props.conversation.name} name="name" label="Group name" placeholder="Enter group name" fullWidth />
+            <TextField
+                defaultValue={props.conversation.name}
+                name="name"
+                label="Group name"
+                placeholder="Enter group name"
+                fullWidth
+            />
             {isAdmin && (
                 <div className="text-right mt-5 mb-5">
                     Public group
@@ -72,7 +78,7 @@ function GroupDetail(props: IGroupDetailProps) {
                     <Switch checked={isPublic} onChange={() => setPublic(!isPublic)} />
                 </div>
             )}
-            { props.conversation.isPublic && (
+            {props.conversation.isPublic && (
                 <SharableText
                     className="mt-5"
                     title="YACS Group"
@@ -80,8 +86,12 @@ function GroupDetail(props: IGroupDetailProps) {
                     url={`${location.origin}/${props.conversation._id}`}
                     onCopy={() => setSuccess("Link has been copied")}
                 />
-            ) }
-            {success && <Alert className="mt-5" onClose={() => setSuccess("")}>{success}</Alert>}
+            )}
+            {success && (
+                <Alert className="mt-5" onClose={() => setSuccess("")}>
+                    {success}
+                </Alert>
+            )}
             <div className="text-right mt-5">
                 <Button type="submit" color="primary">
                     Update&nbsp;
@@ -103,9 +113,7 @@ export default function Group(props: IGroupProps) {
     return (
         <div style={{ overflowX: "auto", padding: "15px 0" }}>
             <ExpansionPanel defaultExpanded>
-                <ExpansionPanelSummary
-                    expandIcon={<ExpandMoreIcon />}
-                >
+                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
                     <Typography>Details</Typography>
                 </ExpansionPanelSummary>
                 <ExpansionPanelDetails>
@@ -113,24 +121,16 @@ export default function Group(props: IGroupProps) {
                 </ExpansionPanelDetails>
             </ExpansionPanel>
             <ExpansionPanel>
-                <ExpansionPanelSummary
-                    expandIcon={<ExpandMoreIcon />}
-                >
+                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
                     <Typography>Users</Typography>
                 </ExpansionPanelSummary>
                 <ExpansionPanelDetails>
-                    <GroupUsers
-                        user={props.user}
-                        conversation={props.conversation}
-                        conversations={props.conversations}
-                    />
+                    <GroupUsers user={props.user} conversation={props.conversation} conversations={props.conversations} />
                 </ExpansionPanelDetails>
             </ExpansionPanel>
             {isAdmin && (
                 <ExpansionPanel>
-                    <ExpansionPanelSummary
-                        expandIcon={<ExpandMoreIcon />}
-                    >
+                    <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
                         <Typography>Share link to connect</Typography>
                     </ExpansionPanelSummary>
                     <ExpansionPanelDetails>

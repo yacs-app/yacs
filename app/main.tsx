@@ -9,7 +9,8 @@ import "./libs/notification";
 import store from "./store";
 
 import "./refresh";
-import { fetchAll } from "./services/conversation";
+import { fetchAll } from "./modules/conversation/conversation.service";
+import { Initialize } from "./modules/app/components/Initialize";
 
 document.getElementById("page-loader")!.remove();
 
@@ -21,11 +22,13 @@ setConfig({
     reloadHooks: false
 });
 
-const render = (App: any, root: HTMLDivElement) => {
+const render = (App: typeof AppContainer, root: HTMLDivElement) => {
     ReactDOM.render(
         <Provider store={store}>
             <BrowserRouter>
-                <App />
+                <Initialize>
+                    <App />
+                </Initialize>
             </BrowserRouter>
         </Provider>,
         root

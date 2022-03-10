@@ -30,7 +30,7 @@ export const update = async (ctx: Context) => {
         }
     }
     ctx.body = {
-        message: "Updated successfully"
+        message: "Updated successfully",
     };
 };
 
@@ -42,7 +42,7 @@ export const updateNotificationSetting = async (ctx: Context) => {
     await ctx.state.user.notification.updateSetting(ctx.request.body);
     return (ctx.body = {
         status: "ok",
-        message: "Notification updated"
+        message: "Notification updated",
     });
 };
 
@@ -51,14 +51,14 @@ export const connect = async (ctx: Context) => {
     const user = await User.findOne({
         username: ctx.params.user,
         _id: { $ne: currentUser._id },
-        isPublic: true
+        isPublic: true,
     });
     if (!user) {
         ctx.throw(422, "The user is not available for now.");
         return;
     }
     let conversation = await Conversation.findOne({
-        usersId: [user._id, ctx.state.user._id]
+        usersId: [user._id, ctx.state.user._id],
     });
     if (conversation) {
         ctx.body = { _id: conversation._id };
@@ -66,13 +66,13 @@ export const connect = async (ctx: Context) => {
     }
     conversation = await Conversation.create({
         userId: ctx.state.user._id,
-        usersId: [user._id, ctx.state.user._id]
+        usersId: [user._id, ctx.state.user._id],
     });
     const message = await Message.model.create({
         userId: ctx.state.user._id,
         conversationId: conversation._id,
         type: "info",
-        text: "New connection"
+        text: "New connection",
     });
     conversation.messages = [new Message(message)];
     conversation.user = ctx.state.user;
@@ -82,8 +82,8 @@ export const connect = async (ctx: Context) => {
             title: `${ctx.state.user.name}`,
             body: `Hi, let's connect`,
             data: {
-                uri: `/${conversation.id}`
-            }
+                uri: `/${conversation.id}`,
+            },
         });
     }
     ctx.body = { _id: conversation._id };
@@ -93,11 +93,11 @@ export const destroy = async (ctx: Context) => {
     await removeAvatar(ctx);
     await ctx.state.user.destroy();
     ctx.cookies.set(config.session.key, "", {
-        expires: moment().subtract(1, "day").toDate()
+        expires: moment().subtract(1, "day").toDate(),
     });
     ctx.body = {
         status: "ok",
-        message: "Account has been deleted successfully"
+        message: "Account has been deleted successfully",
     };
 };
 
@@ -112,7 +112,7 @@ export const updateAvatar = async (ctx: Context) => {
     await sharp(file.buffer).resize(100).toFile(`${paths.public}/media/thumb/${name}`);
     ctx.state.user.attributes.photo = {
         thumb: `/media/thumb/${name}`,
-        large: `/media/${name}`
+        large: `/media/${name}`,
     };
     await ctx.state.user.save();
     ctx.body = ctx.state.user.attributes.photo;
@@ -147,7 +147,7 @@ export const removeAvatar = async (ctx: Context) => {
     await currentUser.save();
     return (ctx.body = {
         status: "ok",
-        message: "Photo has been removed"
+        message: "Photo has been removed",
     });
 };
 
@@ -155,8 +155,8 @@ export async function updateLocation(ctx: Context) {
     await ctx.state.user.update({
         location: {
             type: "Point",
-            coordinates: [ctx.body.lng, ctx.body.lat]
-        }
+            coordinates: [ctx.request.body.lng, ctx.request.body.lat],
+        },
     });
     ctx.body = { message: "Location has been updated", location: ctx.state.user.location };
 }
@@ -167,10 +167,10 @@ export async function updateSearchable(ctx: Context) {
         allowDiscover: true,
         location: {
             type: "Point",
-            coordinates: [body.lng, body.lat]
-        }
+            coordinates: [body.lng, body.lat],
+        },
     });
     ctx.body = {
-        message: "Searchable has been updated"
+        message: "Searchable has been updated",
     };
 }

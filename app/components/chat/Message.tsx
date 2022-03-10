@@ -1,3 +1,6 @@
+/* eslint-disable react/jsx-closing-tag-location */
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable default-case */
 import React, { useMemo } from "react";
 import ReplyIcon from "@material-ui/icons/Reply";
@@ -142,7 +145,7 @@ const MessageContent = ({ message }: { message: IMessage }) => {
     if (message.type === "image") {
         return (
             <div>
-                <img style={{ maxWidth: "100%" }} onClick={handleOpen} src={message.thumb} />
+                <img alt={message.text} style={{ maxWidth: "100%" }} onClick={handleOpen} src={message.thumb} />
             </div>
         );
     }

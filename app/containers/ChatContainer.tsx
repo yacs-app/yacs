@@ -14,7 +14,6 @@ import { IConversation } from "../store/conversation/types";
 import { AppState } from "../store";
 import * as conversationAction from "../store/conversation/action";
 import * as notificationAction from "../store/notification/action";
-import { IUser } from "../store/user/types";
 import Time from "../libs/Time";
 import App from "../components/layouts/App";
 import Wait from "../components/Wait";

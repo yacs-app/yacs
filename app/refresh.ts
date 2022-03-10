@@ -1,8 +1,7 @@
-import Axios from "axios";
 import store from "./store";
 import qs from "querystring";
 import { IConversation, IMessage, Types } from "./store/conversation/types";
-import * as conversationService from "./services/conversation";
+import * as conversationService from "./modules/conversation/conversation.service";
 import * as messageService from "./services/message";
 
 export async function updateConversation() {
@@ -19,7 +18,7 @@ export async function updateConversation() {
     }
     store.dispatch({
         type: Types.UPDATE_OR_APPEND,
-        payload: conversations
+        payload: conversations,
     });
 }
 
@@ -37,8 +36,8 @@ export async function updateMessages(conversation: IConversation) {
         type: Types.UPDATE_OR_APPEND_MESSAGES,
         payload: {
             conversation: conversation._id,
-            messages: data.map((message) => ({ ...message, key: message._id! }))
-        }
+            messages: data.map((message) => ({ ...message, key: message._id! })),
+        },
     });
 }
 

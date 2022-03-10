@@ -1,3 +1,5 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 import React, { useState } from "react";
 import TextField from "@material-ui/core/TextField";
 import Button from "@material-ui/core/Button";
@@ -46,7 +48,9 @@ export default function AddGroup(props: IProps) {
                 </div>
             </DialogContent>
             <DialogActions>
-                <Button onClick={props.onClose} color="secondary">Cancel</Button>
+                <Button onClick={props.onClose} color="secondary">
+                    Cancel
+                </Button>
                 <Button color="primary" type="submit" disabled={!name}>
                     Add&nbsp;
                     {progress && <Progress color="inherit" size={12} />}

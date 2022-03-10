@@ -9,3 +9,4 @@ node_modules
 /api/ext
 /db
 tsconfig.tsbuildinfo
+yarn-error.log

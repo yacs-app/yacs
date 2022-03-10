@@ -1,5 +1,5 @@
 import http from "http";
-import Koa, { Context, Next } from "koa";
+import Koa from "koa";
 import socket from "socket.io";
 import Redis from "ioredis";
 import ratelimit from "koa-ratelimit";
@@ -9,30 +9,32 @@ import { database } from "./config";
 export const app = new Koa();
 app.proxy = true;
 
-app.use(ratelimit({
-    driver: 'redis',
-    db: new Redis({ host: database.redis }),
-    duration: 60000,
-    errorMessage: 'Sometimes You Just Have to Slow Down.',
-    id: (ctx: Context) => ctx.ip,
-    headers: {
-        remaining: 'Rate-Limit-Remaining',
-        reset: 'Rate-Limit-Reset',
-        total: 'Rate-Limit-Total'
-    },
-    max: 100,
-    disableHeader: false
-}));
+app.use(
+    ratelimit({
+        driver: "redis",
+        db: new Redis({ host: database.redis }),
+        duration: 60000,
+        errorMessage: "Sometimes You Just Have to Slow Down.",
+        id: (ctx) => ctx.ip,
+        headers: {
+            remaining: "Rate-Limit-Remaining",
+            reset: "Rate-Limit-Reset",
+            total: "Rate-Limit-Total",
+        },
+        max: 100,
+        disableHeader: false,
+    })
+);
 
 export const server = http.createServer(app.callback());
 export const io = socket(server);
 
 export const peerServer = PeerServer({
     port: 4337,
-    path: '/app',
-    proxied: true
+    path: "/app",
+    proxied: true,
 });
 
-peerServer.on('connection', (client) => {
+peerServer.on("connection", (client) => {
     console.log("Connected client", client.getId());
 });

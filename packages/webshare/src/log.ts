@@ -6,7 +6,7 @@ export default function log(...messages: Array<string | Error>) {
         return;
     }
     const item = document.createElement("div");
-    for(const message of messages) {
+    for (const message of messages) {
         const span = document.createElement("span");
         span.innerText = message as any;
         span.innerText += " ";

@@ -1,6 +1,8 @@
 /* eslint-disable no-nested-ternary,import/no-mutable-exports */
 import io from "socket.io-client";
-import { IMessage, MessageStatus, UPDATE, Types as ConversationTypes, IConversation, ADD } from "./store/conversation/types";
+import {
+    IMessage, MessageStatus, UPDATE, Types as ConversationTypes, IConversation, ADD
+} from "./store/conversation/types";
 import store, { AppState } from "./store";
 import { IUser } from "./store/user/types";
 import * as notify from "./libs/notification";
@@ -102,7 +104,6 @@ const handleDisConnect = () => {
 
 const handleReconnect = () => {
     refresh.updateConversation();
-    console.log("Reconnecting");
 };
 
 const handleUpdateMessage = (message: IMessage) => {

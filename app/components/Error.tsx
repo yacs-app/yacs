@@ -3,19 +3,19 @@ import styled from "styled-components";
 import Icon from "./Icon";
 
 interface IProps {
-	message: string;
-	centered?: boolean;
+    message: string;
+    centered?: boolean;
 }
 
 const Center = styled.div`
-	height: 100%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 `;
 
 const Error = styled.div`
-	color: red;
+    color: red;
 `;
 export default (props: IProps) => {
     if (props.centered) {

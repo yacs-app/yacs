@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 
 interface IProps {
-	children: string;
-	style?: any;
-	speed?: number;
+    children: string;
+    style?: any;
+    speed?: number;
 }
 export default (props: IProps) => {
     const [dots, setDots] = useState("");
