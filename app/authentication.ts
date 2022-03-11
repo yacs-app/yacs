@@ -19,7 +19,7 @@ const initialize = async () => {
     });
     await gapi.client.init({
         clientId: config.google.clientId,
-        scope: "email"
+        scope: "email",
     });
     return gapi;
 };
@@ -61,8 +61,8 @@ const saveCredential = async ({ id, name }: { name: string; id: string }) => {
             federated: {
                 id,
                 name,
-                provider: "https://accounts.google.com"
-            }
+                provider: "https://accounts.google.com",
+            },
         });
         if (!cred) {
             return false;

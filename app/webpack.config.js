@@ -7,6 +7,7 @@ module.exports = {
     output: {
         publicPath: "/",
     },
+    ignoreWarnings: [{ module: /peerjs/ }],
     target: "web",
     mode: "development",
     module: {
@@ -14,6 +15,9 @@ module.exports = {
     },
     plugins: [new ForkTsCheckerWebpackPlugin(), ...common.plugins],
     resolve: {
+        alias: {
+            querystring: "qs",
+        },
         extensions: [".ts", ".tsx", ".js"],
     },
     devServer: {
@@ -21,7 +25,6 @@ module.exports = {
         host: "0.0.0.0",
         hot: true,
         historyApiFallback: true,
-        // contentBase: path.join(__dirname, "public"),
         proxy: {
             "/api": {
                 target: "http://localhost:3000",

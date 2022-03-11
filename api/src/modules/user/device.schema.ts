@@ -4,8 +4,8 @@ import { PushSubscription } from "web-push";
 interface IDeviceProps {
     isOnline: boolean;
     ip: string;
-    os: IUAParser.IOS;
-    browser: IUAParser.IBrowser;
+    os: UAParser.IOS;
+    browser: UAParser.IBrowser;
     notification?: PushSubscription;
 }
 export interface IDevice extends Document, IDeviceProps {}
@@ -15,5 +15,5 @@ export const deviceSchema = new Schema<IDevice>({
     ip: String,
     os: Object,
     browser: Object,
-    notification: Object
+    notification: Object,
 });

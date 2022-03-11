@@ -2,7 +2,6 @@ const logContainer = document.getElementById("container:log");
 
 export default function log(...messages: Array<string | Error>) {
     if (!logContainer) {
-        console.log(...messages);
         return;
     }
     const item = document.createElement("div");
@@ -14,7 +13,7 @@ export default function log(...messages: Array<string | Error>) {
     }
     logContainer.append(item);
     item.scrollIntoView({
-        behavior: "smooth"
+        behavior: "smooth",
     });
 }
 

@@ -9,7 +9,6 @@
         "start": "node ."
     },
     "dependencies": {
-        "@types/koa-compress": "^4.0.3",
         "bcrypt": "^4.0.1",
         "debug": "^4.1.1",
         "dto": "*",
