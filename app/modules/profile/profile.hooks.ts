@@ -11,7 +11,6 @@ export function useProfile() {
 }
 
 export function useDevice() {
-    const dispatch = useDispatch<Dispatch>();
     const device = useSelector<AppState, IDevice>((state) => state.auth.device! as any);
     return [device] as const;
 }

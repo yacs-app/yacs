@@ -10,17 +10,17 @@ export async function fetchUsers() {
     }
 }
 
-export async function allowDiscoverable(geo: GeolocationPosition) {
+export async function allowDiscoverable(coords: GeolocationPosition["coords"]) {
     const { data } = await Axios.put("/api/profile/searchable", {
-        lat: geo.coords.latitude,
-        lng: geo.coords.longitude
+        lat: coords.latitude,
+        lng: coords.longitude,
     });
     return data;
 }
 
 export async function disallowDiscoverable() {
     const { data } = await Axios.put("/api/profile", {
-        allowDiscover: false
+        allowDiscover: false,
     });
     return data;
 }
@@ -52,4 +52,8 @@ export async function hasPermission() {
         return true;
     }
     return false;
+}
+
+export function updateLocation(coords: GeolocationPosition["coords"]) {
+    return allowDiscoverable(coords);
 }

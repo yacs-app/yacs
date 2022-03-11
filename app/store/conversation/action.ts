@@ -126,7 +126,7 @@ export const updateMessage = (message: IMessage): IUpdateMessage => ({ type: Typ
 
 export const updateSeen = (conversation: IConversation) => (dispatch: Dispatch) => {
     conversation.unreads?.forEach((message) => {
-        socket.emit("update message", { _id: message, status: MessageStatus.SEEN });
+        socket.emit(MessageEvent.UPDATE, { _id: message, status: MessageStatus.SEEN });
     });
     dispatch({
         type: UPDATE,

@@ -6,7 +6,7 @@ import Axios from "axios";
 import { IMessage, MessageStatus } from "../conversation/types";
 import * as timer from "../../libs/timer";
 import * as conversationAction from "../conversation/action";
-import { socket, Events } from "../../socket";
+import { socket } from "../../socket";
 import * as ringtone from "../../libs/ringtone";
 import { CallEvent } from "dto/lib/events";
 
@@ -85,22 +85,18 @@ export const make = async (conversationId: string) => {
             if (stream.active) {
                 playStream(stream);
             }
-            console.log("stream", stream.active);
         });
 
-        console.log("calling start on ", message.conversationId);
         store.dispatch({
             type: Types.SET,
             payload: { call, peer },
         });
 
         call.on("close", () => {
-            console.log("call closed");
             store.dispatch({
                 type: Types.SET,
                 payload: { active: false },
             });
-            console.log("destroying peer on close");
             peer.destroy();
         });
     } catch (err: any) {
@@ -124,9 +120,7 @@ export const incoming = (message: IMessage) => {
     peer.on("error", (err) => {
         console.log("peer", err);
     });
-    console.log("opening peer", message.conversationId);
     peer.on("call", (call) => {
-        console.log("getting call");
         askAnswer(message, call, peer);
     });
 };
@@ -184,7 +178,6 @@ interface IAnswerPayload {
 }
 export const handleAnswer = (payload: IAnswerPayload) => {
     ringtone.stopDialTone();
-    console.log("Answering");
     store.dispatch({
         type: Types.STATUS,
         payload: CallStatus.CONNECTED,
@@ -215,7 +208,7 @@ export const disconnect = async () => {
     }
     localStream = null;
     remoteStream = null;
-    socket.emit(Events.CALL_DISCONNECT, { messageId: callState.messageId, duration: totalDuration });
+    socket.emit(CallEvent.DISCONNECT, { messageId: callState.messageId, duration: totalDuration });
 };
 
 export const handleDisconnect = (paylaod: any) => {

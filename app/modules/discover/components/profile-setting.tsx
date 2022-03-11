@@ -26,7 +26,7 @@ export function DiscoverProfileSetting(props: IProfileProps) {
         try {
             if (isAllowed) {
                 const position = await getLocation();
-                await allowDiscoverable(position);
+                await allowDiscoverable(position.coords);
             } else {
                 await disallowDiscoverable();
             }

@@ -1,8 +1,6 @@
 /* eslint-disable no-nested-ternary,import/no-mutable-exports */
 import io from "socket.io-client";
-import {
-    IMessage, MessageStatus, UPDATE, Types as ConversationTypes, IConversation, ADD
-} from "./store/conversation/types";
+import { IMessage, MessageStatus, UPDATE, Types as ConversationTypes, IConversation, ADD } from "./store/conversation/types";
 import store, { AppState } from "./store";
 import { IUser } from "./store/user/types";
 import * as notify from "./libs/notification";
@@ -16,7 +14,9 @@ import * as conversationAction from "./store/conversation/action";
 import * as notificationAction from "./store/notification/action";
 import * as callAction from "./store/call/action";
 
-import { ConnectionEvent, CallEvent, MessageEvent } from "dto/lib/events";
+import { ConnectionEvent, CallEvent, MessageEvent, UserEvent } from "dto/lib/events";
+import { ConversationEvent } from "dto/lib/events/conversation-event";
+import { ComposerEvent } from "dto/lib/events/composer-event";
 
 const tone = new Audio(tonePath);
 
@@ -26,25 +26,21 @@ interface ITyping {
     conversationId: string;
     typing: boolean | string;
 }
-export enum Events {
-    CONNECT = "connect",
-    CALL_DISCONNECT = "call:disconnect",
-}
 
 export const connect = (token: string) => {
     socket = io(`?token=${token}`);
     (window as any).socket = socket;
     socket.on(ConnectionEvent.Connect, handleConnect);
-    socket.on("disconnect", handleDisConnect);
-    socket.on("message", handleMessage);
-    socket.on("call", handleCall);
-    socket.on("conversation", handleConversation);
-    socket.on("update user", handleUpdateUser);
-    socket.on("update message", handleUpdateMessage);
-    socket.on("typing", handleTyping);
-    socket.on("remove messages", handleRemoveMessages);
-    socket.on("remove conversation", handleRemoveConversation);
-    socket.on("update conversation", handleUpdateConversation);
+    socket.on(ConnectionEvent.Disconnect, handleDisConnect);
+    socket.on(MessageEvent.CREATE, handleMessage);
+    socket.on(CallEvent.MAKE, handleCall);
+    socket.on(ConversationEvent.CREATE, handleConversation);
+    socket.on(UserEvent.UPDATE, handleUpdateUser);
+    socket.on(MessageEvent.UPDATE, handleUpdateMessage);
+    socket.on(ComposerEvent.TYPING, handleTyping);
+    socket.on(MessageEvent.DELETE, handleRemoveMessages);
+    socket.on(ConversationEvent.DELETE, handleRemoveConversation);
+    socket.on(ConversationEvent.UPDATE, handleUpdateConversation);
     socket.on(CallEvent.DISCONNECT, handleCallDisconnect);
     socket.on(CallEvent.ANSWER, callAction.handleAnswer);
 };
@@ -107,7 +103,6 @@ const handleReconnect = () => {
 };
 
 const handleUpdateMessage = (message: IMessage) => {
-    console.log("updating message", message);
     store.dispatch(conversationAction.updateMessage(message));
 };
 

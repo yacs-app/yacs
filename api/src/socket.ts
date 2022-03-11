@@ -6,7 +6,7 @@ import User, { IDevice } from "./models/User";
 import { io } from "./server";
 import _ from "lodash";
 import timer from "./libs/timer";
-import { CallEvent, ConnectionEvent, MessageEvent } from "dto/lib/events";
+import { CallEvent, ComposerEvent, ConnectionEvent, MessageEvent, UserEvent } from "dto/lib/events";
 
 const debug = Debug("app:socket");
 
@@ -39,7 +39,7 @@ const handleConnect = async (socket: Socket) => {
         handleDeleteMessage(socket, payload);
     });
 
-    socket.on("user status", async ({ active }) => {
+    socket.on(UserEvent.STATUS, async ({ active }) => {
         if (active === socket.user.isOnline) {
             debug(`Already ${active ? "online" : "offline"} skipping`);
             return;
@@ -48,7 +48,7 @@ const handleConnect = async (socket: Socket) => {
         handleOnlineStatusChanged(socket.user, socket.device, active);
     });
 
-    socket.on("typing", (payload: ITyping) => {
+    socket.on(ComposerEvent.TYPING, (payload: ITyping) => {
         handleTyping(socket, payload);
     });
     socket.on(CallEvent.ANSWER, (payload: IAnswerPayload) => {
@@ -100,7 +100,7 @@ const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
         userId = conversation?.getUserId(socket.user)!;
     }
     if (userId) {
-        io.to(userId).emit("update message", updated);
+        io.to(userId).emit(MessageEvent.UPDATE, updated);
     }
     if (!socket.user.isOnline) {
         await socket.user.online(socket.device);
