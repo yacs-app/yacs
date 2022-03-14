@@ -48,6 +48,7 @@ module.exports = {
         "react/no-unescaped-entities": 0,
         "react/require-default-props": 0,
         "no-plusplus": 0,
+        "generator-star-spacing": "off",
     },
     settings: {
         "import/resolver": {

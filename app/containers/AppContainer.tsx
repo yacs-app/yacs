@@ -1,12 +1,7 @@
 import React from "react";
-import { Dispatch } from "redux";
-import { connect } from "react-redux";
 import { createTheme, ThemeProvider } from "@material-ui/core/styles";
 import { hot } from "react-hot-loader/root";
 import { withRouter, RouteComponentProps } from "react-router-dom";
-import { IConversationState } from "../store/conversation/types";
-
-import type { AppState } from "../store";
 import Routes from "../components/Routes";
 import CallScreen from "../components/chat/CallScreen";
 
@@ -25,10 +20,7 @@ const theme = createTheme({
     }
 });
 
-interface IProps extends RouteComponentProps {
-    dispatch: any;
-    conversation: IConversationState;
-}
+interface IProps extends RouteComponentProps {}
 
 class AppContainer extends React.Component<IProps> {
     public async componentDidMount() {
@@ -63,6 +55,4 @@ class AppContainer extends React.Component<IProps> {
     }
 }
 
-const mapState = ({ conversation }: AppState) => ({ conversation });
-const mapDispatch = (dispatch: Dispatch) => ({ dispatch });
-export default hot(connect(mapState, mapDispatch)(withRouter(AppContainer)));
+export default hot(withRouter(AppContainer));

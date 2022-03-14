@@ -24,6 +24,9 @@ module.exports = {
         port: 9000,
         host: "0.0.0.0",
         hot: true,
+        static: {
+            directory: path.join(__dirname, "../public"),
+        },
         historyApiFallback: true,
         proxy: {
             "/api": {

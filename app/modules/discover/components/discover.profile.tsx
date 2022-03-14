@@ -2,11 +2,19 @@ import React, { useState } from "react";
 import { IUser } from "../../../store/user/types";
 import styled from "styled-components";
 import {
-    Card, CardContent, CardMedia, Grid, Typography
+    Avatar,
+    Card,
+    CardContent,
+    CardMedia,
+    Grid,
+    ListItem,
+    ListItemAvatar,
+    ListItemText,
+    Typography
 } from "@material-ui/core";
 import { Button } from "../../../components/ui/button";
 import avatarMale from "../../../assets/avatar-male.webp";
-import { useHistory } from "react-router-dom";
+import { Link, useHistory } from "react-router-dom";
 import { connect } from "../discover.api";
 import { Alert } from "@material-ui/lab";
 import StyleBadge from "../../../components/StyleBadge";
@@ -19,7 +27,6 @@ const Container = styled.div`
 const Content = styled(CardContent)`
     position: relative;
 `;
-
 const Name = styled.div`
     background-color: rgba(0, 0, 0, 0.3);
     position: absolute;
@@ -30,60 +37,20 @@ const Name = styled.div`
     font-size: 1rem;
     font-weight: 500;
 `;
-
 interface IProps {
     user: IUser;
 }
 export function DiscoverProfile({ user }: IProps) {
     const router = useHistory();
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string>();
-    const handleSend = async () => {
-        setError(undefined);
-        setLoading(true);
-        try {
-            const conversation = await connect(user._id);
-            router.push(`/${conversation._id}`);
-        } catch (err: any) {
-            setError(err.message);
-        }
-        setLoading(false);
+    const handleProfile = () => {
+        router.push(`/discover/${user._id}`);
     };
     return (
-        <Container>
-            <Card>
-                <div style={{ position: "relative" }}>
-                    <CardMedia component="img" image={user.photo?.large ?? avatarMale} alt={user.name} />
-                    <Name>{user.name}</Name>
-                </div>
-                <Content>
-                    <Text variant="body2">{user.about}</Text>
-                    {error && <Alert severity="error">{error}</Alert>}
-                    <Grid container justify="space-between" alignItems="center">
-                        <Grid item>
-                            {user.isOnline ? (
-                                <StyleBadge
-                                    overlap="circle"
-                                    anchorOrigin={{
-                                        vertical: "top",
-                                        horizontal: "right"
-                                    }}
-                                    variant="dot"
-                                >
-                                    <span style={{ color: "#555", paddingRight: "0.6rem" }}>Online</span>
-                                </StyleBadge>
-                            ) : (
-                                <span style={{ color: "#555" }}>Offline</span>
-                            )}
-                        </Grid>
-                        <Grid>
-                            <Button onClick={handleSend} color="primary" loading={loading} size="small">
-                                send
-                            </Button>
-                        </Grid>
-                    </Grid>
-                </Content>
-            </Card>
-        </Container>
+        <ListItem button onClick={handleProfile}>
+            <ListItemAvatar style={{ minWidth: 120 }}>
+                <Avatar style={{ height: 100, width: 100 }} alt={user.name} src={user.photo?.large ?? avatarMale} />
+            </ListItemAvatar>
+            <ListItemText primary={user.name} secondary={user.about} />
+        </ListItem>
     );
 }

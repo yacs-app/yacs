@@ -34,7 +34,7 @@ export function DiscoverPermission(props: IProps) {
         try {
             setLoading(true);
             const position = await getLocation();
-            await allowDiscoverable(position);
+            await allowDiscoverable(position.coords);
             updateProfile({ allowDiscover: true });
             setLoading(false);
             props.onClose();

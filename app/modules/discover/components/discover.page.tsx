@@ -7,8 +7,11 @@ import { useAsync } from "react-use";
 import { Alert } from "@material-ui/lab";
 import Card from "@material-ui/core/Card";
 import CardContent from "@material-ui/core/CardContent";
-import { CircularProgress, IconButton } from "@material-ui/core";
+import { CircularProgress, IconButton, List } from "@material-ui/core";
 import { LocationOn } from "@material-ui/icons";
+import { Route } from "react-router-dom";
+import { DiscoverProfileDialog } from "./discover-profile-detail";
+import { DiscoverFilter } from "./discover-filter";
 
 export default function DiscoverPage() {
     const [refresh, setRefresh] = useState(0);
@@ -17,6 +20,8 @@ export default function DiscoverPage() {
             <div style={{ flex: "1 1 auto", overflow: "auto" }}>
                 <Discover refresh={refresh} />
             </div>
+            <Route path="/discover/:profileUser" component={DiscoverProfileDialog} />
+            <DiscoverFilter />
         </App>
     );
 }
@@ -71,10 +76,10 @@ function Discover({ refresh }: { refresh: number }) {
         );
     }
     return (
-        <>
+        <List>
             {user.value!.map((u) => (
                 <DiscoverProfile key={u._id} user={u} />
             ))}
-        </>
+        </List>
     );
 }

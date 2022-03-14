@@ -1,9 +1,19 @@
 import Axios from "axios";
 import { IUser } from "../../store/user/types";
+import { ILabel } from "./discover.interfaces";
 
 export async function fetchUsers() {
     try {
         const { data } = await Axios.get<IUser[]>("/api/discover/users");
+        return data;
+    } catch (err: any) {
+        throw err.response?.data ? new Error(err.response.data) : err;
+    }
+}
+
+export async function fetchUser(id: string) {
+    try {
+        const { data } = await Axios.get<IUser>(`/api/discover/users/${id}`);
         return data;
     } catch (err: any) {
         throw err.response?.data ? new Error(err.response.data) : err;
@@ -56,4 +66,9 @@ export async function hasPermission() {
 
 export function updateLocation(coords: GeolocationPosition["coords"]) {
     return allowDiscoverable(coords);
+}
+
+export async function fetchLabels() {
+    const { data } = await Axios.get<ILabel>("/api/labels");
+    return data;
 }

@@ -14,11 +14,28 @@ export async function getUsers(context: Context) {
         isOnline: 1,
         photo: 1,
         tmpName: 1,
-        about: 1
     })) {
         users.push(user);
     }
     context.body = users;
+}
+
+export async function getUser(context: Context) {
+    const user = await User.findOne(
+        { _id: context.params.user, allowDiscover: true },
+        {
+            name: 1,
+            tmpName: 1,
+            lastSeen: 1,
+            isOnline: 1,
+            about: 1,
+            photo: 1,
+        }
+    );
+    if (!user) {
+        context.throw(404);
+    }
+    context.body = user;
 }
 
 export async function connect(context: Context) {
@@ -28,7 +45,7 @@ export async function connect(context: Context) {
     }
     const user = await User.findOne({
         allowDiscover: true,
-        _id: params.user
+        _id: params.user,
     });
     if (!user) {
         context.throw(422, "Something went wrong. this user doesn't accept any new requests");

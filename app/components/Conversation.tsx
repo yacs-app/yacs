@@ -128,7 +128,7 @@ const Conversation = ({ conversation, onSelect, style }: IConversationProps) => 
             <ListItemAvatar>
                 {user.isOnline ? (
                     <StyledBadge
-                        overlap="circle"
+                        overlap="circular"
                         anchorOrigin={{
                             vertical: "bottom",
                             horizontal: "right"
