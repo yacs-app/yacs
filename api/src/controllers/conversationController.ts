@@ -65,7 +65,6 @@ export const index = async (ctx: Context) => {
         return out;
     });
     const data = toPlainObject(await Promise.all(conversations));
-    console.log("verifying", { Conversations });
     const error = Conversations.verify(data);
     if (error) {
         return ctx.throw({

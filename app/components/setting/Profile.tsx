@@ -7,10 +7,13 @@ import Button from "@material-ui/core/Button";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import { IUser } from "../../store/user/types";
 import Avatar from "./Avatar";
+import { Tags, TagsProps } from "../ui/tags";
 
 export default function Profile(props: { user: IUser }) {
     const [name, setName] = useState(props.user.name);
+    const [options, setOptions] = useState([]);
     const [about, setAbout] = useState("");
+    const [tags, setTags] = useState<TagsProps["value"]>([]);
     const [progressing, setProgress] = useState(false);
     useEffect(() => {
         setName(props.user?.name ?? "");
@@ -49,17 +52,9 @@ export default function Profile(props: { user: IUser }) {
                     multiline
                     onChange={(e) => setAbout(e.target.value)}
                 />
+                <Tags label="Add Label" value={tags} onChange={(t) => setTags(t)} options={options} />
             </div>
             <br />
-            {/* <RadioGroup
-                value={gender}
-                onChange={({ target }) => setGender(target.value)}
-                style={{ flexDirection: "row" }}
-            >
-                <FormControlLabel value="male" control={<Radio />} label="Male" />
-                <FormControlLabel value="female" control={<Radio />} label="Female" />
-                <FormControlLabel value="other" control={<Radio />} label="Other" />
-            </RadioGroup> */}
             <div style={{ textAlign: "right", paddingTop: 10 }}>
                 <Button type="submit" color="primary">
                     Save&nbsp;

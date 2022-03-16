@@ -1,4 +1,4 @@
-import { Button, Drawer, IconButton } from "@material-ui/core";
+import { Button, Drawer, Fab } from "@material-ui/core";
 import { FilterList as Filter } from "@material-ui/icons";
 import React, { useState } from "react";
 import styled from "styled-components";
@@ -13,9 +13,9 @@ export function DiscoverFilter() {
     const [isSelecting, setSelecting] = useState(false);
     return (
         <Container>
-            <IconButton color="primary" onClick={() => setSelecting(true)}>
+            <Fab color="primary" onClick={() => setSelecting(true)}>
                 <Filter />
-            </IconButton>
+            </Fab>
             <Drawer anchor="bottom" open={isSelecting} onClose={() => setSelecting(false)}>
                 <Filters />
             </Drawer>
