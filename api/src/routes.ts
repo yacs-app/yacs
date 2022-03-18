@@ -13,6 +13,7 @@ import multer from "koa-multer";
 import compress from "koa-compress";
 import { discoverRoutes } from "./modules/discover/routes";
 import { labelRoutes } from "./modules/label/label.route";
+import { profileRoutes } from "./modules/profile";
 
 const upload = multer();
 
@@ -38,6 +39,7 @@ app.post("/login/google", auth(true), loginController.loginWithGoogle);
 app.use(auth());
 app.use(discoverRoutes);
 app.use(labelRoutes);
+app.use(profileRoutes);
 app.post("/logout", loginController.logout);
 app.get("/me", homeController.index);
 app.get("/devices", deviceController.index);

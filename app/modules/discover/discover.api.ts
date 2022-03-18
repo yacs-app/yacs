@@ -1,6 +1,5 @@
 import Axios from "axios";
 import { IUser } from "../../store/user/types";
-import { ILabel } from "./discover.interfaces";
 
 export async function fetchUsers() {
     try {
@@ -66,9 +65,4 @@ export async function hasPermission() {
 
 export function updateLocation(coords: GeolocationPosition["coords"]) {
     return allowDiscoverable(coords);
-}
-
-export async function fetchLabels() {
-    const { data } = await Axios.get<ILabel>("/api/labels");
-    return data;
 }

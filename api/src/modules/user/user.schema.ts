@@ -25,6 +25,7 @@ export interface IUserProps {
     photo?: { thumb: string; large: string };
     location?: IGeoLocation;
     allowDiscover: boolean;
+    label: string[];
 }
 
 export interface IUser extends Document, IUserProps {
@@ -42,11 +43,11 @@ export const schema = new Schema<IUser>(
         isOnline: Boolean,
         photo: {
             thumb: String,
-            large: String
+            large: String,
         },
         lastSeen: {
             type: Date,
-            default: Date.now
+            default: Date.now,
         },
         about: String,
         notificationSetting: Object,
@@ -54,10 +55,11 @@ export const schema = new Schema<IUser>(
         isInstalled: Boolean,
         isPublic: Boolean,
         allowDiscover: Boolean,
-        location: locationSchema
+        label: [String],
+        location: locationSchema,
     },
     {
-        timestamps: true
+        timestamps: true,
     }
 );
 schema.index({ location: "2dsphere" });

@@ -21,7 +21,6 @@ export const update = async (ctx: Context) => {
         await ctx.state.user.update(ctx.request.body);
     } catch (err: any) {
         ctx.throw(422, err.message);
-        return;
     }
     if (ctx.request.body.name) {
         const connections = await ctx.state.user.getConnectionsId();

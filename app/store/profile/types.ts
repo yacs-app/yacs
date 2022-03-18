@@ -17,4 +17,5 @@ export interface IProfile extends IUser {
     notificationSetting?: INotificationSetting;
     isPublic: boolean;
     allowDiscover: boolean;
+    label?: string[];
 }

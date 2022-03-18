@@ -6,4 +6,5 @@ export interface IUser {
     avatar?: string;
     about?: string;
     photo?: { thumb: string; large: string };
+    label?: string[];
 }

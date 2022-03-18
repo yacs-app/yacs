@@ -15,11 +15,12 @@ export const login = () => async (dispatch: Dispatch) => {
             if (notificationSetting) {
                 dispatch({
                     type: UPDATE_USER,
-                    payload: { notificationSetting }
+                    payload: { notificationSetting },
                 });
             }
         })
         .catch((err) => {
+            // eslint-disable-next-line no-console
             console.error("Couldn't register service worker", err);
         });
     return data.token;
@@ -29,19 +30,16 @@ export const update = (user: Partial<IProfile>) => async (dispatch: Dispatch) =>
     await Axios.put<IProfile>("/api/profile", user);
     dispatch({
         type: UPDATE_USER,
-        payload: user
+        payload: user,
     });
 };
 
-export const updateNotificationSetting = (
-    setting: Partial<INotificationSetting>,
-    notificationSetting: INotificationSetting
-) => async (dispatch: Dispatch) => {
+export const updateNotificationSetting = (setting: Partial<INotificationSetting>, notificationSetting: INotificationSetting) => async (dispatch: Dispatch) => {
     dispatch({
         type: UPDATE_USER,
         payload: {
-            notificationSetting
-        }
+            notificationSetting,
+        },
     });
     await Axios.post("/api/profile/notifications/setting", setting);
 };

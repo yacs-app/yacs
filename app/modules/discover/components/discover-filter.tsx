@@ -1,7 +1,11 @@
-import { Button, Drawer, Fab } from "@material-ui/core";
+import {
+    Button, Checkbox, Drawer, Fab, FormControlLabel, FormGroup
+} from "@material-ui/core";
 import { FilterList as Filter } from "@material-ui/icons";
 import React, { useState } from "react";
+import { useAsync } from "react-use";
 import styled from "styled-components";
+import { fetchLabels } from "../../profile/profile.api";
 
 const Container = styled.div`
     position: absolute;
@@ -25,8 +29,14 @@ export function DiscoverFilter() {
 
 interface IFiltersProps {}
 function Filters(props: IFiltersProps) {
+    const labels = useAsync(fetchLabels, []);
     return (
         <div>
+            <FormGroup>
+                {labels.value?.map((label) => (
+                    <FormControlLabel key={label} label={label} control={<Checkbox value={label} />} />
+                ))}
+            </FormGroup>
             <Button>Apply</Button>
         </div>
     );

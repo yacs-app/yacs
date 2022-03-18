@@ -8,6 +8,7 @@ import CircularProgress from "@material-ui/core/CircularProgress";
 import { IUser } from "../../store/user/types";
 import Avatar from "./Avatar";
 import { Tags, TagsProps } from "../ui/tags";
+import axios from "axios";
 
 export default function Profile(props: { user: IUser }) {
     const [name, setName] = useState(props.user.name);
@@ -16,15 +17,19 @@ export default function Profile(props: { user: IUser }) {
     const [tags, setTags] = useState<TagsProps["value"]>([]);
     const [progressing, setProgress] = useState(false);
     useEffect(() => {
+        axios.get("/api/profile/labels").then(({ data }) => setOptions(data));
+    }, []);
+    useEffect(() => {
         setName(props.user?.name ?? "");
         setAbout(props.user.about ?? "");
+        setTags(props.user.label ?? []);
     }, [props.user]);
     const [message, setMessage] = useState("");
     const dispatch = useDispatch();
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setProgress(true);
-        await dispatch(authAction.update({ name, about }));
+        await dispatch(authAction.update({ name, about, label: tags }));
         setMessage("Updated successfully");
         setProgress(false);
     };
