@@ -10,12 +10,12 @@ import Menu from "@material-ui/core/Menu";
 import MenuItem from "@material-ui/core/MenuItem";
 import NotificationsIcon from "@material-ui/icons/Notifications";
 import { connect } from "react-redux";
-import { AppState } from "../../store";
-import { INotification } from "../../store/notification/types";
+import { AppState } from "../../src/store";
+import { INotification } from "../../src/notification/types";
 import ListItemText from "@material-ui/core/ListItemText";
 import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction";
 import CloseIcon from "@material-ui/icons/Close";
-import * as notificationAction from "../../store/notification/action";
+import * as notificationAction from "../../src/notification/action";
 import { useHistory } from "react-router-dom";
 import Divider from "@material-ui/core/Divider";
 import ListItem from "@material-ui/core/ListItem";
@@ -45,14 +45,7 @@ function Search(props: ISearchProps) {
     if (!props.active) {
         return null;
     }
-    return (
-        <InputBase
-            autoFocus
-            onChange={(e) => props.onSearch(e.target.value)}
-            style={styles.search}
-            placeholder="Search"
-        />
-    );
+    return <InputBase autoFocus onChange={(e) => props.onSearch(e.target.value)} style={styles.search} placeholder="Search" />;
 }
 
 const useStyles = makeStyles((theme) => ({
@@ -161,7 +154,11 @@ function App(props: IProps) {
                             </Badge>
                         </IconButton>
                     )}
-                    { props.onCall && <IconButton onClick={props.onCall} color="inherit"><CallIcon /></IconButton> }
+                    {props.onCall && (
+                        <IconButton onClick={props.onCall} color="inherit">
+                            <CallIcon />
+                        </IconButton>
+                    )}
                 </Toolbar>
                 {props.notifications.length > 0 && (
                     <Menu

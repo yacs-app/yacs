@@ -4,9 +4,9 @@ import Button from "@material-ui/core/Button";
 import Progress from "@material-ui/core/CircularProgress";
 import Alert from "@material-ui/lab/Alert";
 import AlertTitle from "@material-ui/lab/AlertTitle";
-import * as authentication from "../../authentication";
+import * as authentication from "../../src/auth/authentication";
 import Divider from "@material-ui/core/Divider";
-import { IProfile } from "../../store/profile/types";
+import { IProfile } from "../../src/profile/types";
 
 interface IProps {
     user: IProfile;

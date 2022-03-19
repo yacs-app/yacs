@@ -5,9 +5,9 @@ import Axios from "axios";
 import App from "./layouts/App";
 import Alert from "@material-ui/lab/Alert";
 import AlertTitle from "@material-ui/lab/AlertTitle";
-import { AppState } from "../store";
+import { AppState } from "../src/store";
 import { connect } from "react-redux";
-import { IAuthState } from "../store/auth/types";
+import { IAuthState } from "../src/auth/types";
 
 const renderError = (message: string) => (
     <Center>
@@ -18,7 +18,7 @@ const renderError = (message: string) => (
     </Center>
 );
 
-interface IProps extends RouteComponentProps<{user: string}> {
+interface IProps extends RouteComponentProps<{ user: string }> {
     auth: IAuthState;
 }
 
@@ -28,17 +28,15 @@ function Connect(props: IProps) {
         if (!props.auth.isLoggedIn) {
             return;
         }
-        Axios.post(`/api/connect/${props.match.params.user}`).then(({ data }) => {
-            props.history.replace(`/${data._id}`);
-        }).catch((err) => {
-            setError(err.response?.data ?? err.message);
-        });
+        Axios.post(`/api/connect/${props.match.params.user}`)
+            .then(({ data }) => {
+                props.history.replace(`/${data._id}`);
+            })
+            .catch((err) => {
+                setError(err.response?.data ?? err.message);
+            });
     }, [props.auth.isLoggedIn]);
-    return (
-        <App title="Let's connect">
-            { error ? renderError(error) : <Loading /> }
-        </App>
-    );
+    return <App title="Let's connect">{error ? renderError(error) : <Loading />}</App>;
 }
 
 export default connect((state: AppState) => ({ auth: state.auth }))(Connect);

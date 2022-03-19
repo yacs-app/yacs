@@ -14,8 +14,8 @@
         "lint": "eslint --ext .ts,.tsx ."
     },
     "workspaces": [
-        "./app",
-        "./api",
+        "app",
+        "api",
         "./packages/*"
     ],
     "dependencies": {

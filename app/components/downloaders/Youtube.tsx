@@ -5,7 +5,7 @@ import {
 import Loading from "../Loading";
 import Axios from "axios";
 import Alert from "@material-ui/lab/Alert";
-import * as downloadAction from "../../store/download/action";
+import * as downloadAction from "../../src/download/action";
 
 interface IProps {
     link: string;

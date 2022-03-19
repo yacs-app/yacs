@@ -1,5 +1,5 @@
 import React from "react";
-import type { IUser } from "../store/user/types";
+import type { IUser } from "../src/user/types";
 import "./thumbnail.scss";
 
 interface IProps {
@@ -8,10 +8,7 @@ interface IProps {
 }
 
 export default ({ user, size }: IProps) => (
-    <div
-        className="thumbnail"
-        style={{ height: size, width: size, lineHeight: `${size}px` }}
-    >
+    <div className="thumbnail" style={{ height: size, width: size, lineHeight: `${size}px` }}>
         {user && user.name ? user.name[0] : "N"}
     </div>
 );

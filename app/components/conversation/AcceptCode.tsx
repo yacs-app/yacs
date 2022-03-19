@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { IConversation, ADD as ADD_CONVERSATION } from "../../store/conversation/types";
+import { IConversation, ADD as ADD_CONVERSATION } from "../../src/conversation/types";
 import Button from "@material-ui/core/Button";
 import Progress from "@material-ui/core/CircularProgress";
 import TextField from "@material-ui/core/TextField";
@@ -7,7 +7,7 @@ import Alert from "@material-ui/lab/Alert";
 import Axios from "axios";
 import { useHistory } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { Dispatch } from "../../store";
+import { Dispatch } from "../../src/store";
 import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
 

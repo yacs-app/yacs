@@ -17,11 +17,11 @@ import { toThumb, colors, getUserColor } from "../name";
 import Button from "@material-ui/core/Button";
 import TextField from "@material-ui/core/TextField";
 import Loading from "../Loading";
-import type { IConversation, IMessage } from "../../store/conversation/types";
-import type { IUser } from "../../store/user/types";
+import type { IConversation, IMessage } from "../../src/conversation/types";
+import type { IUser } from "../../src/user/types";
 import { useDispatch } from "react-redux";
 import AddIcon from "@material-ui/icons/Add";
-import { Dispatch } from "../../store";
+import { Dispatch } from "../../src/store";
 import Divider from "@material-ui/core/Divider";
 import Axios from "axios";
 
@@ -47,9 +47,7 @@ function UserSelection(props: IUserSelectionProps) {
     const [users, setUsers] = useState(originalUsers);
     const [selected, setSelected] = useState<string[]>([]);
     const handleSearch = (e: any) => {
-        setUsers(
-            originalUsers.filter((user) => (new RegExp(`${e.target.value}`, 'i').test(user.name)))
-        );
+        setUsers(originalUsers.filter((user) => new RegExp(`${e.target.value}`, "i").test(user.name)));
     };
 
     const handleSelect = (id: string) => {
@@ -74,13 +72,11 @@ function UserSelection(props: IUserSelectionProps) {
         <>
             <div className="MuiDialogTitle-root" style={{ padding: "0 20px", paddingTop: 15 }}>
                 <TextField onChange={handleSearch} placeholder="type name here" label="Search" fullWidth margin="dense" />
-                { selected.length > 0 && (
-                    <div style={{ marginTop: 10 }}>
-                        {selected.length}
-                        {' '}
-                        users selected
-                    </div>
-                ) }
+                {selected.length > 0 && <div style={{ marginTop: 10 }}>
+                    {selected.length}
+                    {' '}
+                    users selected
+                </div>}
             </div>
             <DialogContent>
                 <List style={{ margin: "0 -20px" }}>
@@ -95,7 +91,7 @@ function UserSelection(props: IUserSelectionProps) {
                                     onClick={() => handleSelect(user._id)}
                                     checked={selected.includes(user._id)}
                                     edge="end"
-                                    inputProps={{ 'aria-labelledby': user._id }}
+                                    inputProps={{ "aria-labelledby": user._id }}
                                 />
                             </ListItemSecondaryAction>
                         </ListItem>
@@ -109,7 +105,7 @@ function UserSelection(props: IUserSelectionProps) {
                 <Button disabled={isLoading} color="primary" onClick={handleAdd}>
                     Add
                     {' '}
-                    { isLoading && <CircularProgress style={{ marginLeft: 4 }} size={12} thickness={4} /> }
+                    {isLoading && <CircularProgress style={{ marginLeft: 4 }} size={12} thickness={4} />}
                 </Button>
             </DialogActions>
         </>
@@ -167,17 +163,17 @@ export default function GroupUsers(props: IProps) {
                     Total users
                     {users.length}
                 </span>
-                { isAdmin && (
+                {isAdmin && (
                     <Button color="primary" onClick={() => setOpen(true)}>
                         Add
                         <AddIcon />
                     </Button>
-                ) }
+                )}
             </div>
             <Divider />
             <Loading loading={isLoading} containerStyle={{ minHeight: 150 }}>
                 <List style={{ margin: "0 -15px" }}>
-                    { users.map((user) => (
+                    {users.map((user) => (
                         <ListItem button key={user._id}>
                             <ListItemAvatar>
                                 <Avatar style={{ backgroundColor: getUserColor(user._id) }}>{toThumb(user)}</Avatar>
@@ -196,7 +192,7 @@ export default function GroupUsers(props: IProps) {
                                         <CloseIcon />
                                     </IconButton>
                                 </ListItemSecondaryAction>
-                            ) }
+                            )}
                         </ListItem>
                     ))}
                 </List>

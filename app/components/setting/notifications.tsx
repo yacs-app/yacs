@@ -3,15 +3,15 @@ import Button from "@material-ui/core/Button";
 import Switch from "@material-ui/core/Switch";
 import { useSelector, useDispatch } from "react-redux";
 import styled from "styled-components";
-import * as authAction from "../../store/auth/action";
+import * as authAction from "../../src/auth/action";
 import Alert from "@material-ui/lab/Alert";
 import AlertTitle from "@material-ui/lab/AlertTitle";
 import Progress from "@material-ui/core/CircularProgress";
 import * as serviceWorker from "../../service-worker-register";
 import imgAllowHint from "../../assets/allow-notification-hint.png";
-import { Types, UPDATE_USER } from "../../store/auth/types";
-import type { AppState, Dispatch } from "../../store";
-import { IDevice, IProfile } from "../../store/profile/types";
+import { Types, UPDATE_USER } from "../../src/auth/types";
+import type { AppState, Dispatch } from "../../src/store";
+import { IDevice, IProfile } from "../../src/profile/types";
 
 const Row = styled.div`
     display: flex;

@@ -9,7 +9,7 @@ import Typography from "@material-ui/core/Typography";
 import ExpansionPanelDetails from "@material-ui/core/AccordionDetails";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import App from "./layouts/App";
-import AppInstall from "./AppInstall";
+import AppInstall from "../src/app/components/AppInstall";
 import Notifications from "./setting/notifications";
 import Profile from "./setting/Profile";
 import Account from "./setting/Account";
@@ -19,10 +19,10 @@ import AccountIcon from "@material-ui/icons/AccountCircle";
 import PublicIcon from "@material-ui/icons/Public";
 import PublicProfile from "./setting/PublicProfile";
 import Loading from "./Loading";
-import type { AppState } from "../store";
-import { IProfile } from "../store/profile/types";
-import { DiscoverProfileSetting } from "../modules/discover/components/profile-setting";
-import { Devices } from "../modules/device/components/device";
+import type { AppState } from "../src/store";
+import { IProfile } from "../src/profile/types";
+import { DiscoverProfileSetting } from "../src/discover/components/profile-setting";
+import { Devices } from "../src/device/components/device";
 import DeviceIcon from "@material-ui/icons/DeviceHub";
 
 interface IProps {

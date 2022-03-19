@@ -1,16 +1,16 @@
 /* eslint-disable no-useless-escape */
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
-import { UPDATE_USER } from "../../store/auth/types";
+import { UPDATE_USER } from "../../src/auth/types";
 import TextField from "@material-ui/core/TextField";
 import Switch from "@material-ui/core/Switch";
 import Button from "@material-ui/core/Button";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import Alert from "@material-ui/lab/Alert";
 import Axios from "axios";
-import { Dispatch } from "../../store";
+import { Dispatch } from "../../src/store";
 import SharableText from "../../libs/SharableText";
-import { IProfile } from "../../store/profile/types";
+import { IProfile } from "../../src/profile/types";
 
 interface IProps {
     user: IProfile;

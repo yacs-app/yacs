@@ -1,15 +1,15 @@
 import React, { useMemo } from "react";
-import ConversationContainer from "../containers/ConversationContainer";
-import ChatContainer from "../containers/ChatContainer";
+import ConversationContainer from "../src/conversation/components/ConversationContainer";
+import ChatContainer from "../src/message/components/ChatContainer";
 import { Route, Switch, useLocation } from "react-router-dom";
 import Setting from "./Setting";
 import "./main.scss";
 import { TransitionGroup, CSSTransition } from "react-transition-group";
-import PhotoComponent from "./chat/Photo";
+import PhotoComponent from "../src/message/components/Photo";
 import Connect from "./Connect";
 import Details from "./conversation/Details";
 import Share from "./Share";
-import DiscoverPage from "../modules/discover/components/discover.page";
+import DiscoverPage from "../src/discover/components/discover.page";
 
 export interface IHeader {
     back?: string;

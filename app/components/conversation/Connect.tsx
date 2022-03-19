@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { UPDATE, IConversation } from "../../store/conversation/types";
+import { UPDATE, IConversation } from "../../src/conversation/types";
 import Alert from "@material-ui/lab/Alert";
 import { useDispatch } from "react-redux";
 import TextField from "@material-ui/core/TextField";

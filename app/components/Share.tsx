@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { connect } from "react-redux";
-import type { AppState } from "../store";
-import type { IConversation } from "../store/conversation/types";
+import type { AppState } from "../src/store";
+import type { IConversation } from "../src/conversation/types";
 import App from "./layouts/App";
 import { getUserColor, toThumb } from "./name";
 import {
@@ -9,7 +9,7 @@ import {
 } from "@material-ui/core";
 import DownloadIcon from "@material-ui/icons/CloudDownload";
 import Youtube from "./downloaders/Youtube";
-import * as conversationAction from "../store/conversation/action";
+import * as conversationAction from "../src/conversation/action";
 import { RouteComponentProps } from "react-router-dom";
 
 interface IConversationProps {
@@ -48,7 +48,7 @@ interface IProps extends RouteComponentProps {
 const isYoutubeLink = (link: string) => /^https?:\/\/(youtu\.be|www\.youtube\.com)/.test(link);
 
 function Share(props: IProps) {
-    const query = (new URL(window.location as any)).searchParams;
+    const query = new URL(window.location as any).searchParams;
     const text = query.get("text");
 
     const handleSelect = async (conversation: IConversation) => {

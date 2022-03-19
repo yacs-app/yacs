@@ -1,0 +1,40 @@
+import Axios from "axios";
+import qs from "querystring";
+import { Conversation, Conversations } from "dto/lib/conversation";
+import { IConversation } from "./types";
+import { dateToJson } from "../../services/libs";
+import { conversationSchemaToConversation } from "../../services/schema-converter";
+
+export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
+    dateToJson(query);
+    const { data } = await Axios.get<Uint8Array>(`/api/conversations?${qs.stringify(query)}`, {
+        responseType: "arraybuffer",
+    });
+    let conversations: Conversations;
+    try {
+        conversations = Conversations.decode(Buffer.from(data));
+    } catch (err) {
+        return [];
+    }
+    if (!conversations.data) {
+        return [];
+    }
+    return conversations.data.map<IConversation>(conversationSchemaToConversation);
+};
+
+export const fetch = async (id: string) => {
+    try {
+        const { data } = await Axios.get<Uint8Array>(`/api/conversations/${id}`, {
+            responseType: "arraybuffer",
+        });
+        const conversation = Conversation.decode(Buffer.from(data));
+        return conversationSchemaToConversation(conversation);
+    } catch (err: any) {
+        throw err.response ? new Error(bufferToString(err.response.data)) : err;
+    }
+};
+
+function bufferToString(buff: ArrayBuffer) {
+    const decoder = new TextDecoder();
+    return decoder.decode(buff);
+}

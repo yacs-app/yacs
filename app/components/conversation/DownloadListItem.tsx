@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { IDownload } from "../../store/download/type";
+import { IDownload } from "../../src/download/type";
 import {
     ListItem,
     ListItemAvatar,
@@ -11,7 +11,7 @@ import {
     CircularProgress
 } from "@material-ui/core";
 import DownloadIcon from "@material-ui/icons/CloudDownload";
-import * as downloadAction from "../../store/download/action";
+import * as downloadAction from "../../src/download/action";
 
 interface IProps {
     download: IDownload;

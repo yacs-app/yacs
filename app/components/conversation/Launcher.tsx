@@ -18,9 +18,9 @@ import WhatsAppIcon from "../../assets/whatsapp.svg";
 import TravelExplore from "@material-ui/icons/Public";
 import classnames from "classnames";
 import WhatsApp from "./whatsapp";
-import { DiscoverPermission } from "../../modules/discover/components/permission";
+import { DiscoverPermission } from "../../src/discover/components/permission";
 import { useHistory } from "react-router-dom";
-import { useProfile } from "../../modules/profile/profile.hooks";
+import { useProfile } from "../../src/profile/profile.hooks";
 
 function getPlatform() {
     if (!window.navigator?.userAgent) {

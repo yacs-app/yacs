@@ -1,8 +1,8 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import React, { useState, useRef } from "react";
-import { IUser } from "../../store/user/types";
+import { IUser } from "../../src/user/types";
 import { useDispatch } from "react-redux";
-import { Dispatch } from "../../store";
+import { Dispatch } from "../../src/store";
 import Dialog from "@material-ui/core/Drawer";
 import Cropper from "react-cropper";
 import fileReader from "../../libs/file-reader";

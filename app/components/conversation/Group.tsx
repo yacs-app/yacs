@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { connect, useDispatch } from "react-redux";
-import type { AppState, Dispatch } from "../../store";
-import type { IConversation, IMessage } from "../../store/conversation/types";
+import type { AppState, Dispatch } from "../../src/store";
+import type { IConversation, IMessage } from "../../src/conversation/types";
 import Alert from "@material-ui/lab/Alert";
 import TextField from "@material-ui/core/TextField";
 import Card from "@material-ui/core/Card";
@@ -31,13 +31,13 @@ import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import Typography from "@material-ui/core/Typography";
 
-import type { IUser } from "../../store/user/types";
+import type { IUser } from "../../src/user/types";
 import Axios from "axios";
 import Time from "../../libs/Time";
 import Switch from "@material-ui/core/Switch";
 import SharableText from "../../libs/SharableText";
 import GroupUsers from "./GroupUsers";
-import { AssignCode } from "../chat/Welcome";
+import { AssignCode } from "../../src/message/components/Welcome";
 
 interface IGroupDetailProps {
     conversation: IConversation;
