@@ -1,9 +1,12 @@
 import Axios from "axios";
 import { IUser } from "../user/types";
 
-export async function fetchUsers() {
+interface IUserQuery {
+    label: string[];
+}
+export async function fetchUsers(query: IUserQuery) {
     try {
-        const { data } = await Axios.get<IUser[]>("/api/discover/users");
+        const { data } = await Axios.get<IUser[]>("/api/discover/users", { params: query });
         return data;
     } catch (err: any) {
         throw err.response?.data ? new Error(err.response.data) : err;

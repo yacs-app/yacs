@@ -17,8 +17,9 @@ import ExeIcon from "../../../assets/exe.svg";
 
 import { IMessage, MessageStatus } from "../../conversation/types";
 import { Button, LinearProgress as Progress, CircularProgress as Loader } from "@material-ui/core";
-import * as messageAction from "../action";
+import * as messageAction from "../../message/action";
 import { EventEmitter } from "events";
+import { humanFileSize } from "../fileshare.service";
 
 const styles = {
     icon: {
@@ -43,20 +44,6 @@ const styles = {
         left: 0
     }
 };
-
-function humanFileSize(bytes: number) {
-    const thresh = 1024;
-    if (Math.abs(bytes) < thresh) {
-        return `${bytes} B`;
-    }
-    const units = ["kB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
-    let u = -1;
-    do {
-        bytes /= thresh;
-        ++u;
-    } while (Math.abs(bytes) >= thresh && u < units.length - 1);
-    return `${bytes.toFixed(1)} ${units[u]}`;
-}
 
 const cancellable = (message: IMessage) => {
     if (message.status !== MessageStatus.CANCELLED && message.status !== MessageStatus.COMPLETED) {

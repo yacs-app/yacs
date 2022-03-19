@@ -15,13 +15,14 @@ import { DiscoverFilter } from "./discover-filter";
 
 export default function DiscoverPage() {
     const [refresh, setRefresh] = useState(0);
+    const [filters, setFilters] = useState<string[]>([]);
     return (
         <App header={<Heading onRefresh={() => setRefresh((x) => x + 1)} />}>
             <div style={{ flex: "1 1 auto", overflow: "auto" }}>
-                <Discover refresh={refresh} />
+                <Discover filters={filters} refresh={refresh} />
             </div>
             <Route path="/discover/:profileUser" component={DiscoverProfileDialog} />
-            <DiscoverFilter />
+            <DiscoverFilter filters={filters} onChange={setFilters} />
         </App>
     );
 }
@@ -54,8 +55,12 @@ function Heading(props: IHeadingProps) {
     );
 }
 
-function Discover({ refresh }: { refresh: number }) {
-    const user = useAsync(async () => fetchUsers(), [refresh]);
+interface IDiscoverProps {
+    filters: string[];
+    refresh: number;
+}
+function Discover({ refresh, filters }: IDiscoverProps) {
+    const user = useAsync(async () => fetchUsers({ label: filters }), [refresh, filters]);
     if (user.loading) {
         return <Loading />;
     }

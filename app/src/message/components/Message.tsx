@@ -15,7 +15,7 @@ import Time from "../../../libs/Time";
 import { focusInput } from "./Composer";
 import LongPress from "react-long";
 import { useHistory } from "react-router-dom";
-import ShareFile from "./ShareFile";
+import ShareFile from "../../fileshare/components/ShareFile";
 import Wait from "../../../components/Wait";
 import Tooltip from "@material-ui/core/Tooltip";
 import ErrorIcon from "@material-ui/icons/ErrorOutline";

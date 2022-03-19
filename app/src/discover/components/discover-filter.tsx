@@ -13,7 +13,11 @@ const Container = styled.div`
     right: 1rem;
 `;
 
-export function DiscoverFilter() {
+interface IFilterProps {
+    filters: string[];
+    onChange(filters: string[]): void;
+}
+export function DiscoverFilter(props: IFilterProps) {
     const [isSelecting, setSelecting] = useState(false);
     return (
         <Container>
@@ -21,23 +25,36 @@ export function DiscoverFilter() {
                 <Filter />
             </Fab>
             <Drawer anchor="bottom" open={isSelecting} onClose={() => setSelecting(false)}>
-                <Filters />
+                <Filters {...props} />
             </Drawer>
         </Container>
     );
 }
 
-interface IFiltersProps {}
-function Filters(props: IFiltersProps) {
+const FilterContainer = styled.div`
+    padding: 1rem;
+`;
+
+function Filters(props: IFilterProps) {
     const labels = useAsync(fetchLabels, []);
+    const [selected, setSelected] = useState(props.filters);
+    const handleCheck = (checked: boolean, label: string) => {
+        setSelected((x) => (checked ? [...x, label] : x.filter((y) => y !== label)));
+    };
     return (
-        <div>
+        <FilterContainer>
             <FormGroup>
                 {labels.value?.map((label) => (
-                    <FormControlLabel key={label} label={label} control={<Checkbox value={label} />} />
+                    <FormControlLabel
+                        checked={selected.includes(label)}
+                        key={label}
+                        label={label}
+                        onChange={(e: any) => handleCheck(e.target.checked, label)}
+                        control={<Checkbox value={label} />}
+                    />
                 ))}
             </FormGroup>
-            <Button>Apply</Button>
-        </div>
+            <Button onClick={() => props.onChange(selected)}>Apply</Button>
+        </FilterContainer>
     );
 }

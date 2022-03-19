@@ -7,7 +7,6 @@ import shortid from "shortid";
 import Photo from "../../libs/Photo";
 import Axios from "axios";
 import scrollTo from "animated-scroll-to";
-import { humanFileSize } from "webshare";
 
 export const scrollToBottom = async () => {
     const objDiv = document.querySelector(".chat")!;
@@ -146,7 +145,7 @@ export const sendFile =
         });
     };
 
-export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getState: () => AppState) => {
+export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
     try {
         const minload = { _id: message._id!, conversationId: message.conversationId };
         const updatedPayload = await new Promise<IMessage>((resolve, reject) => {
