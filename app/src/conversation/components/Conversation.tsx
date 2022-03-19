@@ -13,20 +13,17 @@ import ListItemAvatar from "@material-ui/core/ListItemAvatar";
 import Avatar from "@material-ui/core/Avatar";
 import Badge from "@material-ui/core/Badge";
 import StyledBadge from "../../../components/StyleBadge";
-import { toThumb, colors, getUserColor } from "../../../components/name";
-import { useDispatch, connect } from "react-redux";
-import * as conversationAction from "../action";
+import { toThumb, getUserColor } from "../../../components/name";
+import { useDispatch } from "react-redux";
+import * as conversationAction from "../conversation.action";
 import componentLoader from "../../../components/component-loader";
 import Wait from "../../../components/Wait";
 import Launcher from "./Launcher";
-import { AppState } from "../../store";
-import { IDownload } from "../../download/type";
-import DownloadListItem from "./DownloadListItem";
 import { FixedSizeList } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
 import "../styles/conversation.scss";
 
-const HomePage = componentLoader(() => import("../../../components/Home"));
+const HomePage = componentLoader(() => import("./Home"));
 
 const styles: Record<string, React.CSSProperties> = {
     message: {

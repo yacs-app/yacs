@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
-import Loading, { Center } from "./Loading";
+import Loading, { Center } from "../../../components/Loading";
 import { RouteComponentProps } from "react-router-dom";
 import Axios from "axios";
-import App from "./layouts/App";
+import App from "../../layouts/App";
 import Alert from "@material-ui/lab/Alert";
 import AlertTitle from "@material-ui/lab/AlertTitle";
-import { AppState } from "../src/store";
+import { AppState } from "../../store";
 import { connect } from "react-redux";
-import { IAuthState } from "../src/auth/types";
+import { IAuthState } from "../../auth/types";
 
 const renderError = (message: string) => (
     <Center>

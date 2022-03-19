@@ -6,9 +6,9 @@ import { History } from "history";
 import Conversation from "./Conversation";
 import type { AppState, Dispatch } from "../../store";
 import type { IConversationState, IConversation } from "../types";
-import * as conversation from "../action";
+import * as conversation from "../conversation.action";
 import type { IAuthState } from "../../auth/types";
-import App from "../../../components/layouts/App";
+import App from "../../layouts/App";
 
 interface IProps {
     conversation: IConversationState;

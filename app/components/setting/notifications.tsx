@@ -7,7 +7,7 @@ import * as authAction from "../../src/auth/action";
 import Alert from "@material-ui/lab/Alert";
 import AlertTitle from "@material-ui/lab/AlertTitle";
 import Progress from "@material-ui/core/CircularProgress";
-import * as serviceWorker from "../../service-worker-register";
+import * as serviceWorker from "../../src/service-worker-register";
 import imgAllowHint from "../../assets/allow-notification-hint.png";
 import { Types, UPDATE_USER } from "../../src/auth/types";
 import type { AppState, Dispatch } from "../../src/store";

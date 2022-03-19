@@ -1,8 +1,8 @@
 import { Conversation } from "dto/lib/conversation";
 import { Message } from "dto/lib/message";
 import { User } from "dto/lib/user";
-import { IConversation, IMessage } from "../src/conversation/types";
-import { IUser } from "../src/user/types";
+import { IConversation, IMessage } from "./types";
+import { IUser } from "../user/types";
 
 export const messageSchemaToMessage = (message: Message): IMessage => ({
     ...message,

@@ -9,7 +9,7 @@ import classnames from "classnames";
 import { useDispatch } from "react-redux";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
 import { IMessage, MessageStatus } from "../../conversation/types";
-import * as conversationAction from "../../conversation/action";
+import * as conversationAction from "../../conversation/conversation.action";
 import styled from "styled-components";
 import Time from "../../../libs/Time";
 import { focusInput } from "./Composer";

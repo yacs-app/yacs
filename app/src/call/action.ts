@@ -5,7 +5,7 @@ import { peerConfig } from "../config";
 import Axios from "axios";
 import { IMessage, MessageStatus } from "../conversation/types";
 import * as timer from "../../libs/timer";
-import * as conversationAction from "../conversation/action";
+import * as conversationAction from "../conversation/conversation.action";
 import { socket } from "../socket";
 import * as ringtone from "../../libs/ringtone";
 import { CallEvent } from "dto/lib/events";

@@ -10,7 +10,7 @@ import * as refresh from "./conversation/refresh";
 import tonePath from "../assets/chat-sound.mp3";
 
 import * as messageAction from "./message/action";
-import * as conversationAction from "./conversation/action";
+import * as conversationAction from "./conversation/conversation.action";
 import * as notificationAction from "./notification/action";
 import * as callAction from "./call/action";
 

@@ -2,7 +2,7 @@ import Axios from "axios";
 import qs from "querystring";
 import { Messages } from "dto/lib/message";
 import { IMessage } from "../conversation/types";
-import { dateToJson } from "../../services/libs";
+import { dateToJson } from "../../libs/date";
 
 export const fetchAll = async (conversation: string, query: any = {}): Promise<IMessage[]> => {
     dateToJson(query);

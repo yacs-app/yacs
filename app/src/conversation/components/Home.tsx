@@ -1,9 +1,9 @@
 import React from "react";
 import styled from "styled-components";
-import LogoIcon from "../assets/logo.svg";
-import ShareFileIcon from "../assets/files-and-folders.svg";
-import ChatIcon from "../assets/chat-icon.svg";
-import ConnectIcon from "../assets/link.svg";
+import LogoIcon from "../../../assets/logo.svg";
+import ShareFileIcon from "../../../assets/files-and-folders.svg";
+import ChatIcon from "../../../assets/chat-icon.svg";
+import ConnectIcon from "../../../assets/link.svg";
 
 const Container = styled.div`
     color: #444;
@@ -76,7 +76,7 @@ export default () => (
                 width: "100%",
                 textAlign: "right",
                 paddingRight: 80,
-                marginTop: 40,
+                marginTop: 40
             }}
         >
             Let's start with taping on little plus button sitting in the corner.

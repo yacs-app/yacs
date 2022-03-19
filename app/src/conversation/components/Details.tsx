@@ -1,7 +1,7 @@
 /* eslint-disable max-len */
 import React, { useState } from "react";
 import { RouteComponentProps } from "react-router-dom";
-import App from "../../../components/layouts/App";
+import App from "../../layouts/App";
 import { connect } from "react-redux";
 import type { AppState } from "../../store";
 import type { IConversation } from "../types";

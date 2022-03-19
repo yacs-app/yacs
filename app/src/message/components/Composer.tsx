@@ -8,7 +8,7 @@ import { isMobile } from "../../device";
 import { IConversation } from "../../conversation/types";
 import styled from "styled-components";
 import { useDispatch } from "react-redux";
-import * as conversationAction from "../../conversation/action";
+import * as conversationAction from "../../conversation/conversation.action";
 import CSSTransition from "react-transition-group/CSSTransition";
 import FileUpload from "./FileUpload";
 

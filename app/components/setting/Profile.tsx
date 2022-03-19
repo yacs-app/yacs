@@ -57,7 +57,7 @@ export default function Profile(props: { user: IUser }) {
                     multiline
                     onChange={(e) => setAbout(e.target.value)}
                 />
-                <Tags label="Add Label" value={tags} onChange={(t) => setTags(t)} options={options} />
+                <Tags label="Labels" value={tags} onChange={(t) => setTags(t)} options={options} />
             </div>
             <br />
             <div style={{ textAlign: "right", paddingTop: 10 }}>

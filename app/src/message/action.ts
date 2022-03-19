@@ -96,7 +96,7 @@ export const sendFile =
         });
 
         const minload = { _id: message._id!, conversationId: message.conversationId };
-        const fileshare = await import("../../fileshare");
+        const fileshare = await import("../fileshare");
         const sender = fileshare.send(message._id!, file);
         dispatch({
             type: Types.UPDATE_MESSAGE_KEY,
@@ -158,7 +158,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch, getS
                 }
             });
         });
-        const fileshare = await import("../../fileshare");
+        const fileshare = await import("../fileshare");
         const receiver = fileshare.receive(message._id!);
         dispatch({
             type: Types.UPDATE_MESSAGE,

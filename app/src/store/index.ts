@@ -1,6 +1,6 @@
 import { createStore, combineReducers, applyMiddleware, Action } from "redux";
 import thunk, { ThunkAction } from "redux-thunk";
-import conversation from "../conversation/reducer";
+import conversation from "../conversation/conversation.reducer";
 import auth from "../auth/reducer";
 import notifications from "../notification/reducer";
 import call from "../call/reducer";

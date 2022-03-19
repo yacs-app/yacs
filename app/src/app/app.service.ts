@@ -1,5 +1,5 @@
 import { authenticate } from "../auth/authentication";
-import { subscribe } from "../../service-worker-register";
+import { subscribe } from "../service-worker-register";
 import { connect } from "../socket";
 import { fetchAll } from "../conversation/conversation.service";
 

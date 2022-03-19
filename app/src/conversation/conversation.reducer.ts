@@ -3,7 +3,7 @@ import { IConversationState, ConversationActionTypes, ADD, FETCH_ALL, ADD_MESSAG
 import arrayMove from "array-move";
 import * as device from "../device";
 import { updateMessages } from "./refresh";
-import { updateSeen } from "./action";
+import { updateSeen } from "./conversation.action";
 import store from "../store";
 
 const PER_PAGE = 15;

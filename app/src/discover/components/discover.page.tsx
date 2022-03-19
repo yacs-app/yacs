@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import App from "../../../components/layouts/App";
+import App from "../../layouts/App";
 import Loading, { Center } from "../../../components/Loading";
 import { fetchUsers, getLocation, updateLocation } from "../discover.api";
 import { DiscoverProfile } from "./discover.profile";
