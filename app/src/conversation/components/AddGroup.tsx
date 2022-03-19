@@ -10,7 +10,7 @@ import DialogTitle from "@material-ui/core/DialogTitle";
 import Progress from "@material-ui/core/CircularProgress";
 import Axios from "axios";
 import { useHistory } from "react-router-dom";
-import { IConversation } from "../../src/conversation/types";
+import { IConversation } from "../types";
 
 interface IProps {
     onClose(): void;

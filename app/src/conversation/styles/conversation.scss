@@ -1,5 +1,4 @@
-@import "./variables.scss";
-
+@import "../../../components/variables.scss";
 .conversations {
     overflow: auto;
     flex: 1 1 auto;
@@ -9,6 +8,6 @@
     position: absolute !important;
     bottom: 20px;
     right: 20px;
-    box-shadow: -2px -2px 5px rgba(#000, .3);
+    box-shadow: -2px -2px 5px rgba(#000, 0.3);
     cursor: pointer;
 }

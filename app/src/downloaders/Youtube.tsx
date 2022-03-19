@@ -2,10 +2,10 @@ import React, { useState, useEffect } from "react";
 import {
     Modal, List, ListItem, Button, ListItemText
 } from "@material-ui/core";
-import Loading from "../Loading";
+import Loading from "../../components/Loading";
 import Axios from "axios";
 import Alert from "@material-ui/lab/Alert";
-import * as downloadAction from "../../src/download/action";
+import * as downloadAction from "../download/action";
 
 interface IProps {
     link: string;

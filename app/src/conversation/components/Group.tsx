@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { connect, useDispatch } from "react-redux";
-import type { AppState, Dispatch } from "../../src/store";
-import type { IConversation, IMessage } from "../../src/conversation/types";
+import type { AppState, Dispatch } from "../../store";
+import type { IConversation, IMessage } from "../types";
 import Alert from "@material-ui/lab/Alert";
 import TextField from "@material-ui/core/TextField";
 import Card from "@material-ui/core/Card";
@@ -21,7 +21,7 @@ import DialogContent from "@material-ui/core/DialogContent";
 import DialogActions from "@material-ui/core/DialogActions";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import Checkbox from "@material-ui/core/Checkbox";
-import { toThumb, colors } from "../name";
+import { toThumb, colors } from "../../../components/name";
 import Button from "@material-ui/core/Button";
 import Divider from "@material-ui/core/Divider";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
@@ -31,13 +31,13 @@ import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import Typography from "@material-ui/core/Typography";
 
-import type { IUser } from "../../src/user/types";
+import type { IUser } from "../../user/types";
 import Axios from "axios";
-import Time from "../../libs/Time";
+import Time from "../../../libs/Time";
 import Switch from "@material-ui/core/Switch";
-import SharableText from "../../libs/SharableText";
+import SharableText from "../../../libs/SharableText";
 import GroupUsers from "./GroupUsers";
-import { AssignCode } from "../../src/message/components/Welcome";
+import { AssignCode } from "../../message/components/Welcome";
 
 interface IGroupDetailProps {
     conversation: IConversation;

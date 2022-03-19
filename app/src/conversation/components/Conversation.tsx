@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
-import { IConversation, IMessage } from "../src/conversation/types";
-import Time from "../libs/Time";
+import { IConversation, IMessage } from "../types";
+import Time from "../../../libs/Time";
 import Menu from "@material-ui/core/Menu";
 import MenuItem from "@material-ui/core/MenuItem";
 import IconButton from "@material-ui/core/IconButton";
@@ -12,22 +12,21 @@ import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction";
 import ListItemAvatar from "@material-ui/core/ListItemAvatar";
 import Avatar from "@material-ui/core/Avatar";
 import Badge from "@material-ui/core/Badge";
-import StyledBadge from "./StyleBadge";
-import { toThumb, colors, getUserColor } from "./name";
+import StyledBadge from "../../../components/StyleBadge";
+import { toThumb, colors, getUserColor } from "../../../components/name";
 import { useDispatch, connect } from "react-redux";
-import * as conversationAction from "../src/conversation/action";
-import Loading from "./Loading";
-import componentLoader from "./component-loader";
-import Wait from "./Wait";
-import Launcher from "./conversation/Launcher";
-import { AppState } from "../src/store";
-import { IDownload } from "../src/download/type";
-import DownloadListItem from "./conversation/DownloadListItem";
+import * as conversationAction from "../action";
+import componentLoader from "../../../components/component-loader";
+import Wait from "../../../components/Wait";
+import Launcher from "./Launcher";
+import { AppState } from "../../store";
+import { IDownload } from "../../download/type";
+import DownloadListItem from "./DownloadListItem";
 import { FixedSizeList } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
-import "./conversation.scss";
+import "../styles/conversation.scss";
 
-const HomePage = componentLoader(() => import("./Home"));
+const HomePage = componentLoader(() => import("../../../components/Home"));
 
 const styles: Record<string, React.CSSProperties> = {
     message: {

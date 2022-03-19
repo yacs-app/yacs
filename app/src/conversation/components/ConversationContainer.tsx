@@ -3,7 +3,7 @@ import React from "react";
 import { connect } from "react-redux";
 import { History } from "history";
 
-import Conversation from "../../../components/Conversation";
+import Conversation from "./Conversation";
 import type { AppState, Dispatch } from "../../store";
 import type { IConversationState, IConversation } from "../types";
 import * as conversation from "../action";

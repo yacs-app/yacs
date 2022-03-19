@@ -7,8 +7,6 @@ import { getUserColor, toThumb } from "./name";
 import {
     Badge, ListItem, ListItemAvatar, Avatar, List, ListItemText, Modal, Dialog, DialogTitle
 } from "@material-ui/core";
-import DownloadIcon from "@material-ui/icons/CloudDownload";
-import Youtube from "./downloaders/Youtube";
 import * as conversationAction from "../src/conversation/action";
 import { RouteComponentProps } from "react-router-dom";
 

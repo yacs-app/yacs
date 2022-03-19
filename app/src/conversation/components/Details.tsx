@@ -1,23 +1,23 @@
 /* eslint-disable max-len */
 import React, { useState } from "react";
 import { RouteComponentProps } from "react-router-dom";
-import App from "../layouts/App";
+import App from "../../../components/layouts/App";
 import { connect } from "react-redux";
-import type { AppState } from "../../src/store";
-import type { IConversation } from "../../src/conversation/types";
+import type { AppState } from "../../store";
+import type { IConversation } from "../types";
 import Alert from "@material-ui/lab/Alert";
 import Card from "@material-ui/core/Card";
 import CardContent from "@material-ui/core/CardContent";
 import Divider from "@material-ui/core/Divider";
-import type { IUser } from "../../src/user/types";
-import Time from "../../libs/Time";
+import type { IUser } from "../../user/types";
+import Time from "../../../libs/Time";
 import Group from "./Group";
-import defaultAvatar from "../../assets/avatar-male.webp";
+import defaultAvatar from "../../../assets/avatar-male.webp";
 import styled from "styled-components";
 import { Dialog, IconButton, useTheme } from "@material-ui/core";
 import IconClose from "@material-ui/icons/Close";
 import useMediaQuery from "@material-ui/core/useMediaQuery";
-import { Text } from "../ui/text";
+import { Text } from "../../../components/ui/text";
 
 const Photo = styled.img`
     align-self: center;

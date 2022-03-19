@@ -20,7 +20,7 @@ export enum Types {
     UPDATE_MESSAGE = "@@conversation/message/update",
     UPDATE_MESSAGE_KEY = "@@conversation/message/key_update",
     PREPEND_MESSAGES = "@@conversation/messages/prepend",
-    UPDATE_OR_APPEND_MESSAGES = "@@conversation/messages/update_or_append"
+    UPDATE_OR_APPEND_MESSAGES = "@@conversation/messages/update_or_append",
 }
 
 export enum MessageStatus {
@@ -32,7 +32,7 @@ export enum MessageStatus {
     CANCELLED = 6,
     PROGRESS = 7,
     COMPLETED = 8,
-    DECLINED = 9
+    DECLINED = 9,
 }
 
 interface IAdd {

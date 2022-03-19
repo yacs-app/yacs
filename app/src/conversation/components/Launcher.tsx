@@ -14,13 +14,13 @@ import Dialog from "@material-ui/core/Dialog";
 import AddGroup from "./AddGroup";
 import AcceptCode from "./AcceptCode";
 import { Connect } from "./Connect";
-import WhatsAppIcon from "../../assets/whatsapp.svg";
+import WhatsAppIcon from "../../../assets/whatsapp.svg";
 import TravelExplore from "@material-ui/icons/Public";
 import classnames from "classnames";
 import WhatsApp from "./whatsapp";
-import { DiscoverPermission } from "../../src/discover/components/permission";
+import { DiscoverPermission } from "../../discover/components/permission";
 import { useHistory } from "react-router-dom";
-import { useProfile } from "../../src/profile/profile.hooks";
+import { useProfile } from "../../profile/profile.hooks";
 
 function getPlatform() {
     if (!window.navigator?.userAgent) {

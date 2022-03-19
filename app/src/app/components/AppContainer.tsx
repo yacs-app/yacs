@@ -2,7 +2,7 @@ import React from "react";
 import { createTheme, ThemeProvider } from "@material-ui/core/styles";
 import { hot } from "react-hot-loader/root";
 import { withRouter, RouteComponentProps } from "react-router-dom";
-import Routes from "../../../components/Routes";
+import Routes from "./Routes";
 import CallScreen from "../../call/components/CallScreen";
 
 interface IPushMessageProps {
