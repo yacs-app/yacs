@@ -12,7 +12,7 @@ import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction";
 import ListItemAvatar from "@material-ui/core/ListItemAvatar";
 import Avatar from "@material-ui/core/Avatar";
 import Badge from "@material-ui/core/Badge";
-import StyledBadge from "../../../components/ui/StyleBadge";
+import { RippleBadge as StyledBadge } from "ui";
 import { toThumb, getUserColor } from "../../../libs/name";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../conversation.action";

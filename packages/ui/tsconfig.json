@@ -1,12 +1,13 @@
 {
     "compilerOptions": {
-        "module": "commonjs",
+        "module": "esnext",
         "target": "ES6",
         "jsx": "react",
         "rootDir": "src",
         "outDir": "lib",
         "skipLibCheck": true,
         "esModuleInterop": true,
+        "moduleResolution": "node",
         "declaration": true,
         "declarationMap": true,
         "sourceMap": true
