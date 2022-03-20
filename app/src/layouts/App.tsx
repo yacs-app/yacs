@@ -15,7 +15,7 @@ import { INotification } from "../notification/types";
 import ListItemText from "@material-ui/core/ListItemText";
 import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction";
 import CloseIcon from "@material-ui/icons/Close";
-import * as notificationAction from "../notification/action";
+import * as notificationAction from "../notification/notification.action";
 import { useHistory } from "react-router-dom";
 import Divider from "@material-ui/core/Divider";
 import ListItem from "@material-ui/core/ListItem";

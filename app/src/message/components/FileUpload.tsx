@@ -3,7 +3,7 @@ import React from "react";
 import IconButton from "@material-ui/core/IconButton";
 import ImageIcon from "@material-ui/icons/Image";
 import { useDispatch } from "react-redux";
-import * as messageAction from "../action";
+import * as messageAction from "../message.action";
 import { IConversation } from "../../conversation/types";
 import FileIcon from "@material-ui/icons/AttachFile";
 import Box from "@material-ui/core/Box";

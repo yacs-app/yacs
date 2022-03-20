@@ -1,6 +1,6 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import React, { useState, useEffect } from "react";
-import Loading from "./Loading";
+import Loading from "./ui/Loading";
 
 type ComponentType<T> = Promise<{
     default: React.FC<T> | React.ComponentClass<T>;

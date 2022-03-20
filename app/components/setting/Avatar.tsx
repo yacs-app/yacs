@@ -12,7 +12,7 @@ import styled from "styled-components";
 import CloseIcon from "@material-ui/icons/Close";
 import "cropperjs/dist/cropper.css";
 import Axios from "axios";
-import avatarPlaceholder from "../../assets/dummy-profile.png";
+import avatarPlaceholder from "../../src/user/assets/dummy-profile.png";
 
 const Actions = styled.div`
     position: fixed;

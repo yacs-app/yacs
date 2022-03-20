@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from "react";
-import * as authAction from "../../src/auth/action";
+import * as authAction from "../../src/auth/auth.action";
 import { useDispatch } from "react-redux";
 import TextField from "@material-ui/core/TextField";
 import Snackbar from "@material-ui/core/Snackbar";
-import Button from "@material-ui/core/Button";
-import CircularProgress from "@material-ui/core/CircularProgress";
+import { Button } from "ui";
 import { IUser } from "../../src/user/types";
 import Avatar from "./Avatar";
 import { Tags, TagsProps } from "../ui/tags";
@@ -61,9 +60,8 @@ export default function Profile(props: { user: IUser }) {
             </div>
             <br />
             <div style={{ textAlign: "right", paddingTop: 10 }}>
-                <Button type="submit" color="primary">
-                    Save&nbsp;
-                    {progressing && <CircularProgress color="inherit" size={12} />}
+                <Button loading={progressing} type="submit" color="primary">
+                    Save
                 </Button>
             </div>
             <Snackbar message={message} open={Boolean(message)} onClose={() => setMessage("")} />

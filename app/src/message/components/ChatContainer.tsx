@@ -13,11 +13,11 @@ import { History } from "history";
 import { IConversation } from "../../conversation/types";
 import { AppState } from "../../store";
 import * as conversationAction from "../../conversation/conversation.action";
-import * as notificationAction from "../../notification/action";
+import * as notificationAction from "../../notification/notification.action";
 import Time from "../../../libs/Time";
 import App from "../../layouts/App";
-import Wait from "../../../components/Wait";
-import Loading, { Center } from "../../../components/Loading";
+import Wait from "../../../components/ui/Wait";
+import Loading, { Center } from "../../../components/ui/Loading";
 import Alert from "@material-ui/lab/Alert";
 import IconButton from "@material-ui/core/IconButton";
 import CloseIcon from "@material-ui/icons/Close";
@@ -27,7 +27,7 @@ import SelectAllIcon from "@material-ui/icons/SelectAll";
 import AlertTitle from "@material-ui/lab/AlertTitle";
 import ButtonBase from "@material-ui/core/ButtonBase";
 import { sleep } from "../../../libs/timer";
-import * as call from "../../call/action";
+import * as call from "../../call/call.action";
 
 interface IProps extends RouteComponentProps<{ conversation: string }> {
     dispatch?: any;

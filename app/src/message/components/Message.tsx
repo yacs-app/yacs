@@ -16,14 +16,14 @@ import { focusInput } from "./Composer";
 import LongPress from "react-long";
 import { useHistory } from "react-router-dom";
 import ShareFile from "../../fileshare/components/ShareFile";
-import Wait from "../../../components/Wait";
+import Wait from "../../../components/ui/Wait";
 import Tooltip from "@material-ui/core/Tooltip";
 import ErrorIcon from "@material-ui/icons/ErrorOutline";
 import { useHint } from "./hint";
 import Linkify from "react-linkify";
 import type { IUser } from "../../user/types";
 import ButtonBase from "@material-ui/core/ButtonBase";
-import { getUserColor } from "../../../components/name";
+import { getUserColor } from "../../../libs/name";
 import CallHistory from "../../call/components/CallHistory";
 
 interface IMessageOptionProps {

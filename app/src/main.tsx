@@ -9,7 +9,6 @@ import "../libs/notification";
 import store from "./store";
 
 import "./conversation/refresh";
-import { fetchAll } from "./conversation/conversation.service";
 import { Initialize } from "./app/components/Initialize";
 
 document.getElementById("page-loader")!.remove();

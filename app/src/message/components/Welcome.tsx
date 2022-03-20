@@ -10,7 +10,7 @@ import ExpansionPanelSummary from "@material-ui/core/AccordionSummary";
 import ExpansionPanelDetails from "@material-ui/core/AccordionDetails";
 import Typography from "@material-ui/core/Typography";
 
-import { Center } from "../../../components/Loading";
+import { Center } from "../../../components/ui/Loading";
 import Alert from "@material-ui/lab/Alert";
 import SharableText from "../../../libs/SharableText";
 /* eslint-disable react/no-unused-prop-types */

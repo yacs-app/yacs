@@ -10,14 +10,14 @@ import PDFICon from "@material-ui/icons/PictureAsPdf";
 // cspell:disable-next
 import AudioIcon from "@material-ui/icons/Audiotrack";
 import VideoIcon from "@material-ui/icons/VideoLibrary";
-import SheetIcon from "../../../assets/microsoft-excel.svg";
+import SheetIcon from "../assets/microsoft-excel.svg";
 import AndroidIcon from "@material-ui/icons/Android";
 import ArchiveIcon from "@material-ui/icons/Archive";
-import ExeIcon from "../../../assets/exe.svg";
+import ExeIcon from "../assets/exe.svg";
 
 import { IMessage, MessageStatus } from "../../conversation/types";
 import { Button, LinearProgress as Progress, CircularProgress as Loader } from "@material-ui/core";
-import * as messageAction from "../../message/action";
+import * as messageAction from "../../message/message.action";
 import { EventEmitter } from "events";
 import { humanFileSize } from "../fileshare.service";
 

@@ -1,9 +1,9 @@
 import { createStore, combineReducers, applyMiddleware, Action } from "redux";
 import thunk, { ThunkAction } from "redux-thunk";
 import conversation from "../conversation/conversation.reducer";
-import auth from "../auth/reducer";
-import notifications from "../notification/reducer";
-import call from "../call/reducer";
+import auth from "../auth/auth.reducer";
+import notifications from "../notification/notification.reducer";
+import call from "../call/call.reducer";
 import download from "../download/reducer";
 
 const rootReducer = combineReducers({

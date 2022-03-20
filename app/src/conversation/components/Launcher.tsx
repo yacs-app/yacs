@@ -14,7 +14,7 @@ import Dialog from "@material-ui/core/Dialog";
 import AddGroup from "./AddGroup";
 import AcceptCode from "./AcceptCode";
 import { Connect } from "./Connect";
-import WhatsAppIcon from "../../../assets/whatsapp.svg";
+import WhatsAppIcon from "../assets/whatsapp.svg";
 import TravelExplore from "@material-ui/icons/Public";
 import classnames from "classnames";
 import WhatsApp from "./whatsapp";

@@ -1,6 +1,6 @@
 import moment from "moment";
 import { Types, INotification, IAdd } from "./types";
-import toneFile from "../../assets/notification-sound.mp3";
+import toneFile from "./assets/notification-sound.mp3";
 import * as device from "../device";
 
 const tone = new Audio(toneFile);

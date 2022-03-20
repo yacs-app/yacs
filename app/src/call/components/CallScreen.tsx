@@ -2,14 +2,14 @@ import React, { useEffect, useMemo } from "react";
 import styled from "styled-components";
 import { IConversation } from "../../conversation/types";
 import { Button, Divider, Modal } from "@material-ui/core";
-import Wait from "../../../components/Wait";
-import defaultAvatar from "../../../assets/avatar-male.webp";
+import Wait from "../../../components/ui/Wait";
 import { connect } from "react-redux";
 import { AppState } from "../../store";
-import * as callAction from "../action";
+import * as callAction from "../call.action";
 import { ICallState, CallStatus } from "../types";
 import Alert from "@material-ui/lab/Alert";
 import { timeConverter } from "../../../libs/timer-converter";
+import { avatarMale as defaultAvatar } from "../../user/assets";
 
 const Container = styled.div`
     position: absolute;

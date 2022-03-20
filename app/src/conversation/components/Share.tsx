@@ -1,13 +1,13 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { connect } from "react-redux";
-import type { AppState } from "../src/store";
-import type { IConversation } from "../src/conversation/types";
-import App from "../src/layouts/App";
-import { getUserColor, toThumb } from "./name";
+import type { AppState } from "../../store";
+import type { IConversation } from "../types";
+import App from "../../layouts/App";
+import { getUserColor, toThumb } from "../../../libs/name";
 import {
     Badge, ListItem, ListItemAvatar, Avatar, List, ListItemText, Modal, Dialog, DialogTitle
 } from "@material-ui/core";
-import * as conversationAction from "../src/conversation/conversation.action";
+import * as conversationAction from "../conversation.action";
 import { RouteComponentProps } from "react-router-dom";
 
 interface IConversationProps {

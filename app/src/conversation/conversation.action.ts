@@ -21,7 +21,7 @@ import Axios from "axios";
 import { socket } from "../socket";
 import * as notification from "../../libs/notification";
 import { truncate } from "../../libs/string";
-import { scrollToBottom } from "../message/action";
+import { scrollToBottom } from "../message/message.action";
 import shortid from "shortid";
 import * as conversationService from "./conversation.service";
 import * as messageService from "../message/message";

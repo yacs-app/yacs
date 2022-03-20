@@ -1,65 +1,56 @@
+import { Dialog, DialogActions, DialogContent } from "@material-ui/core";
 import React, { useState } from "react";
-import { IUser } from "../../user/types";
-import styled from "styled-components";
-import {
-    Avatar, CardContent, CardMedia, Grid, ListItem, ListItemAvatar, ListItemText, Typography
-} from "@material-ui/core";
+import { useHistory, useRouteMatch } from "react-router-dom";
 import { Button } from "../../../components/ui/button";
-import avatarMale from "../../../assets/avatar-male.webp";
-import { Link, useHistory } from "react-router-dom";
-import { connect } from "../discover.api";
-import { Alert } from "@material-ui/lab";
-import StyleBadge from "../../../components/StyleBadge";
-import { Text } from "../../../components/ui/text";
-import Time from "../../../libs/Time";
+import { IUser } from "../../user/types";
+import { connect, fetchUser } from "../discover.api";
+import { useAsync } from "react-use";
+import Loading from "../../../components/ui/Loading";
 
-const Container = styled.div`
-    padding: 0.5rem 1rem;
-`;
-
-const Content = styled(CardContent)`
-    position: relative;
-`;
-const Name = styled.div`
-    background-color: rgba(0, 0, 0, 0.3);
-    position: absolute;
-    color: #fff;
-    width: 100%;
-    bottom: 0;
-    padding: 1rem;
-    font-size: 1rem;
-    font-weight: 500;
-`;
-interface IProps {
+interface IProfileProps {
     user: IUser;
 }
-export function DiscoverProfile({ user }: IProps) {
+export function DiscoverProfileDetail({ user }: IProfileProps) {
     const router = useHistory();
-    const handleProfile = () => {
-        router.push(`/discover/${user._id}`);
-    };
-    const secondary = (
-        <>
-            <div>{user.about}</div>
-            <div>
-                <strong>
-                    {formatDistance(user.distance)}
-                    KM
-                </strong>
-                {" "}
-                away
-            </div>
-            <div>{user.isOnline ? "Online" : <Time value={user.lastSeen} />}</div>
-        </>
-    );
+
     return (
-        <ListItem button onClick={handleProfile}>
-            <ListItemAvatar style={{ minWidth: 120 }}>
-                <Avatar style={{ height: 100, width: 100 }} alt={user.name} src={user.photo?.large ?? avatarMale} />
-            </ListItemAvatar>
-            <ListItemText primary={user.name} secondary={secondary} secondaryTypographyProps={{ component: "div" }} />
-        </ListItem>
+        <div>
+            <img src={user.photo?.large} alt={user.name} />
+            <div>{user.about}</div>
+        </div>
     );
 }
 
-const formatDistance = (d) => (Math.round(d * 100) / 100).toFixed(2);
+export function DiscoverProfileDialog() {
+    const router = useHistory();
+    const match = useRouteMatch<{ profileUser: string }>();
+    const user = useAsync(() => fetchUser(match.params.profileUser), [match.params.profileUser]);
+    const handleClose = () => {
+        router.push("/discover");
+    };
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string>();
+    const handleSend = async () => {
+        setError(undefined);
+        setLoading(true);
+        try {
+            const conversation = await connect(user.value!._id);
+            router.push(`/${conversation._id}`);
+        } catch (err: any) {
+            setError(err.message);
+        }
+        setLoading(false);
+    };
+    return (
+        <Dialog open onClose={handleClose}>
+            <DialogContent>
+                {user.loading ? <Loading containerStyle={{ minWidth: 300 }} /> : <DiscoverProfileDetail user={user.value!} />}
+            </DialogContent>
+            <DialogActions>
+                <Button onClick={handleSend} color="primary" loading={loading} size="small">
+                    Connect
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+}

@@ -12,12 +12,12 @@ import Divider from "@material-ui/core/Divider";
 import type { IUser } from "../../user/types";
 import Time from "../../../libs/Time";
 import Group from "./Group";
-import defaultAvatar from "../../../assets/avatar-male.webp";
 import styled from "styled-components";
 import { Dialog, IconButton, useTheme } from "@material-ui/core";
 import IconClose from "@material-ui/icons/Close";
 import useMediaQuery from "@material-ui/core/useMediaQuery";
 import { Text } from "../../../components/ui/text";
+import { avatarMale as defaultAvatar } from "../../user/assets";
 
 const Photo = styled.img`
     align-self: center;

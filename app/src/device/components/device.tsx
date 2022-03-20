@@ -3,7 +3,7 @@ import {
     createDevice, fetchDevices, IDevice, removeDevice
 } from "../device.api";
 import { useAsync } from "react-use";
-import Loading from "../../../components/Loading";
+import Loading from "../../../components/ui/Loading";
 import { useAsyncPost } from "../../../hooks/async";
 import {
     CircularProgress,

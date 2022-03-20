@@ -1,18 +1,22 @@
 import React, { useState } from "react";
 import App from "../../layouts/App";
-import Loading, { Center } from "../../../components/Loading";
+import Loading, { Center } from "../../../components/ui/Loading";
 import { fetchUsers, getLocation, updateLocation } from "../discover.api";
-import { DiscoverProfile } from "./discover.profile";
 import { useAsync } from "react-use";
 import { Alert } from "@material-ui/lab";
 import Card from "@material-ui/core/Card";
 import CardContent from "@material-ui/core/CardContent";
-import { CircularProgress, IconButton, List } from "@material-ui/core";
+import {
+    Avatar, CircularProgress, IconButton, List, ListItem, ListItemAvatar, ListItemText
+} from "@material-ui/core";
 import { LocationOn } from "@material-ui/icons";
-import { Route } from "react-router-dom";
-import { DiscoverProfileDialog } from "./discover-profile-detail";
+import { Route, useHistory } from "react-router-dom";
+import { DiscoverProfileDialog } from "./discover.profile";
 import { DiscoverFilter } from "./discover-filter";
 import { IFilter } from "../discover.interfaces";
+import Time from "../../../libs/Time";
+import { IUser } from "../../user/types";
+import { avatarMale } from "../../user/assets";
 
 const defaultFilter: IFilter = {
     distance: 0.5,
@@ -94,3 +98,38 @@ function Discover({ refresh, filters }: IDiscoverProps) {
         </List>
     );
 }
+
+interface IProfileProps {
+    user: IUser;
+}
+
+function DiscoverProfile({ user }: IProfileProps) {
+    const router = useHistory();
+    const handleProfile = () => {
+        router.push(`/discover/${user._id}`);
+    };
+    const secondary = (
+        <>
+            <div>{user.about}</div>
+            <div>
+                <strong>
+                    {formatDistance(user.distance!)}
+                    KM
+                </strong>
+                {" "}
+                away
+            </div>
+            <div>{user.isOnline ? "Online" : <Time value={user.lastSeen} />}</div>
+        </>
+    );
+    return (
+        <ListItem button onClick={handleProfile}>
+            <ListItemAvatar style={{ minWidth: 120 }}>
+                <Avatar style={{ height: 100, width: 100 }} alt={user.name} src={user.photo?.large ?? avatarMale} />
+            </ListItemAvatar>
+            <ListItemText primary={user.name} secondary={secondary} secondaryTypographyProps={{ component: "div" }} />
+        </ListItem>
+    );
+}
+
+const formatDistance = (d: number) => (Math.round(d * 100) / 100).toFixed(2);

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Loading, { Center } from "../../../components/Loading";
+import Loading, { Center } from "../../../components/ui/Loading";
 import { RouteComponentProps } from "react-router-dom";
 import Axios from "axios";
 import App from "../../layouts/App";
@@ -8,6 +8,7 @@ import AlertTitle from "@material-ui/lab/AlertTitle";
 import { AppState } from "../../store";
 import { connect } from "react-redux";
 import { IAuthState } from "../../auth/types";
+import { addConnection } from "../app.service";
 
 const renderError = (message: string) => (
     <Center>
@@ -28,8 +29,8 @@ function Connect(props: IProps) {
         if (!props.auth.isLoggedIn) {
             return;
         }
-        Axios.post(`/api/connect/${props.match.params.user}`)
-            .then(({ data }) => {
+        addConnection(props.match.params.user)
+            .then((data) => {
                 props.history.replace(`/${data._id}`);
             })
             .catch((err) => {

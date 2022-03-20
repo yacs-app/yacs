@@ -2,7 +2,7 @@ import React from "react";
 import styled from "styled-components";
 import LogoIcon from "../../../assets/logo.svg";
 import ShareFileIcon from "../../../assets/files-and-folders.svg";
-import ChatIcon from "../../../assets/chat-icon.svg";
+import ChatIcon from "../assets/chat-icon.svg";
 import ConnectIcon from "../../../assets/link.svg";
 
 const Container = styled.div`

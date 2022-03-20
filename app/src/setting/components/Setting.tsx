@@ -18,7 +18,7 @@ import UserIcon from "@material-ui/icons/Person";
 import AccountIcon from "@material-ui/icons/AccountCircle";
 import PublicIcon from "@material-ui/icons/Public";
 import PublicProfile from "../../../components/setting/PublicProfile";
-import Loading from "../../../components/Loading";
+import Loading from "../../../components/ui/Loading";
 import type { AppState } from "../../store";
 import { IProfile } from "../../profile/types";
 import { DiscoverProfileSetting } from "../../discover/components/profile-setting";

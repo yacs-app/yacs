@@ -8,7 +8,7 @@ import { TransitionGroup, CSSTransition } from "react-transition-group";
 import PhotoComponent from "../../message/components/Photo";
 import Connect from "./Connect";
 import Details from "../../conversation/components/Details";
-import Share from "../../../components/Share";
+import Share from "../../conversation/components/Share";
 import DiscoverPage from "../../discover/components/discover.page";
 
 export interface IHeader {

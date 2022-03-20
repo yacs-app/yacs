@@ -1,7 +1,7 @@
 // eslint-disable-next-line import/no-unresolved
 import toneFile from "../assets/telephone.mp3";
-import dialToneWav from "../assets/dial-tone.wav";
-import dialToneMp3 from "../assets/dial-tone.mp3";
+import dialToneWav from "../src/call/assets/dial-tone.wav";
+import dialToneMp3 from "../src/call/assets/dial-tone.mp3";
 
 let tone: HTMLAudioElement;
 let dialTone: HTMLAudioElement;
