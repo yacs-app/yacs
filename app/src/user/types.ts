@@ -7,4 +7,5 @@ export interface IUser {
     about?: string;
     photo?: { thumb: string; large: string };
     label?: string[];
+    distance?: number;
 }

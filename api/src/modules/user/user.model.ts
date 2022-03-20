@@ -75,22 +75,24 @@ export default class User {
         return [user.attributes.devices.id(id), user!] as const;
     }
 
-    static async* find(query: FilterQuery<IUserProps>, projection?: any) {
+    static async *find(query: FilterQuery<IUserProps>, projection?: any) {
         for await (const user of this.model.find(query, projection).cursor()) {
             yield new this(user);
         }
     }
 
-    static near(user: User, distance: number, projection?: any) {
+    static near(user: User, distance: number, query: FilterQuery<IUserProps>, projection?: any) {
+        const loc = user.attributes.location!;
         return this.find(
             {
                 _id: { $ne: user._id },
                 location: {
                     $near: {
-                        $geometry: user.attributes.location!,
+                        $geometry: { type: loc.type, coordinates: loc.coordinates },
                         $maxDistance: distance,
                     },
                 },
+                ...query,
             },
             projection
         );

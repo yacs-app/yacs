@@ -12,10 +12,16 @@ import { LocationOn } from "@material-ui/icons";
 import { Route } from "react-router-dom";
 import { DiscoverProfileDialog } from "./discover-profile-detail";
 import { DiscoverFilter } from "./discover-filter";
+import { IFilter } from "../discover.interfaces";
+
+const defaultFilter: IFilter = {
+    distance: 0.5,
+    label: []
+};
 
 export default function DiscoverPage() {
     const [refresh, setRefresh] = useState(0);
-    const [filters, setFilters] = useState<string[]>([]);
+    const [filters, setFilters] = useState<IFilter>(defaultFilter);
     return (
         <App header={<Heading onRefresh={() => setRefresh((x) => x + 1)} />}>
             <div style={{ flex: "1 1 auto", overflow: "auto" }}>
@@ -56,11 +62,11 @@ function Heading(props: IHeadingProps) {
 }
 
 interface IDiscoverProps {
-    filters: string[];
+    filters: IFilter;
     refresh: number;
 }
 function Discover({ refresh, filters }: IDiscoverProps) {
-    const user = useAsync(async () => fetchUsers({ label: filters }), [refresh, filters]);
+    const user = useAsync(async () => fetchUsers(filters), [refresh, filters]);
     if (user.loading) {
         return <Loading />;
     }

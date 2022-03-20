@@ -2,15 +2,7 @@ import React, { useState } from "react";
 import { IUser } from "../../user/types";
 import styled from "styled-components";
 import {
-    Avatar,
-    Card,
-    CardContent,
-    CardMedia,
-    Grid,
-    ListItem,
-    ListItemAvatar,
-    ListItemText,
-    Typography
+    Avatar, CardContent, CardMedia, Grid, ListItem, ListItemAvatar, ListItemText, Typography
 } from "@material-ui/core";
 import { Button } from "../../../components/ui/button";
 import avatarMale from "../../../assets/avatar-male.webp";
@@ -19,6 +11,7 @@ import { connect } from "../discover.api";
 import { Alert } from "@material-ui/lab";
 import StyleBadge from "../../../components/StyleBadge";
 import { Text } from "../../../components/ui/text";
+import Time from "../../../libs/Time";
 
 const Container = styled.div`
     padding: 0.5rem 1rem;
@@ -45,12 +38,28 @@ export function DiscoverProfile({ user }: IProps) {
     const handleProfile = () => {
         router.push(`/discover/${user._id}`);
     };
+    const secondary = (
+        <>
+            <div>{user.about}</div>
+            <div>
+                <strong>
+                    {formatDistance(user.distance)}
+                    KM
+                </strong>
+                {" "}
+                away
+            </div>
+            <div>{user.isOnline ? "Online" : <Time value={user.lastSeen} />}</div>
+        </>
+    );
     return (
         <ListItem button onClick={handleProfile}>
             <ListItemAvatar style={{ minWidth: 120 }}>
                 <Avatar style={{ height: 100, width: 100 }} alt={user.name} src={user.photo?.large ?? avatarMale} />
             </ListItemAvatar>
-            <ListItemText primary={user.name} secondary={user.about} />
+            <ListItemText primary={user.name} secondary={secondary} secondaryTypographyProps={{ component: "div" }} />
         </ListItem>
     );
 }
+
+const formatDistance = (d) => (Math.round(d * 100) / 100).toFixed(2);

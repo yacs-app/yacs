@@ -1,10 +1,8 @@
 import Axios from "axios";
 import { IUser } from "../user/types";
+import { IFilter } from "./discover.interfaces";
 
-interface IUserQuery {
-    label: string[];
-}
-export async function fetchUsers(query: IUserQuery) {
+export async function fetchUsers(query: IFilter) {
     try {
         const { data } = await Axios.get<IUser[]>("/api/discover/users", { params: query });
         return data;

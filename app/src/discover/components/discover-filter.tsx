@@ -1,11 +1,13 @@
+/* eslint-disable react/jsx-props-no-spreading */
 import {
-    Button, Checkbox, Drawer, Fab, FormControlLabel, FormGroup
+    Box, Button, Checkbox, Drawer, Fab, FormControlLabel, FormGroup, Slider
 } from "@material-ui/core";
 import { FilterList as Filter } from "@material-ui/icons";
 import React, { useState } from "react";
 import { useAsync } from "react-use";
 import styled from "styled-components";
 import { fetchLabels } from "../../profile/profile.api";
+import { IFilter } from "../discover.interfaces";
 
 const Container = styled.div`
     position: absolute;
@@ -14,8 +16,8 @@ const Container = styled.div`
 `;
 
 interface IFilterProps {
-    filters: string[];
-    onChange(filters: string[]): void;
+    filters: IFilter;
+    onChange(filters: IFilter): void;
 }
 export function DiscoverFilter(props: IFilterProps) {
     const [isSelecting, setSelecting] = useState(false);
@@ -37,12 +39,37 @@ const FilterContainer = styled.div`
 
 function Filters(props: IFilterProps) {
     const labels = useAsync(fetchLabels, []);
-    const [selected, setSelected] = useState(props.filters);
+    const [selected, setSelected] = useState(props.filters.label);
+    const [distance, setDistance] = useState(props.filters.distance);
     const handleCheck = (checked: boolean, label: string) => {
         setSelected((x) => (checked ? [...x, label] : x.filter((y) => y !== label)));
     };
+    const marks = [
+        {
+            value: 0.5,
+            label: "0.5KM"
+        },
+        {
+            value: 100,
+            label: "100KM"
+        }
+    ];
     return (
         <FilterContainer>
+            <FormGroup>
+                <Box py={2} pt={3} px={2}>
+                    <Slider
+                        onChange={(e, v) => setDistance(v as number)}
+                        marks={marks}
+                        value={distance}
+                        step={0.5}
+                        min={0.5}
+                        max={100}
+                        valueLabelDisplay="on"
+                        getAriaValueText={(v) => `${v}KM`}
+                    />
+                </Box>
+            </FormGroup>
             <FormGroup>
                 {labels.value?.map((label) => (
                     <FormControlLabel
@@ -54,7 +81,9 @@ function Filters(props: IFilterProps) {
                     />
                 ))}
             </FormGroup>
-            <Button onClick={() => props.onChange(selected)}>Apply</Button>
+            <div className="text-right">
+                <Button onClick={() => props.onChange({ label: selected, distance })}>Apply</Button>
+            </div>
         </FilterContainer>
     );
 }

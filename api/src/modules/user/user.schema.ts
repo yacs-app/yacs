@@ -1,4 +1,5 @@
 import { Schema, Types, Document } from "mongoose";
+
 import { deviceSchema, IDevice } from "./device.schema";
 import { IGeoLocation, locationSchema } from "./location.schema";
 
@@ -7,7 +8,6 @@ export interface INotificationSetting {
     online: boolean;
     accept: boolean;
 }
-
 export interface IUserProps {
     name?: string;
     tmpName?: string;
