@@ -1,4 +1,3 @@
-// Connecting to mongodb
 import * as config from "./config";
 import koaStatic from "koa-static";
 import Debug from "debug";

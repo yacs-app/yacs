@@ -9,7 +9,7 @@
         "start": "node ."
     },
     "dependencies": {
-        "bcrypt": "^4.0.1",
+        "bcrypt": "^5.0.1",
         "debug": "^4.1.1",
         "dotenv": "^8.2.0",
         "dto": "*",
@@ -31,7 +31,6 @@
         "mongoose": "^6.2.3",
         "node-schedule": "^2.1.0",
         "peer": "^0.6.1",
-        "protobufjs": "^6.10.2",
         "qs": "^6.9.4",
         "sharp": "^0.25.2",
         "shortid": "^2.2.15",
