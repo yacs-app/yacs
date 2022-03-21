@@ -6,9 +6,9 @@ const path = require("path");
 module.exports = {
     entry: "./src/main.tsx",
     output: {
-        filename: "[name]-[hash].js",
+        filename: "[name]-[fullhash].js",
         publicPath: "/",
-        path: path.resolve(__dirname, "public"),
+        path: path.resolve(__dirname, "../public"),
     },
     target: "web",
     mode: "production",
@@ -21,15 +21,18 @@ module.exports = {
     },
     plugins: [
         new workbox.InjectManifest({
-            swSrc: path.resolve(__dirname, "app/service-worker.js"),
+            swSrc: path.resolve(__dirname, "service-worker.js"),
         }),
         new MiniCssExtractPlugin({
-            filename: "[name]-[hash].css",
+            filename: "[name]-[fullhash].css",
             chunkFilename: "[id].css",
         }),
         ...common.plugins,
     ],
     resolve: {
+        alias: {
+            querystring: "qs",
+        },
         extensions: [".ts", ".tsx", ".js"],
     },
     optimization: {

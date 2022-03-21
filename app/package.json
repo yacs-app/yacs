@@ -1,8 +1,10 @@
 {
     "name": "app",
     "version": "1.0.0",
+    "license": "UNLICENSED",
     "scripts": {
-        "dev": "webpack-dev-server"
+        "dev": "webpack-dev-server",
+        "build": "webpack --config webpack.config.prod.js"
     },
     "dependencies": {
         "@material-ui/core": "^4.9.9",
