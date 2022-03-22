@@ -1,5 +1,6 @@
 {
     "compilerOptions": {
+        "incremental": true,
         "module": "esnext",
         "target": "ES6",
         "jsx": "react",

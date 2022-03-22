@@ -5,10 +5,12 @@ services:
         depends_on:
             - mongo
             - redis
+        environment:
+            YARN_CACHE_FOLDER: /.cache/yarn
         volumes:
             - cache:/app/node_modules/.cache
             - public:/app/public
-            - yarn_cache:/root/.cache/yarn/
+            - yarn_cache:/.cache/yarn
     mongo:
         image: mongo
         volumes:
@@ -17,23 +19,17 @@ services:
         image: redis
     web:
         restart: unless-stopped
-        # image: staticfloat/nginx-certbot
         image: nginx
         volumes:
             - ./nginx:/etc/nginx/conf.d:ro
-            - letsencrypt:/etc/letsencrypt
             - public:/app/public
         ports:
             - 1223:80
-        environment:
-            CERTBOT_EMAIL: adil.sudo@gmail.com
-            ENVSUBST_VARS: FQDN
         env_file: .env.production
         depends_on:
             - app
 
 volumes:
-    letsencrypt:
     cache:
     yarn_cache:
     public:
