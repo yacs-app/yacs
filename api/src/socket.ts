@@ -171,7 +171,7 @@ const handleOnlineStatusChanged = (u: User, ...other: [IDevice, boolean]) => {
 const updateOnlineStatus = async (currentUser: User, isOnline: boolean, notify: boolean = true) => {
     const users = await currentUser.getConnections();
     for await (const user of users) {
-        io.to(user.id).emit("update user", { _id: currentUser._id, lastSeen: user.lastSeen, isOnline });
+        io.to(user.id).emit(UserEvent.UPDATE, { _id: currentUser._id, lastSeen: user.lastSeen, isOnline });
         if (!user.isOnline && isOnline && notify) {
             sendOnlineNotification(currentUser, user);
         }
@@ -198,7 +198,7 @@ const handleTyping = async (socket: Socket, payload: ITyping) => {
         if (conversation.isGroup) {
             payload.typing = payload.typing ? socket.user.name! : false;
         }
-        io.to(userId).emit("typing", payload);
+        io.to(userId).emit(ComposerEvent.TYPING, payload);
     }
 };
 

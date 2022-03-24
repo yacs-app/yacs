@@ -1,5 +1,4 @@
 import fs from "fs";
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { v1 as uuid } from "uuid";
 import Debug from "debug";
 import { Context } from "../koa";
@@ -9,6 +8,7 @@ import User from "../models/User";
 import Conversation from "../models/Conversation";
 import Message, { MessageStatus } from "../models/Message";
 import { io } from "../server";
+import { CallEvent, MessageEvent } from "dto/lib/events";
 
 const debug = Debug("app:controllers:conversation");
 
@@ -42,7 +42,7 @@ export const sendFile = async (ctx: Context) => {
     });
     const recipient = await conversation.getUser(user);
     if (recipient) {
-        io.to(recipient!._id).emit("message", message);
+        io.to(recipient!._id).emit(MessageEvent.CREATE, message);
     }
     ctx.body = message;
 };
@@ -80,7 +80,7 @@ export const removeMessages = async (ctx: Context) => {
     });
     const user = await conversation.getUser(ctx.state.user);
     if (user) {
-        io.to(user.id).emit("remove messages", {
+        io.to(user.id).emit(MessageEvent.DELETE_ALL, {
             conversationId: conversation.id,
             messages: ctx.request.body,
         });
@@ -126,7 +126,7 @@ export const call = async (ctx: Context) => {
     if (!user) {
         ctx.throw(422, "Call not possible to receiver found");
     }
-    io.to(user.id).emit("call", message);
+    io.to(user.id).emit(CallEvent.MAKE, message);
     ctx.body = message;
 };
 
@@ -146,7 +146,7 @@ export const update = async (ctx: Context) => {
     }
     const updatedMessage = await message.update(ctx.request.body);
     if (updatedMessage) {
-        io.to(user).emit("update message", updatedMessage);
+        io.to(user).emit(MessageEvent.UPDATE, updatedMessage);
     }
     ctx.body = { status: "ok" };
 };

@@ -1,7 +1,6 @@
 import { IConversation, UPDATE } from "../conversation/types";
-import { AsyncDispatch, Dispatch } from "../store";
+import { Dispatch } from "../store";
 import { sleep } from "../../libs/timer";
-import shortid from "shortid";
 import Photo from "../../libs/Photo";
 import Axios from "axios";
 import scrollTo from "animated-scroll-to";
@@ -70,6 +69,7 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
     await scrollToBottom();
     try {
         const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
+        dispatch({ type: UPDATE, payload: { _id: conversation._id, messages: [message] } });
         dispatch({
             type: Types.UPDATE_KEY,
             payload: { ...message, key },

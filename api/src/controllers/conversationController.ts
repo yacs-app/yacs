@@ -1,4 +1,3 @@
-/* eslint-disable import/no-unresolved */
 import { Context } from "../koa";
 import User from "../models/User";
 import Conversation from "../models/Conversation";
@@ -8,13 +7,14 @@ import Debug from "debug";
 import { Messages } from "dto/lib/message";
 import { Conversations, Conversation as ConversationSchema } from "dto/lib/conversation";
 import { toArray } from "../libs/iterator";
+import { ConversationEvent, MessageEvent } from "dto/lib/events";
 
 const debug = Debug("app:controllers:conversation");
 
 const acceptConversation = async (conversation: Conversation, currentUser: User) => {
     const message = await conversation.accept(currentUser);
     for await (const user of conversation.getUsers(currentUser)) {
-        io.to(user.id).emit("message", message, currentUser);
+        io.to(user.id).emit(MessageEvent.CREATE, message, currentUser);
         if (!user?.isConnected && user.notification.setting.accept) {
             user.notification.send({
                 title: `${user.name}`,
@@ -111,7 +111,7 @@ export const find = async (ctx: Context) => {
                 type: "info",
             });
             for await (const user of conversation.getUsers()) {
-                io.to(user.id).emit("message", info);
+                io.to(user.id).emit(MessageEvent.CREATE, info);
             }
         }
         ctx.body = ConversationSchema.encode(toPlainObject(conversation)).finish();
@@ -178,7 +178,7 @@ export const remove = async (ctx: Context) => {
     }
     const user = await conversation.getUser(ctx.state.user);
     await conversation.remove(ctx.state.user);
-    io.to(user?.id).emit("remove conversation", { _id: conversation.id });
+    io.to(user?.id).emit(ConversationEvent.DELETE, { _id: conversation.id });
     ctx.body = {
         status: "ok",
         message: "Conversation has been removed successfully",
@@ -256,7 +256,7 @@ const acceptHelp = async (user: User) => {
 
     const message = await conversation.accept(admin);
     conversation.messages = [new Message(message)];
-    io.to(admin.id).emit("conversation", { ...conversation.toJSON(), user });
+    io.to(admin.id).emit(ConversationEvent.CREATE, { ...conversation.toJSON(), user });
     conversation.user = admin;
     return conversation;
 };
@@ -286,11 +286,11 @@ export const update = async (ctx: Context) => {
             text: `${currentUser.name} has changed group name from ${oldName} to ${body.name}`,
         });
         for await (const user of conversation.getUsers(currentUser)) {
-            io.to(user.id).emit("update conversation", {
+            io.to(user.id).emit(ConversationEvent.UPDATE, {
                 _id: conversation.id,
                 name: body.name,
             });
-            io.to(user.id).emit("message", info);
+            io.to(user.id).emit(MessageEvent.CREATE, info);
         }
     }
     ctx.body = conversation;
@@ -317,7 +317,7 @@ export const connect = async (ctx: Context) => {
     const message = await conversation?.accept(user);
     conversation.messages = [new Message(message)];
     conversation.user = ctx.state.user;
-    io.to(user.id).emit("conversation", conversation);
+    io.to(user.id).emit(ConversationEvent.CREATE, conversation);
     if (!user.isConnected && user.notification.setting.accept) {
         user.notification.send({
             title: `${ctx.state.user.name}`,
@@ -376,11 +376,11 @@ export const addUsers = async (ctx: Context) => {
     await conversation.attributes.save();
     conversation.messages = [...addingInfo, ...allMessages];
     conversation.attributes.usersId.forEach((userId) => {
-        io.to(String(userId)).emit("conversation", conversation);
+        io.to(String(userId)).emit(ConversationEvent.CREATE, conversation);
     });
     for await (const existingUser of existingUsers) {
         addingInfo.forEach((message) => {
-            io.to(existingUser.id).emit("message", message);
+            io.to(existingUser.id).emit(MessageEvent.CREATE, message);
         });
     }
     ctx.body = addingInfo;
@@ -409,7 +409,7 @@ export const removeUser = async (ctx: Context) => {
 
     const allUsers = conversation.getUsers(currentUser, {}, "_id");
     for await (const member of allUsers) {
-        io.to(member.id).emit("message", info);
+        io.to(member.id).emit(MessageEvent.CREATE, info);
     }
     ctx.body = info;
 };

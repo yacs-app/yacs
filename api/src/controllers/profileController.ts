@@ -1,4 +1,3 @@
-/* eslint-disable import/no-extraneous-dependencies */
 import { Context } from "../koa";
 import { io } from "../server";
 import User from "../models/User";
@@ -11,6 +10,7 @@ import sharp from "sharp";
 import { promises as fs } from "fs";
 
 import * as config from "../config";
+import { ConversationEvent, UserEvent } from "dto/lib/events";
 
 export const profile = (ctx: Context) => {
     ctx.body = ctx.user;
@@ -25,7 +25,7 @@ export const update = async (ctx: Context) => {
     if (ctx.request.body.name) {
         const connections = await ctx.state.user.getConnectionsId();
         for (const userId of connections) {
-            io.to(userId).emit("update user", { _id: ctx.state.user.id, name: ctx.request.body.name });
+            io.to(userId).emit(UserEvent.UPDATE, { _id: ctx.state.user.id, name: ctx.request.body.name });
         }
     }
     ctx.body = {
@@ -75,7 +75,7 @@ export const connect = async (ctx: Context) => {
     });
     conversation.messages = [new Message(message)];
     conversation.user = ctx.state.user;
-    io.to(user.id).emit("conversation", conversation);
+    io.to(user.id).emit(ConversationEvent.CREATE, conversation);
     if (!user.isConnected && user.notification.setting.accept) {
         user.notification.send({
             title: `${ctx.state.user.name}`,

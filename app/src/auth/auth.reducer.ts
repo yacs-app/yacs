@@ -4,7 +4,7 @@ const defaultState: IAuthState = {
     isLoggedIn: false,
 };
 
-export default (state: IAuthState = defaultState, action: IAuthAction): IAuthState => {
+export default function authReducer(state: IAuthState = defaultState, action: IAuthAction): IAuthState {
     switch (action.type) {
         case LOGIN:
             return {
@@ -26,4 +26,4 @@ export default (state: IAuthState = defaultState, action: IAuthAction): IAuthSta
         default:
             return state;
     }
-};
+}

@@ -34,12 +34,13 @@ export const update = (user: Partial<IProfile>) => async (dispatch: Dispatch) =>
     });
 };
 
-export const updateNotificationSetting = (setting: Partial<INotificationSetting>, notificationSetting: INotificationSetting) => async (dispatch: Dispatch) => {
-    dispatch({
-        type: UPDATE_USER,
-        payload: {
-            notificationSetting,
-        },
-    });
-    await Axios.post("/api/profile/notifications/setting", setting);
-};
+export const updateNotificationSetting =
+    (setting: Partial<INotificationSetting>, notificationSetting: INotificationSetting) => async (dispatch: Dispatch) => {
+        dispatch({
+            type: UPDATE_USER,
+            payload: {
+                notificationSetting,
+            },
+        });
+        await Axios.post("/api/profile/notifications/setting", setting);
+    };
