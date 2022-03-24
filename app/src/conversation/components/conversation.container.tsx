@@ -1,20 +1,17 @@
-/* eslint-disable import/no-extraneous-dependencies */
 import React from "react";
 import { connect } from "react-redux";
-import { History } from "history";
-
 import Conversation from "./Conversation";
-import type { AppState, Dispatch } from "../../store";
+import type { AppState } from "../../store";
 import type { IConversationState, IConversation } from "../types";
 import * as conversation from "../conversation.action";
-import type { IAuthState } from "../../auth/types";
 import App from "../../layouts/App";
+import { History } from "history";
 
 interface IProps {
     conversation: IConversationState;
-    auth: IAuthState;
     dispatch: any;
     history: History;
+    location: Location;
 }
 
 interface IState {
@@ -23,11 +20,15 @@ interface IState {
 
 class ConversationContainer extends React.Component<IProps, IState> {
     state: IState = {
-        query: ""
+        query: "",
     };
 
     shouldComponentUpdate(nextProps: IProps) {
-        return !nextProps.conversation.active;
+        return this.isActive(nextProps);
+    }
+
+    isActive(props: IProps) {
+        return props.location.pathname === "/";
     }
 
     public handleSelectConversation = (c: IConversation) => {
@@ -44,6 +45,7 @@ class ConversationContainer extends React.Component<IProps, IState> {
     };
 
     public render() {
+        console.log("rendering conversation container");
         let conversations = this.props.conversation.data;
         if (this.state.query) {
             conversations = this.props.conversation.data.filter((conv) => {
@@ -51,7 +53,6 @@ class ConversationContainer extends React.Component<IProps, IState> {
                 return q.test(conv.user?.name ?? "") || q.test(conv.name || "");
             });
         }
-
         return (
             <App title="YACS" root onSearch={this.handleSearch}>
                 <Conversation
@@ -66,9 +67,8 @@ class ConversationContainer extends React.Component<IProps, IState> {
 }
 
 const mapState = (state: AppState) => ({
-    auth: state.auth,
-    conversation: state.conversation
+    conversation: state.conversation,
 });
 
-const mapDispatch = (dispatch: Dispatch) => ({ dispatch });
+const mapDispatch = (dispatch: any) => ({ dispatch });
 export default connect(mapState, mapDispatch)(ConversationContainer);

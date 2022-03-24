@@ -15,16 +15,17 @@ import AndroidIcon from "@material-ui/icons/Android";
 import ArchiveIcon from "@material-ui/icons/Archive";
 import ExeIcon from "../assets/exe.svg";
 
-import { IMessage, MessageStatus } from "../../conversation/types";
 import { Button, LinearProgress as Progress, CircularProgress as Loader } from "@material-ui/core";
 import * as messageAction from "../../message/message.action";
 import { EventEmitter } from "events";
-import { humanFileSize } from "../fileshare.service";
+import { acceptFile, cancelFile, humanFileSize } from "../fileshare.service";
+import { IMessage } from "../../message/message.interface";
+import { MessageStatus } from "../../message/types";
 
 const styles = {
     icon: {
         fontSize: 50,
-        fill: "teal"
+        fill: "teal",
     },
     description: {
         display: "flex",
@@ -32,17 +33,17 @@ const styles = {
         flexDirection: "column",
         justifyContent: "center",
         paddingLeft: 10,
-        width: 180
+        width: 180,
     },
     type: {
         color: "#666",
-        fontSize: "0.9em"
+        fontSize: "0.9em",
     },
     progress: {
         position: "absolute",
         top: 0,
-        left: 0
-    }
+        left: 0,
+    },
 };
 
 const cancellable = (message: IMessage) => {
@@ -58,28 +59,28 @@ function renderIcon(mime: string) {
 
     // eslint-disable-next-line default-case
     switch (type) {
-    case "pdf":
-        // cspell:disable-next
-        return <PDFICon style={styles.icon} />;
-    case "vnd.ms-excel":
-        return <SheetIcon style={styles.icon} />;
-    case "vnd.android.package-archive":
-        return <AndroidIcon style={styles.icon} />;
-    case "vnd.rar":
-        return <ArchiveIcon style={styles.icon} />;
-    case "x-ms-dos-executable":
-        return <ExeIcon style={styles.icon} />;
+        case "pdf":
+            // cspell:disable-next
+            return <PDFICon style={styles.icon} />;
+        case "vnd.ms-excel":
+            return <SheetIcon style={styles.icon} />;
+        case "vnd.android.package-archive":
+            return <AndroidIcon style={styles.icon} />;
+        case "vnd.rar":
+            return <ArchiveIcon style={styles.icon} />;
+        case "x-ms-dos-executable":
+            return <ExeIcon style={styles.icon} />;
     }
 
     switch (category) {
-    case "audio":
-        return <AudioIcon style={styles.icon} />;
-    case "video":
-        return <VideoIcon style={styles.icon} />;
-    case "image":
-        return <ImageIcon style={styles.icon} />;
-    default:
-        return <FileIcon style={styles.icon} />;
+        case "audio":
+            return <AudioIcon style={styles.icon} />;
+        case "video":
+            return <VideoIcon style={styles.icon} />;
+        case "image":
+            return <ImageIcon style={styles.icon} />;
+        default:
+            return <FileIcon style={styles.icon} />;
     }
 }
 
@@ -109,7 +110,7 @@ export default function ShareFile({ message }: IProps) {
 
     const handleAccept = async () => {
         setAccepting(true);
-        await dispatch(messageAction.acceptFile(message));
+        await dispatch(acceptFile(message));
         setAccepting(false);
     };
 
@@ -127,11 +128,7 @@ export default function ShareFile({ message }: IProps) {
             {progress > 0 && progress < 100 && (
                 <ProgressContainer>
                     <Progress variant="determinate" value={progress} />
-                    <span>
-                        {progress}
-                        {' '}
-                        %
-                    </span>
+                    <span>{progress} %</span>
                     &nbsp;|&nbsp;
                     <span>
                         {humanFileSize(transferRate)}
@@ -148,7 +145,7 @@ export default function ShareFile({ message }: IProps) {
                     </Button>
                 )}
                 {isCancellable && (
-                    <Button size="small" color="secondary" onClick={() => dispatch(messageAction.cancelFile(message))}>
+                    <Button size="small" color="secondary" onClick={() => dispatch(cancelFile(message))}>
                         Cancel
                     </Button>
                 )}

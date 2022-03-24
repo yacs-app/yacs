@@ -3,7 +3,7 @@ import { CancelTokenSource } from "axios";
 export enum Types {
     ADD = "downloads/add",
     REMOVE = "downloads/remove",
-    UPDATE = "downloads/update"
+    UPDATE = "downloads/update",
 }
 
 export interface IDownload {

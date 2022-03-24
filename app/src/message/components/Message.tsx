@@ -1,6 +1,4 @@
 /* eslint-disable react/jsx-closing-tag-location */
-/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable default-case */
 import React, { useMemo } from "react";
 import ReplyIcon from "@material-ui/icons/Reply";
@@ -8,12 +6,9 @@ import Box from "@material-ui/core/Box";
 import classnames from "classnames";
 import { useDispatch } from "react-redux";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
-import { IMessage, MessageStatus } from "../../conversation/types";
-import * as conversationAction from "../../conversation/conversation.action";
 import styled from "styled-components";
 import Time from "../../../libs/Time";
 import { focusInput } from "./Composer";
-import LongPress from "react-long";
 import { useHistory } from "react-router-dom";
 import ShareFile from "../../fileshare/components/ShareFile";
 import Wait from "../../../components/ui/Wait";
@@ -25,13 +20,9 @@ import type { IUser } from "../../user/types";
 import ButtonBase from "@material-ui/core/ButtonBase";
 import { getUserColor } from "../../../libs/name";
 import CallHistory from "../../call/components/CallHistory";
-
-interface IMessageOptionProps {
-    message: IMessage;
-    onEdit(message: IMessage): void;
-    onDelete(message: IMessage): void;
-    onReply(message: IMessage): void;
-}
+import * as messageAction from "../message.action";
+import { IMessage } from "../message.interface";
+import { MessageStatus } from "../types";
 
 const MessageFooter = styled.div`
     font-size: 0.8em;
@@ -64,7 +55,7 @@ function AlertError({ children }: { children: any }) {
                 style={{
                     fontSize: "0.8rem",
                     display: "inline-block",
-                    verticalAlign: "middle"
+                    verticalAlign: "middle",
                 }}
             />
             &nbsp;
@@ -96,26 +87,26 @@ export const renderMessageStatus = (message: IMessage) => {
     }
     if (message.type === "file") {
         switch (message.status) {
-        case MessageStatus.SENDING:
-            return "requesting...";
-        case MessageStatus.SENT:
-            return "request sent";
-        case MessageStatus.DELIVERED:
-            return "request delivered";
-        case MessageStatus.SEEN:
-            return "not accepted yet.";
+            case MessageStatus.SENDING:
+                return "requesting...";
+            case MessageStatus.SENT:
+                return "request sent";
+            case MessageStatus.DELIVERED:
+                return "request delivered";
+            case MessageStatus.SEEN:
+                return "not accepted yet.";
         }
     }
 
     switch (message.status) {
-    case MessageStatus.SENDING:
-        return <Wait>sending</Wait>;
-    case MessageStatus.SENT:
-        return "sent";
-    case MessageStatus.DELIVERED:
-        return "delivered";
-    case MessageStatus.SEEN:
-        return "seen";
+        case MessageStatus.SENDING:
+            return <Wait>sending</Wait>;
+        case MessageStatus.SENT:
+            return "sent";
+        case MessageStatus.DELIVERED:
+            return "delivered";
+        case MessageStatus.SEEN:
+            return "seen";
     }
     return null;
 };
@@ -126,7 +117,7 @@ const handleFocusMessage = (id?: string) => {
         return;
     }
     el.scrollIntoView({
-        behavior: "smooth"
+        behavior: "smooth",
     });
     el.classList.add("highlight");
     setTimeout(() => {
@@ -170,7 +161,7 @@ function MessageUser(props: IMessageUserProps) {
                     padding: 3,
                     marginLeft: -3,
                     marginRight: -3,
-                    borderRadius: 3
+                    borderRadius: 3,
                 }}
             >
                 {props.user.name}
@@ -179,22 +170,23 @@ function MessageUser(props: IMessageUserProps) {
     );
 }
 
-const useSelectable = (message: IMessage) => useMemo(() => {
-    if (message.type === "info") {
-        return false;
-    }
-    if (message.status === MessageStatus.SENDING) {
-        return false;
-    }
-    if ((message.type === "file" && message.status === MessageStatus.ACCEPTED) || message.status === MessageStatus.PROGRESS) {
-        return false;
-    }
-    return true;
-}, [message.status]);
+const useSelectable = (message: IMessage) =>
+    useMemo(() => {
+        if (message.type === "info") {
+            return false;
+        }
+        if (message.status === MessageStatus.SENDING) {
+            return false;
+        }
+        if ((message.type === "file" && message.status === MessageStatus.ACCEPTED) || message.status === MessageStatus.PROGRESS) {
+            return false;
+        }
+        return true;
+    }, [message.status]);
 
 interface IMessageProps {
     message: IMessage;
-    selected: Map<string, boolean>;
+    selected: Set<string>;
     onSelect: (id: string, is: boolean) => void;
 }
 
@@ -206,14 +198,14 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
     const isSelectable = useSelectable(message);
     const hint = useHint(message);
     const handleReply = () => {
-        dispatch(conversationAction.addReply(message));
+        dispatch(messageAction.addReply(message));
         hint?.close();
         focusInput();
     };
 
     const className = classnames(message.type || "text", "chat-message-item", {
         "is-author": message.isAuthor,
-        selected: isSelected
+        selected: isSelected,
     });
 
     const handleSelect = (e: any) => {
@@ -232,45 +224,38 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
             swipeRight={{
                 content: (
                     <div>
-                        Reply
-                        {' '}
-                        <ReplyIcon />
+                        Reply <ReplyIcon />
                     </div>
                 ),
-                action: handleReply
+                action: handleReply,
             }}
         >
-            <LongPress onPress={hasSelection ? handleSelect : undefined} onLongPress={handleSelect}>
-                <div
-                    style={{ userSelect: "none" }}
-                    id={message._id ?? message.key}
-                    onDoubleClick={handleSelect}
-                    className={className}
-                >
-                    <Tooltip arrow title={hint.title} open={hint.open} placement={hint.placement as any}>
-                        <Box className="chat-message-text">
-                            {message.user && <MessageUser user={message.user} />}
-                            {message.parent && (
-                                <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>
-                                    {message.parent.text}
-                                </ParentMessage>
-                            )}
-                            {message.type === "file" ? <ShareFile message={message} /> : <MessageContent message={message} />}
-                        </Box>
-                    </Tooltip>
-                    <MessageFooter>
-                        <Time value={message.createdAt} />
-                        {label && <span>
-                            {' '}
-                            {label}
-                        </span>}
-                        {message.label && <div>{message.label}</div>}
-                    </MessageFooter>
-                </div>
-            </LongPress>
+            <div
+                style={{ userSelect: "none" }}
+                id={message._id ?? message.key}
+                onDoubleClick={handleSelect}
+                onClick={hasSelection ? handleSelect : undefined}
+                className={className}
+            >
+                <Tooltip arrow title={hint.title} open={hint.open} placement={hint.placement as any}>
+                    <Box className="chat-message-text">
+                        {message.user && <MessageUser user={message.user} />}
+                        {message.parent && (
+                            <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>
+                                {message.parent.text}
+                            </ParentMessage>
+                        )}
+                        {message.type === "file" ? <ShareFile message={message} /> : <MessageContent message={message} />}
+                    </Box>
+                </Tooltip>
+                <MessageFooter>
+                    <Time value={message.createdAt} />
+                    {label && <span> {label}</span>}
+                    {message.label && <div>{message.label}</div>}
+                </MessageFooter>
+            </div>
         </SwipeableListItem>
     );
 };
 
-// export default Message;
 export default React.memo(Message);

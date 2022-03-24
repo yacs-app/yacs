@@ -29,12 +29,13 @@ export interface IMessage extends IMessageProps, Document {}
 
 const schema = new Schema(
     {
-        text: String,
-        conversationId: Schema.Types.ObjectId,
+        text: { type: String, required: true },
+        conversationId: { type: Schema.Types.ObjectId, required: true },
         userId: { type: Schema.Types.ObjectId, required: true },
         type: {
             type: String,
             enum: ["message", "info", "image", "file", "call"],
+            default: "message",
         },
         parent: {
             _id: Schema.Types.ObjectId,

@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import ConversationContainer from "../../conversation/components/ConversationContainer";
+import ConversationContainer from "../../conversation/components/conversation.container";
 import ChatContainer from "../../message/components/ChatContainer";
 import { Route, Switch, useLocation } from "react-router-dom";
 import Setting from "../../setting/components/Setting";

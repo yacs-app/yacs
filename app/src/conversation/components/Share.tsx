@@ -4,11 +4,9 @@ import type { AppState } from "../../store";
 import type { IConversation } from "../types";
 import App from "../../layouts/App";
 import { getUserColor, toThumb } from "../../../libs/name";
-import {
-    Badge, ListItem, ListItemAvatar, Avatar, List, ListItemText, Modal, Dialog, DialogTitle
-} from "@material-ui/core";
-import * as conversationAction from "../conversation.action";
+import { Badge, ListItem, ListItemAvatar, Avatar, List, ListItemText, Modal, Dialog, DialogTitle } from "@material-ui/core";
 import { RouteComponentProps } from "react-router-dom";
+import { sendMessage } from "../../message/message.service";
 
 interface IConversationProps {
     conversation: IConversation;
@@ -19,10 +17,10 @@ function Conversation({ conversation, onSelect }: IConversationProps) {
     const user = conversation.isGroup
         ? { _id: conversation._id, name: conversation.name, avatar: undefined }
         : conversation.user || {
-            _id: "0000",
-            name: "Not Connected",
-            isOnline: false
-        };
+              _id: "0000",
+              name: "Not Connected",
+              isOnline: false,
+          };
     const color = getUserColor(user._id);
 
     const thumb = useMemo(() => toThumb(user), [user.name]);
@@ -51,7 +49,7 @@ function Share(props: IProps) {
 
     const handleSelect = async (conversation: IConversation) => {
         if (text) {
-            conversationAction.sendMessage(conversation, text);
+            sendMessage(conversation, text);
         }
         props.history.replace(`/${conversation._id}`);
     };
@@ -72,7 +70,7 @@ function Share(props: IProps) {
 }
 
 const mapState = ({ conversation }: AppState) => ({
-    conversations: conversation.data
+    conversations: conversation.data,
 });
 
 export default connect(mapState)(Share);

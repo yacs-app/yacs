@@ -9,7 +9,6 @@ import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction";
 import ListItemText from "@material-ui/core/ListItemText";
 import Dialog from "@material-ui/core/Dialog";
 import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
 import DialogActions from "@material-ui/core/DialogActions";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import Checkbox from "@material-ui/core/Checkbox";
@@ -17,13 +16,15 @@ import { toThumb, colors, getUserColor } from "../../../libs/name";
 import Button from "@material-ui/core/Button";
 import TextField from "@material-ui/core/TextField";
 import Loading from "../../../components/ui/Loading";
-import type { IConversation, IMessage } from "../types";
+import type { IConversation } from "../types";
 import type { IUser } from "../../user/types";
 import { useDispatch } from "react-redux";
 import AddIcon from "@material-ui/icons/Add";
 import { Dispatch } from "../../store";
 import Divider from "@material-ui/core/Divider";
 import Axios from "axios";
+import * as messageAction from "../../message/message.action";
+import { IMessage } from "../../message/message.interface";
 
 interface IUserSelectionProps {
     conversations: IConversation[];
@@ -72,11 +73,7 @@ function UserSelection(props: IUserSelectionProps) {
         <>
             <div className="MuiDialogTitle-root" style={{ padding: "0 20px", paddingTop: 15 }}>
                 <TextField onChange={handleSearch} placeholder="type name here" label="Search" fullWidth margin="dense" />
-                {selected.length > 0 && <div style={{ marginTop: 10 }}>
-                    {selected.length}
-                    {' '}
-                    users selected
-                </div>}
+                {selected.length > 0 && <div style={{ marginTop: 10 }}>{selected.length} users selected</div>}
             </div>
             <DialogContent>
                 <List style={{ margin: "0 -20px" }}>
@@ -103,9 +100,7 @@ function UserSelection(props: IUserSelectionProps) {
                     Cancel
                 </Button>
                 <Button disabled={isLoading} color="primary" onClick={handleAdd}>
-                    Add
-                    {' '}
-                    {isLoading && <CircularProgress style={{ marginLeft: 4 }} size={12} thickness={4} />}
+                    Add {isLoading && <CircularProgress style={{ marginLeft: 4 }} size={12} thickness={4} />}
                 </Button>
             </DialogActions>
         </>
@@ -129,10 +124,7 @@ export default function GroupUsers(props: IProps) {
             return;
         }
         Axios.delete<IMessage>(`/api/conversations/${props.conversation._id}/users/${user._id}`).then(({ data }) => {
-            dispatch({
-                type: "@@conversation/message/add",
-                payload: data
-            });
+            dispatch(messageAction.add(data));
         });
         setUsers(users.filter((u) => user._id !== u._id));
     };
@@ -149,10 +141,7 @@ export default function GroupUsers(props: IProps) {
     const handleAdd = async (allUsers: string[]) => {
         const { data } = await Axios.post<IMessage[]>(`/api/conversations/${props.conversation._id}/users`, allUsers);
         data.forEach((message) => {
-            dispatch({
-                type: "@@conversation/message/add",
-                payload: message
-            });
+            dispatch(messageAction.add(message));
         });
         fetchUsers();
     };

@@ -3,12 +3,13 @@ import { Types, CallStatus, ICallState } from "./types";
 import Peer from "peerjs";
 import { peerConfig } from "../config";
 import Axios from "axios";
-import { IMessage, MessageStatus } from "../conversation/types";
 import * as timer from "../../libs/timer";
-import * as conversationAction from "../conversation/conversation.action";
+import * as messageAction from "../message/message.action";
 import { socket } from "../socket";
 import * as ringtone from "../../libs/ringtone";
 import { CallEvent } from "dto/lib/events";
+import { IMessage } from "../message/message.interface";
+import { MessageStatus } from "../message/types";
 
 const playStream = (stream: MediaStream) => {
     const audio = new Audio();
@@ -63,7 +64,7 @@ export const make = async (conversationId: string) => {
                 messageId: message._id,
             },
         });
-        store.dispatch(conversationAction.addMessage({ ...message, isAuthor: true, key: message._id }));
+        store.dispatch(messageAction.add({ ...message, isAuthor: true, key: message._id }));
         const peer = new Peer(peerConfig);
         peer.on("error", (err) => {
             store.dispatch({
@@ -267,7 +268,7 @@ const stopClock = () => {
 const updateDurationHistory = (d: number) => {
     const callState = store.getState().call;
     store.dispatch(
-        conversationAction.updateMessage({
+        messageAction.update({
             _id: callState.messageId!,
             conversationId: callState.conversationId!,
             size: d,
@@ -278,7 +279,7 @@ const updateDurationHistory = (d: number) => {
 const updateConnectedHistory = () => {
     const callState = store.getState().call;
     store.dispatch(
-        conversationAction.updateMessage({
+        messageAction.update({
             _id: callState.messageId!,
             conversationId: callState.conversationId!,
             status: MessageStatus.ACCEPTED,

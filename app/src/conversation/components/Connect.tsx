@@ -28,7 +28,7 @@ export function Connect(props: IProps) {
             setConnecting(false);
             dispatch({
                 type: UPDATE,
-                payload: data
+                payload: data,
             });
             props.onClose();
             history.push(`/${data._id}`);

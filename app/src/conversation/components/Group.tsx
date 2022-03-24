@@ -1,31 +1,12 @@
-import React, { useState, useEffect } from "react";
-import { connect, useDispatch } from "react-redux";
-import type { AppState, Dispatch } from "../../store";
-import type { IConversation, IMessage } from "../types";
+import React, { useState } from "react";
+import { useDispatch } from "react-redux";
+import type { Dispatch } from "../../store";
+import type { IConversation } from "../types";
 import Alert from "@material-ui/lab/Alert";
 import TextField from "@material-ui/core/TextField";
-import Card from "@material-ui/core/Card";
-import CardContent from "@material-ui/core/CardContent";
-import CardHeader from "@material-ui/core/CardHeader";
-import IconButton from "@material-ui/core/IconButton";
-import CloseIcon from "@material-ui/icons/Close";
-import AddIcon from "@material-ui/icons/Add";
-import Avatar from "@material-ui/core/Avatar";
-import List from "@material-ui/core/List";
-import ListItem from "@material-ui/core/ListItem";
-import ListItemAvatar from "@material-ui/core/ListItemAvatar";
-import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction";
-import ListItemText from "@material-ui/core/ListItemText";
-import Dialog from "@material-ui/core/Dialog";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogActions from "@material-ui/core/DialogActions";
 import CircularProgress from "@material-ui/core/CircularProgress";
-import Checkbox from "@material-ui/core/Checkbox";
-import { toThumb, colors } from "../../../libs/name";
 import Button from "@material-ui/core/Button";
-import Divider from "@material-ui/core/Divider";
 import ExpansionPanel from "@material-ui/core/ExpansionPanel";
-import ExpansionPanelActions from "@material-ui/core/ExpansionPanelActions";
 import ExpansionPanelDetails from "@material-ui/core/ExpansionPanelDetails";
 import ExpansionPanelSummary from "@material-ui/core/ExpansionPanelSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
@@ -33,7 +14,6 @@ import Typography from "@material-ui/core/Typography";
 
 import type { IUser } from "../../user/types";
 import Axios from "axios";
-import Time from "../../../libs/Time";
 import Switch from "@material-ui/core/Switch";
 import SharableText from "../../../libs/SharableText";
 import GroupUsers from "./GroupUsers";
@@ -56,7 +36,7 @@ function GroupDetail(props: IGroupDetailProps) {
         const { data } = await Axios.put(`/api/conversations/${props.conversation._id}`, { name, isPublic });
         dispatch({
             type: "@@conversation/update",
-            payload: { _id: props.conversation._id, name, isPublic }
+            payload: { _id: props.conversation._id, name, isPublic },
         });
         setUpdating(false);
         setSuccess("Updated successfully");
@@ -73,9 +53,7 @@ function GroupDetail(props: IGroupDetailProps) {
             />
             {isAdmin && (
                 <div className="text-right mt-5 mb-5">
-                    Public group
-                    {' '}
-                    <Switch checked={isPublic} onChange={() => setPublic(!isPublic)} />
+                    Public group <Switch checked={isPublic} onChange={() => setPublic(!isPublic)} />
                 </div>
             )}
             {props.conversation.isPublic && (

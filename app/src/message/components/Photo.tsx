@@ -11,6 +11,8 @@ import qs from "qs";
 import { socket } from "../../socket";
 import { Dispatch } from "../../store";
 import { Types } from "../../conversation/types";
+import { MessageEvent } from "dto/lib/events";
+import * as messageAction from "../message.action";
 
 const urlFilename = (url: string) => url.split("/").pop()!;
 
@@ -63,14 +65,10 @@ function Photo(props: IProps) {
         if (!confirm("Are you sure to delete?")) {
             return;
         }
-        socket.emit("delete message", {
-            _id: props.match.params.photo
+        socket.emit(MessageEvent.DELETE, {
+            _id: props.match.params.photo,
         });
-        dispatch({
-            type: Types.REMOVE_MESSAGES,
-            conversationId: props.match.params.conversation,
-            payload: [props.match.params.photo]
-        });
+        dispatch(messageAction.removeAll(props.match.params.conversation, [props.match.params.photo]));
         props.history.goBack();
     };
 
@@ -85,7 +83,7 @@ function Photo(props: IProps) {
             setSharing(false);
             await navigator.share({
                 title: name,
-                files: [file]
+                files: [file],
             } as any);
         } catch (err) {
             // alert(err.message);
@@ -102,8 +100,6 @@ function Photo(props: IProps) {
                 </header>
             )}
             <div className="photo-container" style={maxWidth ? { display: "block" } : undefined}>
-                {/* eslint-disable jsx-a11y/click-events-have-key-events,
-                    jsx-a11y/no-noninteractive-element-interactions */}
                 <img
                     onDoubleClick={(e) => setMaxWidth(!maxWidth)}
                     alt="YACS"

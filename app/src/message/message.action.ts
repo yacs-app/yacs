@@ -1,12 +1,36 @@
-import { IMessage, Types, MessageStatus, IConversation, ADD_MESSAGE, UPDATE } from "../conversation/types";
-import { AppState, AsyncDispatch, Dispatch } from "../store";
+import { IConversation, UPDATE } from "../conversation/types";
+import { AsyncDispatch, Dispatch } from "../store";
 import { socket } from "../socket";
-import { MessageEvents } from "./types";
 import { sleep } from "../../libs/timer";
 import shortid from "shortid";
 import Photo from "../../libs/Photo";
 import Axios from "axios";
 import scrollTo from "animated-scroll-to";
+import { MessageEvent, MessageEvent as MessageEvents } from "dto/lib/events";
+import { IAddMessage, IMessage, IRemoveAll, IRemoveMessage, IUpdateMessage, MessageActions } from "./message.interface";
+import { MessageStatus, Types } from "./types";
+import { truncate } from "../../libs/string";
+import * as messageService from "./message.service";
+
+export function add(payload: IMessage): IAddMessage {
+    return { type: Types.ADD, payload };
+}
+
+export function set(conversationId: string, payload: IMessage[]): MessageActions {
+    return { type: Types.SET, conversationId, payload };
+}
+
+export function update(payload: Partial<IMessage>): IUpdateMessage {
+    return { type: Types.UPDATE, payload };
+}
+
+export function remove(payload: IMessage): IRemoveMessage {
+    return { type: Types.REMOVE, payload };
+}
+
+export function removeAll(conversationId: string, payload: string[]): IRemoveAll {
+    return { type: Types.REMOVE_ALL, conversationId, payload };
+}
 
 export const scrollToBottom = async () => {
     const objDiv = document.querySelector(".chat")!;
@@ -37,7 +61,7 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
         thumb: photo?.resize(250, 200).url(80)!,
     };
     dispatch({
-        type: ADD_MESSAGE,
+        type: Types.ADD,
         payload,
     });
     if (conversation.reply) {
@@ -47,226 +71,62 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
     try {
         const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
         dispatch({
-            type: Types.UPDATE_MESSAGE_KEY,
+            type: Types.UPDATE_KEY,
             payload: { ...message, key },
         });
         return message;
     } catch (err: any) {
         dispatch({
-            type: Types.UPDATE_MESSAGE_KEY,
+            type: Types.UPDATE_KEY,
             payload: { key, conversationId: conversation._id, error: err.response?.data ?? err.message },
         });
     }
 };
 
-export const sendFile =
-    (conversation: IConversation, file: File): AsyncDispatch =>
-    async (dispatch) => {
-        const key = shortid();
-        const payload: IMessage = {
-            key,
-            text: file.name,
-            type: "file",
-            mime: file.type,
-            size: file.size,
-            isAuthor: true,
-            conversationId: conversation._id,
-            createdAt: new Date(),
-            status: MessageStatus.SENDING,
-        };
-
-        dispatch({
-            type: ADD_MESSAGE,
-            payload,
-        });
-        scrollToBottom();
-        const message = await new Promise((res: (message: IMessage) => void, rej) => {
-            socket.emit(
-                "message",
-                {
-                    conversationId: conversation._id,
-                    type: "file",
-                    text: file.name,
-                    mime: file.type,
-                    size: file.size,
-                },
-                res
-            );
-        });
-
-        const minload = { _id: message._id!, conversationId: message.conversationId };
-        const fileshare = await import("../fileshare");
-        const sender = fileshare.send(message._id!, file);
-        dispatch({
-            type: Types.UPDATE_MESSAGE_KEY,
-            payload: {
-                ...message,
-                sender,
-                key,
-            },
-        });
-
-        sender.on("open", () => {
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, label: "connection open" },
-            });
-        });
-
-        sender.on("close", () => {
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, label: "connection closed" },
-            });
-        });
-
-        sender.on("connected", () => {
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, label: "connected", error: "" },
-            });
-        });
-
-        sender.on("cancelled", () => {
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, status: MessageStatus.CANCELLED },
-            });
-            socket.emit(MessageEvents.UPDATE, {
-                _id: message._id,
-                status: MessageStatus.CANCELLED,
-            });
-        });
-        sender.on("error", (err) => {
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, error: err.message, label: "waiting for retry..." },
-            });
-        });
-    };
-
-export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
-    try {
-        const minload = { _id: message._id!, conversationId: message.conversationId };
-        const updatedPayload = await new Promise<IMessage>((resolve, reject) => {
-            socket.emit(MessageEvents.UPDATE, { _id: message._id, status: MessageStatus.ACCEPTED }, (data?: any) => {
-                if (!data || data.error) {
-                    reject(data?.error);
-                } else {
-                    resolve(data);
-                }
-            });
-        });
-        const fileshare = await import("../fileshare");
-        const receiver = fileshare.receive(message._id!);
-        dispatch({
-            type: Types.UPDATE_MESSAGE,
-            payload: { ...updatedPayload, receiver, label: "opening connection..." },
-        });
-
-        receiver.on("open", () => {
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, label: "connection open, connecting..." },
-            });
-        });
-        receiver.on("disconnected", () => {
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, label: "disconnected" },
-            });
-        });
-
-        receiver.on("error", (err) => {
-            socket.emit(MessageEvents.UPDATE, { _id: message._id, error: err });
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: {
-                    _id: message._id,
-                    conversationId: message.conversationId,
-                    error: err.message,
-                    label: "",
-                },
-            });
-        });
-
-        receiver.on("completed", (file) => {
-            receiver.download(file);
-            socket.emit(MessageEvents.UPDATE, {
-                _id: message._id,
-                status: MessageStatus.COMPLETED,
-                label: "",
-            });
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, status: MessageStatus.COMPLETED },
-            });
-        });
-
-        receiver.on("cancelled", () => {
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...message, status: MessageStatus.CANCELLED, label: "" },
-            });
-            socket.emit(MessageEvents.UPDATE, {
-                _id: message._id,
-                status: MessageStatus.CANCELLED,
-            });
-            socket.emit(MessageEvents.UPDATE, {
-                _id: message._id,
-                noPersist: true,
-                label: "",
-            });
-        });
-
-        receiver.on("connected", () => {
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, label: "connected", error: "" },
-            });
-        });
-
-        receiver.on("incoming", () => {
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, label: "incoming data", error: "" },
-            });
-        });
-
-        receiver.on("reconnect", () => {
-            dispatch({
-                type: Types.UPDATE_MESSAGE,
-                payload: { ...minload, label: "reconnecting..." },
-            });
-            socket.emit(MessageEvents.UPDATE, {
-                _id: message._id!,
-                label: "reconnecting...",
-            });
-        });
-    } catch (err: any) {
-        dispatch({ type: Types.UPDATE_MESSAGE, payload: { ...message, error: err.message } });
-    }
-};
-
-export const cancelFile = (message: IMessage) => async (dispatch: Dispatch) => {
-    const minload = { _id: message._id, conversationId: message.conversationId };
-    if (message.isAuthor && message.sender) {
-        message.sender.cancel();
-    }
-    if (message.receiver) {
-        message.receiver.cancel();
-    }
-    socket.emit(MessageEvents.UPDATE, {
-        _id: message._id,
-        status: MessageStatus.CANCELLED,
+export const updateSeen = (conversation: IConversation) => (dispatch: Dispatch) => {
+    conversation.unreads?.forEach((message) => {
+        socket.emit(MessageEvent.UPDATE, { _id: message, status: MessageStatus.SEEN });
     });
     dispatch({
-        type: Types.UPDATE_MESSAGE,
-        payload: {
-            ...minload,
-            status: MessageStatus.CANCELLED,
-            label: "",
-            error: "",
-        },
+        type: UPDATE,
+        payload: { _id: conversation._id, unreads: [] },
     });
+};
+
+export const addReply = (message: IMessage) => ({
+    type: UPDATE,
+    payload: {
+        _id: message.conversationId,
+        reply: {
+            _id: message._id,
+            text: truncate(message.text, 180),
+        },
+    },
+});
+
+export const removeMessages = (conversationId: string, id: Map<string, boolean>) => async (dispatch: Dispatch) => {
+    const ids = [...id.keys()];
+    dispatch({
+        type: Types.REMOVE_ALL,
+        conversationId,
+        payload: ids,
+    });
+    await Axios.post(`/api/conversations/${conversationId}/messages/remove`, ids);
+};
+
+export const fetchNextMessages = (conversation: IConversation) => async (dispatch: Dispatch) => {
+    const message = conversation.messages[conversation.messages.length - 1];
+    if (!message) {
+        return [];
+    }
+    const data = await messageService.fetchAll(conversation._id, { before: message.createdAt });
+    if (!data.length) {
+        return;
+    }
+    dispatch({
+        type: Types.PREPEND,
+        conversationId: conversation._id,
+        payload: data,
+    });
+    return data;
 };

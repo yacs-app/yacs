@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { IConversation, IMessage } from "../types";
+import { IConversation } from "../types";
 import Time from "../../../libs/Time";
 import Menu from "@material-ui/core/Menu";
 import MenuItem from "@material-ui/core/MenuItem";
@@ -22,6 +22,8 @@ import Launcher from "./Launcher";
 import { FixedSizeList } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
 import "../styles/conversation.scss";
+import { IMessage } from "../../message/message.interface";
+import { useSelector } from "../../store/hooks";
 
 const HomePage = componentLoader(() => import("./Home"));
 
@@ -30,8 +32,8 @@ const styles: Record<string, React.CSSProperties> = {
         display: "block",
         textOverflow: "ellipsis",
         whiteSpace: "nowrap",
-        overflow: "hidden"
-    }
+        overflow: "hidden",
+    },
 };
 
 const renderMessage = (messages: IMessage[], typing: false | string) => {
@@ -48,7 +50,7 @@ const renderMessage = (messages: IMessage[], typing: false | string) => {
                     textAlign: "right",
                     flexDirection: "row-reverse",
                     fontSize: "0.85em",
-                    paddingRight: 10
+                    paddingRight: 10,
                 }}
             >
                 <Time style={{ fontWeight: "bold" }} value={message.createdAt} />
@@ -85,29 +87,31 @@ const ConversationAction = ({ conversation }: { conversation: IConversation }) =
 };
 
 interface IConversationProps {
-    conversation: IConversation;
-    onSelect: () => void;
+    onSelect: (conversation: IConversation) => void;
     style?: React.CSSProperties;
+    index: number;
 }
 
-const Conversation = ({ conversation, onSelect, style }: IConversationProps) => {
+const Conversation = ({ index, onSelect, style }: IConversationProps) => {
+    const conversation = useSelector((state) => state.conversation.data[index]);
     const user = conversation.isGroup
         ? { _id: conversation._id, name: conversation.name, avatar: undefined }
         : conversation.user || {
-            _id: "0000",
-            name: "Not Connected",
-            isOnline: false
-        };
+              _id: "0000",
+              name: "Not Connected",
+              isOnline: false,
+          };
     const color = getUserColor(user._id);
     const message = useMemo(() => renderMessage(conversation.messages, conversation.typing), [conversation]);
     const thumb = useMemo(() => toThumb(user), [user.name]);
+    console.log("updating conversation", conversation._id);
     const primary = (
         <span
             style={{
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                paddingRight: 25
+                paddingRight: 25,
             }}
         >
             {user.name}
@@ -120,14 +124,14 @@ const Conversation = ({ conversation, onSelect, style }: IConversationProps) => 
     );
 
     return (
-        <ListItem button onClick={onSelect} style={{ height: "100%" }} ContainerProps={{ style }}>
+        <ListItem button onClick={() => onSelect(conversation)} style={{ height: "100%" }} ContainerProps={{ style }}>
             <ListItemAvatar>
                 {user.isOnline ? (
                     <StyledBadge
                         overlap="circular"
                         anchorOrigin={{
                             vertical: "bottom",
-                            horizontal: "right"
+                            horizontal: "right",
                         }}
                         variant="dot"
                     >
@@ -149,7 +153,7 @@ const Conversation = ({ conversation, onSelect, style }: IConversationProps) => 
     );
 };
 
-const ConversationMemo = React.memo(Conversation, (prev: any, next: any) => prev.conversation === next.conversation);
+const ConversationMemo = React.memo(Conversation);
 
 interface IProps {
     conversations: IConversation[];
@@ -168,7 +172,7 @@ function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
             </>
         );
     }
-
+    console.log("rendering conversation list");
     return (
         <div className="conversations" style={{ paddingTop: 8 }}>
             <AutoSizer>
@@ -176,18 +180,11 @@ function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
                     <List disablePadding>
                         <FixedSizeList height={height} width={width} itemCount={conversations.length + 1} itemSize={84}>
                             {({ index, style }) => {
-                                const conversation = conversations[index];
-                                if (!conversation) {
+                                const c = conversations[index];
+                                if (!c) {
                                     return null;
                                 }
-                                return (
-                                    <ConversationMemo
-                                        style={style}
-                                        onSelect={() => onSelect(conversation)}
-                                        key={conversation._id}
-                                        conversation={conversation}
-                                    />
-                                );
+                                return <ConversationMemo style={style} index={index} onSelect={onSelect} key={c._id} />;
                             }}
                         </FixedSizeList>
                     </List>

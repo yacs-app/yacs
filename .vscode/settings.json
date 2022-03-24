@@ -1,31 +1,28 @@
 {
-    "cSpell.words": [
-        "WEBPUSH",
-        "conv",
-        "core",
-        "cropperjs",
-        "fileshare",
-        "fontawesome",
-        "fortawesome",
-        "gapi",
-        "linkify",
-        "middlewares",
-        "originalname",
-        "peerjs",
-        "ratelimit",
-        "signin",
-        "svg",
-        "swipeable",
-        "transferrate",
-        "unreads",
-        "visibilitychange",
-        "webappsec",
-        "webshare",
-        "yacs",
-        "yacssession"
-    ],
-    "typescript.tsdk": "node_modules/typescript/lib",
-    "[typescriptreact]": {
-        "editor.defaultFormatter": "rvest.vs-code-prettier-eslint"
-    }
+  "cSpell.words": [
+    "WEBPUSH",
+    "conv",
+    "core",
+    "cropperjs",
+    "fileshare",
+    "fontawesome",
+    "fortawesome",
+    "gapi",
+    "linkify",
+    "middlewares",
+    "originalname",
+    "peerjs",
+    "ratelimit",
+    "signin",
+    "svg",
+    "swipeable",
+    "transferrate",
+    "unreads",
+    "visibilitychange",
+    "webappsec",
+    "webshare",
+    "yacs",
+    "yacssession"
+  ],
+  "typescript.tsdk": "node_modules/typescript/lib"
 }

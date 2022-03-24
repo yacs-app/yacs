@@ -7,9 +7,7 @@ import { io } from "./server";
 import _ from "lodash";
 import timer from "./libs/timer";
 import { CallEvent, ComposerEvent, ConnectionEvent, MessageEvent, UserEvent } from "dto/lib/events";
-
 const debug = Debug("app:socket");
-
 export default () => {
     io.on(ConnectionEvent.Connect, handleConnect);
 };
@@ -129,7 +127,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     await conversation.touch();
     ack({ ...message.toObject(), isAuthor: true });
     for await (const user of conversation.getUsers(socket.user)) {
-        io.to(user.id).emit("message", messagePayload);
+        io.to(user.id).emit(MessageEvent.CREATE, messagePayload);
         if (!user.isConnected && user.notification.setting.message) {
             user.notification
                 .send({

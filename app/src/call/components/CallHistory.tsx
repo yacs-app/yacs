@@ -1,10 +1,9 @@
 import React from "react";
 import CallIcon from "@material-ui/icons/Call";
-import { IMessage, MessageStatus } from "../../conversation/types";
 import styled from "styled-components";
-import moment from "moment";
-import Message from "../../message/components/Message";
 import { timeConverter } from "../../../libs/timer-converter";
+import { IMessage } from "../../message/message.interface";
+import { MessageStatus } from "../../message/types";
 
 interface ICallHistoryProps {
     message: IMessage;
@@ -16,12 +15,12 @@ const Missed = styled.span`
 
 const renderStatus = (message: IMessage) => {
     switch (message.status) {
-    case MessageStatus.SENT:
-        return <Missed>Missed</Missed>;
-    case MessageStatus.ACCEPTED:
-        return <div>{timeConverter(message.size)}</div>;
-    default:
-        return null;
+        case MessageStatus.SENT:
+            return <Missed>Missed</Missed>;
+        case MessageStatus.ACCEPTED:
+            return <div>{timeConverter(message.size)}</div>;
+        default:
+            return null;
     }
 };
 

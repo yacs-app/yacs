@@ -7,12 +7,13 @@ import Message from "./Message";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import styled from "styled-components";
 import "./message-swipeable.scss";
+import { useSelector } from "../../store/hooks";
 
 interface IProps {
     onSend: (message: string) => void;
     conversation: IConversation;
     onSelect: (id: string, selected: boolean) => void;
-    selected: Map<string, boolean>;
+    selected: Set<string>;
     onScroll: (e: any) => void;
     isPaging: boolean;
 }
@@ -27,10 +28,16 @@ const LoadingNext = styled.div`
 `;
 
 export default function Chat({ onSend, conversation, ...props }: IProps) {
+    const messages = useSelector(
+        (state) => state.message[conversation._id] || [],
+        (a, b) => {
+            return a === b;
+        }
+    );
     return (
         <>
             <div onScroll={props.onScroll} className="chat chat-messages">
-                {conversation.messages.map((message) => (
+                {messages.map((message) => (
                     <Message key={message.key} onSelect={props.onSelect} selected={props.selected} message={message} />
                 ))}
                 {!conversation.isGroup && !conversation.user && <Welcome conversation={conversation} />}

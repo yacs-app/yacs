@@ -9,11 +9,12 @@ import FileIcon from "@material-ui/icons/AttachFile";
 import Box from "@material-ui/core/Box";
 import Tooltip from "@material-ui/core/Tooltip";
 import { useComposerHint } from "./hint";
+import { sendFile } from "../../fileshare/fileshare.service";
 
 interface IProps {
     conversation: IConversation;
 }
-export default (props: IProps) => {
+export default function FileUpload(props: IProps) {
     const dispatch = useDispatch();
     const hint = useComposerHint();
     const handleFileUpload = async (e: any) => {
@@ -23,7 +24,7 @@ export default (props: IProps) => {
     };
     const handleSendFile = async (e: any) => {
         for (const file of e.target.files) {
-            dispatch(messageAction.sendFile(props.conversation, file));
+            dispatch(sendFile(props.conversation, file));
         }
     };
 
@@ -48,4 +49,4 @@ export default (props: IProps) => {
             </IconButton>
         </Box>
     );
-};
+}

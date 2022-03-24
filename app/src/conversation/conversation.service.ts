@@ -1,13 +1,16 @@
 import Axios from "axios";
-import qs from "querystring";
 import { Conversation, Conversations } from "dto/lib/conversation";
-import { IConversation } from "./types";
+import { IConversation, UPDATE } from "./types";
 import { dateToJson } from "../../libs/date";
 import { conversationSchemaToConversation } from "./schema-converter";
+import * as conversationAction from "./conversation.action";
+import store from "../store";
+import { IUser } from "../user/types";
 
 export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
     dateToJson(query);
-    const { data } = await Axios.get<Uint8Array>(`/api/conversations?${qs.stringify(query)}`, {
+    const { data } = await Axios.get<Uint8Array>(`/api/conversations`, {
+        params: query,
         responseType: "arraybuffer",
     });
     let conversations: Conversations;
@@ -37,4 +40,15 @@ export const fetch = async (id: string) => {
 function bufferToString(buff: ArrayBuffer) {
     const decoder = new TextDecoder();
     return decoder.decode(buff);
+}
+
+export function onUpdateUser(payload: Partial<IUser>) {
+    store.dispatch(conversationAction.updateUser(payload));
+}
+
+export function onConversationUpdate(payload: Partial<IConversation>) {
+    store.dispatch({
+        type: UPDATE,
+        payload,
+    });
 }

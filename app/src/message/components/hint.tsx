@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo } from "react";
 import ReplyIcon from "@material-ui/icons/Reply";
-import { IMessage } from "../../conversation/types";
 import { sleep } from "../../../libs/timer";
 import type { TooltipProps } from "@material-ui/core/Tooltip";
+import { IMessage } from "../message.interface";
 
 const REPLY_HINT = "hint:reply";
 const SELECT_HINT = "hint:select";
@@ -54,15 +54,13 @@ export const useHint = (message: IMessage, effect: any[] = []) => {
             "Double tap to select message"
         ) : (
             <>
-                <ReplyIcon style={{ fontSize: "1.3em" }} />
-                {' '}
-                Swipe right to reply
+                <ReplyIcon style={{ fontSize: "1.3em" }} /> Swipe right to reply
             </>
         ),
         placement: message.isAuthor ? "top-end" : "top-start",
         close() {
             setOpen(false);
-        }
+        },
     };
 };
 
@@ -92,6 +90,6 @@ export const useComposerHint = () => {
         placement: "top-start",
         onClose() {
             setOpen(false);
-        }
+        },
     } as Omit<TooltipProps, "children">;
 };

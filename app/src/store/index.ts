@@ -5,10 +5,12 @@ import auth from "../auth/auth.reducer";
 import notifications from "../notification/notification.reducer";
 import call from "../call/call.reducer";
 import download from "../download/reducer";
+import message from "../message/message.reducer";
 
 const rootReducer = combineReducers({
     conversation,
     auth,
+    message,
     notifications,
     call,
     download,
