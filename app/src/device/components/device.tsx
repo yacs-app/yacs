@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from "react";
-import {
-    createDevice, fetchDevices, IDevice, removeDevice
-} from "../device.api";
+import { createDevice, fetchDevices, IDevice, removeDevice } from "../device.api";
 import { useAsync } from "react-use";
-import Loading from "../../../components/ui/Loading";
+import { Loading, Button } from "ui";
 import { useAsyncPost } from "../../../hooks/async";
 import {
     CircularProgress,
@@ -12,12 +10,11 @@ import {
     ListItem,
     ListItemSecondaryAction,
     ListItemText,
-    Typography
+    Typography,
 } from "@material-ui/core";
 import { Close } from "@material-ui/icons";
 import { Alert } from "@material-ui/lab";
-import { useDevice, useProfile } from "../../profile/profile.hooks";
-import { Button } from "../../../components/ui/button";
+import { useDevice } from "../../profile/profile.hooks";
 import SharableText from "../../../libs/SharableText";
 
 export function Devices() {

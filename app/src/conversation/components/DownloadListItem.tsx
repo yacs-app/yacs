@@ -1,15 +1,6 @@
 import React, { useMemo } from "react";
 import { IDownload } from "../../download/type";
-import {
-    ListItem,
-    ListItemAvatar,
-    Avatar,
-    ListItemText,
-    LinearProgress,
-    Box,
-    Typography,
-    CircularProgress
-} from "@material-ui/core";
+import { ListItem, ListItemAvatar, Avatar, ListItemText, LinearProgress, Box, Typography } from "@material-ui/core";
 import DownloadIcon from "@material-ui/icons/CloudDownload";
 import * as downloadAction from "../../download/action";
 

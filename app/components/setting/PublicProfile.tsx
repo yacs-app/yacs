@@ -6,7 +6,7 @@ import TextField from "@material-ui/core/TextField";
 import Switch from "@material-ui/core/Switch";
 import Button from "@material-ui/core/Button";
 import CircularProgress from "@material-ui/core/CircularProgress";
-import Alert from "@material-ui/lab/Alert";
+import { Alert } from "ui";
 import Axios from "axios";
 import { Dispatch } from "../../src/store";
 import SharableText from "../../libs/SharableText";
@@ -42,7 +42,7 @@ export default function PublicProfile(props: IProps) {
             await Axios.put(`/api/profile`, { username, isPublic });
             dispatch({
                 type: UPDATE_USER,
-                payload: { username, isPublic }
+                payload: { username, isPublic },
             });
             setSuccess("Profile has been updated");
             setError("");
@@ -61,7 +61,7 @@ export default function PublicProfile(props: IProps) {
                 setSuccess(`Public profile has been ${!isPublic ? "activated" : "deactivated"}.`);
                 dispatch({
                     type: UPDATE_USER,
-                    payload: { isPublic: !isPublic }
+                    payload: { isPublic: !isPublic },
                 });
             } catch (err: any) {
                 setError(err.response?.data ?? err.message);
@@ -93,7 +93,7 @@ export default function PublicProfile(props: IProps) {
                         style={{
                             fontSize: "0.9em",
                             color: "#666",
-                            marginTop: 2
+                            marginTop: 2,
                         }}
                     >
                         Allowed chars

@@ -5,7 +5,7 @@ export const RippleBadge = withStyles((theme) => ({
     badge: {
         backgroundColor: "#44b700",
         color: "#44b700",
-        boxShadow: `0 0 0 2px rgba(0,0,0,.2)`,
+        boxShadow: `0 0 0 2px ${theme.palette.background.paper}`,
         "&::after": {
             position: "absolute",
             top: 0,

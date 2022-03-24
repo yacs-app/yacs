@@ -7,8 +7,8 @@ const Progress = styled(CircularProgress)`
     margin-left: 0.25rem;
 `;
 
-interface IButtonProps extends ButtonProps {
-    loading: boolean;
+export interface IButtonProps extends ButtonProps {
+    loading?: boolean;
 }
 export function Button({ children, loading, ...props }: IButtonProps) {
     return (

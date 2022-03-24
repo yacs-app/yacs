@@ -4,8 +4,7 @@ import Switch from "@material-ui/core/Switch";
 import { useSelector, useDispatch } from "react-redux";
 import styled from "styled-components";
 import * as authAction from "../../src/auth/auth.action";
-import Alert from "@material-ui/lab/Alert";
-import AlertTitle from "@material-ui/lab/AlertTitle";
+import { Alert, AlertTitle } from "ui";
 import Progress from "@material-ui/core/CircularProgress";
 import * as serviceWorker from "../../src/service-worker-register";
 import imgAllowHint from "../../src/notification/assets/allow-notification-hint.png";
@@ -62,7 +61,7 @@ const Notifications = ({ user }: IProps) => {
             if (notificationSetting) {
                 dispatch({
                     type: UPDATE_USER,
-                    payload: { notificationSetting }
+                    payload: { notificationSetting },
                 });
                 dispatch({ type: Types.updateDevice, payload: { notification: true } });
             }
@@ -84,7 +83,9 @@ const Notifications = ({ user }: IProps) => {
                 >
                     Notification is not enabled, enable now
                 </Alert>
-                <blockquote>Don't worry, you will get only notification what you need and can be disabled anytime.</blockquote>
+                <blockquote>
+                    Don&apos;t worry, you will get only notification what you need and can be disabled anytime.
+                </blockquote>
             </div>
         );
     }
@@ -123,7 +124,7 @@ const Notifications = ({ user }: IProps) => {
         dispatch(
             authAction.updateNotificationSetting(setting, {
                 ...nSetting,
-                ...setting
+                ...setting,
             }) as any
         );
     };

@@ -2,8 +2,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import Axios from "axios";
 import Button from "@material-ui/core/Button";
 import Progress from "@material-ui/core/CircularProgress";
-import Alert from "@material-ui/lab/Alert";
-import AlertTitle from "@material-ui/lab/AlertTitle";
+import { Alert, AlertTitle } from "ui";
 import * as authentication from "../../src/auth/authentication";
 import Divider from "@material-ui/core/Divider";
 import { IProfile } from "../../src/profile/types";
@@ -42,9 +41,7 @@ const Credential = (props: IProps) => {
         return (
             <Alert severity="error">
                 <AlertTitle>Authentication is not supported</AlertTitle>
-                This browser doesn't support authentication, you google chrome instead.
-                {' '}
-                <br />
+                This browser doesn't support authentication, you google chrome instead. <br />
                 You are signed in as a guest user, your account will be deleted automatically after 30 days of inactive.
             </Alert>
         );
@@ -56,15 +53,11 @@ const Credential = (props: IProps) => {
                     severity="success"
                     action={
                         <Button disabled={isLoading} onClick={handleLogout} color="inherit" size="small">
-                            Logout
-                            {' '}
-                            {isLoading && <Progress color="inherit" size={14} />}
+                            Logout {isLoading && <Progress color="inherit" size={14} />}
                         </Button>
                     }
                 >
-                    You are signed in as
-                    {' '}
-                    <strong>{props.user.email}</strong>
+                    You are signed in as <strong>{props.user.email}</strong>
                 </Alert>
             </div>
         );
@@ -78,11 +71,7 @@ const Credential = (props: IProps) => {
             <p />
             <div className="row space-between">
                 <div style={{ paddingRight: 10 }}>
-                    Just click the
-                    {' '}
-                    <strong>sign in</strong>
-                    {' '}
-                    button, we wouldn't ask you to fill any nasty forms.
+                    Just click the <strong>sign in</strong> button, we wouldn't ask you to fill any nasty forms.
                     <br />
                     Sounds cool? let's do it.
                 </div>
@@ -93,9 +82,7 @@ const Credential = (props: IProps) => {
                     disabled={isLoading}
                     size="small"
                 >
-                    Sign in
-                    {' '}
-                    {isLoading && <Progress color="inherit" size={14} />}
+                    Sign in {isLoading && <Progress color="inherit" size={14} />}
                 </Button>
             </div>
             {error && <Alert severity="error">{error}</Alert>}

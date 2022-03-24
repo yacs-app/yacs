@@ -17,7 +17,7 @@ import { toThumb, getUserColor } from "../../../libs/name";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../conversation.action";
 import componentLoader from "../../../components/component-loader";
-import Wait from "../../../components/ui/Wait";
+import { Wait } from "ui";
 import Launcher from "./Launcher";
 import { FixedSizeList } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";

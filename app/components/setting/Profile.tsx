@@ -6,7 +6,7 @@ import Snackbar from "@material-ui/core/Snackbar";
 import { Button } from "ui";
 import { IUser } from "../../src/user/types";
 import Avatar from "./Avatar";
-import { Tags, TagsProps } from "../ui/tags";
+import { Tags, TagsProps } from "ui/lib/tags";
 import axios from "axios";
 
 export default function Profile(props: { user: IUser }) {

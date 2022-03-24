@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Switch, FormLabel } from "@material-ui/core";
 import { IProfile } from "../../profile/types";
 import styled from "styled-components";
-import { Button } from "../../../components/ui/button";
+import { Button } from "ui";
 import { useProfile } from "../../profile/profile.hooks";
 import { allowDiscoverable, disallowDiscoverable, getLocation } from "../discover.api";
 import { Alert } from "@material-ui/lab";

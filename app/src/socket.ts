@@ -15,7 +15,7 @@ import { onMessage, onMessageUpdate } from "./message/message.service";
 import { onConversationUpdate, onUpdateUser } from "./conversation/conversation.service";
 import * as device from "./device";
 
-export let socket: SocketIOClient.Socket;
+let socket: SocketIOClient.Socket;
 interface ITyping {
     conversationId: string;
     typing: boolean | string;

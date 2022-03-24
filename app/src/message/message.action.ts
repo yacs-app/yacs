@@ -1,6 +1,5 @@
 import { IConversation, UPDATE } from "../conversation/types";
 import { AsyncDispatch, Dispatch } from "../store";
-import { socket } from "../socket";
 import { sleep } from "../../libs/timer";
 import shortid from "shortid";
 import Photo from "../../libs/Photo";
@@ -11,6 +10,7 @@ import { IAddMessage, IMessage, IRemoveAll, IRemoveMessage, IUpdateMessage, Mess
 import { MessageStatus, Types } from "./types";
 import { truncate } from "../../libs/string";
 import * as messageService from "./message.service";
+import { getSocket } from "../socket";
 
 export function add(payload: IMessage): IAddMessage {
     return { type: Types.ADD, payload };
@@ -85,7 +85,7 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
 
 export const updateSeen = (conversation: IConversation) => (dispatch: Dispatch) => {
     conversation.unreads?.forEach((message) => {
-        socket.emit(MessageEvent.UPDATE, { _id: message, status: MessageStatus.SEEN });
+        getSocket().emit(MessageEvent.UPDATE, { _id: message, status: MessageStatus.SEEN });
     });
     dispatch({
         type: UPDATE,

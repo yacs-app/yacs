@@ -2,7 +2,7 @@ import React, { useEffect, useMemo } from "react";
 import styled from "styled-components";
 import { IConversation } from "../../conversation/types";
 import { Button, Divider, Modal } from "@material-ui/core";
-import Wait from "../../../components/ui/Wait";
+import { Wait } from "ui";
 import { connect } from "react-redux";
 import { AppState } from "../../store";
 import * as callAction from "../call.action";
@@ -132,7 +132,7 @@ function CallScreen(props: ICallScreenProps) {
 
 const mapStateToProps = ({ call, conversation }: AppState) => ({
     call,
-    conversations: conversation.data
+    conversations: conversation.data,
 });
 
 export default connect(mapStateToProps)(CallScreen);

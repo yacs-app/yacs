@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
-import {
-    Modal, List, ListItem, Button, ListItemText
-} from "@material-ui/core";
-import Loading from "../../components/ui/Loading";
+import { Modal, List, ListItem, Button, ListItemText } from "@material-ui/core";
+import { Loading } from "ui";
 import Axios from "axios";
 import Alert from "@material-ui/lab/Alert";
 import * as downloadAction from "../download/action";

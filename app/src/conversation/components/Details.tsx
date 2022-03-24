@@ -16,7 +16,7 @@ import styled from "styled-components";
 import { Dialog, IconButton, useTheme } from "@material-ui/core";
 import IconClose from "@material-ui/icons/Close";
 import useMediaQuery from "@material-ui/core/useMediaQuery";
-import { Text } from "../../../components/ui/text";
+import { Text } from "ui/lib/text";
 import { avatarMale as defaultAvatar } from "../../user/assets";
 
 const Photo = styled.img`
@@ -116,6 +116,6 @@ function Details(props: IProps) {
 const mapState = (state: AppState, props: IProps) => ({
     user: state.auth.user!,
     conversation: state.conversation.data.find((c) => c._id === props.match.params.conversation),
-    conversations: state.conversation.data
+    conversations: state.conversation.data,
 });
 export default connect(mapState)(Details);

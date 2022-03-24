@@ -8,11 +8,11 @@ import IconBack from "@material-ui/icons/ArrowBack";
 import IconDelete from "@material-ui/icons/Delete";
 import "./photo.scss";
 import qs from "qs";
-import { socket } from "../../socket";
 import { Dispatch } from "../../store";
 import { Types } from "../../conversation/types";
 import { MessageEvent } from "dto/lib/events";
 import * as messageAction from "../message.action";
+import { getSocket } from "../../socket";
 
 const urlFilename = (url: string) => url.split("/").pop()!;
 
@@ -65,7 +65,7 @@ function Photo(props: IProps) {
         if (!confirm("Are you sure to delete?")) {
             return;
         }
-        socket.emit(MessageEvent.DELETE, {
+        getSocket().emit(MessageEvent.DELETE, {
             _id: props.match.params.photo,
         });
         dispatch(messageAction.removeAll(props.match.params.conversation, [props.match.params.photo]));

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Button from "@material-ui/core/Button";
-import Alert from "@material-ui/lab/Alert";
+import { Button, Alert } from "ui";
 import { EventEmitter } from "events";
 import Axios from "axios";
 
@@ -18,7 +17,7 @@ window.addEventListener("appinstalled", () => {
     });
 });
 
-export default () => {
+export default function AppInstall() {
     const [deferred, setDeferred] = useState<any>(deferredPrompt);
     useEffect(() => {
         evt.on("install", (e) => setDeferred(e));
@@ -39,4 +38,4 @@ export default () => {
             You can install it, don't worry we won't consume your bandwidth.
         </Alert>
     );
-};
+}

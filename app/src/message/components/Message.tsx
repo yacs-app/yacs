@@ -11,7 +11,7 @@ import Time from "../../../libs/Time";
 import { focusInput } from "./Composer";
 import { useHistory } from "react-router-dom";
 import ShareFile from "../../fileshare/components/ShareFile";
-import Wait from "../../../components/ui/Wait";
+import { Wait } from "ui";
 import Tooltip from "@material-ui/core/Tooltip";
 import ErrorIcon from "@material-ui/icons/ErrorOutline";
 import { useHint } from "./hint";

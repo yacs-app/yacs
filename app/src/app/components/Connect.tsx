@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
-import Loading, { Center } from "../../../components/ui/Loading";
+import { Center, Loading } from "ui";
 import { RouteComponentProps } from "react-router-dom";
-import Axios from "axios";
 import App from "../../layouts/App";
 import Alert from "@material-ui/lab/Alert";
 import AlertTitle from "@material-ui/lab/AlertTitle";

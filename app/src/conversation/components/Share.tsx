@@ -4,7 +4,7 @@ import type { AppState } from "../../store";
 import type { IConversation } from "../types";
 import App from "../../layouts/App";
 import { getUserColor, toThumb } from "../../../libs/name";
-import { Badge, ListItem, ListItemAvatar, Avatar, List, ListItemText, Modal, Dialog, DialogTitle } from "@material-ui/core";
+import { ListItem, ListItemAvatar, Avatar, List, ListItemText } from "@material-ui/core";
 import { RouteComponentProps } from "react-router-dom";
 import { sendMessage } from "../../message/message.service";
 
@@ -49,7 +49,7 @@ function Share(props: IProps) {
 
     const handleSelect = async (conversation: IConversation) => {
         if (text) {
-            sendMessage(conversation, text);
+            sendMessage(conversation, { text });
         }
         props.history.replace(`/${conversation._id}`);
     };

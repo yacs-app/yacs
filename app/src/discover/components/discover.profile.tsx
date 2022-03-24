@@ -1,11 +1,10 @@
 import { Dialog, DialogActions, DialogContent } from "@material-ui/core";
 import React, { useState } from "react";
 import { useHistory, useRouteMatch } from "react-router-dom";
-import { Button } from "../../../components/ui/button";
+import { Button, Loading } from "ui";
 import { IUser } from "../../user/types";
 import { connect, fetchUser } from "../discover.api";
 import { useAsync } from "react-use";
-import Loading from "../../../components/ui/Loading";
 
 interface IProfileProps {
     user: IUser;

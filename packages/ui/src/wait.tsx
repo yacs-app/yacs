@@ -5,7 +5,7 @@ interface IProps {
     style?: any;
     speed?: number;
 }
-export default function Wait(props: IProps) {
+export function Wait(props: IProps) {
     const [dots, setDots] = useState("");
     useEffect(() => {
         const timer = setTimeout(() => {

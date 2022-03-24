@@ -6,7 +6,6 @@ import type { IConversationState, IConversation } from "../types";
 import * as conversation from "../conversation.action";
 import App from "../../layouts/App";
 import { History } from "history";
-
 interface IProps {
     conversation: IConversationState;
     dispatch: any;

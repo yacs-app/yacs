@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import { IConversation, ADD as ADD_CONVERSATION } from "../types";
-import Button from "@material-ui/core/Button";
 import Progress from "@material-ui/core/CircularProgress";
 import TextField from "@material-ui/core/TextField";
-import Alert from "@material-ui/lab/Alert";
+import { Alert, Button } from "ui";
 import Axios from "axios";
 import { useHistory } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -14,7 +13,7 @@ import DialogContent from "@material-ui/core/DialogContent";
 interface IProps {
     onClose(): void;
 }
-export default (props: IProps) => {
+export default function AcceptCode(props: IProps) {
     const [code, setCode] = useState("");
     const [isLoading, setLoading] = useState(false);
     const [error, setError] = useState<string>();
@@ -30,7 +29,7 @@ export default (props: IProps) => {
             const { data } = await Axios.post<IConversation>("/api/conversations/accept", { code });
             dispatch({
                 type: ADD_CONVERSATION,
-                payload: data
+                payload: data,
             });
             props.onClose();
             history.push(`/${data._id}`);
@@ -74,4 +73,4 @@ export default (props: IProps) => {
             </DialogActions>
         </form>
     );
-};
+}

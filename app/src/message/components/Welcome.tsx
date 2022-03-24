@@ -10,7 +10,7 @@ import ExpansionPanelSummary from "@material-ui/core/AccordionSummary";
 import ExpansionPanelDetails from "@material-ui/core/AccordionDetails";
 import Typography from "@material-ui/core/Typography";
 
-import { Center } from "../../../components/ui/Loading";
+import { Center } from "ui";
 import Alert from "@material-ui/lab/Alert";
 import SharableText from "../../../libs/SharableText";
 /* eslint-disable react/no-unused-prop-types */
@@ -36,7 +36,7 @@ export const AssignCode = ({ conversation }: IProps) => {
         setError(false);
         try {
             await Axios.put(`/api/conversations/${conversation._id}`, {
-                code
+                code,
             });
             setSuccess(code);
         } catch (err: any) {
@@ -62,11 +62,7 @@ export const AssignCode = ({ conversation }: IProps) => {
             <br />
             {success && (
                 <Alert severity="success">
-                    Share your invitation code
-                    {' '}
-                    <strong>{success}</strong>
-                    {' '}
-                    with your friend / stranger to connect
+                    Share your invitation code <strong>{success}</strong> with your friend / stranger to connect
                 </Alert>
             )}
             {error && <Alert severity="error">{error}</Alert>}
@@ -99,7 +95,7 @@ export default function Welcome(props: IProps) {
                 flex: 0,
                 display: "flex",
                 justifyContent: "center",
-                padding: "15px"
+                padding: "15px",
             }}
         >
             <div style={{ width: 600, maxWidth: "100%" }}>

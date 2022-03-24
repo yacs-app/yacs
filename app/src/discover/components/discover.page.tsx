@@ -1,14 +1,12 @@
 import React, { useState } from "react";
 import App from "../../layouts/App";
-import Loading, { Center } from "../../../components/ui/Loading";
+import { Center, Loading } from "ui";
 import { fetchUsers, getLocation, updateLocation } from "../discover.api";
 import { useAsync } from "react-use";
 import { Alert } from "@material-ui/lab";
 import Card from "@material-ui/core/Card";
 import CardContent from "@material-ui/core/CardContent";
-import {
-    Avatar, CircularProgress, IconButton, List, ListItem, ListItemAvatar, ListItemText
-} from "@material-ui/core";
+import { Avatar, CircularProgress, IconButton, List, ListItem, ListItemAvatar, ListItemText } from "@material-ui/core";
 import { LocationOn } from "@material-ui/icons";
 import { Route, useHistory } from "react-router-dom";
 import { DiscoverProfileDialog } from "./discover.profile";
@@ -20,7 +18,7 @@ import { avatarMale } from "../../user/assets";
 
 const defaultFilter: IFilter = {
     distance: 0.5,
-    label: []
+    label: [],
 };
 
 export default function DiscoverPage() {
@@ -85,7 +83,7 @@ function Discover({ refresh, filters }: IDiscoverProps) {
         return (
             <Center>
                 <Card>
-                    <CardContent> Seems someone doesn't want to be poked right now.</CardContent>
+                    <CardContent> Seems someone doesn&apos;t want to be poked right now.</CardContent>
                 </Card>
             </Center>
         );
@@ -115,8 +113,7 @@ function DiscoverProfile({ user }: IProfileProps) {
                 <strong>
                     {formatDistance(user.distance!)}
                     KM
-                </strong>
-                {" "}
+                </strong>{" "}
                 away
             </div>
             <div>{user.isOnline ? "Online" : <Time value={user.lastSeen} />}</div>

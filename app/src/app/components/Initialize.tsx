@@ -1,8 +1,7 @@
 import { Alert } from "@material-ui/lab";
 import React, { ReactElement, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import Loading, { Center } from "../../../components/ui/Loading";
-import { Button } from "../../../components/ui/button";
+import { Center, Loading, Button } from "ui";
 import { Dispatch } from "../../store";
 import { fetchInitialResources } from "../app.service";
 
@@ -21,20 +20,20 @@ export function Initialize(props: IProps) {
             type: "@@auth/login",
             payload: {
                 user: auth.user,
-                device: auth.device
-            }
+                device: auth.device,
+            },
         });
         if (notificationSetting) {
             dispatch({
                 type: "@@auth/user/update",
                 payload: {
-                    notificationSetting
-                }
+                    notificationSetting,
+                },
             });
         }
         dispatch({
             type: "@@conversation/fetch/all",
-            payload: conversations
+            payload: conversations,
         });
         setLoading(false);
     };

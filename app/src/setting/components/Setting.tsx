@@ -9,7 +9,7 @@ import Typography from "@material-ui/core/Typography";
 import ExpansionPanelDetails from "@material-ui/core/AccordionDetails";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import App from "../../layouts/App";
-import AppInstall from "../../app/components/AppInstall";
+import AppInstall from "../../app/components/install";
 import Notifications from "../../../components/setting/notifications";
 import Profile from "../../../components/setting/Profile";
 import Account from "../../../components/setting/Account";
@@ -18,7 +18,7 @@ import UserIcon from "@material-ui/icons/Person";
 import AccountIcon from "@material-ui/icons/AccountCircle";
 import PublicIcon from "@material-ui/icons/Public";
 import PublicProfile from "../../../components/setting/PublicProfile";
-import Loading from "../../../components/ui/Loading";
+import { Loading } from "ui";
 import type { AppState } from "../../store";
 import { IProfile } from "../../profile/types";
 import { DiscoverProfileSetting } from "../../discover/components/profile-setting";
@@ -101,7 +101,7 @@ const Setting = (props: IProps) => {
 };
 
 export const SettingScreen = connect((state: AppState) => ({
-    user: state.auth.user
+    user: state.auth.user,
 }))(Setting);
 
 export default function SettingsPage() {
@@ -121,7 +121,7 @@ export default function SettingsPage() {
                 style={{
                     flex: "1 1 auto",
                     overflow: "auto",
-                    padding: "15px 0"
+                    padding: "15px 0",
                 }}
             >
                 <SettingScreen />

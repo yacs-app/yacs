@@ -22,25 +22,20 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
         case FETCH_ALL:
             return { ...state, data: action.payload, isFetched: true };
         case FETCH: {
-            let isUpdated = false;
-            const convData = state.data.map((c) => {
-                if (c._id === action.payload._id) {
-                    isUpdated = true;
-                    return { ...c, ...action.payload, isFetched: true };
-                }
-                return c;
-            });
-            if (isUpdated) {
-                return { ...state, data: convData };
+            const index = state.data.findIndex((x) => x._id === action.payload._id);
+            if (index === -1) {
+                return { ...state, data: [action.payload].concat(state.data) };
             }
-            return { ...state, data: [action.payload].concat(state.data) };
+            const c = state.data[index];
+            state.data[index] = { ...c, ...action.payload };
+            return state;
         }
         case ADD:
             return { ...state, data: [action.payload, ...state.data] };
         case Types.REMOVE:
             return { ...state, data: state.data.filter((c) => c._id !== action.payload._id) };
         case UPDATE: {
-            const index = state.data.findIndex((x) => action.payload._id);
+            const index = state.data.findIndex((x) => x._id === action.payload._id);
             if (index === -1) {
                 return state;
             }

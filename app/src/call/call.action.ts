@@ -5,11 +5,11 @@ import { peerConfig } from "../config";
 import Axios from "axios";
 import * as timer from "../../libs/timer";
 import * as messageAction from "../message/message.action";
-import { socket } from "../socket";
 import * as ringtone from "../../libs/ringtone";
 import { CallEvent } from "dto/lib/events";
 import { IMessage } from "../message/message.interface";
 import { MessageStatus } from "../message/types";
+import { getSocket } from "../socket";
 
 const playStream = (stream: MediaStream) => {
     const audio = new Audio();
@@ -170,7 +170,7 @@ export const answer = async () => {
     });
     startClock();
     updateConnectedHistory();
-    socket.emit(CallEvent.ANSWER, { messageId: callState.messageId });
+    getSocket().emit(CallEvent.ANSWER, { messageId: callState.messageId });
 };
 
 interface IAnswerPayload {
@@ -209,7 +209,7 @@ export const disconnect = async () => {
     }
     localStream = null;
     remoteStream = null;
-    socket.emit(CallEvent.DISCONNECT, { messageId: callState.messageId, duration: totalDuration });
+    getSocket().emit(CallEvent.DISCONNECT, { messageId: callState.messageId, duration: totalDuration });
 };
 
 export const handleDisconnect = (paylaod: any) => {
