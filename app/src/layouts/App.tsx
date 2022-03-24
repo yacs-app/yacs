@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import makeStyles from "@material-ui/core/styles/makeStyles";
 import AppBar from "@material-ui/core/AppBar";
 import Toolbar from "@material-ui/core/Toolbar";
@@ -38,8 +38,8 @@ const styles = {
         borderRadius: 3,
         flex: 1,
         color: "#fff",
-        padding: "2px 15px"
-    }
+        padding: "2px 15px",
+    },
 };
 function Search(props: ISearchProps) {
     if (!props.active) {
@@ -50,14 +50,14 @@ function Search(props: ISearchProps) {
 
 const useStyles = makeStyles((theme) => ({
     root: {
-        flexGrow: 1
+        flexGrow: 1,
     },
     menuButton: {
-        marginRight: theme.spacing(2)
+        marginRight: theme.spacing(2),
     },
     title: {
-        flexGrow: 1
-    }
+        flexGrow: 1,
+    },
 }));
 
 interface IProps {
@@ -133,8 +133,8 @@ function App(props: IProps) {
             <AppBar position="static">
                 <Toolbar>
                     {btnAction}
-                    {!isSearchActive
-                        && (props.header ? (
+                    {!isSearchActive &&
+                        (props.header ? (
                             <div className={classes.title}>{props.header}</div>
                         ) : (
                             <Typography variant="h6" className={classes.title}>
@@ -164,7 +164,7 @@ function App(props: IProps) {
                     <Menu
                         transformOrigin={{
                             vertical: "bottom",
-                            horizontal: "right"
+                            horizontal: "right",
                         }}
                         anchorEl={notifyEl}
                         keepMounted
@@ -206,7 +206,7 @@ const renderNotificationContent = (n: INotification) => (
                 display: "block",
                 textAlign: "right",
                 fontWeight: "bold",
-                color: "#666"
+                color: "#666",
             }}
         >
             <small>

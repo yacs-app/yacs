@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import Axios from "axios";
 import Button from "@material-ui/core/Button";
 import Progress from "@material-ui/core/CircularProgress";
@@ -41,7 +41,7 @@ const Credential = (props: IProps) => {
         return (
             <Alert severity="error">
                 <AlertTitle>Authentication is not supported</AlertTitle>
-                This browser doesn't support authentication, you google chrome instead. <br />
+                This browser doesn&apos;t support authentication, you google chrome instead. <br />
                 You are signed in as a guest user, your account will be deleted automatically after 30 days of inactive.
             </Alert>
         );
@@ -71,9 +71,9 @@ const Credential = (props: IProps) => {
             <p />
             <div className="row space-between">
                 <div style={{ paddingRight: 10 }}>
-                    Just click the <strong>sign in</strong> button, we wouldn't ask you to fill any nasty forms.
+                    Just click the <strong>sign in</strong> button, we wouldn&apos;t ask you to fill any nasty forms.
                     <br />
-                    Sounds cool? let's do it.
+                    Sounds cool? let&apos;s do it.
                 </div>
                 <Button
                     style={{ flexShrink: 0, marginBottom: 20 }}
