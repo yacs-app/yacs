@@ -127,7 +127,7 @@ export default class User {
     }
 
     get isConnected() {
-        return Boolean(io.sockets.adapter.rooms[this.id]);
+        return io.sockets.adapter.rooms.has(this.id);
     }
 
     async update(data: Partial<IUser>) {

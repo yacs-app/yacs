@@ -12,13 +12,18 @@ export default () => {
     io.on(ConnectionEvent.Connect, handleConnect);
 };
 
+export interface ISocket extends Socket {
+    user: User;
+    device: User["devices"][0];
+}
+
 interface ITyping {
     conversationId: string;
     typing: boolean | string;
 }
 
-const handleConnect = async (socket: Socket) => {
-    socket.join(socket.user._id);
+const handleConnect = async (socket: ISocket) => {
+    socket.join(socket.user.id);
     await socket.user.online(socket.device);
     updateOnlineStatus(socket.user, true);
     socket.on(ConnectionEvent.Disconnect, () => {
@@ -26,6 +31,7 @@ const handleConnect = async (socket: Socket) => {
     });
 
     socket.on(MessageEvent.CREATE, (message: any, ack: any) => {
+        console.log("message received", message);
         handleMessage(socket, message, ack);
     });
 
@@ -55,7 +61,7 @@ const handleConnect = async (socket: Socket) => {
     socket.on(CallEvent.DISCONNECT, (payload: ICallDisconnectPayload) => handleDisconnectCall(socket, payload));
 };
 
-const handleDeleteMessage = async (socket: Socket, payload: any) => {
+const handleDeleteMessage = async (socket: ISocket, payload: any) => {
     const message = await Message.findById(payload._id);
     const conversation = await Conversation.findOne({
         _id: message!.attributes.conversationId,
@@ -73,7 +79,7 @@ const handleDeleteMessage = async (socket: Socket, payload: any) => {
     }
 };
 
-const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
+const handleUpdateMessage = async (socket: ISocket, payload: any, ack?: any) => {
     const { _id, noPersist, ...data } = payload;
     const message = await Message.findById(_id);
     if (!message) {
@@ -106,7 +112,7 @@ const handleUpdateMessage = async (socket: Socket, payload: any, ack?: any) => {
     }
 };
 
-const handleMessage = async (socket: Socket, payload: any, ack: any) => {
+const handleMessage = async (socket: ISocket, payload: any, ack: any) => {
     const currentUser = socket.user;
     const conversation = await Conversation.findOne({
         _id: payload.conversationId || payload.conversation_id,
@@ -143,7 +149,7 @@ const handleMessage = async (socket: Socket, payload: any, ack: any) => {
     }
 };
 
-const handleDisconnect = async (socket: Socket) => {
+const handleDisconnect = async (socket: ISocket) => {
     if (!socket.user.isOnline) {
         return;
     }
@@ -186,7 +192,7 @@ const sendOnlineNotification = async (author: User, user: User) => {
     }
 };
 
-const handleTyping = async (socket: Socket, payload: ITyping) => {
+const handleTyping = async (socket: ISocket, payload: ITyping) => {
     const conversation = await Conversation.findById(payload.conversationId);
     if (!conversation) {
         return;
@@ -206,7 +212,7 @@ interface IAnswerPayload {
     messageId: string;
 }
 
-const handleAnswerCall = async (socket: Socket, payload: IAnswerPayload) => {
+const handleAnswerCall = async (socket: ISocket, payload: IAnswerPayload) => {
     const currentUser = socket.user;
     const message = await Message.findById(payload.messageId);
     if (!message) {
@@ -232,7 +238,7 @@ interface ICallDisconnectPayload {
     duration: number;
 }
 
-const handleDisconnectCall = async (socket: Socket, payload: ICallDisconnectPayload) => {
+const handleDisconnectCall = async (socket: ISocket, payload: ICallDisconnectPayload) => {
     const currentUser = socket.user;
     const message = await Message.findById(payload.messageId);
     if (!message) {

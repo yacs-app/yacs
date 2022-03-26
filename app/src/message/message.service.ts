@@ -16,6 +16,7 @@ import * as notify from "../../libs/notification";
 import { IConversation, UPDATE } from "../conversation/types";
 import shortid from "shortid";
 import omit from "lodash/omit";
+import { storeMedia } from "../db/media";
 
 type Socket = SocketIOClient.Socket;
 
@@ -62,8 +63,12 @@ export function add(message: IMessage) {
     store.dispatch(conversationAction.update({ _id: message.conversationId, messages: [message] }));
 }
 
-export function onMessage(message: IMessage, user?: IUser) {
+export async function onMessage(message: IMessage, user?: IUser, content?: Buffer) {
     const state = store.getState();
+    console.log(message, content);
+    if (message.type === "image") {
+        await storeMedia(message._id!, content!);
+    }
     store.dispatch(messageAction.add({ ...message, key: message._id! }));
     store.dispatch(conversationAction.update({ _id: message.conversationId, typing: false, messages: [message] }));
     if (user) {

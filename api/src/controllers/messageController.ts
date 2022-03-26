@@ -1,14 +1,17 @@
 import fs from "fs";
-import { v1 as uuid } from "uuid";
 import Debug from "debug";
 import { Context } from "../koa";
 import sharp from "sharp";
 import { paths } from "../config";
-import User from "../models/User";
 import Conversation from "../models/Conversation";
 import Message, { MessageStatus } from "../models/Message";
 import { io } from "../server";
 import { CallEvent, MessageEvent } from "dto/lib/events";
+import { File } from "koa-multer";
+
+function toPlainObject(data: any) {
+    return JSON.parse(JSON.stringify(data));
+}
 
 const debug = Debug("app:controllers:conversation");
 
@@ -21,28 +24,33 @@ export const sendFile = async (ctx: Context) => {
     if (!conversation) {
         return ctx.throw(422, "Invalid conversation");
     }
-    const file = (ctx.req as any).file;
+    const file: File = (ctx.req as any).file;
     if (!(await isValidImage(file?.buffer))) {
         return ctx.throw(422, "Image file is not valid");
     }
-    const ext = file.originalname.split(".").pop();
-    const name = `${uuid()}.${ext}`;
-    const type = file.mimetype.split("/").shift();
-    await fs.promises.writeFile(`${paths.public}/media/${name}`, file.buffer);
-    await sharp(file.buffer).resize(250, 200).toFile(`${paths.public}/media/thumb/${name}`);
+    const type = file.mimetype.split("/").shift() as any;
     const message = await Message.model.create({
         userId: user._id,
         conversationId: conversation._id,
         type,
         text: "Photo",
         mime: file.mimetype,
-        thumb: `/media/thumb/${name}`,
-        file: `/media/${name}`,
         status: MessageStatus.SENT,
     });
-    const recipient = await conversation.getUser(user);
-    if (recipient) {
-        io.to(recipient!._id).emit(MessageEvent.CREATE, message);
+    for await (const recipient of conversation.getUsers(user)) {
+        io.to(recipient.id).emit(MessageEvent.CREATE, toPlainObject(message), undefined, file.buffer);
+        if (!recipient.isConnected && recipient.notification.setting.message) {
+            recipient.notification
+                .send({
+                    title: `${recipient.name}`,
+                    body: message.text,
+                    data: { uri: `/${message.conversationId}`, messageId: message.id },
+                })
+                .catch((err) => {
+                    debug("Push Notification error %o", err);
+                });
+            debug("Notification sent to %s", recipient?.name);
+        }
     }
     ctx.body = message;
 };

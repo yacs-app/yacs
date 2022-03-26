@@ -10,6 +10,7 @@
     },
     "dependencies": {
         "bcrypt": "^5.0.1",
+        "bufferutil": "^4.0.6",
         "debug": "^4.1.1",
         "dotenv": "^8.2.0",
         "dto": "*",
@@ -34,8 +35,9 @@
         "qs": "^6.9.4",
         "sharp": "^0.25.2",
         "shortid": "^2.2.15",
-        "socket.io": "^2.3.0",
+        "socket.io": "^4.4.1",
         "ua-parser-js": "^0.7.21",
+        "utf-8-validate": "^5.0.9",
         "uuid": "^8.3.2",
         "web-push": "^3.4.3"
     },

@@ -145,6 +145,10 @@ export default class Message {
         return this;
     }
 
+    get id() {
+        return this.attributes.id;
+    }
+
     toJSON() {
         return {
             isAuthor: this.isAuthor,

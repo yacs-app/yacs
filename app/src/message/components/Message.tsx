@@ -23,6 +23,7 @@ import CallHistory from "../../call/components/CallHistory";
 import * as messageAction from "../message.action";
 import { IMessage } from "../message.interface";
 import { MessageStatus } from "../types";
+import { Image } from "../../db/components/image";
 
 const MessageFooter = styled.div`
     font-size: 0.8em;
@@ -134,11 +135,7 @@ const MessageContent = ({ message }: { message: IMessage }) => {
         history.push(`/${message.conversationId}/photos/${message._id}?path=${message.file}`);
     };
     if (message.type === "image") {
-        return (
-            <div>
-                <img alt={message.text} style={{ maxWidth: "100%" }} onClick={handleOpen} src={message.thumb} />
-            </div>
-        );
+        return <Image alt={message.text} imageId={message._id!} style={{ maxWidth: "100%" }} />;
     }
 
     if (message.type === "call") {

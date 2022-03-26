@@ -1,6 +1,6 @@
 import http from "http";
 import Koa from "koa";
-import socket from "socket.io";
+import { Server as SocketServer } from "socket.io";
 import Redis from "ioredis";
 import ratelimit from "koa-ratelimit";
 import { PeerServer } from "peer";
@@ -27,7 +27,7 @@ app.use(
 );
 
 export const server = http.createServer(app.callback());
-export const io = socket(server);
+export const io = new SocketServer(server);
 
 export const peerServer = PeerServer({
     port: 4337,

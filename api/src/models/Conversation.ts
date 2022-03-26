@@ -69,7 +69,7 @@ export default class Conversation {
         return this.findOne({ _id: id });
     }
 
-    static async* find(query: FilterQuery<IConversationProps>, projection?: any) {
+    static async *find(query: FilterQuery<IConversationProps>, projection?: any) {
         for await (const conversation of this.model.find(query, projection).cursor()) {
             yield new this(conversation);
         }
