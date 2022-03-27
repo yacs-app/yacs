@@ -1,7 +1,7 @@
 import moment from "moment";
 import { Context } from "../../koa";
 import { IDevice } from "../../models/User";
-import { Token } from "../../modules/token/token.schema";
+import { Token } from "../token/token.schema";
 
 export const index = (ctx: Context) => {
     const devices: any[] = [];
@@ -15,7 +15,7 @@ function toDevice(device: IDevice) {
     return {
         _id: device.id,
         ip: device.ip,
-        name: device.browser ? `${device.browser.name} on ${device.os.name}` : "Unknown device"
+        name: device.browser ? `${device.browser.name} on ${device.os.name}` : "Unknown device",
     };
 }
 

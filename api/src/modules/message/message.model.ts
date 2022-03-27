@@ -1,9 +1,9 @@
 import { Document, Schema, model } from "mongoose";
-import Conversation from "./Conversation";
+import Conversation from "../conversation/conversation.model";
 import Debug from "debug";
 import fs from "fs";
-import User, { IUserProps } from "./User";
-import { paths } from "../config";
+import User, { IUserProps } from "../../models/User";
+import { paths } from "../../config";
 
 const debug = Debug("app:model:message");
 

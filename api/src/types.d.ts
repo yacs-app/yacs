@@ -1,8 +1,1 @@
-/* eslint-disable */
-import type User, { IDevice } from "./models/User";
-declare global {
-    interface Socket {
-        user: User;
-        device: IDevice;
-    }
-}
+type Optional<T, K extends keyof T> = Partial<T> & Omit<T, K>;

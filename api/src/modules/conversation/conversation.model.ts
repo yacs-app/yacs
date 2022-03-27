@@ -2,12 +2,11 @@ import mongoose, { Document, Schema, FilterQuery } from "mongoose";
 import _ from "lodash";
 import fs from "fs";
 import Debug from "debug";
-import User from "./User";
-import Message from "./Message";
-import { paths } from "../config";
+import User, { IUserProps } from "../../models/User";
+import Message from "../message/message.model";
+import { paths } from "../../config";
 
 const debug = Debug("app:model:conversation");
-
 export interface IConversationProps {
     userId: string;
     usersId: string[];
@@ -16,6 +15,7 @@ export interface IConversationProps {
     isGroup?: boolean;
     isPublic?: boolean;
     option?: Record<string, string>;
+    unreads: string[];
 }
 
 export interface IConversation extends Document, IConversationProps {
@@ -32,6 +32,7 @@ const schema = new Schema<IConversation>(
         isGroup: Boolean,
         isPublic: Boolean,
         option: Object,
+        unreads: [Schema.Types.ObjectId],
     },
     {
         timestamps: true,
@@ -41,7 +42,7 @@ const schema = new Schema<IConversation>(
 export default class Conversation {
     public static readonly model = mongoose.model<IConversation>("Conversation", schema);
 
-    static async create(attributes: IConversationProps) {
+    static async create(attributes: Optional<IConversationProps, "unreads">) {
         return new this(await this.model.create(attributes as any));
     }
 
@@ -155,12 +156,13 @@ export default class Conversation {
         return null;
     }
 
-    getUsers(currentUser?: User, query?: Record<string, string>, fields?: any) {
+    getUsers(currentUser?: User, query?: FilterQuery<IUserProps>, fields?: any) {
         if (!currentUser) {
-            return User.find({ _id: { $in: this.attributes.usersId } }, fields);
+            return User.find({ ...query, _id: { $in: this.attributes.usersId } }, fields);
         }
         return User.find(
             {
+                ...query,
                 $and: [{ _id: { $in: this.attributes.usersId } }, { _id: { $ne: currentUser._id } }],
             },
             fields
@@ -217,6 +219,19 @@ export default class Conversation {
             (this.attributes as any)[k] = (data as any)[k];
         }
         return this.save();
+    }
+
+    async addUnreads(messageIds: string[]) {
+        await Conversation.model.updateOne(
+            {
+                _id: this._id,
+            },
+            {
+                updatedAt: new Date(),
+                $push: { unreads: { $each: messageIds } },
+            }
+        );
+        return this;
     }
 
     async save() {

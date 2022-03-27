@@ -30,7 +30,11 @@ export async function getUsers(context: Context) {
         tmpName: 1,
         location: 1,
     })) {
-        users.push({ ...user.toJSON(), location: undefined, distance: getDistance(user.location!.coordinates, authUser.location!.coordinates) });
+        users.push({
+            ...user.toJSON(),
+            location: undefined,
+            distance: getDistance(user.location!.coordinates, authUser.location!.coordinates),
+        });
     }
     context.body = users;
 }

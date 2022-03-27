@@ -1,13 +1,14 @@
 import fs from "fs";
 import Debug from "debug";
-import { Context } from "../koa";
+import { Context } from "../../koa";
 import sharp from "sharp";
-import { paths } from "../config";
-import Conversation from "../models/Conversation";
-import Message, { MessageStatus } from "../models/Message";
-import { io } from "../server";
+import { paths } from "../../config";
+import Conversation from "../conversation/conversation.model";
+import Message, { MessageStatus } from "./message.model";
+import { io } from "../../server";
 import { CallEvent, MessageEvent } from "dto/lib/events";
 import { File } from "koa-multer";
+import { ISocket } from "../../socket";
 
 function toPlainObject(data: any) {
     return JSON.parse(JSON.stringify(data));
@@ -158,3 +159,40 @@ export const update = async (ctx: Context) => {
     }
     ctx.body = { status: "ok" };
 };
+
+export async function onMessage(socket: ISocket, payload: any, ack: (message: any) => void) {
+    const currentUser = socket.user;
+    const conversation = await Conversation.findOne({
+        _id: payload.conversationId || payload.conversation_id,
+        usersId: socket.user._id,
+    });
+    if (!conversation) {
+        return;
+    }
+    const message = await Message.model.create({
+        ...payload,
+        userId: socket.user._id,
+        status: MessageStatus.SENT,
+    });
+    const messagePayload = message.toJSON() as any;
+    if (conversation.attributes.isGroup) {
+        messagePayload.user = { _id: currentUser.id, name: currentUser.name };
+    }
+    await conversation.addUnreads([message._id]);
+    ack({ ...message.toObject(), isAuthor: true });
+    for await (const user of conversation.getUsers(socket.user)) {
+        io.to(user.id).emit(MessageEvent.CREATE, messagePayload);
+        if (!user.isConnected && user.notification.setting.message) {
+            user.notification
+                .send({
+                    title: `${socket.user.name}`,
+                    body: message.text,
+                    data: { uri: `/${message.conversationId}`, messageId: message.id },
+                })
+                .catch((err) => {
+                    debug("Push Notification error %o", err);
+                });
+            debug("Notification sent to %s", user?.name);
+        }
+    }
+}

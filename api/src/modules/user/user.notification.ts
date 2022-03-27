@@ -1,5 +1,5 @@
-import * as config from "../config";
-import User, { IDevice, INotificationSetting } from "./User";
+import * as config from "../../config";
+import User, { IDevice, INotificationSetting } from "../../models/User";
 import webPush, { PushSubscription } from "web-push";
 
 webPush.setVapidDetails("mailto:adil.sudo@gmail.com", config.webPush.publicKey!, config.webPush.privateKey!);

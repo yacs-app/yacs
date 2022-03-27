@@ -1,13 +1,15 @@
 import Debug from "debug";
-import Conversation from "./models/Conversation";
-import Message, { MessageStatus } from "./models/Message";
+import Conversation from "./modules/conversation/conversation.model";
+import Message, { MessageStatus } from "./modules/message/message.model";
 import { Socket } from "socket.io";
 import User, { IDevice } from "./models/User";
 import { io } from "./server";
 import _ from "lodash";
 import timer from "./libs/timer";
 import { CallEvent, ComposerEvent, ConnectionEvent, MessageEvent, UserEvent } from "dto/lib/events";
+import { onMessage } from "./modules/message/message.controller";
 const debug = Debug("app:socket");
+
 export default () => {
     io.on(ConnectionEvent.Connect, handleConnect);
 };
@@ -31,8 +33,7 @@ const handleConnect = async (socket: ISocket) => {
     });
 
     socket.on(MessageEvent.CREATE, (message: any, ack: any) => {
-        console.log("message received", message);
-        handleMessage(socket, message, ack);
+        onMessage(socket, message, ack);
     });
 
     socket.on(MessageEvent.UPDATE, (message, ack) => {
@@ -109,43 +110,6 @@ const handleUpdateMessage = async (socket: ISocket, payload: any, ack?: any) => 
     if (!socket.user.isOnline) {
         await socket.user.online(socket.device);
         updateOnlineStatus(socket.user, true, false);
-    }
-};
-
-const handleMessage = async (socket: ISocket, payload: any, ack: any) => {
-    const currentUser = socket.user;
-    const conversation = await Conversation.findOne({
-        _id: payload.conversationId || payload.conversation_id,
-        usersId: socket.user._id,
-    });
-    if (!conversation) {
-        return;
-    }
-    const message = await Message.model.create({
-        ...payload,
-        userId: socket.user._id,
-        status: MessageStatus.SENT,
-    });
-    const messagePayload = message.toJSON() as any;
-    if (conversation.attributes.isGroup) {
-        messagePayload.user = { _id: currentUser.id, name: currentUser.name };
-    }
-    await conversation.touch();
-    ack({ ...message.toObject(), isAuthor: true });
-    for await (const user of conversation.getUsers(socket.user)) {
-        io.to(user.id).emit(MessageEvent.CREATE, messagePayload);
-        if (!user.isConnected && user.notification.setting.message) {
-            user.notification
-                .send({
-                    title: `${socket.user.name}`,
-                    body: message.text,
-                    data: { uri: `/${message.conversationId}`, messageId: message.id },
-                })
-                .catch((err) => {
-                    debug("Push Notification error %o", err);
-                });
-            debug("Notification sent to %s", user?.name);
-        }
     }
 };
 

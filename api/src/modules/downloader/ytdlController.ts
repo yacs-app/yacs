@@ -1,4 +1,4 @@
-import { Context } from "../koa";
+import { Context } from "../../koa";
 // import ytdl from "ytdl-core";
 
 export const info = async (ctx: Context) => {

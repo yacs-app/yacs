@@ -2,12 +2,12 @@ import moment from "moment";
 import { model, FilterQuery } from "mongoose";
 import { UAParser } from "ua-parser-js";
 import * as jwt from "../../libs/jwt";
-import Notification from "../../models/Notification";
+import Notification from "./user.notification";
 import { IDevice } from "./device.schema";
 import { IUser, IUserProps, schema } from "./user.schema";
 import bcrypt from "bcrypt";
 import { io } from "../../server";
-import Conversation from "../../models/Conversation";
+import Conversation from "../conversation/conversation.model";
 import { daily } from "../../libs/scheduler";
 import { MessageEvent } from "dto/lib/events";
 

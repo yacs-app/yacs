@@ -4,7 +4,7 @@ import User from "../../models/User";
 import * as config from "../../config";
 import moment from "moment";
 import { OAuth2Client } from "google-auth-library";
-import { Token } from "../../modules/token/token.schema";
+import { Token } from "../token/token.schema";
 
 export const login = async (ctx: Context) => {
     const { id, password } = ctx.request.body;

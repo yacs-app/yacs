@@ -9,7 +9,7 @@ const sessionToken = (ctx: Context, token: string) => {
     ctx.cookies.set(config.session.key, token!, {
         httpOnly: false,
         expires: moment().add(1, "month").toDate(),
-        path: "/"
+        path: "/",
     });
 };
 
@@ -20,13 +20,13 @@ export const index = (ctx: Context) => {
         token,
         device: {
             _id: ctx.state.device._id,
-            notification: Boolean(ctx.state.device.notification)
+            notification: Boolean(ctx.state.device.notification),
         },
         user: {
             ...ctx.state.user.toJSON(),
             authenticated: ctx.state.user.isAuthenticated,
-            devices: undefined
-        }
+            devices: undefined,
+        },
     };
 };
 
