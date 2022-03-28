@@ -10,20 +10,15 @@ export const ONLINE_STATUS = "@@conversation/user/online-status";
 
 export enum Types {
     UPDATE_STATE = "@@conversation/state/update",
-    UPDATE_OR_APPEND = "@@conversation/update-or-add",
     SET_ACTIVE = "@@conversation/active",
     UPDATE_USER = "@@conversation/user/update",
     REMOVE = "@@conversation/remove",
     SORT = "c/s",
-    UPDATE_SORT = "conversation/update_sort",
+    NEW_MESSAGE = "conversation/new-message",
 }
 interface IAdd {
     type: typeof ADD;
     payload: IConversation;
-}
-interface ISort {
-    type: Types.SORT;
-    payload: string;
 }
 export interface IFetchAll {
     type: typeof FETCH_ALL;
@@ -48,21 +43,16 @@ export interface IUpdate {
     type: typeof UPDATE;
     payload: Partial<IConversation>;
 }
-export interface IUpdateSort {
-    type: Types.UPDATE_SORT;
-    payload: Partial<IConversation>;
+export interface INewMessage {
+    type: Types.NEW_MESSAGE;
+    payload: AtLeast<IConversation, "_id" | "messages">;
+    isUnread?: boolean;
 }
 
 export interface IUpdateUser {
     type: Types.UPDATE_USER;
     payload: Partial<IUser>;
 }
-
-export interface IUpdateOrAppend {
-    type: Types.UPDATE_OR_APPEND;
-    payload: IConversation[];
-}
-
 export interface IConversation {
     _id: string;
     isGroup: boolean;
@@ -78,7 +68,7 @@ export interface IConversation {
     createdAt: Date;
     updatedAt: Date;
     reply?: IParentMessage;
-    unreads?: string[];
+    unreads: string[];
 }
 
 export interface IConversationState {
@@ -101,6 +91,4 @@ export type ConversationActionTypes =
     | IUpdateUser
     | ISetActive
     | IUpdateState
-    | ISort
-    | IUpdateSort
-    | IUpdateOrAppend;
+    | INewMessage;

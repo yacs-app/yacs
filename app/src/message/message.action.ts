@@ -4,7 +4,7 @@ import { sleep } from "../../libs/timer";
 import Photo from "../../libs/Photo";
 import Axios from "axios";
 import scrollTo from "animated-scroll-to";
-import { MessageEvent, MessageEvent as MessageEvents } from "dto/lib/events";
+import { MessageEvent } from "dto/lib/events";
 import { IAddMessage, IMessage, IRemoveAll, IRemoveMessage, IUpdateMessage, MessageActions } from "./message.interface";
 import { MessageStatus, Types } from "./types";
 import { truncate } from "../../libs/string";
@@ -87,8 +87,9 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
 };
 
 export const updateSeen = (conversation: IConversation) => (dispatch: Dispatch) => {
-    conversation.unreads?.forEach((message) => {
-        getSocket().emit(MessageEvent.UPDATE, { _id: message, status: MessageStatus.SEEN });
+    const socket = getSocket();
+    conversation.unreads.forEach((message) => {
+        socket.emit(MessageEvent.UPDATE, { _id: message, status: MessageStatus.SEEN });
     });
     dispatch({
         type: UPDATE,

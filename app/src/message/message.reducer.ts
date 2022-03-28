@@ -1,6 +1,9 @@
 import { IMessage, IMessageState, MessageActions } from "./message.interface";
 import { Types } from "./types";
 
+const PER_PAGE = 15;
+const MAX_IN_PAGE = PER_PAGE * 2;
+
 const defaultState: IMessageState = {};
 
 export default function message(state: IMessageState = defaultState, action: MessageActions): IMessageState {

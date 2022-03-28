@@ -65,12 +65,17 @@ export function add(message: IMessage) {
 
 export async function onMessage(message: IMessage, user?: IUser, content?: ArrayBuffer) {
     const state = store.getState();
-    console.log(message, content);
+    const isRead = message.conversationId !== state.conversation.active;
     if (message.type === "image") {
         await storeMedia(message._id!, content!);
     }
+    if (isRead) {
+        getSocket().emit(MessageEvent.UPDATE, { _id: message._id, status: MessageStatus.SEEN });
+    }
     store.dispatch(messageAction.add({ ...message, key: message._id! }));
-    store.dispatch(conversationAction.updateAndSort({ _id: message.conversationId, typing: false, messages: [message] }));
+    store.dispatch(
+        conversationAction.updateAndSort({ _id: message.conversationId, typing: false, messages: [message] }, !isRead)
+    );
     if (user) {
         store.dispatch(conversationAction.update({ _id: message.conversationId, user }));
     }
@@ -117,7 +122,7 @@ export function onMessageUpdate(message: IMessage) {
     store.dispatch(messageAction.update(message));
 }
 
-export async function sendMessage(conversation: IConversation, data: Partial<IMessage>) {
+export async function sendMessage(conversation: IConversation, data: AtLeast<IMessage, "text">) {
     const socket = getSocket();
     const key = shortid();
     const payload: IMessage = {
@@ -128,7 +133,7 @@ export async function sendMessage(conversation: IConversation, data: Partial<IMe
         createdAt: new Date(),
         parent: conversation.reply,
         status: MessageStatus.SENDING,
-        ...(data as any),
+        ...data,
     };
     store.dispatch(messageAction.add(payload));
     await messageAction.scrollToBottom();

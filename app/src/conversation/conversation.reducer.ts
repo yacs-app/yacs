@@ -1,11 +1,5 @@
 import { IConversationState, ConversationActionTypes, ADD, FETCH_ALL, IConversation, FETCH, UPDATE, Types } from "./types";
 import arrayMove from "array-move";
-import { updateMessages } from "./refresh";
-import { updateSeen } from "../message/message.action";
-import store from "../store";
-
-const PER_PAGE = 15;
-const MAX_IN_PAGE = PER_PAGE * 2;
 
 const defaultState: IConversationState = {
     isLoading: true,
@@ -43,12 +37,22 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             state.data[index] = { ...c, ...action.payload };
             return state;
         }
-        case Types.UPDATE_SORT: {
+        case Types.NEW_MESSAGE: {
             const index = state.data.findIndex((x) => x._id === action.payload._id);
             if (index === -1) {
-                return state;
+                return {
+                    ...state,
+                    data: [
+                        { ...action.payload, unreads: action.payload.messages!.map((x) => x._id!) } as IConversation,
+                        ...state.data,
+                    ],
+                };
             }
             const c = state.data[index];
+            const newConversation = { ...c, ...action.payload };
+            if (action.isUnread) {
+                newConversation.unreads = [...newConversation.unreads, ...action.payload.messages!.map((x) => x._id!)];
+            }
             state.data[index] = { ...c, ...action.payload };
             if (index !== 0) {
                 return {
@@ -68,51 +72,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             state.data[index] = { ...c };
             return state;
         }
-        // case Types.UPDATE_OR_APPEND:
-        //     return updateOrAppend(state, action.payload);
-        case Types.SORT: {
-            if (state.data[0]._id === action.payload) {
-                return state;
-            }
-            const newIndex = state.data.findIndex((x) => x._id === action.payload);
-            if (newIndex === -1) {
-                return state;
-            }
-            return {
-                ...state,
-                data: arrayMove(state.data, newIndex, 0),
-            };
-        }
-
         default:
             return state;
     }
 };
-
-function updateOrAppend(state: IConversationState, payload: IConversation[]) {
-    const newConversations: IConversation[] = [];
-    let actionConversation: IConversation | null = null;
-    for (const conversation of state.data) {
-        const existing = payload.find((x) => x._id === conversation._id);
-        if (!existing) {
-            newConversations.push(conversation);
-            continue;
-        }
-        if (existing._id === state.active) {
-            actionConversation = conversation;
-        }
-    }
-    if (actionConversation) {
-        updateMessages(actionConversation);
-        for (const conversation of payload) {
-            if (conversation._id === actionConversation._id) {
-                conversation.isFetched = true;
-                conversation.messages = actionConversation.messages;
-                setTimeout(() => {
-                    store.dispatch(updateSeen(conversation) as any);
-                }, 100);
-            }
-        }
-    }
-    return { ...state, data: [...payload, ...newConversations] };
-}

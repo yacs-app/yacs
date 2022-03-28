@@ -9,7 +9,7 @@ import {
     IUpdateUser,
     Types,
     IConversationState,
-    IUpdateSort,
+    INewMessage,
 } from "./types";
 import { Dispatch } from "redux";
 import Axios from "axios";
@@ -63,7 +63,11 @@ export const remove = (conversation: IConversation) => async (dispatch: Dispatch
 
 export const updateUser = (payload: any): IUpdateUser => ({ type: Types.UPDATE_USER, payload });
 export const update = (payload: Partial<IConversation>): IUpdate => ({ type: UPDATE, payload });
-export const updateAndSort = (payload: Partial<IConversation>): IUpdateSort => ({ type: Types.UPDATE_SORT, payload });
+export const updateAndSort = (payload: AtLeast<IConversation, "_id" | "messages">, isUnread?: boolean): INewMessage => ({
+    type: Types.NEW_MESSAGE,
+    payload,
+    isUnread,
+});
 const conversationTyping: Map<string, { timer?: any; status: boolean }> = new Map();
 export const sendTyping = (conversationId: string, status: boolean) => {
     if (conversationTyping.has(conversationId)) {

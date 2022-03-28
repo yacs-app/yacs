@@ -4,11 +4,12 @@ import { Context } from "../../koa";
 import sharp from "sharp";
 import { paths } from "../../config";
 import Conversation from "../conversation/conversation.model";
-import Message, { MessageStatus } from "./message.model";
+import Message, { IMessage, MessageStatus } from "./message.model";
 import { io } from "../../server";
 import { CallEvent, MessageEvent } from "dto/lib/events";
 import { File } from "koa-multer";
 import { ISocket } from "../../socket";
+import User from "../user/user.model";
 
 function toPlainObject(data: any) {
     return JSON.parse(JSON.stringify(data));
@@ -40,18 +41,7 @@ export const sendFile = async (ctx: Context) => {
     });
     for await (const recipient of conversation.getUsers(user)) {
         io.to(recipient.id).emit(MessageEvent.CREATE, toPlainObject(message), undefined, file.buffer);
-        if (!recipient.isConnected && recipient.notification.setting.message) {
-            recipient.notification
-                .send({
-                    title: `${recipient.name}`,
-                    body: message.text,
-                    data: { uri: `/${message.conversationId}`, messageId: message.id },
-                })
-                .catch((err) => {
-                    debug("Push Notification error %o", err);
-                });
-            debug("Notification sent to %s", recipient?.name);
-        }
+        sendNotification(user, recipient, message);
     }
     ctx.body = message;
 };
@@ -62,14 +52,12 @@ export const removeMessages = async (ctx: Context) => {
     if (!conversation) {
         return ctx.throw(422, "Invalid conversation");
     }
-
     const messagesWithFile = await Message.model.find({
         userId: currentUser._id,
         conversationId: conversation._id,
         _id: { $in: ctx.request.body },
         type: "image",
     });
-
     for (const message of messagesWithFile) {
         if (!message.file) {
             continue;
@@ -79,7 +67,6 @@ export const removeMessages = async (ctx: Context) => {
             await fs.promises.unlink(`${paths.public}${message.thumb}`);
         } catch (err: any) {
             debug("Error %s", err.message);
-            // let it go
         }
     }
     await Message.model.deleteMany({
@@ -179,20 +166,30 @@ export async function onMessage(socket: ISocket, payload: any, ack: (message: an
         messagePayload.user = { _id: currentUser.id, name: currentUser.name };
     }
     await conversation.addUnreads([message._id]);
-    ack({ ...message.toObject(), isAuthor: true });
+    const selfMessage = { ...message.toObject(), isAuthor: true };
+    ack(selfMessage);
+    socket.broadcast.emit(MessageEvent.CREATE, selfMessage);
     for await (const user of conversation.getUsers(socket.user)) {
         io.to(user.id).emit(MessageEvent.CREATE, messagePayload);
-        if (!user.isConnected && user.notification.setting.message) {
-            user.notification
-                .send({
-                    title: `${socket.user.name}`,
-                    body: message.text,
-                    data: { uri: `/${message.conversationId}`, messageId: message.id },
-                })
-                .catch((err) => {
-                    debug("Push Notification error %o", err);
-                });
-            debug("Notification sent to %s", user?.name);
-        }
+        sendNotification(socket.user, user, message);
     }
+}
+
+function sendNotification(sender: User, user: User, message: IMessage) {
+    if (user.isConnected) {
+        return;
+    }
+    if (!user.notification.setting.message) {
+        return;
+    }
+    user.notification
+        .send({
+            title: `${sender.name}`,
+            body: message.text,
+            data: { uri: `/${message.conversationId}`, messageId: message.id },
+        })
+        .catch((err) => {
+            debug("Push Notification error %o", err);
+        });
+    debug("Notification sent to %s", user?.name);
 }
