@@ -60,17 +60,17 @@ export function update(message: Partial<IMessage>) {
 
 export function add(message: IMessage) {
     store.dispatch(messageAction.add({ ...message, key: message._id! }));
-    store.dispatch(conversationAction.update({ _id: message.conversationId, messages: [message] }));
+    store.dispatch(conversationAction.updateAndSort({ _id: message.conversationId, messages: [message] }));
 }
 
-export async function onMessage(message: IMessage, user?: IUser, content?: Buffer) {
+export async function onMessage(message: IMessage, user?: IUser, content?: ArrayBuffer) {
     const state = store.getState();
     console.log(message, content);
     if (message.type === "image") {
         await storeMedia(message._id!, content!);
     }
     store.dispatch(messageAction.add({ ...message, key: message._id! }));
-    store.dispatch(conversationAction.update({ _id: message.conversationId, typing: false, messages: [message] }));
+    store.dispatch(conversationAction.updateAndSort({ _id: message.conversationId, typing: false, messages: [message] }));
     if (user) {
         store.dispatch(conversationAction.update({ _id: message.conversationId, user }));
     }
@@ -137,6 +137,6 @@ export async function sendMessage(conversation: IConversation, data: Partial<IMe
         type: Types.UPDATE_KEY,
         payload: { ...message, key, status: MessageStatus.SENT },
     });
-    store.dispatch({ type: UPDATE, payload: { _id: conversation._id, reply: undefined, messages: [message] } });
+    store.dispatch(conversationAction.updateAndSort({ _id: conversation._id, reply: undefined, messages: [message] }));
     return message;
 }

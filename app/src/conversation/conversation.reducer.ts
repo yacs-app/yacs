@@ -43,6 +43,21 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             state.data[index] = { ...c, ...action.payload };
             return state;
         }
+        case Types.UPDATE_SORT: {
+            const index = state.data.findIndex((x) => x._id === action.payload._id);
+            if (index === -1) {
+                return state;
+            }
+            const c = state.data[index];
+            state.data[index] = { ...c, ...action.payload };
+            if (index !== 0) {
+                return {
+                    ...state,
+                    data: arrayMove(state.data, index, 0),
+                };
+            }
+            return state;
+        }
         case Types.UPDATE_USER: {
             const index = state.data.findIndex((x) => action.payload._id);
             if (index === -1) {

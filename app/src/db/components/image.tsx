@@ -1,24 +1,39 @@
-import React, { ImgHTMLAttributes, useEffect, useState } from "react";
+import React, { HTMLAttributes, ImgHTMLAttributes, useEffect, useState } from "react";
 import { getMedia } from "../media";
 import styled from "styled-components";
 
 interface IImageProps extends ImgHTMLAttributes<HTMLImageElement> {
-    containerClass?: string;
     imageId: string;
+    onLoaded?(path: string): void;
+    container?: HTMLAttributes<HTMLDivElement>;
 }
 
-export function Image({ imageId, containerClass, ...props }: IImageProps) {
+export function Image({ imageId, container, onLoaded, ...props }: IImageProps) {
     const [src, setSrc] = useState<string>();
     const [err, setError] = useState<string>();
     const [loading, setLoading] = useState(false);
     useEffect(() => {
-        setLoading(true);
-        setError(undefined);
-        getMedia(imageId)
-            .then(setSrc)
-            .catch((err) => setError(err.message))
-            .then(() => setLoading(false));
+        (async () => {
+            setLoading(true);
+            setError(undefined);
+            try {
+                const p = await getMedia(imageId);
+                console.log({ source: p });
+                setSrc(p);
+                onLoaded && onLoaded(p);
+            } catch (err: any) {
+                setError(err.message);
+            }
+            setLoading(false);
+        })();
     }, [imageId]);
+    if (err) {
+        return (
+            <div {...container}>
+                <Error message={err} />
+            </div>
+        );
+    }
     if (loading) {
         return (
             <div>
@@ -26,13 +41,42 @@ export function Image({ imageId, containerClass, ...props }: IImageProps) {
             </div>
         );
     }
-    return <div className={containerClass}>{err ? <Err>{err}</Err> : <img {...props} src={src} />}</div>;
+    return (
+        <div {...container}>
+            <img {...props} src={src} />
+        </div>
+    );
 }
 
-const Err = styled.div`
-    color: red;
+const Container = styled.div`
+    height: 250px;
+    width: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 `;
 
+const ErrorContainer = styled.div`
+    color: #b00020;
+`;
+
+function Error({ message }: { message: string }) {
+    return (
+        <Container>
+            <div className="text-center">
+                <ErrorContainer>{message}</ErrorContainer>
+                <div>
+                    <small> This image might have been deleted or not synced with this device</small>
+                </div>
+            </div>
+        </Container>
+    );
+}
+
 function Loading() {
-    return <div>Loading...</div>;
+    return (
+        <Container>
+            <span>Loading...</span>
+        </Container>
+    );
 }

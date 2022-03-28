@@ -24,3 +24,5 @@ declare module "*.svg" {
     const value: React.FC<React.SVGProps<SVGSVGElement>>;
     export default value;
 }
+
+type Optional<T, K extends keyof T> = Partial<T> & Omit<T, K>;

@@ -9,7 +9,9 @@ import { IAddMessage, IMessage, IRemoveAll, IRemoveMessage, IUpdateMessage, Mess
 import { MessageStatus, Types } from "./types";
 import { truncate } from "../../libs/string";
 import * as messageService from "./message.service";
+import * as conversationAction from "../conversation/conversation.action";
 import { getSocket } from "../socket";
+import { storeMedia } from "../db/media";
 
 export function add(payload: IMessage): IAddMessage {
     return { type: Types.ADD, payload };
@@ -46,18 +48,18 @@ export const scrollToBottom = async () => {
 export const sendImage = (conversation: IConversation, file: File) => async (dispatch: Dispatch) => {
     const photo = await Photo.createFromFile(file);
     const formData = new FormData();
-    formData.append("file", (await photo?.compress(1024).blob(80))!, photo?.name);
+    const blob = (await photo?.compress(1024).blob(80))!;
+    formData.append("file", blob, photo?.name);
     const key = new Date().getTime().toString();
     const payload: IMessage = {
         key,
-        text: "Photo",
+        text: photo!.name!,
         type: "image",
         isAuthor: true,
         conversationId: conversation._id,
         createdAt: new Date(),
         parent: conversation.reply,
         status: MessageStatus.SENDING,
-        thumb: photo?.resize(250, 200).url(80)!,
     };
     dispatch({
         type: Types.ADD,
@@ -69,7 +71,8 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
     await scrollToBottom();
     try {
         const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
-        dispatch({ type: UPDATE, payload: { _id: conversation._id, messages: [message] } });
+        await storeMedia(message._id, await blob.arrayBuffer());
+        dispatch(conversationAction.updateAndSort({ _id: conversation._id, messages: [message] }));
         dispatch({
             type: Types.UPDATE_KEY,
             payload: { ...message, key },

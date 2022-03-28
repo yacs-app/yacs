@@ -13,6 +13,6 @@ export async function getMedia(id: string) {
     return URL.createObjectURL(new Blob([data]));
 }
 
-export async function storeMedia(id: string, content: Buffer) {
+export async function storeMedia(id: string, content: ArrayBuffer) {
     return mediaStorage.setItem(id, content);
 }

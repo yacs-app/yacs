@@ -132,10 +132,10 @@ const MessageContent = ({ message }: { message: IMessage }) => {
         if (message.status === MessageStatus.SENDING) {
             return;
         }
-        history.push(`/${message.conversationId}/photos/${message._id}?path=${message.file}`);
+        history.push(`/${message.conversationId}/photos/${message._id}`);
     };
     if (message.type === "image") {
-        return <Image alt={message.text} imageId={message._id!} style={{ maxWidth: "100%" }} />;
+        return <Image onClick={handleOpen} alt={message.text} imageId={message._id!} style={{ maxWidth: 350 }} />;
     }
 
     if (message.type === "call") {

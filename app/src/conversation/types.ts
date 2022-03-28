@@ -15,6 +15,7 @@ export enum Types {
     UPDATE_USER = "@@conversation/user/update",
     REMOVE = "@@conversation/remove",
     SORT = "c/s",
+    UPDATE_SORT = "conversation/update_sort",
 }
 interface IAdd {
     type: typeof ADD;
@@ -45,6 +46,10 @@ export interface IUpdateState {
 
 export interface IUpdate {
     type: typeof UPDATE;
+    payload: Partial<IConversation>;
+}
+export interface IUpdateSort {
+    type: Types.UPDATE_SORT;
     payload: Partial<IConversation>;
 }
 
@@ -97,4 +102,5 @@ export type ConversationActionTypes =
     | ISetActive
     | IUpdateState
     | ISort
+    | IUpdateSort
     | IUpdateOrAppend;

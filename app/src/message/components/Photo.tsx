@@ -13,6 +13,8 @@ import { Types } from "../../conversation/types";
 import { MessageEvent } from "dto/lib/events";
 import * as messageAction from "../message.action";
 import { getSocket } from "../../socket";
+import { Image } from "../../db/components/image";
+import { useSelector } from "../../store/hooks";
 
 const urlFilename = (url: string) => url.split("/").pop()!;
 
@@ -26,19 +28,13 @@ interface IProps extends RouteComponentProps<{ conversation: string; photo: stri
 
 function Photo(props: IProps) {
     const photo = useRef<any>();
-    const [path, setPath] = useState<string>("");
+    const imageId = props.match.params.photo;
+    const src = useRef<string>();
     const [sharing, setSharing] = useState(false);
     const [isFullscreen, setFullscreen] = useState(false);
     const [maxWidth, setMaxWidth] = useState(false);
     const dispatch = useDispatch<Dispatch>();
     const sharable = "share" in navigator;
-
-    console.log("photo", props.match.params);
-    useEffect(() => {
-        const q = qs.parse(props.location.search.substr(1));
-        setPath(q.path as string);
-    }, [props.location.search]);
-
     const handleBack = () => {
         props.history.goBack();
     };
@@ -55,8 +51,9 @@ function Photo(props: IProps) {
     const handleDownload = () => {
         const anchor = document.createElement("a");
         document.body.appendChild(anchor);
-        anchor.href = path;
-        anchor.download = path.split("/").pop()!;
+        anchor.href = src.current!;
+        anchor.download = "image.png";
+        // anchor.download = path.split("/").pop()!;
         anchor.click();
         anchor.remove();
     };
@@ -78,13 +75,13 @@ function Photo(props: IProps) {
         }
         try {
             setSharing(true);
-            const name = urlFilename(path);
-            const file = await urlFile(path, name);
+            // const name = urlFilename(path);
+            // const file = await urlFile(path, name);
             setSharing(false);
-            await navigator.share({
-                title: name,
-                files: [file],
-            } as any);
+            // await navigator.share({
+            //     title: name,
+            //     files: [file],
+            // } as any);
         } catch (err) {
             // alert(err.message);
         }
@@ -100,12 +97,13 @@ function Photo(props: IProps) {
                 </header>
             )}
             <div className="photo-container" style={maxWidth ? { display: "block" } : undefined}>
-                <img
-                    onDoubleClick={(e) => setMaxWidth(!maxWidth)}
+                <Image
+                    onLoaded={(p) => (src.current = p)}
+                    onDoubleClick={() => setMaxWidth(!maxWidth)}
                     alt="YACS"
                     onClick={handleFullscreen}
                     style={!maxWidth ? { maxWidth: "100%", maxHeight: "100%" } : undefined}
-                    src={path}
+                    imageId={imageId}
                 />
             </div>
             {!isFullscreen && (
