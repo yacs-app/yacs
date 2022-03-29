@@ -1,7 +1,5 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import {
-    Box, Button, Checkbox, Drawer, Fab, FormControlLabel, FormGroup, Slider
-} from "@material-ui/core";
+import { Box, Button, Checkbox, Drawer, Fab, FormControlLabel, FormGroup, Slider } from "@material-ui/core";
 import { FilterList as Filter } from "@material-ui/icons";
 import React, { useState } from "react";
 import { useAsync } from "react-use";
@@ -47,12 +45,12 @@ function Filters(props: IFilterProps) {
     const marks = [
         {
             value: 0.5,
-            label: "0.5KM"
+            label: "0.5KM",
         },
         {
             value: 100,
-            label: "100KM"
-        }
+            label: "100KM",
+        },
     ];
     return (
         <FilterContainer>

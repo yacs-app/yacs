@@ -4,7 +4,7 @@ import type { IUser } from "../user/types";
 export const ADD = "@@conversation/add";
 export const FETCH_ALL = "@@conversation/fetch/all";
 export const FETCH = "@@conversation/fetch";
-export const UPDATE = "@@conversation/update";
+export const UPDATE = "@@conversation/update" as const;
 
 export const ONLINE_STATUS = "@@conversation/user/online-status";
 
@@ -15,6 +15,8 @@ export enum Types {
     REMOVE = "@@conversation/remove",
     SORT = "c/s",
     NEW_MESSAGE = "conversation/new-message",
+    PREPEND = "conversation/prepend",
+    UPDATE = "@@conversation/update",
 }
 interface IAdd {
     type: typeof ADD;
@@ -51,7 +53,7 @@ export interface INewMessage {
 
 export interface IUpdateUser {
     type: Types.UPDATE_USER;
-    payload: Partial<IUser>;
+    payload: AtLeast<IUser, "_id">;
 }
 export interface IConversation {
     _id: string;
@@ -71,6 +73,10 @@ export interface IConversation {
     unreads: string[];
 }
 
+interface IPrepend {
+    type: Types.PREPEND;
+    payload: IConversation[];
+}
 export interface IConversationState {
     isLoading: boolean;
     isFetched: boolean;
@@ -89,6 +95,7 @@ export type ConversationActionTypes =
     | IFetchAll
     | IFetch
     | IUpdateUser
+    | IPrepend
     | ISetActive
     | IUpdateState
     | INewMessage;

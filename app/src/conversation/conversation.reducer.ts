@@ -68,10 +68,12 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
                 return state;
             }
             const c = state.data[index];
-            c.user = { ...c.user, ...(action.payload as any) };
+            c.user = { ...c.user, ...action.payload } as any;
             state.data[index] = { ...c };
             return state;
         }
+        case Types.PREPEND:
+            return { ...state, data: [...action.payload, ...state.data] };
         default:
             return state;
     }

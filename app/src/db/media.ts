@@ -16,3 +16,7 @@ export async function getMedia(id: string) {
 export async function storeMedia(id: string, content: ArrayBuffer) {
     return mediaStorage.setItem(id, content);
 }
+
+export async function removeMedia(id: string) {
+    return mediaStorage.removeItem(id);
+}

@@ -1,7 +1,7 @@
-import { Dialog, DialogActions, DialogContent } from "@material-ui/core";
+import { Dialog, DialogActions, DialogContent, Grid } from "@material-ui/core";
 import React, { useState } from "react";
 import { useHistory, useRouteMatch } from "react-router-dom";
-import { Button, Loading } from "ui";
+import { Button, Loading, Text } from "ui";
 import { IUser } from "../../user/types";
 import { connect, fetchUser } from "../discover.api";
 import { useAsync } from "react-use";
@@ -11,12 +11,15 @@ interface IProfileProps {
 }
 export function DiscoverProfileDetail({ user }: IProfileProps) {
     const router = useHistory();
-
     return (
-        <div>
-            <img src={user.photo?.large} alt={user.name} />
-            <div>{user.about}</div>
-        </div>
+        <Grid container spacing={2}>
+            <Grid item sm={6} md={4} xs={12}>
+                <img style={{ width: "100%" }} src={user.photo?.large} alt={user.name} />
+            </Grid>
+            <Grid item sm={6} md={8} xs={12}>
+                <Text>{user.about}</Text>
+            </Grid>
+        </Grid>
     );
 }
 
@@ -41,12 +44,15 @@ export function DiscoverProfileDialog() {
         setLoading(false);
     };
     return (
-        <Dialog open onClose={handleClose}>
+        <Dialog open onClose={handleClose} maxWidth="md">
             <DialogContent>
                 {user.loading ? <Loading containerStyle={{ minWidth: 300 }} /> : <DiscoverProfileDetail user={user.value!} />}
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleSend} color="primary" loading={loading} size="small">
+                <Button onClick={handleClose} color="secondary">
+                    Cancel
+                </Button>
+                <Button onClick={handleSend} loading={loading}>
                     Connect
                 </Button>
             </DialogActions>

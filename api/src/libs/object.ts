@@ -1,6 +1,11 @@
+import { Types } from "mongoose";
 export function toObject(data: any): any {
     if (!data) {
         return data;
+    }
+
+    if (data instanceof Types.ObjectId) {
+        return data.toString();
     }
 
     if ("toJSON" in data) {

@@ -18,7 +18,7 @@ document.body.appendChild(app);
 app.id = "app";
 
 setConfig({
-    reloadHooks: false
+    reloadHooks: false,
 });
 
 const render = (App: typeof AppContainer, root: HTMLDivElement) => {

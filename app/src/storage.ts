@@ -35,5 +35,5 @@ export default {
     set,
     get,
     add,
-    contains
+    contains,
 };

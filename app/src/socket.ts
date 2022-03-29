@@ -11,7 +11,7 @@ import { ConnectionEvent, CallEvent, MessageEvent, UserEvent } from "dto/lib/eve
 import { ConversationEvent } from "dto/lib/events/conversation-event";
 import { ComposerEvent } from "dto/lib/events/composer-event";
 import { IMessage } from "./message/message.interface";
-import { onMessage, onMessageUpdate } from "./message/message.service";
+import { onMessage, onMessageUpdate, onRemoveMessages } from "./message/message.service";
 import { onConversationUpdate, onUpdateUser } from "./conversation/conversation.service";
 import * as device from "./device";
 
@@ -34,7 +34,7 @@ export const connect = (token: string) => {
     socket.on(UserEvent.UPDATE, onUpdateUser);
     socket.on(MessageEvent.UPDATE, onMessageUpdate);
     socket.on(ComposerEvent.TYPING, handleTyping);
-    socket.on(MessageEvent.DELETE, handleRemoveMessages);
+    socket.on(MessageEvent.DELETE, onRemoveMessages);
     socket.on(ConversationEvent.DELETE, handleRemoveConversation);
     socket.on(ConversationEvent.UPDATE, onConversationUpdate);
     socket.on(CallEvent.DISCONNECT, handleCallDisconnect);
@@ -67,10 +67,6 @@ const handleRemoveConversation = (payload: any) => {
         type: ConversationTypes.REMOVE,
         payload,
     });
-};
-
-const handleRemoveMessages = (data: any) => {
-    store.dispatch(messageAction.removeAll(data.conversationId, data.messages));
 };
 
 let isDisconnected = false;

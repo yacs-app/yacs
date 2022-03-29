@@ -54,8 +54,8 @@ class AppContainer extends React.Component<IProps> {
             <ThemeProvider theme={theme}>
                 <UITheme theme={theme2}>
                     <Routes />
+                    <CallScreen />
                 </UITheme>
-                <CallScreen />
             </ThemeProvider>
         );
     }

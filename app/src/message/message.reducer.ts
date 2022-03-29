@@ -11,6 +11,8 @@ export default function message(state: IMessageState = defaultState, action: Mes
         case Types.ADD: {
             return add(state, action.payload);
         }
+        case Types.PREPEND:
+            return { ...state, [action.conversationId]: [...action.payload, ...state[action.conversationId]] };
         case Types.REMOVE:
             return remove(state, action.payload);
         case Types.UPDATE:

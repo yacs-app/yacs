@@ -4,3 +4,4 @@ export * from "./button";
 export * from "./badge";
 export * from "./loading";
 export * from "./wait";
+export * from "./text";

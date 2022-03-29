@@ -16,7 +16,7 @@ import * as notify from "../../libs/notification";
 import { IConversation, UPDATE } from "../conversation/types";
 import shortid from "shortid";
 import omit from "lodash/omit";
-import { storeMedia } from "../db/media";
+import { removeMedia, storeMedia } from "../db/media";
 
 type Socket = SocketIOClient.Socket;
 
@@ -145,3 +145,12 @@ export async function sendMessage(conversation: IConversation, data: AtLeast<IMe
     store.dispatch(conversationAction.updateAndSort({ _id: conversation._id, reply: undefined, messages: [message] }));
     return message;
 }
+
+export const onRemoveMessages = async (data: { conversationId: string; messages: string[] }) => {
+    for (const messageId of data.messages) {
+        await removeMedia(messageId).catch((err) => {
+            console.log("error while delete media:", err.message);
+        });
+    }
+    store.dispatch(messageAction.removeAll(data.conversationId, data.messages));
+};
