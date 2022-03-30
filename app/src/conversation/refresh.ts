@@ -10,7 +10,6 @@ export async function updateConversation() {
     if (!lastConversation) {
         return;
     }
-    // eslint-disable-next-line max-len
     const after = getDateJson(lastConversation.updatedAt);
     const conversations = await conversationService.fetchAll({ after });
     if (conversations.length === 0) {

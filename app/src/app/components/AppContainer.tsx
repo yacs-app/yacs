@@ -5,6 +5,7 @@ import { withRouter, RouteComponentProps } from "react-router-dom";
 import Routes from "./Routes";
 import CallScreen from "../../call/components/CallScreen";
 import { ThemeProvider as UITheme, createTheme as createUItheme } from "ui";
+import { StylesProvider } from "@material-ui/core/styles";
 
 interface IPushMessageProps {
     data?: {
@@ -51,12 +52,14 @@ class AppContainer extends React.Component<IProps> {
 
     public render() {
         return (
-            <ThemeProvider theme={theme}>
-                <UITheme theme={theme2}>
-                    <Routes />
-                    <CallScreen />
-                </UITheme>
-            </ThemeProvider>
+            <UITheme theme={theme2}>
+                <StylesProvider injectFirst>
+                    <ThemeProvider theme={theme}>
+                        <Routes />
+                        <CallScreen />
+                    </ThemeProvider>
+                </StylesProvider>
+            </UITheme>
         );
     }
 }

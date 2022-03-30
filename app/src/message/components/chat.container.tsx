@@ -263,7 +263,7 @@ class ChatContainer extends React.Component<IProps, IState> {
     };
 
     public render() {
-        if (this.state.error) {
+        if (this.state.error || !this.props.conversation) {
             return (
                 <App>
                     <Center>
@@ -275,13 +275,7 @@ class ChatContainer extends React.Component<IProps, IState> {
                 </App>
             );
         }
-        if (!this.props.conversation || this.props.conversation.isFetching) {
-            return (
-                <App>
-                    <Loading />
-                </App>
-            );
-        }
+
         return (
             <App
                 noControls={Boolean(this.state.selected.size)}
@@ -301,10 +295,12 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
 }
 
-const mapState = ({ conversation, message }: AppState, props: IProps) => ({
-    conversation: conversation.data.find((c) => c._id === props.match.params.conversation),
-    messages: message[props.match.params.conversation],
-});
+const mapState = ({ conversation, message }: AppState, props: IProps) => {
+    return {
+        conversation: conversation.data.find((c) => c._id === props.match.params.conversation),
+        messages: message[props.match.params.conversation] ?? [],
+    };
+};
 
 const mapDispatch = (dispatch: any) => ({
     dispatch,

@@ -73,7 +73,7 @@ interface IProps {
 }
 class Composer extends React.Component<IProps, IState> {
     public state = {
-        message: ""
+        message: "",
     };
 
     public handleMessage = (e: any) => {

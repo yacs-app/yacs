@@ -18,7 +18,6 @@ export function Image({ imageId, container, onLoaded, ...props }: IImageProps) {
             setError(undefined);
             try {
                 const p = await getMedia(imageId);
-                console.log({ source: p });
                 setSrc(p);
                 onLoaded && onLoaded(p);
             } catch (err: any) {

@@ -35,7 +35,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             }
             const c = state.data[index];
             state.data[index] = { ...c, ...action.payload };
-            return state;
+            return { ...state };
         }
         case Types.NEW_MESSAGE: {
             const index = state.data.findIndex((x) => x._id === action.payload._id);
