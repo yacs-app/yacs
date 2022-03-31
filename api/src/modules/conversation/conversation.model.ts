@@ -3,7 +3,7 @@ import _ from "lodash";
 import fs from "fs";
 import Debug from "debug";
 import User, { IUserProps } from "../../models/User";
-import Message from "../message/message.model";
+import Message, { IMessage } from "../message/message.model";
 import { paths } from "../../config";
 
 const debug = Debug("app:model:conversation");
@@ -16,6 +16,7 @@ export interface IConversationProps {
     isPublic?: boolean;
     option?: Record<string, string>;
     unreads: string[];
+    messages?: { _id: string; text: string }[];
 }
 
 export interface IConversation extends Document, IConversationProps {
@@ -33,6 +34,7 @@ const schema = new Schema<IConversation>(
         isPublic: Boolean,
         option: Object,
         unreads: [Schema.Types.ObjectId],
+        messages: [{ _id: Schema.Types.ObjectId, text: String }],
     },
     {
         timestamps: true,
@@ -66,8 +68,8 @@ export default class Conversation {
         }
     }
 
-    static findById(id: string) {
-        return this.findOne({ _id: id });
+    static findById(id: string, projection?: any) {
+        return this.findOne({ _id: id }, projection);
     }
 
     static async *find(query: FilterQuery<IConversationProps>, projection?: any) {
@@ -175,6 +177,7 @@ export default class Conversation {
 
     async withMessages(user: User) {
         this.messages = await this.getMessages(user);
+        console.log(this.messages);
     }
 
     async remove(user: User) {
@@ -221,14 +224,15 @@ export default class Conversation {
         return this.save();
     }
 
-    async addUnreads(messageIds: string[]) {
+    async addUnreads(messages: IMessage[]) {
         await Conversation.model.updateOne(
             {
                 _id: this._id,
             },
             {
                 updatedAt: new Date(),
-                $push: { unreads: { $each: messageIds } },
+                messages: messages.map((x) => ({ _id: x._id, text: x.text })),
+                $push: { unreads: { $each: messages.map((x) => x._id) } },
             }
         );
         return this;
@@ -243,6 +247,6 @@ export default class Conversation {
         if (!this.messages) {
             return this.attributes.toJSON();
         }
-        return { messages: this.messages, user: this.user, ...this.attributes.toJSON() };
+        return { ...this.attributes.toJSON(), messages: this.messages, user: this.user };
     }
 }

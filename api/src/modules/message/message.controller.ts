@@ -165,7 +165,7 @@ export async function onMessage(socket: ISocket, payload: any, ack: (message: an
     if (conversation.attributes.isGroup) {
         messagePayload.user = { _id: currentUser.id, name: currentUser.name };
     }
-    await conversation.addUnreads([message._id]);
+    await conversation.addUnreads([message]);
     const selfMessage = { ...message.toObject(), isAuthor: true };
     ack(selfMessage);
     socket.broadcast.emit(MessageEvent.CREATE, selfMessage);

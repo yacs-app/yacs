@@ -12,7 +12,6 @@ interface IProps {
     history: History;
     location: Location;
 }
-
 interface IState {
     query: string;
 }
@@ -44,7 +43,6 @@ class ConversationContainer extends React.Component<IProps, IState> {
     };
 
     public render() {
-        console.log("rendering conversation container");
         let conversations = this.props.conversation.data;
         if (this.state.query) {
             conversations = this.props.conversation.data.filter((conv) => {

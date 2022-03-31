@@ -1,7 +1,7 @@
 import { Context } from "../../koa";
 import User from "../../models/User";
 import Conversation from "./conversation.model";
-import Message, { MessageStatus } from "../message/message.model";
+import Message from "../message/message.model";
 import { io } from "../../server";
 import Debug from "debug";
 import { Messages } from "dto/lib/message";
@@ -46,22 +46,6 @@ export const index = async (ctx: Context) => {
                 out.user = await User.findById(recipientId, "name tmpName isOnline photo");
             }
         }
-        const lastMessage = await Message.model.findOne({ conversationId: conversation._id }).sort("-createdAt").findOne();
-        out.messages = [];
-        if (lastMessage) {
-            out.messages = [lastMessage];
-        }
-        const unreadMessages = await Message.model.find(
-            {
-                conversationId: conversation._id,
-                type: { $nin: ["info", "call"] },
-                status: { $lt: MessageStatus.SEEN },
-                userId: { $ne: ctx.state.user._id },
-            },
-            "_id"
-        );
-        out.unreads = unreadMessages.map((message) => message.id);
-        delete out.usersId;
         return out;
     });
     const data = toPlainObject(await Promise.all(conversations));
@@ -90,7 +74,7 @@ const buildConversationResponse = (conversation: Conversation) => ConversationSc
 
 export const find = async (ctx: Context) => {
     const currentUser = ctx.state.user;
-    const conversation = await Conversation.findById(ctx.params.conversation);
+    const conversation = await Conversation.findById(ctx.params.conversation, "-unreads");
     const userId = ctx.state.user._id.toString();
     if (!conversation) {
         return ctx.throw(422, "Chat link is expired, deleted or not valid.");
