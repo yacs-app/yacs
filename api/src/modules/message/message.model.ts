@@ -25,7 +25,9 @@ interface IMessageProps {
     error?: string;
 }
 
-export interface IMessage extends IMessageProps, Document {}
+export interface IMessage extends IMessageProps, Document {
+    createdAt: Date;
+}
 
 const schema = new Schema(
     {

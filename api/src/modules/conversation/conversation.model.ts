@@ -16,7 +16,7 @@ export interface IConversationProps {
     isPublic?: boolean;
     option?: Record<string, string>;
     unreads: string[];
-    messages?: { _id: string; text: string }[];
+    messages?: { _id: string; text: string; createdAt: Date }[];
 }
 
 export interface IConversation extends Document, IConversationProps {
@@ -34,7 +34,7 @@ const schema = new Schema<IConversation>(
         isPublic: Boolean,
         option: Object,
         unreads: [Schema.Types.ObjectId],
-        messages: [{ _id: Schema.Types.ObjectId, text: String }],
+        messages: [{ _id: Schema.Types.ObjectId, text: String, createdAt: Date }],
     },
     {
         timestamps: true,
@@ -177,7 +177,6 @@ export default class Conversation {
 
     async withMessages(user: User) {
         this.messages = await this.getMessages(user);
-        console.log(this.messages);
     }
 
     async remove(user: User) {
@@ -231,8 +230,20 @@ export default class Conversation {
             },
             {
                 updatedAt: new Date(),
-                messages: messages.map((x) => ({ _id: x._id, text: x.text })),
+                messages: messages.map((x) => ({ _id: x._id, text: x.text, createdAt: x.createdAt })),
                 $push: { unreads: { $each: messages.map((x) => x._id) } },
+            }
+        );
+        return this;
+    }
+
+    async removeUnreads(messages: IMessage[]) {
+        await Conversation.model.updateOne(
+            {
+                _id: this._id,
+            },
+            {
+                $pullAll: { unreads: messages.map((x) => x._id) },
             }
         );
         return this;

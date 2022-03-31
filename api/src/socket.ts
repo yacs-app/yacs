@@ -90,6 +90,10 @@ const handleUpdateMessage = async (socket: ISocket, payload: any, ack?: any) => 
         return;
     }
     const updated = noPersist ? { _id, conversationId: message.attributes.conversationId, ...data } : await message.update(data);
+    if (data.status === MessageStatus.SEEN) {
+        const conversation = await message.getConversation();
+        await conversation!.removeUnreads([message.attributes]);
+    }
     if (!updated) {
         if (ack) {
             ack(updated);
@@ -99,6 +103,7 @@ const handleUpdateMessage = async (socket: ISocket, payload: any, ack?: any) => 
     if (ack) {
         ack(updated);
     }
+
     let userId = String(message.userId);
     if (userId === socket.user.id) {
         const conversation = await message.getConversation();

@@ -21,6 +21,7 @@ import WhatsApp from "./whatsapp";
 import { DiscoverPermission } from "../../discover/components/permission";
 import { useHistory } from "react-router-dom";
 import { useProfile } from "../../profile/profile.hooks";
+import { useScreen } from "../../hooks/screen";
 
 function getPlatform() {
     if (!window.navigator?.userAgent) {
@@ -85,7 +86,7 @@ interface IProps {
 }
 
 const styles = {
-    icon: { height: 14, fill: "#fff" }
+    icon: { height: 14, fill: "#fff" },
 };
 
 export default function Launcher(props: IProps) {
@@ -98,6 +99,7 @@ export default function Launcher(props: IProps) {
     const [whatsApp, setWhatsApp] = useState(false);
     const [discoverPermission, setDiscoverPermission] = useState(false);
     const router = useHistory();
+    const isPhone = useScreen("mobile");
     const handleAdd = async () => {
         setLoader(true);
         await props.onNewChat();
@@ -120,27 +122,19 @@ export default function Launcher(props: IProps) {
                     {!loading ? <ChatIcon style={styles.icon} /> : <Progress color="inherit" size={styles.icon.height} />}
                 </ButtonBase>
                 <ButtonBase onClick={() => setAddGroup(true)}>
-                    New group
-                    {' '}
-                    <GroupIcon style={styles.icon} />
+                    New group <GroupIcon style={styles.icon} />
                 </ButtonBase>
                 <ButtonBase onClick={() => setInvitation(true)}>
-                    Accept invitation
-                    {' '}
-                    <InvitationIcon style={styles.icon} />
+                    Accept invitation <InvitationIcon style={styles.icon} />
                 </ButtonBase>
                 <ButtonBase onClick={() => setUsername(true)}>
-                    Username
-                    {' '}
-                    <UsernameIcon style={styles.icon} />
+                    Username <UsernameIcon style={styles.icon} />
                 </ButtonBase>
                 <ButtonBase onClick={handleDiscover}>
-                    Find near you
-                    {' '}
-                    <TravelExplore style={styles.icon} />
+                    Find near you <TravelExplore style={styles.icon} />
                 </ButtonBase>
 
-                {isPortableDevice && (
+                {isPhone && (
                     <ButtonBase onClick={() => setWhatsApp(true)}>
                         WhatsApp &nbsp;
                         <WhatsAppIcon style={{ ...styles.icon, marginRight: 3 }} />
