@@ -1,50 +1,15 @@
-import mongoose, { Document, Schema, FilterQuery } from "mongoose";
+import mongoose, { FilterQuery } from "mongoose";
 import _ from "lodash";
-import fs from "fs";
 import Debug from "debug";
-import User, { IUserProps } from "../../models/User";
+import User, { IUserProps } from "../user/User";
 import Message, { IMessage } from "../message/message.model";
-import { paths } from "../../config";
+import { conversationSchema, IConversation, IConversationProps } from "./conversation.schema";
 
 const debug = Debug("app:model:conversation");
-export interface IConversationProps {
-    userId: string;
-    usersId: string[];
-    name?: string;
-    code?: string;
-    isGroup?: boolean;
-    isPublic?: boolean;
-    option?: Record<string, string>;
-    unreads: string[];
-    messages?: { _id: string; text: string; createdAt: Date }[];
-}
-
-export interface IConversation extends Document, IConversationProps {
-    createdAt: Date;
-    updatedAt: Date;
-}
-
-const schema = new Schema<IConversation>(
-    {
-        userId: Schema.Types.ObjectId,
-        name: String,
-        usersId: [Schema.Types.ObjectId],
-        code: String,
-        isGroup: Boolean,
-        isPublic: Boolean,
-        option: Object,
-        unreads: [Schema.Types.ObjectId],
-        messages: [{ _id: Schema.Types.ObjectId, text: String, createdAt: Date }],
-    },
-    {
-        timestamps: true,
-    }
-);
-
 export default class Conversation {
-    public static readonly model = mongoose.model<IConversation>("Conversation", schema);
+    public static readonly model = mongoose.model<IConversation>("Conversation", conversationSchema);
 
-    static async create(attributes: Optional<IConversationProps, "unreads">) {
+    static async create(attributes: IConversationProps) {
         return new this(await this.model.create(attributes as any));
     }
 
@@ -183,22 +148,6 @@ export default class Conversation {
         if (!this.attributes.usersId.includes(user.id)) {
             throw new Error("Not valid");
         }
-        const messagesWithFile = await Message.model.find({
-            conversationId: this._id,
-            type: "image",
-        });
-
-        for (const message of messagesWithFile) {
-            if (!message.file) {
-                continue;
-            }
-            try {
-                await fs.promises.unlink(`${paths.public}${message.file}`);
-                await fs.promises.unlink(`${paths.public}${message.thumb}`);
-            } catch (err) {
-                // let it go
-            }
-        }
         await Message.model.deleteMany({ conversationId: this.attributes._id });
         await this.attributes.remove();
         return this;
@@ -221,20 +170,6 @@ export default class Conversation {
             (this.attributes as any)[k] = (data as any)[k];
         }
         return this.save();
-    }
-
-    async addUnreads(messages: IMessage[]) {
-        await Conversation.model.updateOne(
-            {
-                _id: this._id,
-            },
-            {
-                updatedAt: new Date(),
-                messages: messages.map((x) => ({ _id: x._id, text: x.text, createdAt: x.createdAt })),
-                $push: { unreads: { $each: messages.map((x) => x._id) } },
-            }
-        );
-        return this;
     }
 
     async removeUnreads(messages: IMessage[]) {

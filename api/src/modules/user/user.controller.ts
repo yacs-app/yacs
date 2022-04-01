@@ -1,0 +1,51 @@
+import { UserEvent } from "dto/lib/events";
+import User from "./user.model";
+import { io } from "../../server";
+import type { ISocket } from "../../socket";
+import { IDevice } from "./device.schema";
+import Debug from "debug";
+import timer from "./../../libs/timer";
+
+const debug = Debug("app:user/controller");
+export const onUpdateOnlineStatus = async (currentUser: User, isOnline: boolean, notify: boolean = true) => {
+    const users = await currentUser.getConnections();
+    for await (const user of users) {
+        io.to(user.id).emit(UserEvent.UPDATE, { _id: currentUser._id, lastSeen: user.lastSeen, isOnline });
+        if (!user.isOnline && isOnline && notify) {
+            sendOnlineNotification(currentUser, user);
+        }
+    }
+};
+
+const sendOnlineNotification = async (author: User, user: User) => {
+    if (user.notification.setting.online) {
+        await user.notification.send({
+            title: `${author.name} is online`,
+        });
+    }
+};
+
+export const onDisconnect = async (socket: ISocket) => {
+    if (!socket.user.isOnline) {
+        return;
+    }
+    await socket.user.offline(socket.device);
+    onUpdateOnlineStatus(socket.user, false);
+};
+
+export const onOnlineStatusChanged = (u: User, ...other: [IDevice, boolean]) => {
+    const debounced = timer(`active:${u.id}`).debounce(async (user: User, device: IDevice, active: boolean) => {
+        debug("updating status %s", active);
+        if (active) {
+            await user.online(device).catch(() => {
+                debug("unable to change the status");
+            });
+        } else {
+            active = await user.offline(device);
+        }
+        await onUpdateOnlineStatus(user, active, false).catch(() => {
+            debug("unable to update locatiobn");
+        });
+    }, 1000);
+    debounced(u, ...other);
+};

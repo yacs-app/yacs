@@ -1,7 +1,7 @@
 import { Context } from "koa";
 import { session } from "../../config";
 import * as jwt from "../../libs/jwt";
-import User from "../../models/User";
+import User from "../user/User";
 
 const validate = async (token: string) => {
     if (!token) {

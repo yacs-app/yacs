@@ -1,6 +1,6 @@
 import { FilterQuery } from "mongoose";
 import { Context } from "../../koa";
-import User from "../../models/User";
+import User from "../user/User";
 import { IUserProps } from "../user/user.schema";
 import { createConnection } from "../conversation/user";
 import { getDistance } from "../../libs/location";

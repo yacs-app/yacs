@@ -1,5 +1,5 @@
 import { Context } from "../../koa";
-import User from "../../models/User";
+import User from "../user/User";
 import Conversation from "./conversation.model";
 import Message from "../message/message.model";
 import { io } from "../../server";
@@ -8,6 +8,7 @@ import { Messages } from "dto/lib/message";
 import { Conversations, Conversation as ConversationSchema } from "dto/lib/conversation";
 import { toArray } from "../../libs/iterator";
 import { ConversationEvent, MessageEvent } from "dto/lib/events";
+import { toPlainObject } from "../../libs/object";
 
 const debug = Debug("app:controllers:conversation");
 
@@ -46,6 +47,7 @@ export const index = async (ctx: Context) => {
                 out.user = await User.findById(recipientId, "name tmpName isOnline photo");
             }
         }
+        out.unreads = await Message.getUnreads(new Conversation(conversation), user);
         return out;
     });
     const data = toPlainObject(await Promise.all(conversations));
@@ -58,8 +60,6 @@ export const index = async (ctx: Context) => {
     const response = Conversations.encode({ data }).finish();
     ctx.body = response;
 };
-
-const toPlainObject = <T>(data: T): T => JSON.parse(JSON.stringify(data));
 
 export const create = async (ctx: Context) => {
     const conversation = await Conversation.model.create({
@@ -295,7 +295,7 @@ export const connect = async (ctx: Context) => {
         usersId: ctx.state.user._id,
     });
     if (!conversation) {
-        ctx.throw(422, "invalid conversation");
+        ctx.throw(422, "Invalid conversation");
         return;
     }
     const message = await conversation?.accept(user);

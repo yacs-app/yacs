@@ -2,7 +2,7 @@ import Axios from "axios";
 import { Messages } from "dto/lib/message";
 import { IMessage, MessageEventPayload } from "./message.interface";
 import { dateToJson } from "../../libs/date";
-import { MessageEvent } from "dto/lib/events";
+import { IMessageReadPayload, MessageEvent } from "dto/lib/events";
 import { IUser } from "../user/types";
 import * as messageAction from "./message.action";
 import * as conversationAction from "../conversation/conversation.action";
@@ -153,4 +153,16 @@ export const onRemoveMessages = async (data: { conversationId: string; messages:
         });
     }
     store.dispatch(messageAction.removeAll(data.conversationId, data.messages));
+};
+
+export const onMessageRead = (payload: IMessageReadPayload) => {
+    for (const id of payload.messages) {
+        store.dispatch(
+            messageAction.update({
+                conversationId: payload.conversation,
+                _id: id,
+                key: id,
+            })
+        );
+    }
 };

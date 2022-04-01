@@ -6,6 +6,7 @@
     "private": true,
     "scripts": {
         "start": "turbo run start",
+        "test": "turbo run test",
         "dev": "turbo run dev --parallel",
         "build": "turbo run build",
         "dev:server": "tsc-watch -p api --onSuccess 'node ./dist/index.js'",

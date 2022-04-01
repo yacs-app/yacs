@@ -1,25 +1,20 @@
-import { Types } from "mongoose";
-export function toObject(data: any): any {
+export function toPlainObject(data: any): any {
     if (!data) {
         return data;
     }
 
-    if (data instanceof Types.ObjectId) {
-        return data.toString();
-    }
-
-    if ("toJSON" in data) {
+    if (data.toJSON) {
         data = data.toJSON();
     }
 
     if (Array.isArray(data)) {
-        return data.map(toObject);
+        return data.map(toPlainObject);
     }
 
     if (typeof data === "object") {
         const newData: any = {};
         for (const i in data) {
-            const row = toObject(data[i]);
+            const row = toPlainObject(data[i]);
             if (row === undefined) {
                 continue;
             }
@@ -28,6 +23,5 @@ export function toObject(data: any): any {
 
         return newData;
     }
-
     return data;
 }

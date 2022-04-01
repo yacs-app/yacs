@@ -5,7 +5,9 @@ import Redis from "ioredis";
 import ratelimit from "koa-ratelimit";
 import { PeerServer } from "peer";
 import { database } from "./config";
+import mongoose from "mongoose";
 
+mongoose.connect(database.mongo);
 export const app = new Koa();
 app.proxy = true;
 
@@ -14,7 +16,7 @@ app.use(
         driver: "redis",
         db: new Redis({ host: database.redis }),
         duration: 60000,
-        errorMessage: "Sometimes You Just Have to Slow Down.",
+        errorMessage: "Sometimes you just have to slow down.",
         id: (ctx) => ctx.ip,
         headers: {
             remaining: "Rate-Limit-Remaining",

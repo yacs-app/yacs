@@ -1,73 +1,13 @@
-import { Document, Schema, model } from "mongoose";
+import { model } from "mongoose";
 import Conversation from "../conversation/conversation.model";
 import Debug from "debug";
 import fs from "fs";
-import User, { IUserProps } from "../../models/User";
+import User, { IUserProps } from "../user/User";
 import { paths } from "../../config";
-
+import { IMessage, IMessageProps, messageSchema, MessageStatus } from "./message.schema";
+import { IMessageReadPayload } from "dto/lib/events";
+export { IMessage, MessageStatus, IMessageProps };
 const debug = Debug("app:model:message");
-
-interface IParentMessage {
-    _id: string;
-    text: string;
-}
-interface IMessageProps {
-    text: string;
-    userId: string;
-    type: "message" | "info" | "image" | "file" | "call";
-    conversationId: string;
-    status?: MessageStatus;
-    thumb?: string;
-    file?: string;
-    mime?: string;
-    size?: number;
-    parent?: IParentMessage;
-    error?: string;
-}
-
-export interface IMessage extends IMessageProps, Document {
-    createdAt: Date;
-}
-
-const schema = new Schema(
-    {
-        text: { type: String, required: true },
-        conversationId: { type: Schema.Types.ObjectId, required: true },
-        userId: { type: Schema.Types.ObjectId, required: true },
-        type: {
-            type: String,
-            enum: ["message", "info", "image", "file", "call"],
-            default: "message",
-        },
-        parent: {
-            _id: Schema.Types.ObjectId,
-            text: String,
-        },
-        status: Number,
-        thumb: String,
-        mime: String,
-        file: String,
-        size: Number,
-        error: String,
-    },
-    {
-        timestamps: true,
-    }
-);
-
-export enum MessageStatus {
-    SENDING = 0,
-    SENT = 1,
-    DELIVERED = 2,
-    SEEN = 3,
-    ACCEPTED = 4,
-    REJECTED = 5,
-    CANCELLED = 6,
-    PROGRESS = 7,
-    COMPLETED = 8,
-    DECLINED = 9,
-}
-
 interface IUpdateResponse {
     _id: string;
     conversationId: string;
@@ -75,7 +15,7 @@ interface IUpdateResponse {
 }
 
 export default class Message {
-    public static readonly model = model<IMessage>("Message", schema);
+    public static readonly model = model<IMessage>("Message", messageSchema);
 
     static status = MessageStatus;
 
@@ -99,6 +39,32 @@ export default class Message {
 
     static async findById(id: string) {
         return this.findOne({ _id: id });
+    }
+
+    static async getUnreads(conversation: Conversation, user: User): Promise<string[]> {
+        const messages = await this.model.find(
+            {
+                conversationId: conversation._id,
+                userId: { $ne: user._id },
+                status: { $lt: MessageStatus.SEEN },
+            },
+            "_id"
+        );
+        console.log({ messages });
+        return messages.map((x) => x.id);
+    }
+
+    static async read({ conversation, messages }: IMessageReadPayload): Promise<void> {
+        console.log({ conversation, messages });
+        await this.model.updateMany(
+            {
+                conversationId: conversation,
+                _id: { $in: messages },
+            },
+            {
+                status: MessageStatus.SEEN,
+            }
+        );
     }
 
     get userId() {

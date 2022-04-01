@@ -6,10 +6,11 @@ import { paths } from "../../config";
 import Conversation from "../conversation/conversation.model";
 import Message, { IMessage, MessageStatus } from "./message.model";
 import { io } from "../../server";
-import { CallEvent, MessageEvent } from "dto/lib/events";
+import { CallEvent, IMessageReadPayload, MessageEvent } from "dto/lib/events";
 import { File } from "koa-multer";
 import { ISocket } from "../../socket";
 import User from "../user/user.model";
+import { onUpdateOnlineStatus } from "../user/user.controller";
 
 function toPlainObject(data: any) {
     return JSON.parse(JSON.stringify(data));
@@ -192,4 +193,86 @@ function sendNotification(sender: User, user: User, message: IMessage) {
             debug("Push Notification error %o", err);
         });
     debug("Notification sent to %s", user?.name);
+}
+
+export const onDeleteMessage = async (socket: ISocket, payload: any) => {
+    const message = await Message.findById(payload._id);
+    const conversation = await Conversation.findOne({
+        _id: message!.attributes.conversationId,
+        usersId: socket.user._id,
+    });
+    if (!conversation) {
+        return;
+    }
+    await message!.remove();
+    for await (const user of conversation.getUsers(socket.user)) {
+        user.emit(MessageEvent.DELETE_ALL, {
+            messages: [payload._id],
+            conversationId: conversation._id,
+        });
+    }
+};
+
+export const onUpdateMessage = async (socket: ISocket, payload: any, ack?: any) => {
+    const { _id, noPersist, ...data } = payload;
+    const message = await Message.findById(_id);
+    if (!message) {
+        if (ack) {
+            ack({ _id, error: "invalid message" });
+        }
+        return;
+    }
+    const updated = noPersist ? { _id, conversationId: message.attributes.conversationId, ...data } : await message.update(data);
+    if (!updated) {
+        if (ack) {
+            ack(updated);
+        }
+        return;
+    }
+    if (ack) {
+        ack(updated);
+    }
+
+    let userId = String(message.userId);
+    if (userId === socket.user.id) {
+        const conversation = await message.getConversation();
+        userId = conversation?.getUserId(socket.user)!;
+    }
+    if (userId) {
+        io.to(userId).emit(MessageEvent.UPDATE, updated);
+    }
+    if (!socket.user.isOnline) {
+        await socket.user.online(socket.device);
+        onUpdateOnlineStatus(socket.user, true, false);
+    }
+};
+
+export const onTyping = async (socket: ISocket, payload: any) => {
+    const conversation = await Conversation.findById(payload.conversationId);
+    if (!conversation) {
+        return;
+    }
+    for (const userId of conversation?.attributes.usersId) {
+        if (userId.toString() === socket.user.id) {
+            continue;
+        }
+        if (conversation.isGroup) {
+            payload.typing = payload.typing ? socket.user.name! : false;
+        }
+        io.to(userId).emit(MessageEvent.TYPING, payload);
+    }
+};
+
+export async function onMessageRead(socket: ISocket, payload: IMessageReadPayload) {
+    const conversation = await Conversation.findById(payload.conversation);
+    if (!conversation) {
+        return;
+    }
+    if (!conversation.hasUser(socket.user)) {
+        return;
+    }
+    await Message.read(payload);
+    for await (const user of conversation.getUsers(socket.user, {}, "_id")) {
+        io.to(user.id).emit(MessageEvent.READ, payload);
+    }
 }

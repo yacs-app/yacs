@@ -1,7 +1,7 @@
 import { ConversationEvent } from "dto/lib/events";
 import Conversation from "./conversation.model";
 import Message from "../message/message.model";
-import User from "../../models/User";
+import User from "../user/User";
 import { io } from "../../server";
 
 export const createConnection = async (currentUser: User, user: User) => {

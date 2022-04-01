@@ -1,6 +1,6 @@
 import { Context } from "../../koa";
 import { io } from "../../server";
-import User from "../../models/User";
+import User from "../user/User";
 import Conversation from "../conversation/conversation.model";
 import Message from "../message/message.model";
 import moment from "moment";

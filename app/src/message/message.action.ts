@@ -88,11 +88,9 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
 
 export const updateSeen = (conversation: IConversation) => (dispatch: Dispatch) => {
     const socket = getSocket();
-    conversation.unreads.forEach((message) => {
-        console.log("updating", { message });
-        socket.emit(MessageEvent.UPDATE, { _id: message, status: MessageStatus.SEEN }, () => {
-            console.log("Updated ");
-        });
+    socket.emit(MessageEvent.READ, {
+        conversation: conversation._id,
+        messages: conversation.unreads,
     });
     dispatch({
         type: UPDATE,

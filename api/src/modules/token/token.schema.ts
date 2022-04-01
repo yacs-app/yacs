@@ -19,14 +19,14 @@ const schema = new Schema<ITokenProps>(
     {
         _id: {
             type: String,
-            default: randomID
+            default: randomID,
         },
         expiresAt: Date,
-        payload: Schema.Types.Mixed
+        payload: Schema.Types.Mixed,
     },
     {
         _id: false,
-        timestamps: false
+        timestamps: false,
     }
 );
 export class Token {
@@ -36,7 +36,7 @@ export class Token {
         return new Token(
             await this.model.create({
                 payload,
-                expiresAt
+                expiresAt,
             })
         );
     }
@@ -49,7 +49,7 @@ export class Token {
 
     static async find(id: string) {
         const data = await this.model.findOne({
-            _id: id
+            _id: id,
         });
         if (!data) {
             return null;

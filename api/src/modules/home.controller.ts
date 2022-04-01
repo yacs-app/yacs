@@ -1,5 +1,5 @@
 import { Context } from "../koa";
-import User from "../models/User";
+import User from "./user/User";
 import faker from "faker";
 import * as jwt from "../libs/jwt";
 import moment from "moment";

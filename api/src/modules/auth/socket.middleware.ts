@@ -1,4 +1,4 @@
-import User from "../../models/User";
+import User from "../user/User";
 import * as jwt from "../../libs/jwt";
 import { Socket } from "socket.io";
 

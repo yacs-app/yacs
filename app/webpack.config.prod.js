@@ -21,7 +21,7 @@ module.exports = {
     },
     plugins: [
         new workbox.InjectManifest({
-            swSrc: path.resolve(__dirname, "service-worker.js"),
+            swSrc: path.resolve(__dirname, "service-worker.ts"),
         }),
         new MiniCssExtractPlugin({
             filename: "[name]-[fullhash].css",
