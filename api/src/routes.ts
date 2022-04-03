@@ -13,6 +13,7 @@ import compress from "koa-compress";
 import { discoverRoutes } from "./modules/discover/routes";
 import { labelRoutes } from "./modules/label/label.route";
 import { profileRoutes } from "./modules/profile";
+import { call } from "./modules/call/call.controller";
 
 const upload = multer();
 
@@ -67,7 +68,7 @@ app.post("/conversations/:conversation/messages/remove", messageController.remov
 app.post("/conversations/accept", conversationController.accept);
 app.put("/conversations/:conversation", conversationController.update);
 app.delete("/conversations/:conversation", conversationController.remove);
-app.post("/conversations/:conversation/call", messageController.call);
+app.post("/conversations/:conversation/call", call);
 
 app.get("/conversations/:conversation", conversationController.find);
 app.post("/conversations/:conversation/send-file", upload.single("file"), messageController.sendFile);

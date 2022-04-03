@@ -1,6 +1,8 @@
 import { CallEvent } from "dto/lib/events";
+import { Context } from "../../koa";
 import { io } from "../../server";
 import type { ISocket } from "../../socket";
+import Conversation from "../conversation/conversation.model";
 import Message, { MessageStatus } from "../message/message.model";
 
 interface IAnswerPayload {
@@ -51,4 +53,25 @@ export const onDisconnectCall = async (socket: ISocket, payload: ICallDisconnect
         return;
     }
     io.to(userId).emit(CallEvent.DISCONNECT, { messageId: message.attributes.id, conversationId: conversation.id });
+};
+
+export const call = async (ctx: Context) => {
+    const currentUser = ctx.state.user;
+    const conversation = await Conversation.findById(ctx.params.conversation);
+    if (!conversation) {
+        ctx.throw(422, "Invalid conversation");
+    }
+    const message = await Message.create({
+        userId: currentUser._id,
+        conversationId: conversation._id,
+        type: "call",
+        text: "Call",
+        status: MessageStatus.SENT,
+    });
+    const user = await conversation.getUser(currentUser);
+    if (!user) {
+        ctx.throw(422, "Call not possible to receiver found");
+    }
+    io.to(user.id).emit(CallEvent.MAKE, message);
+    ctx.body = message;
 };

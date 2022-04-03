@@ -6,7 +6,7 @@ import { paths } from "../../config";
 import Conversation from "../conversation/conversation.model";
 import Message, { IMessage, MessageStatus } from "./message.model";
 import { io } from "../../server";
-import { CallEvent, IMessageReadPayload, MessageEvent } from "dto/lib/events";
+import { IMessageReadPayload, MessageEvent } from "dto/lib/events";
 import { File } from "koa-multer";
 import { ISocket } from "../../socket";
 import User from "../user/user.model";
@@ -106,27 +106,6 @@ const isValidImage = async (file: Buffer) => {
     return true;
 };
 
-export const call = async (ctx: Context) => {
-    const currentUser = ctx.state.user;
-    const conversation = await Conversation.findById(ctx.params.conversation);
-    if (!conversation) {
-        ctx.throw(422, "Invalid conversation");
-    }
-    const message = await Message.create({
-        userId: currentUser._id,
-        conversationId: conversation._id,
-        type: "call",
-        text: "Call",
-        status: MessageStatus.SENT,
-    });
-    const user = await conversation.getUser(currentUser);
-    if (!user) {
-        ctx.throw(422, "Call not possible to receiver found");
-    }
-    io.to(user.id).emit(CallEvent.MAKE, message);
-    ctx.body = message;
-};
-
 export const update = async (ctx: Context) => {
     const message = await Message.findById(ctx.params.message);
     if (!message) {
@@ -149,30 +128,34 @@ export const update = async (ctx: Context) => {
 };
 
 export async function onMessage(socket: ISocket, payload: any, ack: (message: any) => void) {
-    const currentUser = socket.user;
-    const conversation = await Conversation.findOne({
-        _id: payload.conversationId || payload.conversation_id,
-        usersId: socket.user._id,
-    });
-    if (!conversation) {
-        return;
-    }
-    const message = await Message.model.create({
-        ...payload,
-        userId: socket.user._id,
-        status: MessageStatus.SENT,
-    });
-    const messagePayload = message.toJSON() as any;
-    if (conversation.attributes.isGroup) {
-        messagePayload.user = { _id: currentUser.id, name: currentUser.name };
-    }
-    await conversation.addUnreads([message]);
-    const selfMessage = { ...message.toObject(), isAuthor: true };
-    ack(selfMessage);
-    socket.broadcast.emit(MessageEvent.CREATE, selfMessage);
-    for await (const user of conversation.getUsers(socket.user)) {
-        io.to(user.id).emit(MessageEvent.CREATE, messagePayload);
-        sendNotification(socket.user, user, message);
+    try {
+        const currentUser = socket.user;
+        const conversation = await Conversation.findOne({
+            _id: payload.conversationId || payload.conversation_id,
+            usersId: socket.user._id,
+        });
+        if (!conversation) {
+            throw new Error("Invalid conversation");
+        }
+        await currentUser.can.sendMessage(conversation);
+        const message = await Message.model.create({
+            ...payload,
+            userId: socket.user._id,
+            status: MessageStatus.SENT,
+        });
+        const messagePayload = message.toJSON() as any;
+        if (conversation.attributes.isGroup) {
+            messagePayload.user = { _id: currentUser.id, name: currentUser.name };
+        }
+        const selfMessage = { ...message.toObject(), isAuthor: true };
+        ack(selfMessage);
+        socket.broadcast.emit(MessageEvent.CREATE, selfMessage);
+        for await (const user of conversation.getUsers(socket.user)) {
+            io.to(user.id).emit(MessageEvent.CREATE, messagePayload);
+            sendNotification(socket.user, user, message);
+        }
+    } catch (err: any) {
+        ack({ ...payload, error: err.message });
     }
 }
 

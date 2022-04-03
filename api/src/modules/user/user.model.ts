@@ -10,6 +10,7 @@ import { io } from "../../server";
 import Conversation from "../conversation/conversation.model";
 import { daily } from "../../libs/scheduler";
 import { MessageEvent } from "dto/lib/events";
+import { Permission } from "./permission";
 
 type DeleteMessage = [MessageEvent.DELETE, { _id: string; conversationId: string }];
 type DeleteManyMessages = [MessageEvent.DELETE_ALL, { conversationId: string; messages: string[] }];
@@ -22,6 +23,10 @@ export default class User {
 
     constructor(public readonly attributes: IUser, public isAuthenticated?: boolean) {
         this.notification = new Notification(this);
+    }
+
+    get can() {
+        return new Permission(this);
     }
 
     static async cleanup() {

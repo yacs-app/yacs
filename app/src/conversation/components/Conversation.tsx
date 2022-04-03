@@ -90,10 +90,10 @@ interface IConversationProps {
     onSelect: (conversation: IConversation) => void;
     style?: React.CSSProperties;
     index: number;
+    conversation: IConversation;
 }
 
-const Conversation = ({ index, onSelect, style }: IConversationProps) => {
-    const conversation = useSelector((state) => state.conversation.data[index]);
+const Conversation = ({ conversation, onSelect, style }: IConversationProps) => {
     const user = conversation.isGroup
         ? { _id: conversation._id, name: conversation.name, avatar: undefined }
         : conversation.user || {
@@ -153,7 +153,13 @@ const Conversation = ({ index, onSelect, style }: IConversationProps) => {
     );
 };
 
-const ConversationMemo = React.memo(Conversation);
+const ConversationMemo = React.memo(function ConversationIndex(props: Omit<IConversationProps, "conversation">) {
+    const conversation = useSelector((state) => state.conversation.data[props.index]);
+    if (!conversation) {
+        return null;
+    }
+    return <Conversation conversation={conversation} {...props} />;
+});
 
 interface IProps {
     conversations: IConversation[];
@@ -172,7 +178,6 @@ function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
             </>
         );
     }
-    console.log("rendering conversation list");
     return (
         <div className="conversations" style={{ paddingTop: 8 }}>
             <AutoSizer>

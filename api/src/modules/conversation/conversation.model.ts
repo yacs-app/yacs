@@ -165,23 +165,10 @@ export default class Conversation {
     }
 
     update(data: Partial<IConversationProps>, attrs = ["name", "code", "isGroup", "userId", "isPublic"]) {
-        // eslint-disable-next-line guard-for-in
         for (const k in _.pick(data, attrs)) {
             (this.attributes as any)[k] = (data as any)[k];
         }
         return this.save();
-    }
-
-    async removeUnreads(messages: IMessage[]) {
-        await Conversation.model.updateOne(
-            {
-                _id: this._id,
-            },
-            {
-                $pullAll: { unreads: messages.map((x) => x._id) },
-            }
-        );
-        return this;
     }
 
     async save() {

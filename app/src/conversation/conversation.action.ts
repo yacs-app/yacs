@@ -16,7 +16,7 @@ import Axios from "axios";
 import * as notification from "../../libs/notification";
 import * as conversationService from "./conversation.service";
 import * as messageAction from "../message/message.action";
-import { ComposerEvent } from "dto/lib/events";
+import { MessageEvent } from "dto/lib/events";
 import { getSocket } from "../socket";
 
 export const typingTimeout = 5;
@@ -50,9 +50,9 @@ export const fetchAll = () => async (dispatch: Dispatch) => {
 
 export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
     dispatch({ type: UPDATE, payload: { _id: conversationId, isFetching: true } });
-    const { messages, ...data } = await conversationService.fetch(conversationId);
+    const data = await conversationService.fetch(conversationId);
     dispatch({ type: FETCH, payload: { ...data, isFetching: false } });
-    dispatch(messageAction.set(conversationId, messages));
+    dispatch(messageAction.set(conversationId, data.messages));
     return data;
 };
 
@@ -75,7 +75,7 @@ export const sendTyping = (conversationId: string, status: boolean) => {
             return;
         }
     }
-    getSocket().emit(ComposerEvent.TYPING, { conversationId, typing: status });
+    getSocket().emit(MessageEvent.TYPING, { conversationId, typing: status });
     conversationTyping.set(conversationId, { status });
     clearTyping(conversationId);
 };
