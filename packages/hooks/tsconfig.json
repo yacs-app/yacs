@@ -1,0 +1,10 @@
+{
+    "compilerOptions": {
+        "target": "ESNext",
+        "module": "ESNext",
+        "rootDir": "./src",
+        "outDir": "./lib",
+        "declaration": true,
+        "skipLibCheck": true
+    }
+}

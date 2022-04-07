@@ -47,7 +47,7 @@ function update(state: IMessageState, message: Partial<IMessage>): IMessageState
         return state;
     }
     const messages = state[message.conversationId!];
-    return { ...state, [message.conversationId!]: messages.map((x) => (x._id === message._id ? { ...x, message } : x)) };
+    return { ...state, [message.conversationId!]: messages.map((x) => (x._id === message._id ? { ...x, ...message } : x)) };
 }
 
 function updateKey(state: IMessageState, message: Partial<IMessage>): IMessageState {

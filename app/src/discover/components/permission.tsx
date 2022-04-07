@@ -1,14 +1,20 @@
 import React, { useEffect, useState } from "react";
-import {
-    Button, CircularProgress, DialogActions, DialogContent, FormLabel, Switch
-} from "@material-ui/core";
+import { Button, CircularProgress, DialogActions, DialogContent, FormLabel, Switch } from "@material-ui/core";
 import { Alert } from "@material-ui/lab";
 import { allowDiscoverable, getLocation, hasPermission } from "../discover.api";
 import { useProfile } from "../../profile/profile.hooks";
 import { useHistory } from "react-router-dom";
+import { Dialog } from "ui";
+import styled from "styled-components";
 
+const FormGroup = styled.div`
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+`;
 interface IProps {
     onClose(): void;
+    open: boolean;
 }
 export function DiscoverPermission(props: IProps) {
     const [isLoading, setLoading] = useState(false);
@@ -45,38 +51,37 @@ export function DiscoverPermission(props: IProps) {
         }
     };
     return (
-        <div>
-            <DialogContent style={{ textAlign: "right" }}>
-                <div>
-                    <FormLabel htmlFor="discover-permission">Allow others to find you</FormLabel>
-                    <Switch
-                        checked={isDiscoverable}
-                        onChange={(e) => setDiscoverable(e.target.checked)}
-                        id="discover-permission"
-                    />
-                </div>
-                <div>
-                    <FormLabel htmlFor="location-permission">Allow location permission</FormLabel>
-                    <Switch
-                        checked={locationPermission}
-                        onChange={(e) => setLocationPermission(e.target.checked)}
-                        id="location-permission"
-                    />
-                </div>
-                <small style={{ color: "#444", marginBottom: "1rem", display: "block" }}>
-                    Don't worry! you can disable anytime in profile setting.
-                </small>
-                {error && <Alert severity="error">{error}</Alert>}
-            </DialogContent>
-            <DialogActions>
-                <Button onClick={props.onClose} color="secondary">
-                    Cancel
-                </Button>
-                <Button onClick={handleSubmit} color="primary" disabled={isLoading}>
-                    Save
-                    {isLoading && <CircularProgress style={{ marginLeft: "0.25rem" }} size={16} thickness={5} />}
-                </Button>
-            </DialogActions>
-        </div>
+        <Dialog
+            title="Accept permission"
+            open={props.open}
+            actions={
+                <>
+                    <Button onClick={props.onClose} color="secondary">
+                        Cancel
+                    </Button>
+                    <Button onClick={handleSubmit} color="primary" disabled={isLoading}>
+                        Save
+                        {isLoading && <CircularProgress style={{ marginLeft: "0.25rem" }} size={16} thickness={5} />}
+                    </Button>
+                </>
+            }
+        >
+            <FormGroup>
+                <FormLabel htmlFor="discover-permission">Allow others to find you</FormLabel>
+                <Switch checked={isDiscoverable} onChange={(e) => setDiscoverable(e.target.checked)} id="discover-permission" />
+            </FormGroup>
+            <FormGroup>
+                <FormLabel htmlFor="location-permission">Allow location permission</FormLabel>
+                <Switch
+                    checked={locationPermission}
+                    onChange={(e) => setLocationPermission(e.target.checked)}
+                    id="location-permission"
+                />
+            </FormGroup>
+            <small style={{ color: "#444", padding: "1rem 0", display: "block" }}>
+                Don't worry! you can disable anytime in profile setting.
+            </small>
+            {error && <Alert severity="error">{error}</Alert>}
+        </Dialog>
     );
 }

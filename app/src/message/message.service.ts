@@ -162,6 +162,7 @@ export const onMessageRead = (payload: IMessageReadPayload) => {
                 conversationId: payload.conversation,
                 _id: id,
                 key: id,
+                status: MessageStatus.SEEN,
             })
         );
     }

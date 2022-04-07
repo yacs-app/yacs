@@ -153,7 +153,7 @@ const Conversation = ({ conversation, onSelect, style }: IConversationProps) => 
     );
 };
 
-const ConversationMemo = React.memo(function ConversationIndex(props: Omit<IConversationProps, "conversation">) {
+const ConversationMemo = React.memo<Omit<IConversationProps, "conversation">>(function ConversationIndex(props) {
     const conversation = useSelector((state) => state.conversation.data[props.index]);
     if (!conversation) {
         return null;

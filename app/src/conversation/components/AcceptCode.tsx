@@ -51,11 +51,8 @@ export default function AcceptCode(props: IProps) {
                     placeholder="Enter your invitation code"
                 />
                 <div style={{ paddingTop: 10, color: "#666", fontSize: "0.9em" }}>
-                    Type
-                    <strong>Help</strong>
-                    to talk to the developer.
+                    Type <strong>Help</strong> to talk to the developer.
                 </div>
-
                 {error && (
                     <Alert style={{ marginTop: 10 }} onClose={() => setError("")} severity="error">
                         {error}

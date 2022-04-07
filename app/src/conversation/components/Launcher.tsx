@@ -176,14 +176,13 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog open={discoverPermission} onClose={() => setDiscoverPermission(false)}>
-                <DiscoverPermission
-                    onClose={() => {
-                        setActionOpen(false);
-                        setDiscoverPermission(false);
-                    }}
-                />
-            </Dialog>
+            <DiscoverPermission
+                open={discoverPermission}
+                onClose={() => {
+                    setActionOpen(false);
+                    setDiscoverPermission(false);
+                }}
+            />
         </Container>
     );
 }
