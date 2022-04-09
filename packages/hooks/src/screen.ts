@@ -4,7 +4,10 @@ const breakpoints = {
     mobile: 768,
     tablet: 1280,
 };
-export function useScreen(type: keyof typeof breakpoints) {
+
+export type Breakpoint = keyof typeof breakpoints;
+
+export function useScreen(type: Breakpoint) {
     const [screen, setScreen] = useState(false);
     useEffect(() => {
         const mediaWatcher = window.matchMedia(`(max-width: ${breakpoints[type]}px)`);

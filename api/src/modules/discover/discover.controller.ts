@@ -49,6 +49,7 @@ export async function getUser(context: Context) {
             isOnline: 1,
             about: 1,
             photo: 1,
+            label: 1,
         }
     );
     if (!user) {

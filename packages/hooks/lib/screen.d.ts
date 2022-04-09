@@ -2,5 +2,6 @@ declare const breakpoints: {
     mobile: number;
     tablet: number;
 };
-export declare function useScreen(type: keyof typeof breakpoints): boolean;
+export declare type Breakpoint = keyof typeof breakpoints;
+export declare function useScreen(type: Breakpoint): boolean;
 export {};

@@ -1,4 +1,3 @@
-/* eslint-disable import/no-extraneous-dependencies */
 import React, { useState, useRef } from "react";
 import { IUser } from "../../src/user/types";
 import { useDispatch } from "react-redux";
@@ -50,10 +49,11 @@ interface IProps {
     user: IUser;
 }
 
-const getCropperBlob = (cropper: Cropper, type: string, quality?: number) => new Promise<Blob | null>((resolve) => {
-    const canvas = cropper.getCroppedCanvas({ height: 400, width: 400 });
-    canvas.toBlob(resolve, type, quality);
-});
+const getCropperBlob = (cropper: Cropper, type: string, quality?: number) =>
+    new Promise<Blob | null>((resolve) => {
+        const canvas = cropper.getCroppedCanvas({ height: 400, width: 400 });
+        canvas.toBlob(resolve, type, quality);
+    });
 
 export default function Avatar({ user }: IProps) {
     const avatar = user.photo?.large ?? avatarPlaceholder;
@@ -82,7 +82,7 @@ export default function Avatar({ user }: IProps) {
             const { data: newAvatar } = await Axios.put("/api/profile/avatar", form);
             dispatch({
                 type: "@@auth/user/update",
-                payload: { photo: newAvatar }
+                payload: { photo: newAvatar },
             });
             handleCancel();
         } catch (err: any) {
@@ -100,7 +100,7 @@ export default function Avatar({ user }: IProps) {
         await Axios.delete("/api/profile/avatar");
         dispatch({
             type: "@@auth/user/update",
-            payload: { photo: undefined }
+            payload: { photo: undefined },
         });
         setRemoveRequest(false);
     };
@@ -109,7 +109,6 @@ export default function Avatar({ user }: IProps) {
         <div>
             <input type="file" accept="image/*" className="hidden" id="choose-avatar" onChange={handleFile} />
             <AvatarContainer>
-                {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
                 <label htmlFor="choose-avatar">
                     <AvatarPhoto alt={user.name} src={avatar} />
                 </label>

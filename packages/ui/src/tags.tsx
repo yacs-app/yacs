@@ -1,8 +1,6 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import React, { useState } from "react";
-import {
-    Chip, CircularProgress, IconButton, TextField, Autocomplete, createFilterOptions
-} from "@mui/material";
+import { Chip, CircularProgress, IconButton, TextField, Autocomplete, createFilterOptions } from "@mui/material";
 import { Add } from "@mui/icons-material";
 import styled from "@emotion/styled";
 
@@ -25,6 +23,8 @@ const Container = styled.div`
 const InputContainer = styled.div`
     display: flex;
     align-items: center;
+    width: 100%;
+    flex-wrap: wrap;
 `;
 
 export function Tags(props: TagsProps) {
@@ -50,9 +50,9 @@ export function Tags(props: TagsProps) {
             {props.label && <div style={{ padding: "0.25rem 0" }}>{props.label}</div>}
             <InputContainer>
                 {props.value.map((x) => (
-                    <Chip style={{ marginRight: 5 }} key={x} label={x} onDelete={() => handleDelete(x)} />
+                    <Chip style={{ marginRight: 5, marginBottom: 5 }} key={x} label={x} onDelete={() => handleDelete(x)} />
                 ))}
-                {isAdding ? (
+                {isAdding || !props.value.length ? (
                     <Autocomplete
                         filterOptions={(opts, params) => {
                             const filtered = filter(opts, params);
@@ -73,6 +73,7 @@ export function Tags(props: TagsProps) {
                                 fullWidth={false}
                                 style={{ minWidth: "10rem" }}
                                 autoFocus
+                                size="small"
                                 onKeyDown={handleKeyDown}
                                 placeholder="Value"
                                 onBlur={() => setAdding(false)}
@@ -83,7 +84,7 @@ export function Tags(props: TagsProps) {
                                             {props.loading ? <CircularProgress color="inherit" size={20} /> : null}
                                             {params.InputProps.endAdornment}
                                         </>
-                                    )
+                                    ),
                                 }}
                             />
                         )}

@@ -1,10 +1,14 @@
-import { Dialog, DialogActions, DialogContent, Grid } from "@material-ui/core";
+import { Grid } from "@material-ui/core";
 import React, { useState } from "react";
 import { useHistory, useRouteMatch } from "react-router-dom";
 import { Button, Loading, Text } from "ui";
 import { IUser } from "../../user/types";
 import { connect, fetchUser } from "../discover.api";
 import { useAsync } from "react-use";
+import { Dialog } from "ui";
+import avatar from "../../user/assets/avatar-male.webp";
+import { Chip } from "ui/node_modules/@mui/material";
+import Time from "../../../libs/Time";
 
 interface IProfileProps {
     user: IUser;
@@ -14,10 +18,25 @@ export function DiscoverProfileDetail({ user }: IProfileProps) {
     return (
         <Grid container spacing={2}>
             <Grid item sm={6} md={4} xs={12}>
-                <img style={{ width: "100%" }} src={user.photo?.large} alt={user.name} />
+                <img style={{ width: "100%" }} src={user.photo?.large ?? avatar} alt={user.name} />
             </Grid>
             <Grid item sm={6} md={8} xs={12}>
+                <h2>{user.name}</h2>
                 <Text>{user.about}</Text>
+                <div style={{ padding: "0.5rem 0" }}>
+                    {user.label?.map((x) => (
+                        <Chip style={{ marginRight: 4, marginBottom: 4 }} key={x} label={x} />
+                    ))}
+                </div>
+                <div>
+                    {user.isOnline ? (
+                        "Online"
+                    ) : (
+                        <>
+                            Last seen: <Time value={user.lastSeen} />
+                        </>
+                    )}
+                </div>
             </Grid>
         </Grid>
     );
@@ -43,19 +62,19 @@ export function DiscoverProfileDialog() {
         }
         setLoading(false);
     };
+    const actions = (
+        <>
+            <Button onClick={handleClose} color="error">
+                Cancel
+            </Button>
+            <Button onClick={handleSend} loading={loading}>
+                Connect
+            </Button>
+        </>
+    );
     return (
-        <Dialog open onClose={handleClose} maxWidth="md">
-            <DialogContent>
-                {user.loading ? <Loading containerStyle={{ minWidth: 300 }} /> : <DiscoverProfileDetail user={user.value!} />}
-            </DialogContent>
-            <DialogActions>
-                <Button onClick={handleClose} color="secondary">
-                    Cancel
-                </Button>
-                <Button onClick={handleSend} loading={loading}>
-                    Connect
-                </Button>
-            </DialogActions>
+        <Dialog open onClose={handleClose} actions={actions}>
+            {user.loading ? <Loading containerStyle={{ minWidth: 300 }} /> : <DiscoverProfileDetail user={user.value!} />}
         </Dialog>
     );
 }

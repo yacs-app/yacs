@@ -1,8 +1,7 @@
 import React, { useState, useMemo } from "react";
 import Axios from "axios";
-import Button from "@material-ui/core/Button";
 import Progress from "@material-ui/core/CircularProgress";
-import { Alert, AlertTitle } from "ui";
+import { Alert, AlertTitle, Button } from "ui";
 import * as authentication from "../../src/auth/authentication";
 import Divider from "@material-ui/core/Divider";
 import { IProfile } from "../../src/profile/types";
@@ -79,10 +78,10 @@ const Credential = (props: IProps) => {
                     style={{ flexShrink: 0, marginBottom: 20 }}
                     onClick={handleLogin}
                     variant="contained"
-                    disabled={isLoading}
+                    loading={isLoading}
                     size="small"
                 >
-                    Sign in {isLoading && <Progress color="inherit" size={14} />}
+                    Sign in
                 </Button>
             </div>
             {error && <Alert severity="error">{error}</Alert>}

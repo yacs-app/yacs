@@ -11,7 +11,5 @@ export default function Devices() {
     useEffect(() => {
         fetchDevices().then(setDevices);
     }, []);
-    return (
-        <div>My Devices</div>
-    );
+    return <div>My Devices</div>;
 }
