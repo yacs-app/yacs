@@ -9,7 +9,6 @@ import * as notificationAction from "./notification/notification.action";
 import * as callAction from "./call/call.action";
 import { ConnectionEvent, CallEvent, MessageEvent, UserEvent } from "dto/lib/events";
 import { ConversationEvent } from "dto/lib/events/conversation-event";
-import { ComposerEvent } from "dto/lib/events/composer-event";
 import { IMessage } from "./message/message.interface";
 import { onMessage, onMessageUpdate, onRemoveMessages } from "./message/message.service";
 import { onConversationUpdate, onUpdateUser } from "./conversation/conversation.service";
@@ -33,7 +32,7 @@ export const connect = (token: string) => {
     socket.on(ConversationEvent.CREATE, handleConversation);
     socket.on(UserEvent.UPDATE, onUpdateUser);
     socket.on(MessageEvent.UPDATE, onMessageUpdate);
-    socket.on(ComposerEvent.TYPING, handleTyping);
+    socket.on(MessageEvent.TYPING, handleTyping);
     socket.on(MessageEvent.DELETE, onRemoveMessages);
     socket.on(ConversationEvent.DELETE, handleRemoveConversation);
     socket.on(ConversationEvent.UPDATE, onConversationUpdate);
