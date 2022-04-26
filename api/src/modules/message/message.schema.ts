@@ -12,7 +12,7 @@ export enum MessageStatus {
     DECLINED = 9,
 }
 
-interface IParentMessage {
+export interface IParentMessage {
     _id: string;
     text: string;
 }

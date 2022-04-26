@@ -5,7 +5,6 @@ import historyApiFallback from "koa-history-api-fallback";
 import { server, app, io } from "./server";
 import socket from "./socket";
 import apiRouter from "./routes";
-import "./models/connection";
 import authSocket from "./modules/auth/socket.middleware";
 
 const debug = Debug("app:server");
