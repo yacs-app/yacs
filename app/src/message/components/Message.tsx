@@ -247,7 +247,7 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
                 </Tooltip>
                 <MessageFooter>
                     <Time value={message.createdAt} />
-                    {label && <span> {label}</span>}
+                    {label && message.type !== "info" && <span> {label}</span>}
                     {message.label && <div>{message.label}</div>}
                 </MessageFooter>
             </div>

@@ -1,9 +1,9 @@
 export const CHUNK_SIZE = 16000;
 export const CHUNKS_PER_REQ = 64;
 
-export function getBlock(index: number): [ number, number ] {
+export function getBlock(index: number): [number, number] {
     const from = index * CHUNK_SIZE;
-    return [from, from + (CHUNKS_PER_REQ * CHUNK_SIZE)];
+    return [from, from + CHUNKS_PER_REQ * CHUNK_SIZE];
 }
 
 export function getTotal(size: number) {

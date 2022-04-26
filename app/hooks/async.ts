@@ -1,8 +1,9 @@
 import { useState } from "react";
 
-export function useAsyncPost<T extends(...args: any[]) => any, U = Awaited<ReturnType<T>>>(
+export function useAsyncPost<T extends (...args: any[]) => any, U = Awaited<ReturnType<T>>>(
     callback: T,
-    created?: (err: any | null, value?: U) => void) {
+    created?: (err: any | null, value?: U) => void
+) {
     const [error, setError] = useState<string>();
     const [loading, setLoading] = useState(false);
     const [value, setValue] = useState<U>();
