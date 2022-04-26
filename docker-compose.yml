@@ -14,7 +14,7 @@ services:
     mongo:
         image: mongo
         volumes:
-            - ./db:/data/db
+            - db:/data/db
     redis:
         image: redis
     web:
@@ -33,3 +33,4 @@ volumes:
     cache:
     yarn_cache:
     public:
+    db:
