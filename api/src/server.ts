@@ -31,7 +31,7 @@ app.use(
 export const server = http.createServer(app.callback());
 export const io = new SocketServer(server);
 
-export const peerServer = PeerServer({
+const peerServer = PeerServer({
     port: 4337,
     path: "/app",
     proxied: true,
