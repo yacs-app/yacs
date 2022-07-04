@@ -10,6 +10,7 @@
         "dev:client": "webpack-dev-server",
         "build:client": "webpack --config webpack.config.prod.js",
         "build:server": "tsc -p api",
+        "prelink:deps": "rm app/socket-events.ts; rm -r api/ext; rm -r app/ext",
         "link:deps": "ln -s $(pwd)/api/socket-events.ts $(pwd)/app && ln -s $(pwd)/ext api/ && ln -s $(pwd)/ext app/"
     },
     "dependencies": {
