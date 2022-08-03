@@ -1,27 +1,21 @@
+/* eslint-disable no-undef */
 import * as config from "./config";
 import Axios from "axios";
 import scriptLoader from "./libs/script-loader";
 import { IDevice, IProfile } from "./store/profile/types";
 
-declare let gapi: any;
-
 const GUEST_TOKEN_KEY = "auth:token";
 
-let isInit = false;
 const initialize = async () => {
-    if (isInit) {
-        return Promise.resolve(gapi);
-    }
-    isInit = true;
-    await scriptLoader("https://apis.google.com/js/api.js");
-    await new Promise<void>((resolve, reject) => {
-        gapi.load("client", () => resolve());
+    await scriptLoader("https://accounts.google.com/gsi/client");
+    return new Promise((resolve) => {
+        google.accounts.id.initialize({
+            client_id: config.google.clientId!,
+            callback: resolve,
+            auto_select: false,
+        });
+        google.accounts.id.prompt();
     });
-    await gapi.client.init({
-        clientId: config.google.clientId,
-        scope: "email"
-    });
-    return gapi;
 };
 
 interface IAuthResponse {
@@ -61,8 +55,8 @@ const saveCredential = async ({ id, name }: { name: string; id: string }) => {
             federated: {
                 id,
                 name,
-                provider: "https://accounts.google.com"
-            }
+                provider: "https://accounts.google.com",
+            },
         });
         if (!cred) {
             return false;
@@ -98,28 +92,21 @@ const tryWithSavedCredential = async () => {
     }
 };
 
-const signInWithGoogleUser = async (googleUser: any) => {
-    const response = googleUser.getAuthResponse();
-    const { data } = await Axios.post<IAuthResponse>("/api/login/google", { token: response.id_token });
+const signInWithGoogleUser = async (token: string) => {
+    const { data } = await Axios.post<IAuthResponse>("/api/login/google", { token });
     return data;
 };
 
 export async function signin(user: IProfile) {
-    const gapi_ = await initialize();
-    const googleAuth = gapi_.auth2.getAuthInstance();
-    const googleUser = await googleAuth.signIn();
-    const data = await signInWithGoogleUser(googleUser);
-    await saveCredential({ id: data.user.email!, name: data.user.name });
-    if (user._id === data.user._id) {
-        localStorage.removeItem(GUEST_TOKEN_KEY);
-    }
+    const response: any = await initialize();
+    const data = await signInWithGoogleUser(response.credential);
     return data;
 }
 
 const guestToken = () => localStorage.getItem(GUEST_TOKEN_KEY);
 
 export const guest = async () => {
-    await preventSilentAccess();
+    // await preventSilentAccess();
     await Axios.post("/api/logout").catch((err) => console.error(err));
     const token = guestToken();
     if (token) {
@@ -127,10 +114,10 @@ export const guest = async () => {
     }
 };
 
-async function preventSilentAccess() {
-    try {
-        return await navigator.credentials.preventSilentAccess();
-    } catch (err) {
-        return false;
-    }
-}
+// async function preventSilentAccess() {
+//     try {
+//         return await navigator.credentials.preventSilentAccess();
+//     } catch (err) {
+//         return false;
+//     }
+// }

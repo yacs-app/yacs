@@ -16,7 +16,7 @@ import { discoverRoutes } from "./modules/discover/routes";
 const upload = multer();
 
 const app = new Router({
-    prefix: "/api"
+    prefix: "/api",
 });
 
 app.use(bodyParser());
@@ -25,7 +25,7 @@ app.use(
         filter(type: string) {
             return /octet-stream/i.test(type);
         },
-        threshold: 2048
+        threshold: 2048,
     })
 );
 
