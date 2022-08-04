@@ -17,10 +17,6 @@ export interface ISocket extends Socket {
     user: User;
     device: User["devices"][0];
 }
-interface ITyping {
-    conversationId: string;
-    typing: boolean | string;
-}
 
 const handleConnect = async (socket: ISocket) => {
     socket.join(socket.user.id);

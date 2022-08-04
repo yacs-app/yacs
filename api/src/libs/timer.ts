@@ -80,7 +80,7 @@ export class Timer {
             timers.delete(this.id);
         }
         return this.debounceCallback!(...args);
-    }
+    };
 }
 
 export default (id?: string): Timer => {

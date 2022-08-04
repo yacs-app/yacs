@@ -1,10 +1,14 @@
 const dotenv = require("dotenv");
-dotenv.config();
+dotenv.config({
+    path: "../.env",
+});
 const path = require("path");
 const webpack = require("webpack");
 const WebpackPwaManifest = require("webpack-pwa-manifest");
 const MomentLocalesPlugin = require("moment-locales-webpack-plugin");
 const HTMLWebpackPlugin = require("html-webpack-plugin");
+
+const envExpose = ["WEBPUSH_PUBLIC_KEY", "GOOGLE_AUTH_CLIENT"];
 
 const tsLoader = {
     test: /\.tsx?$/,
@@ -16,8 +20,8 @@ const tsLoader = {
     },
 };
 
-const envs = ["WEBPUSH_PUBLIC_KEY"].reduce((data, env) => {
-    data[env] = JSON.stringify(process.env[env]);
+const envs = envExpose.reduce((data, env) => {
+    data[`process.env.${env}`] = JSON.stringify(process.env[env]);
     return data;
 }, {});
 

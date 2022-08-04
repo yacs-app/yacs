@@ -11,22 +11,22 @@ mongoose.connect(database.mongo);
 export const app = new Koa();
 app.proxy = true;
 
-app.use(
-    ratelimit({
-        driver: "redis",
-        db: new Redis({ host: database.redis }),
-        duration: 60000,
-        errorMessage: "Sometimes you just have to slow down.",
-        id: (ctx) => ctx.ip,
-        headers: {
-            remaining: "Rate-Limit-Remaining",
-            reset: "Rate-Limit-Reset",
-            total: "Rate-Limit-Total",
-        },
-        max: 100,
-        disableHeader: false,
-    })
-);
+// app.use(
+//     ratelimit({
+//         driver: "redis",
+//         db: new Redis({ host: database.redis }),
+//         duration: 60000,
+//         errorMessage: "Sometimes you just have to slow down.",
+//         id: (ctx) => ctx.ip,
+//         headers: {
+//             remaining: "Rate-Limit-Remaining",
+//             reset: "Rate-Limit-Reset",
+//             total: "Rate-Limit-Total",
+//         },
+//         max: 100,
+//         disableHeader: false,
+//     })
+// );
 
 export const server = http.createServer(app.callback());
 export const io = new SocketServer(server);

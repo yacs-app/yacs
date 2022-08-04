@@ -78,7 +78,7 @@ export const loginWithGoogle = async (ctx: Context) => {
             user.attributes.isGuest = false;
         }
         const device = await user.addDevice(ctx.ip, ctx.headers["user-agent"]);
-        const token = await user.sessionToken(device);
+        const token = user.sessionToken(device);
         ctx.cookies.set(config.session.key, token, {
             path: "/",
             httpOnly: false,

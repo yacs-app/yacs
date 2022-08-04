@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Button, CircularProgress, DialogActions, DialogContent, FormLabel, Switch } from "@material-ui/core";
+import { Button, CircularProgress, FormLabel, Switch } from "@material-ui/core";
 import { Alert } from "@material-ui/lab";
 import { allowDiscoverable, getLocation, hasPermission } from "../discover.api";
 import { useProfile } from "../../profile/profile.hooks";
@@ -54,6 +54,7 @@ export function DiscoverPermission(props: IProps) {
         <Dialog
             title="Accept permission"
             open={props.open}
+            onClose={() => {}}
             actions={
                 <>
                     <Button onClick={props.onClose} color="secondary">

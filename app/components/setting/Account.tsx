@@ -5,6 +5,7 @@ import { Alert, AlertTitle, Button } from "ui";
 import * as authentication from "../../src/auth/authentication";
 import Divider from "@material-ui/core/Divider";
 import { IProfile } from "../../src/profile/types";
+import { Login } from "../../src/setting/components/login";
 
 interface IProps {
     user: IProfile;
@@ -13,19 +14,6 @@ interface IProps {
 const Credential = (props: IProps) => {
     const isSupported = useMemo(() => authentication.isSupported(), []);
     const [isLoading, setLoading] = useState(false);
-    const [error, setError] = useState("");
-
-    const handleLogin = async () => {
-        setLoading(true);
-        setError("");
-        try {
-            await authentication.signin(props.user);
-            location.reload();
-        } catch (err: any) {
-            setLoading(false);
-            setError(err.response?.data ?? err.message);
-        }
-    };
 
     const handleLogout = async () => {
         if (!confirm("You will be automatically signed as guest user. sure to continue?")) {
@@ -67,24 +55,7 @@ const Credential = (props: IProps) => {
                 <AlertTitle>Guest User.</AlertTitle>
                 your account will be deleted automatically after 30 days of inactive.
             </Alert>
-            <p />
-            <div className="row space-between">
-                <div style={{ paddingRight: 10 }}>
-                    Just click the <strong>sign in</strong> button, we wouldn&apos;t ask you to fill any nasty forms.
-                    <br />
-                    Sounds cool? let&apos;s do it.
-                </div>
-                <Button
-                    style={{ flexShrink: 0, marginBottom: 20 }}
-                    onClick={handleLogin}
-                    variant="contained"
-                    loading={isLoading}
-                    size="small"
-                >
-                    Sign in
-                </Button>
-            </div>
-            {error && <Alert severity="error">{error}</Alert>}
+            <Login />
         </div>
     );
 };

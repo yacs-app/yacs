@@ -1,3 +1,0 @@
-[submodule "packages/react-form"]
-	path = packages/react-form
-	url = git@github.com:md-adil/react-form.git

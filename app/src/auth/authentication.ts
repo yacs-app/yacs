@@ -1,6 +1,5 @@
 import * as config from "../config";
 import Axios from "axios";
-import scriptLoader from "../../libs/script-loader";
 import { IDevice, IProfile } from "../profile/types";
 
 declare let gapi: any;
@@ -13,7 +12,7 @@ const initialize = async () => {
         return Promise.resolve(gapi);
     }
     isInit = true;
-    await scriptLoader("https://apis.google.com/js/api.js");
+
     await new Promise<void>((resolve, reject) => {
         gapi.load("client", () => resolve());
     });
@@ -48,10 +47,10 @@ export const authenticate = async (): Promise<IAuthResponse> => {
         }
     }
 
-    const saved = await tryWithSavedCredential();
-    if (saved) {
-        return saved;
-    }
+    // const saved = await tryWithSavedCredential();
+    // if (saved) {
+    //     return saved;
+    // }
     return guestInitialize();
 };
 
@@ -98,9 +97,8 @@ const tryWithSavedCredential = async () => {
     }
 };
 
-const signInWithGoogleUser = async (googleUser: any) => {
-    const response = googleUser.getAuthResponse();
-    const { data } = await Axios.post<IAuthResponse>("/api/login/google", { token: response.id_token });
+export const signInWithGoogleUser = async (token: string) => {
+    const { data } = await Axios.post<IAuthResponse>("/api/login/google", { token });
     return data;
 };
 

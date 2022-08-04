@@ -151,7 +151,6 @@ export async function onMessage(socket: ISocket, payload: any, ack: (message: an
         ack(selfMessage);
         socket.broadcast.to(socket.user.id).emit(MessageEvent.CREATE, selfMessage);
         for await (const user of conversation.getUsers(socket.user)) {
-            console.log("sending to user", user);
             io.to(user.id).emit(MessageEvent.CREATE, messagePayload);
             sendNotification(socket.user, user, message);
         }
