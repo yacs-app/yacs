@@ -12,6 +12,7 @@ export interface TagsProps {
     onChange(value: Value[]): void;
     value: Value[];
     label?: string;
+    placeholder?: string;
     loading?: boolean;
     options: Value[];
 }
@@ -25,6 +26,13 @@ const InputContainer = styled.div`
     align-items: center;
     width: 100%;
     flex-wrap: wrap;
+`;
+
+const Label = styled.div`
+    padding-top: 0.75rem;
+    padding-bottom: 0.5rem;
+    color: rgb(117, 117, 117);
+    font-size: 1rem;
 `;
 
 export function Tags(props: TagsProps) {
@@ -47,7 +55,7 @@ export function Tags(props: TagsProps) {
     };
     return (
         <Container>
-            {props.label && <div style={{ padding: "0.25rem 0" }}>{props.label}</div>}
+            {props.label && <Label>{props.label}</Label>}
             <InputContainer>
                 {props.value.map((x) => (
                     <Chip style={{ marginRight: 5, marginBottom: 5 }} key={x} label={x} onDelete={() => handleDelete(x)} />
@@ -65,7 +73,7 @@ export function Tags(props: TagsProps) {
                         clearOnBlur
                         options={props.options}
                         onChange={handleAdd}
-                        placeholder="Value"
+                        placeholder=""
                         loading={props.loading}
                         renderInput={(params) => (
                             <TextField
@@ -75,7 +83,8 @@ export function Tags(props: TagsProps) {
                                 autoFocus
                                 size="small"
                                 onKeyDown={handleKeyDown}
-                                placeholder="Value"
+                                placeholder={props.placeholder}
+                                variant="standard"
                                 onBlur={() => setAdding(false)}
                                 InputProps={{
                                     ...params.InputProps,
