@@ -3,7 +3,6 @@ services:
         build: .
         env_file: .env.production
         depends_on:
-            - mongo
             - redis
         environment:
             YARN_CACHE_FOLDER: /.cache/yarn
@@ -11,13 +10,9 @@ services:
             - cache:/app/node_modules/.cache
             - public:/app/public
             - yarn_cache:/.cache/yarn
-    mongo:
-        image: mongo
-        volumes:
-            - db:/data/db
     redis:
         image: redis
-    web:
+    server:
         restart: unless-stopped
         image: nginx
         volumes:
@@ -33,4 +28,3 @@ volumes:
     cache:
     yarn_cache:
     public:
-    db:

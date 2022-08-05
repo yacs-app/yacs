@@ -1,8 +1,8 @@
 import dotenv from "dotenv";
 import path from "path";
-
+export const root = path.resolve(__dirname, "..");
 dotenv.config({
-    path: "../.env",
+    path: path.resolve(root, ".env"),
 });
 export const google = {
     clientId: process.env.GOOGLE_AUTH_CLIENT,
@@ -17,9 +17,8 @@ export const webPush = {
     publicKey: process.env.WEBPUSH_PUBLIC_KEY,
     privateKey: process.env.WEBPUSH_PRIVATE_KEY,
 };
-
 export const paths = {
-    public: path.resolve(__dirname, "../../public"),
+    public: path.resolve(root, "public"),
 };
 export const database = {
     redis: process.env.REDIS_HOST ?? "localhost",

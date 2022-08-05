@@ -1,7 +1,5 @@
 import * as config from "./config";
-import koaStatic from "koa-static";
 import Debug from "debug";
-import historyApiFallback from "koa-history-api-fallback";
 import { server, app, io } from "./server";
 import socket from "./socket";
 import apiRouter from "./routes";
@@ -13,8 +11,6 @@ socket();
 
 app.use(apiRouter.routes());
 app.use(apiRouter.allowedMethods());
-app.use(koaStatic(config.paths.public, { hidden: true }));
-app.use(historyApiFallback());
 
 server.listen(config.app.port, () => {
     debug("Server is listening on %s", config.app.port);
