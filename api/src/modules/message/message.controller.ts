@@ -11,6 +11,7 @@ import { File } from "koa-multer";
 import { ISocket } from "../../socket";
 import User from "../user/user.model";
 import { onUpdateOnlineStatus } from "../user/user.controller";
+import { v1 as uuid } from "uuid";
 
 function toPlainObject(data: any) {
     return JSON.parse(JSON.stringify(data));
@@ -31,17 +32,23 @@ export const sendFile = async (ctx: Context) => {
     if (!(await isValidImage(file?.buffer))) {
         return ctx.throw(422, "Image file is not valid");
     }
+    const ext = file.originalname.split(".").pop();
+    const name = `${uuid()}.${ext}`;
     const type = file.mimetype.split("/").shift() as any;
+    await fs.promises.writeFile(`${paths.public}/media/${name}`, file.buffer);
+    await sharp(file.buffer).resize(250, 200).toFile(`${paths.public}/media/thumb/${name}`);
     const message = await Message.model.create({
         userId: user._id,
         conversationId: conversation._id,
         type,
         text: "Photo",
+        thumb: `/media/thumb/${name}`,
+        file: `/media/${name}`,
         mime: file.mimetype,
         status: MessageStatus.SENT,
     });
     for await (const recipient of conversation.getUsers(user)) {
-        io.to(recipient.id).emit(MessageEvent.CREATE, toPlainObject(message), undefined, file.buffer);
+        io.to(recipient.id).emit(MessageEvent.CREATE, toPlainObject(message));
         sendNotification(user, recipient, message);
     }
     ctx.body = message;

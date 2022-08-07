@@ -23,6 +23,8 @@ import { sleep } from "../../../libs/timer";
 import * as call from "../../call/call.action";
 import * as messageAction from "../message.action";
 import { IMessage } from "../message.interface";
+import { getSocket } from "../../socket";
+import { MessageEvent } from "dto/lib/events";
 interface IProps extends RouteComponentProps<{ conversation: string }> {
     dispatch?: any;
     isConversationReady: boolean;
@@ -119,7 +121,8 @@ class ChatContainer extends React.Component<IProps, IState> {
         if (!this.props.conversation) {
             return;
         }
-        this.props.dispatch(messageAction.removeAll(this.props.conversation._id, [...this.state.selected.keys()]));
+        await this.props.dispatch(messageAction.removeMessages(this.props.conversation._id, this.state.selected));
+        // this.props.dispatch(messageAction.removeAll(this.props.conversation._id, [...this.state.selected.keys()]));
         this.handleClearSelection();
     };
 

@@ -15,6 +15,8 @@ export default function message(state: IMessageState = defaultState, action: Mes
             return { ...state, [action.conversationId]: [...action.payload, ...state[action.conversationId]] };
         case Types.REMOVE:
             return remove(state, action.payload);
+        case Types.REMOVE_ALL:
+            return removeAll(state, action.conversationId, action.payload);
         case Types.UPDATE:
             return update(state, action.payload);
         case Types.UPDATE_KEY:
@@ -40,6 +42,14 @@ function remove(state: IMessageState, message: IMessage): IMessageState {
     }
     const messages = state[message.conversationId];
     return { ...state, [message.conversationId!]: messages.filter((x) => x._id !== message._id) };
+}
+
+function removeAll(state: IMessageState, conversationId: string, message: string[]): IMessageState {
+    if (!(conversationId in state)) {
+        return state;
+    }
+    const messages = state[conversationId];
+    return { ...state, [conversationId!]: messages.filter((x) => !message.includes(x._id!)) };
 }
 
 function update(state: IMessageState, message: Partial<IMessage>): IMessageState {

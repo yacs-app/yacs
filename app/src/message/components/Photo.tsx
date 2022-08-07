@@ -29,11 +29,17 @@ interface IProps extends RouteComponentProps<{ conversation: string; photo: stri
 function Photo(props: IProps) {
     const photo = useRef<any>();
     const imageId = props.match.params.photo;
+    const [path, setPath] = useState<string>("");
     const src = useRef<string>();
     const [sharing, setSharing] = useState(false);
     const [isFullscreen, setFullscreen] = useState(false);
     const [maxWidth, setMaxWidth] = useState(false);
     const dispatch = useDispatch<Dispatch>();
+    useEffect(() => {
+        const q = qs.parse(props.location.search.substring(1));
+        setPath(q.path as string);
+    }, [props.location.search]);
+
     const sharable = "share" in navigator;
     const handleBack = () => {
         props.history.goBack();
@@ -53,7 +59,7 @@ function Photo(props: IProps) {
         document.body.appendChild(anchor);
         anchor.href = src.current!;
         anchor.download = "image.png";
-        // anchor.download = path.split("/").pop()!;
+        anchor.download = path.split("/").pop()!;
         anchor.click();
         anchor.remove();
     };
@@ -75,15 +81,15 @@ function Photo(props: IProps) {
         }
         try {
             setSharing(true);
-            // const name = urlFilename(path);
-            // const file = await urlFile(path, name);
+            const name = urlFilename(path);
+            const file = await urlFile(path, name);
             setSharing(false);
-            // await navigator.share({
-            //     title: name,
-            //     files: [file],
-            // } as any);
-        } catch (err) {
-            // alert(err.message);
+            await navigator.share({
+                title: name,
+                files: [file],
+            } as any);
+        } catch (err: any) {
+            alert(err.message);
         }
     };
 
@@ -102,6 +108,7 @@ function Photo(props: IProps) {
                     onDoubleClick={() => setMaxWidth(!maxWidth)}
                     alt="YACS"
                     onClick={handleFullscreen}
+                    src={path}
                     style={!maxWidth ? { maxWidth: "100%", maxHeight: "100%" } : undefined}
                     imageId={imageId}
                 />

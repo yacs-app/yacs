@@ -147,11 +147,6 @@ export async function sendMessage(conversation: IConversation, data: AtLeast<IMe
 }
 
 export const onRemoveMessages = async (data: { conversationId: string; messages: string[] }) => {
-    for (const messageId of data.messages) {
-        await removeMedia(messageId).catch((err) => {
-            console.log("error while delete media:", err.message);
-        });
-    }
     store.dispatch(messageAction.removeAll(data.conversationId, data.messages));
 };
 

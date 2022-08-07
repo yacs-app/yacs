@@ -1,9 +1,10 @@
 import dotenv from "dotenv";
 import path from "path";
-export const root = path.resolve(__dirname, "..");
+export const root = path.resolve(__dirname, "../..");
 dotenv.config({
     path: path.resolve(root, ".env"),
 });
+
 export const google = {
     clientId: process.env.GOOGLE_AUTH_CLIENT,
 };
@@ -12,6 +13,7 @@ export const session = {
 };
 export const app = {
     port: process.env.PORT || 3000,
+    privateKey: process.env.PRIVATE_KEY!,
 };
 export const webPush = {
     publicKey: process.env.WEBPUSH_PUBLIC_KEY,

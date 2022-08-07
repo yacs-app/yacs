@@ -9,23 +9,7 @@ interface IImageProps extends ImgHTMLAttributes<HTMLImageElement> {
 }
 
 export function Image({ imageId, container, onLoaded, ...props }: IImageProps) {
-    const [src, setSrc] = useState<string>();
     const [err, setError] = useState<string>();
-    const [loading, setLoading] = useState(false);
-    useEffect(() => {
-        (async () => {
-            setLoading(true);
-            setError(undefined);
-            try {
-                const p = await getMedia(imageId);
-                setSrc(p);
-                onLoaded && onLoaded(p);
-            } catch (err: any) {
-                setError(err.message);
-            }
-            setLoading(false);
-        })();
-    }, [imageId]);
     if (err) {
         return (
             <div {...container}>
@@ -33,16 +17,14 @@ export function Image({ imageId, container, onLoaded, ...props }: IImageProps) {
             </div>
         );
     }
-    if (loading) {
-        return (
-            <div>
-                <Loading />
-            </div>
-        );
-    }
     return (
         <div {...container}>
-            <img {...props} src={src} />
+            <img
+                {...props}
+                onError={(e: any) => {
+                    setError("Image not found");
+                }}
+            />
         </div>
     );
 }

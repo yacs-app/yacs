@@ -11,7 +11,6 @@ import { truncate } from "../../libs/string";
 import * as messageService from "./message.service";
 import * as conversationAction from "../conversation/conversation.action";
 import { getSocket } from "../socket";
-import { storeMedia } from "../db/media";
 
 export function add(payload: IMessage): IAddMessage {
     return { type: Types.ADD, payload };
@@ -71,7 +70,7 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
     await scrollToBottom();
     try {
         const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
-        await storeMedia(message._id, await blob.arrayBuffer());
+        console.log({ message });
         dispatch(conversationAction.updateAndSort({ _id: conversation._id, messages: [message] }));
         dispatch({
             type: Types.UPDATE_KEY,
@@ -109,7 +108,7 @@ export const addReply = (message: IMessage) => ({
     },
 });
 
-export const removeMessages = (conversationId: string, id: Map<string, boolean>) => async (dispatch: Dispatch) => {
+export const removeMessages = (conversationId: string, id: Set<string>) => async (dispatch: Dispatch) => {
     const ids = [...id.keys()];
     dispatch({
         type: Types.REMOVE_ALL,
