@@ -10,7 +10,7 @@ export const google = {
 };
 export const session = {
     key: "YACSSESSION",
-};
+} as const;
 export const app = {
     port: process.env.PORT || 3000,
     privateKey: process.env.PRIVATE_KEY!,
