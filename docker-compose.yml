@@ -17,7 +17,7 @@ services:
         image: nginx
         volumes:
             - ./nginx:/etc/nginx/conf.d:ro
-            - media:/app/public/media
+            - public:/app/public
         ports:
             - 4000:80
         env_file: .env.production
@@ -27,4 +27,4 @@ services:
 volumes:
     cache:
     yarn_cache:
-    media:
+    public:
