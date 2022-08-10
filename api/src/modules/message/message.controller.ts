@@ -26,11 +26,11 @@ export const sendFile = async (ctx: Context) => {
         _id: ctx.params.conversation,
     });
     if (!conversation) {
-        return ctx.throw(422, "Invalid conversation");
+        ctx.throw(422, "Invalid conversation");
     }
     const file: File = (ctx.req as any).file;
     if (!(await isValidImage(file?.buffer))) {
-        return ctx.throw(422, "Image file is not valid");
+        ctx.throw(422, "Image file is not valid");
     }
     const ext = file.originalname.split(".").pop();
     const name = `${uuid()}.${ext}`;
@@ -60,19 +60,15 @@ export const removeMessages = async (ctx: Context) => {
     if (!conversation) {
         return ctx.throw(422, "Invalid conversation");
     }
-    const messagesWithFile = await Message.model.find({
+    const messagesWithFile = Message.find({
         userId: currentUser._id,
         conversationId: conversation._id,
         _id: { $in: ctx.request.body },
         type: "image",
     });
-    for (const message of messagesWithFile) {
-        if (!message.file) {
-            continue;
-        }
+    for await (const message of messagesWithFile) {
         try {
-            await fs.promises.unlink(`${paths.public}${message.file}`);
-            await fs.promises.unlink(`${paths.public}${message.thumb}`);
+            await message.delete();
         } catch (err: any) {
             debug("Error %s", err.message);
         }
@@ -134,36 +130,32 @@ export const update = async (ctx: Context) => {
     ctx.body = { status: "ok" };
 };
 
-export async function onMessage(socket: ISocket, payload: any, ack: (message: any) => void) {
-    try {
-        const currentUser = socket.user;
-        const conversation = await Conversation.findOne({
-            _id: payload.conversationId || payload.conversation_id,
-            usersId: socket.user._id,
-        });
-        if (!conversation) {
-            throw new Error("Invalid conversation");
-        }
-        await currentUser.can.sendMessage(conversation);
-        const message = await Message.model.create({
-            ...payload,
-            userId: socket.user._id,
-            status: MessageStatus.SENT,
-        });
-        const messagePayload = message.toJSON() as any;
-        if (conversation.attributes.isGroup) {
-            messagePayload.user = { _id: currentUser.id, name: currentUser.name };
-        }
-        const selfMessage = { ...message.toObject(), isAuthor: true };
-        ack(selfMessage);
-        socket.broadcast.to(socket.user.id).emit(MessageEvent.CREATE, selfMessage);
-        for await (const user of conversation.getUsers(socket.user)) {
-            io.to(user.id).emit(MessageEvent.CREATE, messagePayload);
-            sendNotification(socket.user, user, message);
-        }
-    } catch (err: any) {
-        ack({ ...payload, error: err.message });
+export async function onMessage(socket: ISocket, payload: any, ack?: (message: any) => void) {
+    const currentUser = socket.user;
+    const conversation = await Conversation.findOne({
+        _id: payload.conversationId || payload.conversation_id,
+        usersId: socket.user._id,
+    });
+    if (!conversation) {
+        throw new Error("Invalid conversation");
     }
+    await currentUser.can.sendMessage(conversation);
+    const message = await Message.model.create({
+        ...payload,
+        userId: socket.user._id,
+        status: MessageStatus.SENT,
+    });
+    const messagePayload = message.toJSON() as any;
+    if (conversation.attributes.isGroup) {
+        messagePayload.user = { _id: currentUser.id, name: currentUser.name };
+    }
+    const selfMessage = { ...message.toObject(), isAuthor: true };
+    socket.broadcast.to(socket.user.id).emit(MessageEvent.CREATE, selfMessage);
+    for await (const user of conversation.getUsers(socket.user)) {
+        io.to(user.id).emit(MessageEvent.CREATE, messagePayload);
+        sendNotification(socket.user, user, message);
+    }
+    return selfMessage;
 }
 
 function sendNotification(sender: User, user: User, message: IMessage) {
@@ -194,7 +186,7 @@ export const onDeleteMessage = async (socket: ISocket, payload: any) => {
     if (!conversation) {
         return;
     }
-    await message!.remove();
+    await message!.delete();
     for await (const user of conversation.getUsers(socket.user)) {
         user.emit(MessageEvent.DELETE_ALL, {
             messages: [payload._id],

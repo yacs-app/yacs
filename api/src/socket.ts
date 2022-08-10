@@ -1,7 +1,5 @@
 import Debug from "debug";
-
-import { Socket } from "socket.io";
-import User from "./modules/user/User";
+import { Socket, SocketListener } from "./libs/socket";
 import { io } from "./server";
 import _ from "lodash";
 import { CallEvent, ConnectionEvent, MessageEvent, UserEvent } from "dto/lib/events";
@@ -13,30 +11,20 @@ const debug = Debug("app:socket");
 export default () => {
     io.on(ConnectionEvent.Connect, handleConnect);
 };
-export interface ISocket extends Socket {
-    user: User;
-    device: User["devices"][0];
-}
+
+export type ISocket = Socket;
 
 const handleConnect = async (socket: ISocket) => {
+    const listener = new SocketListener(socket);
     socket.join(socket.user.id);
     await socket.user.online(socket.device);
     onUpdateOnlineStatus(socket.user, true);
     socket.on(ConnectionEvent.Disconnect, () => {
         onDisconnect(socket);
     });
-
-    socket.on(MessageEvent.CREATE, (message: any, ack: any) => {
-        onMessage(socket, message, ack);
-    });
-
-    socket.on(MessageEvent.UPDATE, (message, ack) => {
-        onUpdateMessage(socket, message, ack);
-    });
-
-    socket.on(MessageEvent.DELETE, (payload: any) => {
-        onDeleteMessage(socket, payload);
-    });
+    listener.on(MessageEvent.CREATE, onMessage);
+    listener.on(MessageEvent.UPDATE, onUpdateMessage);
+    listener.on(MessageEvent.DELETE, onDeleteMessage);
 
     socket.on(UserEvent.STATUS, async ({ active }) => {
         if (active === socket.user.isOnline) {
@@ -46,15 +34,8 @@ const handleConnect = async (socket: ISocket) => {
         debug("%s from status", active);
         onOnlineStatusChanged(socket.user, socket.device, active);
     });
-
-    socket.on(MessageEvent.TYPING, (payload) => {
-        onTyping(socket, payload);
-    });
-    socket.on(MessageEvent.READ, (payload) => {
-        onMessageRead(socket, payload);
-    });
-    socket.on(CallEvent.ANSWER, (payload) => {
-        onAnswerCall(socket, payload);
-    });
-    socket.on(CallEvent.DISCONNECT, (payload) => onDisconnectCall(socket, payload));
+    listener.on(MessageEvent.TYPING, onTyping);
+    listener.on(MessageEvent.READ, onMessageRead);
+    listener.on(CallEvent.ANSWER, onAnswerCall);
+    listener.on(CallEvent.DISCONNECT, onDisconnectCall);
 };

@@ -29,6 +29,12 @@ export default class Message {
         return new this(await this.model.create(props));
     }
 
+    static async *find(...args: any[]) {
+        for await (const message of this.model.find(...args)) {
+            yield new this(message);
+        }
+    }
+
     static async findOne(...args: any[]) {
         const message = await this.model.findOne(...args);
         if (!message) {
@@ -50,12 +56,10 @@ export default class Message {
             },
             "_id"
         );
-        console.log({ messages });
         return messages.map((x) => x.id);
     }
 
     static async read({ conversation, messages }: IMessageReadPayload): Promise<void> {
-        console.log({ conversation, messages });
         await this.model.updateMany(
             {
                 conversationId: conversation,
@@ -100,7 +104,7 @@ export default class Message {
         return conversation?.attributes.usersId.find((a) => a.toString() !== user.id);
     }
 
-    async remove() {
+    async delete() {
         if (this.attributes.file) {
             try {
                 await fs.promises.unlink(`${paths.public}${this.attributes.file}`);
