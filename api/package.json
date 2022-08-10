@@ -45,7 +45,6 @@
         "@types/debug": "^4.1.5",
         "@types/faker": "^4.1.11",
         "@types/gapi": "^0.0.39",
-        "@types/ioredis": "^4.28.10",
         "@types/jsonwebtoken": "^8.5.8",
         "@types/koa": "^2.13.4",
         "@types/koa-bodyparser": "^4.3.6",

@@ -1,10 +1,10 @@
 import ratelimit from "koa-ratelimit";
-import Redis from "ioredis";
 import { database as config } from "../config";
+import Redis from "ioredis";
 export function rateLimiter() {
     return ratelimit({
         driver: "redis",
-        db: new Redis({ host: config.redis }),
+        db: new Redis(config.redis),
         duration: 60000,
         errorMessage: "Sometimes You Just Have to Slow Down.",
         id: (ctx) => ctx.ip,

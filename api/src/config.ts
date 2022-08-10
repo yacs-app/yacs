@@ -23,6 +23,6 @@ export const paths = {
     public: path.resolve(root, "public"),
 };
 export const database = {
-    redis: process.env.REDIS_HOST ?? "localhost",
+    redis: process.env.REDIS_HOST ?? "redis://localhost",
     mongo: process.env.MONGO_DB ?? "mongodb://127.0.0.1/yacs",
 };
