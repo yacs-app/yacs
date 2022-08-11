@@ -32,8 +32,10 @@ export class SocketListener {
             return { _error: err.message, ...err.body, code: err.statusCode };
         }
         if (err instanceof Error) {
+            console.error(err);
             return { _error: err.message };
         }
+        console.error(err);
         return { _error: "Something went wrong" };
     }
 }

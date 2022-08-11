@@ -41,7 +41,7 @@ export async function sendFile(conversation: IConversation, file: File) {
     });
 
     sender.on("connected", () => {
-        store.dispatch(update({ ...minload, label: "connected", error: "" }));
+        store.dispatch(update({ ...minload, label: "connected", _error: "" }));
     });
 
     sender.on("cancelled", () => {
@@ -52,7 +52,7 @@ export async function sendFile(conversation: IConversation, file: File) {
         });
     });
     sender.on("error", (err) => {
-        store.dispatch(update({ ...minload, error: err.message, label: "waiting for retry..." }));
+        store.dispatch(update({ ...minload, _error: err.message, label: "waiting for retry..." }));
     });
 }
 
@@ -85,7 +85,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
                 update({
                     _id: message._id,
                     conversationId: message.conversationId,
-                    error: err.message,
+                    _error: err.message,
                     label: "",
                 })
             );
@@ -115,11 +115,11 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
         });
 
         receiver.on("connected", () => {
-            dispatch(update({ ...minload, label: "connected", error: "" }));
+            dispatch(update({ ...minload, label: "connected", _error: "" }));
         });
 
         receiver.on("incoming", () => {
-            dispatch(update({ ...minload, label: "incoming data", error: "" }));
+            dispatch(update({ ...minload, label: "incoming data", _error: "" }));
         });
 
         receiver.on("reconnect", () => {
@@ -130,7 +130,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
             });
         });
     } catch (err: any) {
-        dispatch(update({ ...message, error: err.message }));
+        dispatch(update({ ...message, _error: err.message }));
     }
 };
 
@@ -151,7 +151,7 @@ export const cancelFile = (message: IMessage) => async (dispatch: Dispatch) => {
             ...minload,
             status: MessageStatus.CANCELLED,
             label: "",
-            error: "",
+            _error: "",
         })
     );
 };

@@ -25,6 +25,8 @@ const envs = envExpose.reduce((data, env) => {
     return data;
 }, {});
 
+console.table(envs);
+
 module.exports = {
     module: {
         rules: [

@@ -65,8 +65,8 @@ function AlertError({ children }: { children: any }) {
     );
 }
 export const renderMessageStatus = (message: IMessage) => {
-    if (message.error) {
-        return <AlertError>{message.error}</AlertError>;
+    if (message._error) {
+        return <AlertError>{message._error}</AlertError>;
     }
 
     if (message.type === "call") {
@@ -193,7 +193,7 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
     const dispatch = useDispatch();
     const hasSelection = Boolean(selected.size);
     const isSelected = message._id && selected.has(message._id);
-    const label = useMemo(() => renderMessageStatus(message), [message.label, message.status, message.error]);
+    const label = useMemo(() => renderMessageStatus(message), [message.label, message.status, message._error]);
     const isSelectable = useSelectable(message);
     const hint = useHint(message);
     const handleReply = () => {

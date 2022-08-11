@@ -80,7 +80,7 @@ export function Tags(props: TagsProps) {
                                 {...params}
                                 fullWidth={false}
                                 style={{ minWidth: "10rem" }}
-                                autoFocus
+                                autoFocus={Boolean(props.value.length)}
                                 size="small"
                                 onKeyDown={handleKeyDown}
                                 placeholder={props.placeholder}

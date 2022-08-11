@@ -7,6 +7,7 @@ import authSocket from "./modules/auth/socket.middleware";
 import { rateLimiter } from "./middlewares/rate-limiter";
 
 const debug = Debug("app:server");
+
 io.use(authSocket());
 app.use(rateLimiter());
 socket();

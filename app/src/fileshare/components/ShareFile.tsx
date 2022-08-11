@@ -52,7 +52,7 @@ const cancellable = (message: IMessage) => {
     }
     return false;
 };
-const acceptable = (message: IMessage) => !message.isAuthor && message.status < MessageStatus.ACCEPTED && !message.error;
+const acceptable = (message: IMessage) => !message.isAuthor && message.status < MessageStatus.ACCEPTED && !message._error;
 
 function renderIcon(mime: string) {
     const [category, type] = mime.split("/");
@@ -105,7 +105,7 @@ export default function ShareFile({ message }: IProps) {
     const dispatch = useDispatch();
     const [isAccepting, setAccepting] = useState(false);
 
-    const isCancellable = useMemo(() => cancellable(message), [message.status, message.error]);
+    const isCancellable = useMemo(() => cancellable(message), [message.status, message._error]);
     const isAcceptable = useMemo(() => acceptable(message), [message.status]);
 
     const handleAccept = async () => {

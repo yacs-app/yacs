@@ -27,7 +27,7 @@ export interface IMessage {
     mime?: string;
     size?: number;
     progress?: number;
-    error?: string;
+    _error?: string;
     sender?: Sender;
     receiver?: Receiver;
     transferrate?: number;
