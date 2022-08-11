@@ -7,7 +7,7 @@ import Conversation from "../conversation/conversation.model";
 import Message, { IMessage, MessageStatus } from "./message.model";
 import { io } from "../../server";
 import { IMessageReadPayload, MessageEvent } from "dto/lib/events";
-import { File } from "koa-multer";
+import multer, { File } from "koa-multer";
 import { ISocket } from "../../socket";
 import User from "../user/user.model";
 import { onUpdateOnlineStatus } from "../user/user.controller";
@@ -19,7 +19,30 @@ function toPlainObject(data: any) {
 
 const debug = Debug("app:controllers:conversation");
 
+async function saveMedia(file: multer.File) {
+    try {
+        const ext = file.originalname.split(".").pop();
+        const name = `${uuid()}.${ext}`;
+        const type = file.mimetype.split("/").shift() as any;
+        await fs.promises.writeFile(`${paths.public}/media/${name}`, file.buffer);
+        await sharp(file.buffer).resize(250, 200).toFile(`${paths.public}/media/thumb/${name}`);
+        return {
+            type,
+            file: `/media/${name}`,
+            thumb: `/media/thumb/${name}`,
+        };
+    } catch (err) {
+        console.error(err);
+        return {
+            type: "",
+            file: "",
+            thumb: "",
+        };
+    }
+}
+
 export const sendFile = async (ctx: Context) => {
+    console.log("Getting file request", ctx.request.url);
     const user = ctx.state.user;
     const conversation = await Conversation.findOne({
         usersId: ctx.state.user._id,
@@ -32,18 +55,12 @@ export const sendFile = async (ctx: Context) => {
     if (!(await isValidImage(file?.buffer))) {
         ctx.throw(422, "Image file is not valid");
     }
-    const ext = file.originalname.split(".").pop();
-    const name = `${uuid()}.${ext}`;
-    const type = file.mimetype.split("/").shift() as any;
-    await fs.promises.writeFile(`${paths.public}/media/${name}`, file.buffer);
-    await sharp(file.buffer).resize(250, 200).toFile(`${paths.public}/media/thumb/${name}`);
+    const media = await saveMedia(file);
     const message = await Message.model.create({
         userId: user._id,
         conversationId: conversation._id,
-        type,
         text: "Photo",
-        thumb: `/media/thumb/${name}`,
-        file: `/media/${name}`,
+        ...media,
         mime: file.mimetype,
         status: MessageStatus.SENT,
     });

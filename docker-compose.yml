@@ -1,15 +1,12 @@
 services:
     app:
         build: .
-        env_file: .env.production
+        restart: always
         depends_on:
             - redis
-        environment:
-            YARN_CACHE_FOLDER: /.cache/yarn
         volumes:
-            - cache:/app/node_modules/.cache
             - public:/app/public
-            - yarn_cache:/.cache/yarn
+            - ./.env:/app/.env
     redis:
         image: redis
     server:
@@ -18,6 +15,7 @@ services:
         volumes:
             - ./nginx:/etc/nginx/conf.d:ro
             - public:/app/public
+            - ./media:/app/media
         ports:
             - 4000:80
         env_file: .env.production
@@ -25,6 +23,4 @@ services:
             - app
 
 volumes:
-    cache:
-    yarn_cache:
     public:
