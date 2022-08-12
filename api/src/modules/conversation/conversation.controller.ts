@@ -30,7 +30,7 @@ const acceptConversation = async (conversation: Conversation, currentUser: User)
     return conversation;
 };
 
-export const index = async (ctx: Context) => {
+export const index = async (ctx: Context): Promise<void> => {
     const user = ctx.state.user;
     const queries: Record<string, any> = {
         usersId: ctx.state.user._id,
@@ -53,7 +53,7 @@ export const index = async (ctx: Context) => {
     const data = toPlainObject(await Promise.all(conversations));
     const error = Conversations.verify(data);
     if (error) {
-        return ctx.throw({
+        ctx.throw({
             message: error,
         });
     }
@@ -72,7 +72,7 @@ export const create = async (ctx: Context) => {
 
 const buildConversationResponse = (conversation: Conversation) => ConversationSchema.encode(toPlainObject(conversation)).finish();
 
-export const find = async (ctx: Context) => {
+export const find = async (ctx: Context): Promise<void> => {
     const currentUser = ctx.state.user;
     const conversation = await Conversation.findById(ctx.params.conversation, "-unreads");
     const userId = ctx.state.user._id.toString();
@@ -122,20 +122,21 @@ export const find = async (ctx: Context) => {
     conversation.user = user.payload() as any;
     if (!authorId) {
         if (conversation.attributes.usersId.length > 1) {
-            return ctx.throw(422);
+            ctx.throw(422);
         }
-        return (ctx.body = buildConversationResponse(await acceptConversation(conversation, ctx.state.user)));
+        ctx.body = buildConversationResponse(await acceptConversation(conversation, ctx.state.user));
+        return;
     }
     ctx.body = buildConversationResponse(conversation);
 };
 
-export const messages = async (ctx: Context) => {
+export const messages = async (ctx: Context): Promise<void> => {
     const conversation = await Conversation.findOne({
         usersId: ctx.state.user._id,
         _id: ctx.params.conversation,
     });
     if (!conversation) {
-        return ctx.throw(422, "Invalid conversation");
+        ctx.throw(422, "Invalid conversation");
     }
     const queries: Record<string, any> = {};
     if (ctx.query.before) {
@@ -147,7 +148,7 @@ export const messages = async (ctx: Context) => {
     ctx.body = Messages.encode({ data: toPlainObject(await conversation.getMessages(ctx.state.user, queries)) }).finish();
 };
 
-export const remove = async (ctx: Context) => {
+export const remove = async (ctx: Context): Promise<void> => {
     const currentUser = ctx.state.user;
     const conversation = await Conversation.findOne({
         usersId: currentUser._id,
@@ -182,7 +183,7 @@ const handleLeaveGroup = async (currentUser: User, conversation: Conversation) =
     };
 };
 
-export const silent = async (ctx: Context) => {
+export const silent = async (ctx: Context): Promise<void> => {
     const conversation = await Conversation.findById(ctx.params.conversation);
     if (!conversation) {
         return ctx.throw(422);
@@ -194,7 +195,7 @@ export const silent = async (ctx: Context) => {
     };
 };
 
-export const accept = async (ctx: Context) => {
+export const accept = async (ctx: Context): Promise<void> => {
     const code = ctx.request.body.code;
     if (!code) {
         return ctx.throw(422, "Invitation code is required");
@@ -245,7 +246,7 @@ const acceptHelp = async (user: User) => {
     return conversation;
 };
 
-export const update = async (ctx: Context) => {
+export const update = async (ctx: Context): Promise<void> => {
     const currentUser = ctx.state.user;
     const conversation = await Conversation.findOne({
         usersId: ctx.state.user._id,

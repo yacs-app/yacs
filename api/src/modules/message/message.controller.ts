@@ -71,7 +71,7 @@ export const sendFile = async (ctx: Context) => {
     ctx.body = message;
 };
 
-export const removeMessages = async (ctx: Context) => {
+export const removeMessages = async (ctx: Context): Promise<void> => {
     const currentUser = ctx.state.user;
     const conversation = await Conversation.findById(ctx.params.conversation);
     if (!conversation) {

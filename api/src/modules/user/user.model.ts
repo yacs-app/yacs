@@ -1,5 +1,5 @@
 import moment from "moment";
-import { model, FilterQuery } from "mongoose";
+import { model, FilterQuery, ObjectId } from "mongoose";
 import { UAParser } from "ua-parser-js";
 import * as jwt from "../../libs/jwt";
 import Notification from "./user.notification";
@@ -11,6 +11,7 @@ import Conversation from "../conversation/conversation.model";
 import { daily } from "../../libs/scheduler";
 import { MessageEvent } from "dto/lib/events";
 import { Permission } from "./permission";
+import { toArray } from "../../libs/iterator";
 
 type DeleteMessage = [MessageEvent.DELETE, { _id: string; conversationId: string }];
 type DeleteManyMessages = [MessageEvent.DELETE_ALL, { conversationId: string; messages: string[] }];
@@ -177,8 +178,8 @@ export default class User {
         return this;
     }
 
-    async getConnectionsId() {
-        const data = await Conversation.model
+    async *getConnectionsId() {
+        const data = Conversation.model
             .aggregate()
             .match({
                 usersId: this._id,
@@ -193,11 +194,15 @@ export default class User {
             .project({
                 _id: 1,
             });
-        return data.map((d) => d._id);
+
+        for await (const row of data) {
+            yield row._id as ObjectId;
+        }
     }
 
     async getConnections() {
-        return User.find({ _id: { $in: await this.getConnectionsId() } });
+        const ids = await toArray(this.getConnectionsId());
+        return User.find({ _id: { $in: ids } });
     }
 
     payload() {

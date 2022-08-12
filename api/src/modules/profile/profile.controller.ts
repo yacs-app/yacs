@@ -23,9 +23,8 @@ export const update = async (ctx: Context) => {
         ctx.throw(422, err.message);
     }
     if (ctx.request.body.name) {
-        const connections = await ctx.state.user.getConnectionsId();
-        for (const userId of connections) {
-            io.to(userId).emit(UserEvent.UPDATE, { _id: ctx.state.user.id, name: ctx.request.body.name });
+        for await (const userId of ctx.state.user.getConnectionsId()) {
+            io.to(String(userId)).emit(UserEvent.UPDATE, { _id: ctx.state.user.id, name: ctx.request.body.name });
         }
     }
     ctx.body = {
@@ -100,7 +99,7 @@ export const destroy = async (ctx: Context) => {
     };
 };
 
-export const updateAvatar = async (ctx: Context) => {
+export const updateAvatar = async (ctx: Context): Promise<void> => {
     const file = (ctx.req as any).file;
     if (!(await isValidImage(file?.buffer))) {
         return ctx.throw(422, "Image file is not valid");

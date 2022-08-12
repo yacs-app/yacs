@@ -2,7 +2,7 @@ import mongoose, { FilterQuery } from "mongoose";
 import _ from "lodash";
 import Debug from "debug";
 import User, { IUserProps } from "../user/User";
-import Message, { IMessage } from "../message/message.model";
+import Message from "../message/message.model";
 import { conversationSchema, IConversation, IConversationProps } from "./conversation.schema";
 
 const debug = Debug("app:model:conversation");
@@ -112,6 +112,7 @@ export default class Conversation {
                 return u;
             }
         }
+        return null;
     }
 
     async getUser(currentUser: User) {
