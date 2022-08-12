@@ -176,6 +176,13 @@ export default class Conversation {
         return this;
     }
 
+    async addMessage(payload: any) {
+        const message = await Message.model.create(payload);
+        this.attributes.messages = [{ _id: message._id, text: message.text, createdAt: message.createdAt }];
+        await this.save();
+        return message;
+    }
+
     toJSON() {
         if (!this.messages) {
             return this.attributes.toJSON();

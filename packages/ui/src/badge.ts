@@ -1,6 +1,8 @@
 import Badge from "@mui/material/Badge";
 import { withStyles } from "@mui/styles";
 
+export * from "@mui/material/Badge";
+
 export const RippleBadge = withStyles((theme) => ({
     badge: {
         backgroundColor: "#44b700",

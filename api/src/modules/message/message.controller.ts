@@ -42,7 +42,6 @@ async function saveMedia(file: multer.File) {
 }
 
 export const sendFile = async (ctx: Context) => {
-    console.log("Getting file request", ctx.request.url);
     const user = ctx.state.user;
     const conversation = await Conversation.findOne({
         usersId: ctx.state.user._id,
@@ -56,7 +55,7 @@ export const sendFile = async (ctx: Context) => {
         ctx.throw(422, "Image file is not valid");
     }
     const media = await saveMedia(file);
-    const message = await Message.model.create({
+    const message = await conversation.addMessage({
         userId: user._id,
         conversationId: conversation._id,
         text: "Photo",
@@ -157,11 +156,12 @@ export async function onMessage(socket: ISocket, payload: any, ack?: (message: a
         throw new Error("Invalid conversation");
     }
     await currentUser.can.sendMessage(conversation);
-    const message = await Message.model.create({
+    const message = await conversation.addMessage({
         ...payload,
         userId: socket.user._id,
         status: MessageStatus.SENT,
     });
+    await conversation.save();
     const messagePayload = message.toJSON() as any;
     if (conversation.attributes.isGroup) {
         messagePayload.user = { _id: currentUser.id, name: currentUser.name };

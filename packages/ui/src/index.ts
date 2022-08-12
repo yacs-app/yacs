@@ -6,5 +6,5 @@ export * from "./loading";
 export * from "./wait";
 export * from "./text";
 export * from "./dialog";
-
+export * from "./time";
 export { useForm } from "material-ui-react-form";

@@ -23,8 +23,6 @@ import { sleep } from "../../../libs/timer";
 import * as call from "../../call/call.action";
 import * as messageAction from "../message.action";
 import { IMessage } from "../message.interface";
-import { getSocket } from "../../socket";
-import { MessageEvent } from "dto/lib/events";
 interface IProps extends RouteComponentProps<{ conversation: string }> {
     dispatch?: any;
     isConversationReady: boolean;

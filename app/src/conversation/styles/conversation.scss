@@ -1,8 +1,12 @@
 @import "../../../components/variables.scss";
+
 .conversations {
     overflow: auto;
     flex: 1 1 auto;
     background-color: #fff;
+    .MuiBadge-colorSuccess {
+        background-color: #44b700;
+    }
 }
 .btn-create-conversation {
     position: absolute !important;

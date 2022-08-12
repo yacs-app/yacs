@@ -1,5 +1,10 @@
 import { Schema, Document } from "mongoose";
 
+interface IConversationMessage {
+    _id: string;
+    text: string;
+    createdAt: Date;
+}
 export interface IConversationProps {
     userId: string;
     usersId: string[];
@@ -8,7 +13,7 @@ export interface IConversationProps {
     isGroup?: boolean;
     isPublic?: boolean;
     option?: Record<string, string>;
-    messages?: { _id: string; text: string; createdAt: Date }[];
+    messages?: IConversationMessage[];
 }
 
 export interface IConversation extends Document, IConversationProps {

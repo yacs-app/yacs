@@ -16,6 +16,7 @@ export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
     let conversations: Conversations;
     try {
         conversations = Conversations.decode(Buffer.from(data));
+        console.log(conversations);
     } catch (err) {
         return [];
     }

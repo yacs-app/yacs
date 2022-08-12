@@ -11,13 +11,12 @@ import ListItemText from "@material-ui/core/ListItemText";
 import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction";
 import ListItemAvatar from "@material-ui/core/ListItemAvatar";
 import Avatar from "@material-ui/core/Avatar";
-import Badge from "@material-ui/core/Badge";
-import { RippleBadge as StyledBadge } from "ui";
+// import Badge from "@material-ui/core/Badge";
 import { toThumb, getUserColor } from "../../../libs/name";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../conversation.action";
 import componentLoader from "../../../components/component-loader";
-import { Wait } from "ui";
+import { Wait, Badge } from "ui";
 import Launcher from "./Launcher";
 import { FixedSizeList } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
@@ -104,7 +103,6 @@ const Conversation = ({ conversation, onSelect, style }: IConversationProps) => 
     const color = getUserColor(user._id);
     const message = useMemo(() => renderMessage(conversation.messages, conversation.typing), [conversation]);
     const thumb = useMemo(() => toThumb(user), [user.name]);
-    console.log("updating conversation", conversation._id);
     const primary = (
         <span
             style={{
@@ -127,18 +125,19 @@ const Conversation = ({ conversation, onSelect, style }: IConversationProps) => 
         <ListItem button onClick={() => onSelect(conversation)} style={{ height: "100%" }} ContainerProps={{ style }}>
             <ListItemAvatar>
                 {user.isOnline ? (
-                    <StyledBadge
+                    <Badge
                         overlap="circular"
                         anchorOrigin={{
                             vertical: "bottom",
                             horizontal: "right",
                         }}
                         variant="dot"
+                        color="success"
                     >
                         <Avatar src={user.avatar} style={{ backgroundColor: color }}>
                             {thumb}
                         </Avatar>
-                    </StyledBadge>
+                    </Badge>
                 ) : (
                     <Avatar src={user.avatar} style={{ backgroundColor: color }}>
                         {thumb}
