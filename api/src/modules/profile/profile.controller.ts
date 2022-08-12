@@ -107,8 +107,8 @@ export const updateAvatar = async (ctx: Context) => {
     }
     const ext = file.originalname.split(".").pop();
     const name = `${uuid()}.${ext}`;
-    await fs.writeFile(`${paths.public}/media/${name}`, file.buffer);
-    await sharp(file.buffer).resize(100).toFile(`${paths.public}/media/thumb/${name}`);
+    await fs.writeFile(`${paths.media}/${name}`, file.buffer);
+    await sharp(file.buffer).resize(100).toFile(`${paths.media}/thumb/${name}`);
     ctx.state.user.attributes.photo = {
         thumb: `/media/thumb/${name}`,
         large: `/media/${name}`,
