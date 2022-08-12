@@ -1,7 +1,7 @@
 import { CallEvent } from "dto/lib/events";
 import { Context } from "../../koa";
+import { SocketContext } from "../../libs/socket";
 import { io } from "../../server";
-import type { ISocket } from "../../socket";
 import Conversation from "../conversation/conversation.model";
 import Message, { MessageStatus } from "../message/message.model";
 
@@ -9,8 +9,7 @@ interface IAnswerPayload {
     messageId: string;
 }
 
-export const onAnswerCall = async (socket: ISocket, payload: IAnswerPayload) => {
-    const currentUser = socket.user;
+export const onAnswerCall = async ({ user: currentUser, data: payload }: SocketContext<IAnswerPayload>) => {
     const message = await Message.findById(payload.messageId);
     if (!message) {
         return;
@@ -35,8 +34,7 @@ interface ICallDisconnectPayload {
     duration: number;
 }
 
-export const onDisconnectCall = async (socket: ISocket, payload: ICallDisconnectPayload) => {
-    const currentUser = socket.user;
+export const onDisconnectCall = async ({ user: currentUser, data: payload }: SocketContext<ICallDisconnectPayload>) => {
     const message = await Message.findById(payload.messageId);
     if (!message) {
         return;

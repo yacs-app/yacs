@@ -1,5 +1,6 @@
 import Debug from "debug";
-import { Socket, SocketListener } from "./libs/socket";
+import { Socket } from "socket.io";
+import { SocketListener } from "./libs/socket";
 import { io } from "./server";
 import _ from "lodash";
 import { CallEvent, ConnectionEvent, MessageEvent, UserEvent } from "dto/lib/events";
@@ -12,27 +13,22 @@ export default () => {
     io.on(ConnectionEvent.Connect, handleConnect);
 };
 
-export type ISocket = Socket;
-
-const handleConnect = async (socket: ISocket) => {
+const handleConnect = async (socket: Socket) => {
     const listener = new SocketListener(socket);
-    socket.join(socket.user.id);
-    await socket.user.online(socket.device);
-    onUpdateOnlineStatus(socket.user, true);
-    socket.on(ConnectionEvent.Disconnect, () => {
-        onDisconnect(socket);
-    });
+    socket.join(listener.user.id);
+    await listener.user.online(listener.device);
+    onUpdateOnlineStatus(listener.user, true);
+    listener.on(ConnectionEvent.Disconnect, onDisconnect);
     listener.on(MessageEvent.CREATE, onMessage);
     listener.on(MessageEvent.UPDATE, onUpdateMessage);
     listener.on(MessageEvent.DELETE, onDeleteMessage);
-
-    socket.on(UserEvent.STATUS, async ({ active }) => {
-        if (active === socket.user.isOnline) {
+    socket.on(UserEvent.STATUS, async ({ active }: any) => {
+        if (active === listener.user.isOnline) {
             debug(`Already ${active ? "online" : "offline"} skipping`);
             return;
         }
         debug("%s from status", active);
-        onOnlineStatusChanged(socket.user, socket.device, active);
+        onOnlineStatusChanged(listener.user, listener.device, active);
     });
     listener.on(MessageEvent.TYPING, onTyping);
     listener.on(MessageEvent.READ, onMessageRead);

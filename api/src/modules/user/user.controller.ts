@@ -1,10 +1,10 @@
 import { UserEvent } from "dto/lib/events";
 import User from "./user.model";
 import { io } from "../../server";
-import type { ISocket } from "../../socket";
 import { IDevice } from "./device.schema";
 import Debug from "debug";
 import timer from "./../../libs/timer";
+import { SocketContext } from "../../libs/socket";
 
 const debug = Debug("app:user/controller");
 export const onUpdateOnlineStatus = async (currentUser: User, isOnline: boolean, notify: boolean = true) => {
@@ -25,7 +25,7 @@ const sendOnlineNotification = async (author: User, user: User) => {
     }
 };
 
-export const onDisconnect = async (socket: ISocket) => {
+export const onDisconnect = async (socket: SocketContext) => {
     if (!socket.user.isOnline) {
         return;
     }

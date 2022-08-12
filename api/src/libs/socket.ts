@@ -1,26 +1,45 @@
-import { Socket as BaseSocket } from "socket.io";
+import { Socket } from "socket.io";
 import { ResponseError } from "../error";
 import User from "../modules/user/user.model";
-export interface Socket extends BaseSocket {
-    user: User;
-    device: User["devices"][0];
-}
+
 export type Ack = (data: unknown) => void;
-export type Callback<T = unknown> = (socket: Socket, data: T, ack?: Ack) => Promise<unknown> | unknown;
+export interface SocketContext<T = unknown> {
+    socket: Socket;
+    data: T;
+    user: User;
+    request: Socket["request"];
+    device: User["devices"][0];
+    ack?: Ack;
+}
+
+export type Callback<T = unknown> = (ctx: SocketContext<T>) => Promise<unknown>;
 
 export class SocketListener {
-    constructor(private readonly socket: Socket) {}
+    user: User;
+    device: SocketContext["device"];
+
+    constructor(private readonly socket: Socket) {
+        this.user = socket.data.user;
+        this.device = socket.data.device;
+    }
 
     on<T>(evt: string, callback: Callback<T>) {
         this.socket.on(evt, this.handle.bind(this, callback));
         return this;
     }
 
-    private async handle(callback: Callback<any>, payload: any, ack?: Ack) {
+    private async handle(callback: Callback<any>, data: any, ack?: Ack) {
         try {
-            const data = await callback(this.socket, payload, ack);
-            if (ack && typeof data !== "undefined") {
-                ack(data);
+            const returned = await callback({
+                socket: this.socket,
+                data,
+                user: this.socket.data.user,
+                device: this.socket.data.device,
+                request: this.socket.request,
+                ack,
+            });
+            if (ack && typeof returned !== "undefined") {
+                ack(returned);
             }
         } catch (err) {
             ack?.(this.formatError(err));

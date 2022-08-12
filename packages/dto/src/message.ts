@@ -7,7 +7,7 @@ enum MessageTypes {
     info = "info",
     image = "image",
     file = "file",
-    call = "call"
+    call = "call",
 }
 
 @Type.d("ParentMessage")
