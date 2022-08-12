@@ -6,6 +6,7 @@ services:
             - redis
         volumes:
             - public:/app/public
+            - ./media:/app/media
             - ./.env:/app/.env
     redis:
         image: redis
