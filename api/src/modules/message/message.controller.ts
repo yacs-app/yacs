@@ -24,8 +24,8 @@ async function saveMedia(file: multer.File) {
         const ext = file.originalname.split(".").pop();
         const name = `${uuid()}.${ext}`;
         const type = file.mimetype.split("/").shift() as any;
-        await fs.promises.writeFile(`${paths.public}/media/${name}`, file.buffer);
-        await sharp(file.buffer).resize(250, 200).toFile(`${paths.public}/media/thumb/${name}`);
+        await fs.promises.writeFile(`${paths.media}/${name}`, file.buffer);
+        await sharp(file.buffer).resize(250, 200).toFile(`${paths.media}/thumb/${name}`);
         return {
             type,
             file: `/media/${name}`,
