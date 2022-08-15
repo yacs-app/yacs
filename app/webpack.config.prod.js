@@ -8,7 +8,7 @@ module.exports = {
     output: {
         filename: "[name]-[fullhash].js",
         publicPath: "/",
-        path: path.resolve(__dirname, "../public"),
+        path: path.resolve(__dirname, "dist"),
     },
     target: "web",
     mode: "production",

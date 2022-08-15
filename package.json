@@ -1,7 +1,7 @@
 {
     "name": "yacs",
     "version": "1.0.0",
-    "license": "MIT",
+    "license": "UNLICENSED",
     "private": true,
     "scripts": {
         "start": "turbo run start",

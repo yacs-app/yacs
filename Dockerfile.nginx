@@ -1,0 +1,3 @@
+FROM nginx
+RUN mkdir /app
+COPY --from=yacs_app /app/app/dist /app/public

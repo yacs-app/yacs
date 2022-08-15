@@ -3,7 +3,7 @@
     "pipeline": {
         "build": {
             "dependsOn": ["^build"],
-            "outputs": ["dist/**", "build/**", "lib/**"]
+            "outputs": ["dist/**", "lib/**"]
         },
         "lint": {
             "outputs": []

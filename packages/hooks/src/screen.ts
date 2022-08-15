@@ -6,7 +6,6 @@ const breakpoints = {
 };
 
 export type Breakpoint = keyof typeof breakpoints;
-
 export function useScreen(type: Breakpoint) {
     const [screen, setScreen] = useState(false);
     useEffect(() => {

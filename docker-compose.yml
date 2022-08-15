@@ -5,23 +5,20 @@ services:
         depends_on:
             - redis
         volumes:
-            - public:/app/public
             - ./media:/app/media
             - ./.env:/app/.env
     redis:
         image: redis
     server:
         restart: unless-stopped
-        image: nginx
+        build:
+            context: .
+            dockerfile: Dockerfile.nginx
         volumes:
             - ./nginx:/etc/nginx/conf.d:ro
-            - public:/app/public
             - ./media:/app/media
         ports:
             - 4000:80
         env_file: .env.production
         depends_on:
             - app
-
-volumes:
-    public:
