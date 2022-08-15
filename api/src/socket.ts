@@ -5,9 +5,8 @@ import { io } from "./server";
 import _ from "lodash";
 import { CallEvent, ConnectionEvent, MessageEvent, UserEvent } from "dto/lib/events";
 import { onDeleteMessage, onMessage, onMessageRead, onTyping, onUpdateMessage } from "./modules/message/message.controller";
-import { onDisconnect, onOnlineStatusChanged, onUpdateOnlineStatus } from "./modules/user/user.controller";
+import { onDisconnect, onStatus, onUpdateOnlineStatus } from "./modules/user/user.controller";
 import { onAnswerCall, onDisconnectCall } from "./modules/call/call.controller";
-const debug = Debug("app:socket");
 
 export default () => {
     io.on(ConnectionEvent.Connect, handleConnect);
@@ -22,14 +21,7 @@ const handleConnect = async (socket: Socket) => {
     listener.on(MessageEvent.CREATE, onMessage);
     listener.on(MessageEvent.UPDATE, onUpdateMessage);
     listener.on(MessageEvent.DELETE, onDeleteMessage);
-    socket.on(UserEvent.STATUS, async ({ active }: any) => {
-        if (active === listener.user.isOnline) {
-            debug(`Already ${active ? "online" : "offline"} skipping`);
-            return;
-        }
-        debug("%s from status", active);
-        onOnlineStatusChanged(listener.user, listener.device, active);
-    });
+    listener.on(UserEvent.STATUS, onStatus);
     listener.on(MessageEvent.TYPING, onTyping);
     listener.on(MessageEvent.READ, onMessageRead);
     listener.on(CallEvent.ANSWER, onAnswerCall);

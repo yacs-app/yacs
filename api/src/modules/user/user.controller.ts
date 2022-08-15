@@ -49,3 +49,12 @@ export const onOnlineStatusChanged = (u: User, ...other: [IDevice, boolean]) => 
     }, 1000);
     debounced(u, ...other);
 };
+
+export function onStatus({ user, device, data: { active } }: SocketContext<{ active: boolean }>) {
+    if (active === user.isOnline) {
+        debug(`Already ${active ? "online" : "offline"} skipping`);
+        return;
+    }
+    debug("%s from status", active);
+    onOnlineStatusChanged(user, device, active);
+}

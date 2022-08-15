@@ -39,6 +39,10 @@ export default class User {
         }
     }
 
+    static async resetStatus() {
+        await User.model.updateMany({ isOnline: true }, { isOnline: false, lastSeen: new Date() });
+    }
+
     static parseUserAgent(agent: string) {
         const a = new UAParser(agent);
         const result = a.getResult();

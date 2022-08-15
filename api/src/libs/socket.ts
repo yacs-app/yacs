@@ -2,17 +2,17 @@ import { Socket } from "socket.io";
 import { ResponseError } from "../error";
 import User from "../modules/user/user.model";
 
-export type Ack = (data: unknown) => void;
-export interface SocketContext<T = unknown> {
+export type Ack<T = unknown> = (data: T) => void;
+export interface SocketContext<T = unknown, U = unknown> {
     socket: Socket;
     data: T;
     user: User;
     request: Socket["request"];
     device: User["devices"][0];
-    ack?: Ack;
+    ack?: Ack<U>;
 }
 
-export type Callback<T = unknown> = (ctx: SocketContext<T>) => Promise<unknown>;
+export type Callback<T = unknown, U = unknown> = (ctx: SocketContext<T, U>) => Promise<U> | U;
 
 export class SocketListener {
     user: User;
@@ -23,7 +23,7 @@ export class SocketListener {
         this.device = socket.data.device;
     }
 
-    on<T>(evt: string, callback: Callback<T>) {
+    on<T, U>(evt: string, callback: Callback<T, U>) {
         this.socket.on(evt, this.handle.bind(this, callback));
         return this;
     }
