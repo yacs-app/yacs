@@ -63,15 +63,9 @@ export function add(message: IMessage) {
     store.dispatch(conversationAction.updateAndSort({ _id: message.conversationId, messages: [message] }));
 }
 
-export async function onMessage(message: IMessage, user?: IUser, content?: ArrayBuffer) {
+export async function onMessage(message: IMessage, user?: IUser) {
     const state = store.getState();
-    const isRead = message.conversationId !== state.conversation.active;
-    if (message.type === "image") {
-        await storeMedia(message._id!, content!);
-    }
-    if (isRead) {
-        getSocket().emit(MessageEvent.UPDATE, { _id: message._id, status: MessageStatus.SEEN });
-    }
+    const isRead = state.conversation.active === message.conversationId;
     store.dispatch(messageAction.add({ ...message, key: message._id! }));
     store.dispatch(
         conversationAction.updateAndSort({ _id: message.conversationId, typing: false, messages: [message] }, !isRead)

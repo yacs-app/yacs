@@ -1,7 +1,7 @@
 import { Schema, Document, ObjectId } from "mongoose";
 
 interface IConversationMessage {
-    _id: string;
+    _id: ObjectId;
     text: string;
     createdAt: Date;
 }
@@ -17,6 +17,7 @@ export interface IConversationProps {
 }
 
 export interface IConversation extends Document, IConversationProps {
+    _id: ObjectId;
     createdAt: Date;
     updatedAt: Date;
 }

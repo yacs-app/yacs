@@ -10,8 +10,8 @@ const debug = Debug("app:model:message");
 
 export { IMessage, MessageStatus, IMessageProps };
 interface IUpdateResponse {
-    _id: string;
-    conversationId: string;
+    _id: ObjectId;
+    conversationId: ObjectId;
     [key: string]: any;
 }
 

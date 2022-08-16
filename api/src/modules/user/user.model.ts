@@ -53,7 +53,7 @@ export default class User {
     }
 
     static createToken(device: IDevice) {
-        return jwt.sign({ sub: device._id, iat: Date.now() });
+        return jwt.sign({ sub: device.id, iat: Date.now() });
     }
 
     static async create(args: Partial<IUserProps>) {
@@ -254,7 +254,7 @@ export default class User {
         return device;
     }
 
-    async removeDevice(id: string) {
+    async removeDevice(id: string | ObjectId) {
         const device = this.devices.id(id);
         if (!device) {
             return this;
@@ -265,7 +265,7 @@ export default class User {
 
     async createSession(ip: string, userAgent: string) {
         const device = await this.addDevice(ip, userAgent);
-        return jwt.sign({ sub: device._id, iat: Date.now() });
+        return jwt.sign({ sub: device.id, iat: Date.now() });
     }
 
     toJSON() {

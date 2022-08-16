@@ -53,7 +53,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             if (action.isUnread) {
                 newConversation.unreads = [...newConversation.unreads, ...action.payload.messages!.map((x) => x._id!)];
             }
-            state.data[index] = { ...c, ...action.payload };
+            state.data[index] = newConversation;
             if (index !== 0) {
                 return {
                     ...state,

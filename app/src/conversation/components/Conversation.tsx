@@ -91,15 +91,22 @@ interface IConversationProps {
     index: number;
     conversation: IConversation;
 }
+function getUser(conversation: IConversation) {
+    if (conversation.isGroup) {
+        return { _id: conversation._id, name: conversation.name, avatar: undefined };
+    }
+    if (conversation.user) {
+        return conversation.user;
+    }
+    return {
+        _id: "0000",
+        name: "Not Connected",
+        isOnline: false,
+    };
+}
 
 const Conversation = ({ conversation, onSelect, style }: IConversationProps) => {
-    const user = conversation.isGroup
-        ? { _id: conversation._id, name: conversation.name, avatar: undefined }
-        : conversation.user || {
-              _id: "0000",
-              name: "Not Connected",
-              isOnline: false,
-          };
+    const user = getUser(conversation);
     const color = getUserColor(user._id);
     const message = useMemo(() => renderMessage(conversation.messages, conversation.typing), [conversation]);
     const thumb = useMemo(() => toThumb(user), [user.name]);
@@ -115,7 +122,7 @@ const Conversation = ({ conversation, onSelect, style }: IConversationProps) => 
             {user.name}
             <Badge
                 badgeContent={conversation.unreads?.length}
-                color="secondary"
+                color="error"
                 anchorOrigin={{ horizontal: "left", vertical: "top" }}
             />
         </span>

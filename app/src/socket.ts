@@ -10,7 +10,7 @@ import * as callAction from "./call/call.action";
 import { ConnectionEvent, CallEvent, MessageEvent, UserEvent } from "dto/lib/events";
 import { ConversationEvent } from "dto/lib/events/conversation-event";
 import { IMessage } from "./message/message.interface";
-import { onMessage, onMessageUpdate, onRemoveMessages } from "./message/message.service";
+import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead } from "./message/message.service";
 import { onConversationUpdate, onUpdateUser } from "./conversation/conversation.service";
 import * as device from "./device";
 
@@ -38,6 +38,7 @@ export const connect = (token: string) => {
     socket.on(ConversationEvent.UPDATE, onConversationUpdate);
     socket.on(CallEvent.DISCONNECT, handleCallDisconnect);
     socket.on(CallEvent.ANSWER, callAction.handleAnswer);
+    socket.on(MessageEvent.READ, onMessageRead);
 };
 
 const handleCallDisconnect = (payload: any) => {

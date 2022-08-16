@@ -1,4 +1,4 @@
-import { Schema, Types, Document } from "mongoose";
+import { Schema, Types, Document, ObjectId } from "mongoose";
 
 import { deviceSchema, IDevice } from "./device.schema";
 import { IGeoLocation, locationSchema } from "./location.schema";
@@ -29,6 +29,7 @@ export interface IUserProps {
 }
 
 export interface IUser extends Document, IUserProps {
+    _id: ObjectId;
     createdAt: Date;
     updatedAt: Date;
 }

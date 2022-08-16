@@ -1,4 +1,4 @@
-import { Schema, Document } from "mongoose";
+import { Schema, Document, ObjectId } from "mongoose";
 import { PushSubscription } from "web-push";
 
 interface IDeviceProps {
@@ -8,7 +8,9 @@ interface IDeviceProps {
     browser: UAParser.IBrowser;
     notification?: PushSubscription;
 }
-export interface IDevice extends Document, IDeviceProps {}
+export interface IDevice extends Document, IDeviceProps {
+    _id: ObjectId;
+}
 
 export const deviceSchema = new Schema<IDevice>({
     isOnline: Boolean,

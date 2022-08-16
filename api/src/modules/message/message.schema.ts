@@ -1,4 +1,4 @@
-import { Schema, Document } from "mongoose";
+import { Schema, Document, ObjectId } from "mongoose";
 export enum MessageStatus {
     SENDING = 0,
     SENT = 1,
@@ -13,14 +13,14 @@ export enum MessageStatus {
 }
 
 export interface IParentMessage {
-    _id: string;
+    _id: ObjectId;
     text: string;
 }
 export interface IMessageProps {
     text: string;
-    userId: string;
+    userId: ObjectId;
     type: "message" | "info" | "image" | "file" | "call";
-    conversationId: string;
+    conversationId: ObjectId;
     status?: MessageStatus;
     thumb?: string;
     file?: string;

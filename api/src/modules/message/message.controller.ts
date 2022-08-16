@@ -207,13 +207,14 @@ export const onDeleteMessage = async ({ user, data: payload }: SocketContext<any
     for await (const other of conversation.getUsers(user)) {
         other.emit(MessageEvent.DELETE_ALL, {
             messages: [payload._id],
-            conversationId: conversation._id,
+            conversationId: conversation.id,
         });
     }
 };
 
 export const onUpdateMessage = async ({ device, data: payload, user }: SocketContext<any>) => {
     const { _id, noPersist, ...data } = payload;
+    console.log("updating", data);
     const message = await Message.findById(_id);
     if (!message) {
         throw new ResponseError("Invalid message");

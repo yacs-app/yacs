@@ -1,4 +1,4 @@
-import mongoose, { FilterQuery } from "mongoose";
+import mongoose, { FilterQuery, ObjectId } from "mongoose";
 import _ from "lodash";
 import Debug from "debug";
 import User, { IUserProps } from "../user/User";
@@ -33,7 +33,7 @@ export default class Conversation {
         }
     }
 
-    static findById(id: string, projection?: any) {
+    static findById(id: string | ObjectId, projection?: any) {
         return this.findOne({ _id: id }, projection);
     }
 
@@ -86,7 +86,7 @@ export default class Conversation {
         if (this.attributes.isGroup) {
             const users = new Map<string, { _id: string; name: string }>();
             for (const localUser of await User.model.find({ _id: rawMessages.map((m) => m.userId) })) {
-                users.set(localUser.id, { _id: localUser._id, name: localUser.name || localUser.tmpName! });
+                users.set(localUser.id, { _id: String(localUser._id), name: localUser.name || localUser.tmpName! });
             }
             return rawMessages.map((message) => {
                 if (user && message.userId.toString() === user.id) {

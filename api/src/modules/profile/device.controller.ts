@@ -26,6 +26,6 @@ export const remove = async (ctx: Context) => {
 
 export const create = async (ctx: Context) => {
     const device = await ctx.state.user.addDevice("");
-    const token = await Token.create({ deviceId: device._id }, moment().add(2, "hours").toDate());
+    const token = await Token.create({ deviceId: device.id }, moment().add(2, "hours").toDate());
     ctx.body = { device: toDevice(device), token: token.id };
 };

@@ -19,8 +19,8 @@ export const validate = async (token: string) => {
     return { user, device };
 };
 
-export default (isOptional = false) =>
-    async (ctx: Context, next: () => Promise<void>) => {
+export default (isOptional = false) => {
+    return async (ctx: Context, next: () => Promise<void>) => {
         try {
             const data = await validate(ctx.cookies.get(session.key)!);
             ctx.state.user = data.user;
@@ -34,3 +34,4 @@ export default (isOptional = false) =>
             }
         }
     };
+};
