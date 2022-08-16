@@ -61,7 +61,7 @@ export default class User {
         return new this(user);
     }
 
-    static async findById(id: string, fields?: any) {
+    static async findById(id: string | ObjectId, fields?: any) {
         const user = await this.model.findById(id, fields);
         if (!user) {
             return null;

@@ -142,7 +142,7 @@ export const update = async (ctx: Context) => {
     }
     const updatedMessage = await message.update(ctx.request.body);
     if (updatedMessage) {
-        io.to(user).emit(MessageEvent.UPDATE, updatedMessage);
+        io.to(String(user)).emit(MessageEvent.UPDATE, updatedMessage);
     }
     ctx.body = { status: "ok" };
 };
@@ -225,7 +225,7 @@ export const onUpdateMessage = async ({ device, data: payload, user }: SocketCon
     let userId = String(message.userId);
     if (userId === user.id) {
         const conversation = await message.getConversation();
-        userId = conversation?.getUserId(user)!;
+        userId = String(conversation?.getUserId(user)!);
     }
     if (userId) {
         io.to(userId).emit(MessageEvent.UPDATE, updated);
@@ -243,13 +243,14 @@ export const onTyping = async ({ user, data: payload }: SocketContext<any>) => {
         return;
     }
     for (const userId of conversation?.attributes.usersId) {
-        if (userId.toString() === user.id) {
+        const uId = String(userId);
+        if (uId === user.id) {
             continue;
         }
         if (conversation.isGroup) {
             payload.typing = payload.typing ? user.name! : false;
         }
-        io.to(userId).emit(MessageEvent.TYPING, payload);
+        io.to(uId).emit(MessageEvent.TYPING, payload);
     }
 };
 

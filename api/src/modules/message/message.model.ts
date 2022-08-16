@@ -1,4 +1,4 @@
-import { model } from "mongoose";
+import { model, ObjectId } from "mongoose";
 import Conversation from "../conversation/conversation.model";
 import Debug from "debug";
 import fs from "fs";
@@ -6,8 +6,9 @@ import User, { IUserProps } from "../user/User";
 import { paths } from "../../config";
 import { IMessage, IMessageProps, messageSchema, MessageStatus } from "./message.schema";
 import { IMessageReadPayload } from "dto/lib/events";
-export { IMessage, MessageStatus, IMessageProps };
 const debug = Debug("app:model:message");
+
+export { IMessage, MessageStatus, IMessageProps };
 interface IUpdateResponse {
     _id: string;
     conversationId: string;
@@ -43,7 +44,7 @@ export default class Message {
         return new this(message);
     }
 
-    static async findById(id: string) {
+    static async findById(id: string | ObjectId) {
         return this.findOne({ _id: id });
     }
 

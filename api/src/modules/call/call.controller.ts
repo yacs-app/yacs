@@ -26,7 +26,7 @@ export const onAnswerCall = async ({ user: currentUser, data: payload }: SocketC
     if (!userId) {
         return;
     }
-    io.to(userId).emit(CallEvent.ANSWER, { messageId: message.attributes.id, conversationId: conversation.id });
+    io.to(String(userId)).emit(CallEvent.ANSWER, { messageId: message.attributes.id, conversationId: conversation.id });
 };
 
 interface ICallDisconnectPayload {
@@ -50,7 +50,7 @@ export const onDisconnectCall = async ({ user: currentUser, data: payload }: Soc
     if (!userId) {
         return;
     }
-    io.to(userId).emit(CallEvent.DISCONNECT, { messageId: message.attributes.id, conversationId: conversation.id });
+    io.to(String(userId)).emit(CallEvent.DISCONNECT, { messageId: message.attributes.id, conversationId: conversation.id });
 };
 
 export const call = async (ctx: Context) => {

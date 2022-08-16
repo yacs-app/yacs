@@ -1,4 +1,4 @@
-import { Schema, Document } from "mongoose";
+import { Schema, Document, ObjectId } from "mongoose";
 
 interface IConversationMessage {
     _id: string;
@@ -6,8 +6,8 @@ interface IConversationMessage {
     createdAt: Date;
 }
 export interface IConversationProps {
-    userId: string;
-    usersId: string[];
+    userId: ObjectId;
+    usersId: ObjectId[];
     name?: string;
     code?: string;
     isGroup?: boolean;
