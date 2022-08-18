@@ -1,4 +1,4 @@
-import mongoose, { FilterQuery, ObjectId } from "mongoose";
+import mongoose, { FilterQuery, ObjectId, QueryOptions } from "mongoose";
 import _ from "lodash";
 import Debug from "debug";
 import User, { IUserProps } from "../user/User";
@@ -37,8 +37,8 @@ export default class Conversation {
         return this.findOne({ _id: id }, projection);
     }
 
-    static async *find(query: FilterQuery<IConversationProps>, projection?: any) {
-        for await (const conversation of this.model.find(query, projection).cursor()) {
+    static async *find(query: FilterQuery<IConversationProps>, projection?: any, options?: QueryOptions) {
+        for await (const conversation of this.model.find(query, projection, options).cursor()) {
             yield new this(conversation);
         }
     }

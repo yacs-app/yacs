@@ -2,7 +2,7 @@ import { Socket } from "socket.io";
 import { ResponseError } from "../error";
 import User from "../modules/user/user.model";
 
-export type Ack<T = unknown> = (data: T) => void;
+export type Ack<T = unknown> = (data: T, err?: Error) => void;
 export interface SocketContext<T = unknown, U = unknown> {
     socket: Socket;
     data: T;
@@ -41,8 +41,8 @@ export class SocketListener {
             if (ack && typeof returned !== "undefined") {
                 ack(returned);
             }
-        } catch (err) {
-            ack?.(this.formatError(err));
+        } catch (err: any) {
+            ack?.(this.formatError(err), { name: err.name, message: err.message });
         }
     }
 

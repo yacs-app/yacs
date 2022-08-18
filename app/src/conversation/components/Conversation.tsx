@@ -11,7 +11,6 @@ import ListItemText from "@material-ui/core/ListItemText";
 import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction";
 import ListItemAvatar from "@material-ui/core/ListItemAvatar";
 import Avatar from "@material-ui/core/Avatar";
-// import Badge from "@material-ui/core/Badge";
 import { toThumb, getUserColor } from "../../../libs/name";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../conversation.action";
@@ -23,6 +22,7 @@ import AutoSizer from "react-virtualized-auto-sizer";
 import "../styles/conversation.scss";
 import { IMessage } from "../../message/message.interface";
 import { useSelector } from "../../store/hooks";
+import { useConfirm } from "../../../components/dialog";
 
 const HomePage = componentLoader(() => import("./Home"));
 
@@ -62,12 +62,13 @@ const renderMessage = (messages: IMessage[], typing: false | string) => {
 const ConversationAction = ({ conversation }: { conversation: IConversation }) => {
     const [el, setEl] = useState<any>(null);
     const dispatch = useDispatch();
+    const confirm = useConfirm();
 
-    const handleDelete = () => {
+    const handleDelete = async () => {
         const message = conversation.isGroup
             ? "Are you sure to leave the conversation?"
             : "Conversation will be deleted along with messages from both ends, are you sure ?";
-        if (!confirm(message)) {
+        if (!(await confirm(message))) {
             return;
         }
         dispatch(conversationAction.remove(conversation));

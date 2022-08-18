@@ -10,6 +10,7 @@ import store from "./store";
 
 import "./conversation/refresh";
 import { Initialize } from "./app/components/Initialize";
+import { SocketProvider } from "./socket/index";
 
 document.getElementById("page-loader")!.remove();
 
@@ -24,11 +25,13 @@ setConfig({
 const render = (App: typeof AppContainer, root: HTMLDivElement) => {
     ReactDOM.render(
         <Provider store={store}>
-            <BrowserRouter>
-                <Initialize>
-                    <App />
-                </Initialize>
-            </BrowserRouter>
+            <SocketProvider>
+                <BrowserRouter>
+                    <Initialize>
+                        <App />
+                    </Initialize>
+                </BrowserRouter>
+            </SocketProvider>
         </Provider>,
         root
     );

@@ -30,6 +30,18 @@ const acceptConversation = async (conversation: Conversation, currentUser: User)
     return conversation;
 };
 
+async function attachConversationDetails(conversation: Conversation, user: User) {
+    const out: any = conversation.toJSON();
+    if (!conversation.isGroup) {
+        const recipientId = conversation.getUserId(user);
+        if (recipientId) {
+            out.user = await User.findById(recipientId, "name tmpName isOnline photo");
+        }
+    }
+    out.unreads = await Message.getUnreads(conversation, user);
+    return out;
+}
+
 export const index = async (ctx: Context): Promise<void> => {
     const user = ctx.state.user;
     const queries: Record<string, any> = {
@@ -38,18 +50,10 @@ export const index = async (ctx: Context): Promise<void> => {
     if (ctx.query.after) {
         queries.updatedAt = { $gt: new Date(ctx.query.after as string) };
     }
-    const rawConversation = await Conversation.model.find(queries).sort("-updatedAt");
-    const conversations: any[] = rawConversation.map(async (conversation) => {
-        const out: any = conversation.toObject();
-        if (!conversation.isGroup) {
-            const recipientId = conversation.usersId.find((a) => a.toString() !== user._id.toString());
-            if (recipientId) {
-                out.user = await User.findById(recipientId, "name tmpName isOnline photo");
-            }
-        }
-        out.unreads = await Message.getUnreads(new Conversation(conversation), user);
-        return out;
-    });
+    const conversations: Promise<any>[] = [];
+    for await (const conversation of Conversation.find(queries, undefined, { sort: "-updatedAt" })) {
+        conversations.push(attachConversationDetails(conversation, user));
+    }
     const data = toPlainObject(await Promise.all(conversations));
     const error = Conversations.verify(data);
     if (error) {

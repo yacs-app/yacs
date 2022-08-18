@@ -14,7 +14,7 @@ mongoose.connect(database.mongo).then(async () => {
 export const app = new Koa();
 app.proxy = true;
 export const server = http.createServer(app.callback());
-export const io = new SocketServer(server);
+export const io = new SocketServer(server, { serveClient: false });
 const peerServer = PeerServer({
     port: 4337,
     path: "/app",
