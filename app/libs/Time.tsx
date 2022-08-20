@@ -1,6 +1,5 @@
 import React from "react";
 import moment, { Moment } from "moment";
-
 type Interval = ReturnType<typeof setInterval>;
 
 interface IProps {
@@ -14,14 +13,18 @@ interface IState {
 
 export default class Time extends React.Component<IProps, IState> {
     static format(d: Moment | Date | string) {
+        const current = moment();
         const date = moment(d);
-        if (date.isSame(moment(), "day")) {
+        if (date.isSame(current, "day")) {
             return date.format("hh:mm A");
         }
-        if (date.isSame(moment().subtract(1, "day"), "day")) {
+        if (date.isSame(current.clone().subtract(1, "day"), "day")) {
             return `yesterday ${date.format("hh:mm a")}`;
         }
-        return date.format("MMM D, hh:mm a");
+        if (date.isSame(current, "year")) {
+            return date.format("MMM D hh:mm a");
+        }
+        return date.format("MMM D, YYYY hh:mm a");
     }
 
     timer?: Interval;
