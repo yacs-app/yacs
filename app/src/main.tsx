@@ -10,7 +10,7 @@ import store from "./store";
 
 import "./conversation/refresh";
 import { Initialize } from "./app/components/Initialize";
-import { SocketProvider } from "./socket/index";
+import { SocketProvider } from "./socket-listener";
 
 document.getElementById("page-loader")!.remove();
 

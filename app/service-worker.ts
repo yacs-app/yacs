@@ -1,12 +1,18 @@
+/// <reference lib="WebWorker" />
+declare const self: ServiceWorkerGlobalScope;
 import { precacheAndRoute } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";
 import { CacheFirst, NetworkFirst } from "workbox-strategies";
 import { CacheableResponsePlugin } from "workbox-cacheable-response";
-import sound from "./src/notification/assets/notification-sound.mp3";
 import icon from "./assets/logo-512.png";
 import badge from "./assets/logo-128.png";
 
-// @ts-ignore
+interface NotificationPayload {
+    title: string;
+    data?: IMessagePayload;
+    body?: any;
+}
+
 precacheAndRoute(self.__WB_MANIFEST);
 registerRoute(new RegExp("/media/"), new CacheFirst());
 
@@ -21,59 +27,79 @@ registerRoute(
     })
 );
 
-self.addEventListener("push", function (event: any) {
-    var payload = event.data ? event.data.text() : null;
-    if (payload && typeof payload === "string") {
-        try {
-            payload = JSON.parse(payload);
-        } catch (e) {
-            payload = {
-                title: payload,
-            };
-        }
-    } else {
-        payload = {
-            title: "New notification",
-        };
-    }
-    event.waitUntil(handleNotification(payload));
-});
+interface IMessagePayload {
+    messageId: string;
+    uri?: string;
+}
 
-const handleNotification = async (payload: any) => {
+function parseData(event: PushEvent) {
+    if (!event.data) {
+        return null;
+    }
+    const txt = event.data.text();
+    if (!txt) {
+        return null;
+    }
+    try {
+        return JSON.parse(txt);
+    } catch (err) {
+        return { title: txt };
+    }
+}
+
+async function handleNotification(payload: NotificationPayload) {
     const n = await sendNotification(payload);
     if (payload.data && payload.data.messageId) {
         await updateMessage(payload.data);
     }
     return n;
-};
+}
 
-const updateMessage = (data: any) => {
-    return fetch(`/api/messages/${data.messageId}`, {
-        method: "PUT",
-        headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ status: 2 }),
-        credentials: "include",
-    }).catch((err) => {
-        // pass on error
-    });
-};
+async function updateMessage(data: IMessagePayload) {
+    try {
+        await fetch(`/api/messages/${data.messageId}`, {
+            method: "PUT",
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ status: 2 }),
+            credentials: "include",
+        });
+    } catch (err) {
+        console.error(err);
+    }
+}
 
-const sendNotification = (payload: any) => {
-    // @ts-ignore
-    return self.registration.showNotification(payload.title, {
+const sendNotification = async (payload: NotificationPayload) => {
+    console.log("sending ", payload);
+    const data = await self.registration.showNotification(payload.title, {
         vibrate: [100, 50, 100],
-        sound,
         badge,
         icon,
-        body: payload.body,
-        data: payload.data,
+        // body: payload.body,
+        // data: payload.data,
     });
+    console.log({ data });
 };
 
-self.addEventListener("notificationclick", function (e: any) {
+async function openURL(data: any) {
+    const clientList = await self.clients.matchAll({ includeUncontrolled: true, type: "window" });
+    const uri = data.uri || "/";
+    for (const client of clientList) {
+        if ("focus" in client) {
+            await client.focus();
+        }
+        client.postMessage({ type: "redirect", uri });
+        return;
+    }
+    const url = new URL(uri, location.host).href;
+    self.clients.openWindow(url);
+    console.log("opened new window on: ", url);
+    return;
+}
+
+self.addEventListener("notificationclick", function (e) {
     const notification = e.notification;
     const action = e.action;
     if (action === "close") {
@@ -85,21 +111,12 @@ self.addEventListener("notificationclick", function (e: any) {
     e.waitUntil(openURL(data || {}));
 });
 
-const openURL = async (data: any) => {
-    // @ts-ignore
-    const allClients = await self.clients.matchAll({ includeUncontrolled: true });
-    const uri = data.uri || "/";
-    for (const client of allClients) {
-        await client.focus();
-        console.log("Client found, redirecting to ", uri);
-        client.postMessage({ type: "redirect", uri });
-        return;
+self.addEventListener("push", function (event) {
+    let payload = parseData(event);
+    if (!payload) {
+        payload = {
+            title: "New notification",
+        };
     }
-    // @ts-ignore
-    const url = new URL(uri, location).href;
-    console.log("opening new window on: ", url);
-    // @ts-ignore
-    clients.openWindow(url);
-    console.log("opened new window on: ", url);
-    return;
-};
+    event.waitUntil(handleNotification(payload));
+});

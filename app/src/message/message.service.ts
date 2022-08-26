@@ -17,8 +17,7 @@ import { IConversation, UPDATE } from "../conversation/types";
 import shortid from "shortid";
 import omit from "lodash/omit";
 import { removeMedia, storeMedia } from "../db/media";
-
-type Socket = SocketIOClient.Socket;
+import { Socket } from "socket.io-client";
 
 export const fetchAll = async (conversation: string, query: any = {}): Promise<IMessage[]> => {
     dateToJson(query);

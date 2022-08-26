@@ -1,8 +1,11 @@
 // * Only register a service worker if it's supported */
 import Axios from "axios";
+import { publicKey } from "./config";
 import { INotificationSetting } from "./profile/types";
 
-const isDev = process.env.NODE_ENV === "development";
+function isSupported() {
+    return process.env.SERVICE_WORKER === "true" && "serviceWorker" in navigator;
+}
 
 const urlBase64ToUint8Array = (base64String: string) => {
     // eslint-disable-next-line no-mixed-operators
@@ -17,10 +20,7 @@ const urlBase64ToUint8Array = (base64String: string) => {
 };
 
 export const register = async () => {
-    if (isDev) {
-        // return;
-    }
-    if (!("serviceWorker" in navigator)) {
+    if (!isSupported()) {
         return;
     }
     await navigator.serviceWorker.register("/service-worker.js");
@@ -38,7 +38,6 @@ export const subscribe = async (isSubscribed: boolean) => {
     }
     const serviceWorker = navigator.serviceWorker;
     // eslint-disable-next-line max-len
-    const publicKey = process.env.WEBPUSH_PUBLIC_KEY || "BDyB9sRDgyanAQH06gCnTCjrHJmpuZUd7fUxXHgjRpnyTvWnQZxqK3kGlC8tcufLUZj659beeus_qNDOOkc1BNU";
     if (!publicKey) {
         return;
     }
@@ -51,5 +50,4 @@ export const subscribe = async (isSubscribed: boolean) => {
     const { data } = await Axios.post<INotificationSetting>("/api/notification/subscribe", { subscription });
     return data;
 };
-
 register().catch((err) => console.log("Unable to register service worker", err.message));

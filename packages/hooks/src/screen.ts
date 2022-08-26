@@ -21,3 +21,13 @@ export function useScreen(type: Breakpoint) {
     }, []);
     return screen;
 }
+
+export function useVisibility(callback: (is: boolean) => void) {
+    useEffect(() => {
+        const handleVisibility = () => {
+            callback(document.visibilityState === "visible");
+        };
+        window.addEventListener("visibilitychange", handleVisibility);
+        return () => window.removeEventListener("visibilitychange", handleVisibility);
+    }, []);
+}

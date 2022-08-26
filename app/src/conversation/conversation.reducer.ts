@@ -69,8 +69,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             }
             const c = state.data[index];
             c.user = { ...c.user, ...action.payload } as any;
-            state.data[index] = { ...c };
-            return state;
+            return { ...state };
         }
         case Types.PREPEND:
             return { ...state, data: [...action.payload, ...state.data] };

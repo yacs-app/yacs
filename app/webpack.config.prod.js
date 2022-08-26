@@ -1,9 +1,9 @@
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
-const workbox = require("workbox-webpack-plugin");
 const common = require("./webpack.common");
 
 const path = require("path");
 module.exports = {
+    cache: common.cache,
     entry: "./src/main.tsx",
     output: {
         filename: "[name]-[fullhash].js",
@@ -20,9 +20,6 @@ module.exports = {
         ],
     },
     plugins: [
-        new workbox.InjectManifest({
-            swSrc: path.resolve(__dirname, "service-worker.ts"),
-        }),
         new MiniCssExtractPlugin({
             filename: "[name]-[fullhash].css",
             chunkFilename: "[id].css",

@@ -4,6 +4,7 @@ const ForkTsCheckerWebpackPlugin = require("fork-ts-checker-webpack-plugin");
 
 module.exports = {
     entry: ["react-hot-loader/patch", "./src/main.tsx"],
+    cache: common.cache,
     output: {
         publicPath: "/",
     },

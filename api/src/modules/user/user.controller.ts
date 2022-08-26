@@ -44,7 +44,7 @@ export const onOnlineStatusChanged = (u: User, ...other: [IDevice, boolean]) => 
             active = await user.offline(device);
         }
         await onUpdateOnlineStatus(user, active, false).catch(() => {
-            debug("unable to update locatiobn");
+            debug("Unable to update status");
         });
     }, 1000);
     debounced(u, ...other);

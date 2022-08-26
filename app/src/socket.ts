@@ -1,4 +1,4 @@
-import io from "socket.io-client";
+import io, { Socket } from "socket.io-client";
 import { UPDATE, Types as ConversationTypes, IConversation, ADD } from "./conversation/types";
 import store from "./store";
 import * as notify from "../libs/notification";
@@ -14,9 +14,15 @@ import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead } from "./m
 import { onConversationUpdate, onUpdateUser } from "./conversation/conversation.service";
 import * as device from "./device";
 
+declare global {
+    interface Window {
+        socket: Socket;
+    }
+}
+
 import "./db/media";
 
-let socket: SocketIOClient.Socket;
+let socket: Socket;
 interface ITyping {
     conversationId: string;
     typing: boolean | string;
@@ -24,7 +30,7 @@ interface ITyping {
 
 export const connect = (token: string) => {
     socket = io(`?token=${token}`);
-    (window as any).socket = socket;
+    window.socket = socket;
     socket.on(ConnectionEvent.Connect, handleConnect);
     socket.on(ConnectionEvent.Disconnect, handleDisConnect);
     socket.on(MessageEvent.CREATE, onMessage);
@@ -114,7 +120,6 @@ const handleTyping = (payload: ITyping) => {
 };
 
 window.addEventListener("visibilitychange", () => {
-    socket.emit(UserEvent.STATUS, { active: document.visibilityState === "visible" });
     if (device.isVisible()) {
         handleWakeUp();
     }

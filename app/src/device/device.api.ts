@@ -2,7 +2,6 @@ import Axios from "axios";
 import { IDevice as DeviceProps } from "../profile/types";
 
 export interface IDevice extends DeviceProps {
-    _id: string;
     ip: string;
     name: string;
 }

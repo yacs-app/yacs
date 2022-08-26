@@ -7,15 +7,16 @@ const webpack = require("webpack");
 const WebpackPwaManifest = require("webpack-pwa-manifest");
 const MomentLocalesPlugin = require("moment-locales-webpack-plugin");
 const HTMLWebpackPlugin = require("html-webpack-plugin");
+const workbox = require("workbox-webpack-plugin");
 
-const envExpose = ["WEBPUSH_PUBLIC_KEY", "GOOGLE_AUTH_CLIENT"];
+const envExpose = ["WEBPUSH_PUBLIC_KEY", "GOOGLE_AUTH_CLIENT", "SERVICE_WORKER"];
 
 const tsLoader = {
     test: /\.tsx?$/,
     use: {
         loader: "babel-loader",
         options: {
-            cacheDirectory: true,
+            cacheDirectory: path.resolve(__dirname, "../node_modules/.cache/app/babel"),
         },
     },
 };
@@ -28,6 +29,11 @@ const envs = envExpose.reduce((data, env) => {
 console.table(envs);
 
 module.exports = {
+    cache: {
+        type: "filesystem",
+        allowCollectingMemory: true,
+        cacheDirectory: path.resolve(__dirname, "../node_modules/.cache/app/webpack"),
+    },
     module: {
         rules: [
             tsLoader,
@@ -43,11 +49,15 @@ module.exports = {
             template: path.resolve(__dirname, "templates/index.html"),
             favicon: path.resolve(__dirname, "assets/favicon.png"),
         }),
-        new WebpackPwaManifest(require("./manifest")),
         new MomentLocalesPlugin(),
         new webpack.ProvidePlugin({
             Buffer: ["buffer", "Buffer"],
         }),
         new webpack.DefinePlugin(envs),
-    ],
+        process.env.SERVICE_WORKER === "true" &&
+            new workbox.InjectManifest({
+                swSrc: path.resolve(__dirname, "service-worker.ts"),
+            }),
+        process.env.SERVICE_WORKER === "true" && new WebpackPwaManifest(require("./manifest")),
+    ].filter(Boolean),
 };

@@ -4,6 +4,8 @@ export const app = {
     url: "https://yacs.live",
 };
 
+export const publicKey = process.env.WEBPUSH_PUBLIC_KEY;
+
 export const google = {
     clientId: process.env.GOOGLE_AUTH_CLIENT!,
 } as const;
