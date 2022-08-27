@@ -12,6 +12,7 @@ import CloseIcon from "@material-ui/icons/Close";
 import "cropperjs/dist/cropper.css";
 import Axios from "axios";
 import avatarPlaceholder from "../../src/user/assets/dummy-profile.png";
+import { useConfirm } from "../dialog";
 
 const Actions = styled.div`
     position: fixed;
@@ -59,11 +60,11 @@ export default function Avatar({ user }: IProps) {
     const avatar = user.photo?.large ?? avatarPlaceholder;
     const [isContainerReady, setContainerReady] = useState(false);
     const [isRequesting, setRequesting] = useState(false);
-    const [isRemoveRequest, setRemoveRequest] = useState(false);
     const cropper = useRef<Cropper>(null);
     const [isCropping, setIsCropping] = useState(false);
     const [imageUrl, setImageUrl] = useState("");
     const dispatch = useDispatch<Dispatch>();
+    const confirm = useConfirm();
     const handleFile = async (e: any) => {
         setImageUrl(await fileReader(e.target.files[0]).url());
         setIsCropping(true);
@@ -93,16 +94,15 @@ export default function Avatar({ user }: IProps) {
     };
 
     const handleRemove = async () => {
-        if (!confirm("Are you sure remove profile photo")) {
-            return;
-        }
-        setRemoveRequest(true);
-        await Axios.delete("/api/profile/avatar");
-        dispatch({
-            type: "@@auth/user/update",
-            payload: { photo: undefined },
+        confirm("Are you sure remove profile photo", async () => {
+            await Axios.delete("/api/profile/avatar").catch((err) => {
+                throw err.response?.data ? new Error(err.response.data.message ?? err.response.data) : err;
+            });
+            dispatch({
+                type: "@@auth/user/update",
+                payload: { photo: undefined },
+            });
         });
-        setRemoveRequest(false);
     };
 
     return (
@@ -113,7 +113,7 @@ export default function Avatar({ user }: IProps) {
                     <AvatarPhoto alt={user.name} src={avatar} />
                 </label>
                 <IconButton size="small" className="btn-remove" onClick={handleRemove}>
-                    {isRemoveRequest ? <CircularProgress color="inherit" size={20} /> : <CloseIcon fontSize="small" />}
+                    <CloseIcon fontSize="small" />
                 </IconButton>
             </AvatarContainer>
             <Dialog

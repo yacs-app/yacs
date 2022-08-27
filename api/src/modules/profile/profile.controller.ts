@@ -138,8 +138,8 @@ export const removeAvatar = async (ctx: Context) => {
     const currentUser = ctx.state.user;
     const p = currentUser.attributes.photo;
     if (p && p.large) {
-        await fs.unlink(`${paths.public}${p.thumb}`);
-        await fs.unlink(`${paths.public}${p.large}`);
+        await fs.unlink(`${paths.media}/../${p.thumb}`);
+        await fs.unlink(`${paths.media}/../${p.large}`);
     }
     currentUser.attributes.photo = undefined;
     await currentUser.save();

@@ -1,10 +1,13 @@
 import React, { createContext, ReactNode, useState, useContext, Dispatch, SetStateAction } from "react";
-import { Dialog, DialogActions, DialogContent, Button, DialogTitle } from "@material-ui/core";
+import { Dialog, DialogActions, DialogContent, Button, DialogTitle, CircularProgress } from "@material-ui/core";
+import { Alert } from "@material-ui/lab";
 interface AlertDialogProps {
     open: boolean;
     type?: string;
     title?: string;
     message?: string;
+    loading?: boolean;
+    error?: string;
     onConfirm?(): void;
     onCancel?(): void;
 }
@@ -18,6 +21,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
             <Dialog maxWidth="xs" open={state.open} onClose={() => {}}>
                 {state.title && <DialogTitle>{state.title}</DialogTitle>}
                 <DialogContent>{state.message}</DialogContent>
+                {state.error && <Alert severity="error">{state.error}</Alert>}
                 {state.type === "alert" && (
                     <DialogActions>
                         <Button onClick={state.onConfirm}>Ok</Button>
@@ -29,7 +33,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
                             Cancel
                         </Button>
                         <Button color="primary" onClick={state.onConfirm}>
-                            Confirm
+                            Confirm {state.loading && <CircularProgress color="inherit" size={16} style={{ marginLeft: 4 }} />}
                         </Button>
                     </DialogActions>
                 )}
@@ -38,11 +42,23 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     );
 }
 
-export function useConfirm() {
+export function useConfirm(title = "Confirmation") {
     const [, setContext] = useContext(DialogContext);
-    return (message: string, title = "Confirmation") => {
-        return new Promise<boolean>((resolve) => {
-            const onConfirm = () => {
+
+    return (message: string, callback?: () => Promise<void>) => {
+        return new Promise<any>((resolve) => {
+            const onConfirm = async () => {
+                if (callback) {
+                    try {
+                        setContext((x) => ({ ...x, loading: true }));
+                        const response = await callback();
+                        setContext((x) => ({ ...x, loading: false, open: false }));
+                        resolve(response);
+                    } catch (err: any) {
+                        setContext((x) => ({ ...x, loading: false, error: err.message }));
+                    }
+                    return;
+                }
                 setContext({ open: false });
                 resolve(true);
             };

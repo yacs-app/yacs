@@ -3,7 +3,9 @@ class Storage {
         return this;
     }
 
-    remove() {
+    exists() {}
+
+    delete() {
         return this;
     }
 }
