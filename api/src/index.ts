@@ -1,4 +1,4 @@
-import * as config from "./config";
+import * as config from "./config.js";
 import Debug from "debug";
 import { server, app, io } from "./server";
 import socket from "./socket";

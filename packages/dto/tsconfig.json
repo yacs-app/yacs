@@ -1,13 +1,14 @@
 {
     "compilerOptions": {
         "incremental": true,
-        "target": "ES6",
-        "module": "commonjs",
+        "target": "ESNext",
+        "module": "CommonJS",
         "outDir": "lib",
         "experimentalDecorators": true,
         "declaration": true,
         "emitDecoratorMetadata": true,
-        "skipLibCheck": true
+        "skipLibCheck": true,
+        "moduleResolution": "node"
     },
-    "exclude": ["node_modules", "lib"]
+    "include": ["src/**/*.ts"]
 }
