@@ -8,6 +8,7 @@
         "test": "turbo run test",
         "dev": "turbo run dev --parallel --continue",
         "build": "turbo run build",
+        "build:deps": "turbo run build --filter=!app --filter=!api",
         "dev:server": "tsc-watch -p api --onSuccess 'node ./dist/index.js'",
         "dev:client": "webpack-dev-server",
         "lint": "eslint --ext .ts,.tsx ."
