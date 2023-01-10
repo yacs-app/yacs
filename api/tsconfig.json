@@ -1,15 +1,16 @@
 {
+    "include": ["src/**/*"],
     "compilerOptions": {
         "incremental": true,
         "target": "ESNEXT",
-        "module": "CommonJS",
+        "module": "ESNext",
         "skipLibCheck": true,
         "sourceMap": true,
-        "outDir": "./dist",
+        // "outDir": "./dist",
         "strict": true,
         "rootDir": "./src",
-        "declaration": true,
-        "declarationMap": true,
+        // "declaration": true,
+        // "declarationMap": true,
         "esModuleInterop": true,
         "noImplicitReturns": true,
         "moduleResolution": "node"

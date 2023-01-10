@@ -55,6 +55,6 @@ export class SocketListener {
             return { _error: err.message };
         }
         console.error(err);
-        return { _error: "Something went wrong" };
+        return { _error: { message: "Something went wrong" } };
     }
 }

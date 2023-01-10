@@ -1,4 +1,3 @@
-import Debug from "debug";
 import { Socket } from "socket.io";
 import { SocketListener } from "./libs/socket";
 import { io } from "./server";
