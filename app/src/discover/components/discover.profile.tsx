@@ -7,7 +7,7 @@ import { connect, fetchUser } from "../discover.api";
 import { useAsync } from "react-use";
 import { Dialog } from "ui";
 import avatar from "../../user/assets/avatar-male.webp";
-import { Chip } from "ui/node_modules/@mui/material";
+import { Chip } from "@mui/material";
 import Time from "../../../libs/Time";
 
 interface IProfileProps {

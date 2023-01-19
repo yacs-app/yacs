@@ -1,4 +1,4 @@
-import Peer from "peerjs";
+import Peer, { MediaConnection } from "peerjs";
 
 export enum CallStatus {
     CONNECTING = "connecting",
@@ -7,7 +7,7 @@ export enum CallStatus {
 
 export enum Types {
     SET = "@call/set",
-    STATUS = "@call/status"
+    STATUS = "@call/status",
 }
 
 export interface ICallState {
@@ -17,7 +17,7 @@ export interface ICallState {
     status: CallStatus;
     type: "incoming" | "outgoing";
     duration: number;
-    call?: Peer.MediaConnection;
+    call?: MediaConnection;
     peer?: Peer;
     error?: string;
 }
@@ -28,7 +28,7 @@ interface IStatus {
 }
 
 interface ISet {
-    type: Types.SET,
+    type: Types.SET;
     payload: Partial<ICallState>;
 }
 
