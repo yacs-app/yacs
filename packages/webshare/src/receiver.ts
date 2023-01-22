@@ -159,7 +159,7 @@ class Receiver extends EventEmitter {
     }
 
     connected(connection: DataConnection) {
-        connection.on("data", this.handleData);
+        connection.on<any>("data", this.handleData);
     }
 
     handleCompleted() {
