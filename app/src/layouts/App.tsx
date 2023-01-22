@@ -52,7 +52,7 @@ function Search(props: ISearchProps) {
     return <InputBase autoFocus onChange={(e) => props.onSearch(e.target.value)} style={styles.search} placeholder="Search" />;
 }
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles((theme: any) => ({
     root: {
         flexGrow: 1,
     },

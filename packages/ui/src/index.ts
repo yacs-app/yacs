@@ -1,3 +1,5 @@
+import { TextField } from "@mui/material";
+
 export { createTheme, ThemeProvider } from "@mui/material/styles";
 export {
     Alert,
@@ -49,6 +51,9 @@ export {
     FormControlLabel,
     FormGroup,
     Slider,
+    // hooks
+    useMediaQuery,
+    useTheme,
 } from "@mui/material";
 export * from "./button";
 export * from "./badge";
@@ -58,3 +63,7 @@ export * from "./text";
 export * from "./dialog";
 export * from "./time";
 export { useForm } from "material-ui-react-form";
+
+(TextField as any).defaultProps = {
+    variant: "standard",
+};

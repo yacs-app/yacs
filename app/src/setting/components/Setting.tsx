@@ -7,7 +7,15 @@ import Notifications from "../../../components/setting/notifications";
 import Profile from "../../../components/setting/Profile";
 import Account from "../../../components/setting/Account";
 import PublicProfile from "../../../components/setting/PublicProfile";
-import { Loading, Typography, Accordion as ExpansionPanel, Button, CircularProgress } from "ui";
+import {
+    Loading,
+    Typography,
+    Accordion as ExpansionPanel,
+    Button,
+    CircularProgress,
+    AccordionDetails as ExpansionPanelDetails,
+    AccordionSummary as ExpansionPanelSummary,
+} from "ui";
 import { IProfile } from "../../profile/types";
 import { DiscoverProfileSetting } from "../../discover/components/profile-setting";
 import { Devices } from "../../device/components/device";
@@ -18,8 +26,6 @@ import {
     Person as UserIcon,
     NotificationsActive as NotificationIcon,
     ExpandMore as ExpandMoreIcon,
-    AccordionDetails as ExpansionPanelDetails,
-    AccordionSummary as ExpansionPanelSummary,
 } from "ui/icons";
 import type { AppState } from "../../store";
 

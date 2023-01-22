@@ -1,6 +1,4 @@
-import {
-    Button, DialogActions, DialogContent, DialogTitle, Input, TextField
-} from "@material-ui/core";
+import { Button, DialogActions, DialogContent, DialogTitle, TextField } from "ui";
 import React, { useState } from "react";
 
 interface IProps {

@@ -1,21 +1,18 @@
 import React, { useState } from "react";
-import Fab from "@material-ui/core/Fab";
-import ButtonBase from "@material-ui/core/ButtonBase";
-import Progress from "@material-ui/core/CircularProgress";
-import AddIcon from "@material-ui/icons/Add";
+import { Dialog, ButtonBase, CircularProgress as Progress, Fab } from "ui";
+import {
+    Public as TravelExplore,
+    PersonAdd as UsernameIcon,
+    Add as AddIcon,
+    Chat as ChatIcon,
+    GroupAdd as GroupIcon,
+    InsertInvitation as InvitationIcon,
+} from "ui/icons";
 import styled from "styled-components";
-import ChatIcon from "@material-ui/icons/Chat";
-import CloseIcon from "@material-ui/icons/Close";
-import GroupIcon from "@material-ui/icons/GroupAdd";
-import InvitationIcon from "@material-ui/icons/InsertInvitation";
-import UsernameIcon from "@material-ui/icons/PersonAdd";
-import DiscoverIcon from "@material-ui/icons/PublicRounded";
-import Dialog from "@material-ui/core/Dialog";
 import AddGroup from "./AddGroup";
 import AcceptCode from "./AcceptCode";
 import { Connect } from "./Connect";
 import WhatsAppIcon from "../assets/whatsapp.svg";
-import TravelExplore from "@material-ui/icons/Public";
 import classnames from "classnames";
 import WhatsApp from "./whatsapp";
 import { DiscoverPermission } from "../../discover/components/permission";

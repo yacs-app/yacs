@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from "react";
 import * as authAction from "../../src/auth/auth.action";
 import { useDispatch } from "react-redux";
-import TextField from "@material-ui/core/TextField";
-import Snackbar from "@material-ui/core/Snackbar";
-import { Button } from "ui";
+import { Button, TextField, Snackbar } from "ui";
 import { IUser } from "../../src/user/types";
 import Avatar from "./Avatar";
 import { Tags, TagsProps } from "ui/lib/tags";

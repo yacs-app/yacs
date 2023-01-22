@@ -1,9 +1,9 @@
 import React from "react";
-import CallIcon from "@material-ui/icons/Call";
 import styled from "styled-components";
 import { timeConverter } from "../../../libs/timer-converter";
 import { IMessage } from "../../message/message.interface";
 import { MessageStatus } from "../../message/types";
+import { Call as CallIcon } from "ui/icons";
 
 interface ICallHistoryProps {
     message: IMessage;

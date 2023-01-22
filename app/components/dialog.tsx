@@ -1,6 +1,5 @@
 import React, { createContext, ReactNode, useState, useContext, Dispatch, SetStateAction } from "react";
-import { Dialog, DialogActions, DialogContent, Button, DialogTitle, CircularProgress } from "@material-ui/core";
-import { Alert } from "@material-ui/lab";
+import { Dialog, Alert, DialogActions, DialogContent, Button, DialogTitle, CircularProgress } from "@mui/material";
 interface AlertDialogProps {
     open: boolean;
     type?: string;

@@ -1,7 +1,6 @@
-import { Alert } from "@material-ui/lab";
 import React, { ReactElement, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import { Center, Loading, Button } from "ui";
+import { Center, Loading, Button, Alert } from "ui";
 import { Dispatch } from "../../store";
 import { fetchInitialResources } from "../app.service";
 

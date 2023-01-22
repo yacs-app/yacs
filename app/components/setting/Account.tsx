@@ -1,9 +1,7 @@
 import React, { useState, useMemo } from "react";
 import Axios from "axios";
-import Progress from "@material-ui/core/CircularProgress";
-import { Alert, AlertTitle, Button } from "ui";
+import { Alert, Divider, AlertTitle, Button, CircularProgress as Progress } from "ui";
 import * as authentication from "../../src/auth/authentication";
-import Divider from "@material-ui/core/Divider";
 import { IProfile } from "../../src/profile/types";
 import { Login } from "../../src/setting/components/login";
 
@@ -88,9 +86,8 @@ export default function Account(props: IProps) {
             <div className="row space-between middle" style={{ marginTop: 10 }}>
                 <span>You can delete your account along with conversations.</span>
                 &nbsp;&nbsp;
-                <Button variant="contained" color="secondary" onClick={handleDelete}>
+                <Button loading={isPending} variant="contained" color="secondary" onClick={handleDelete}>
                     Delete
-                    {isPending && <Progress style={{ marginLeft: 10, color: "#fff" }} size={14} thickness={4} />}
                 </Button>
             </div>
         </div>

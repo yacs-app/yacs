@@ -4,7 +4,7 @@ import type { AppState } from "../../store";
 import type { IConversation } from "../types";
 import App from "../../layouts/App";
 import { getUserColor, toThumb } from "../../../libs/name";
-import { ListItem, ListItemAvatar, Avatar, List, ListItemText } from "@material-ui/core";
+import { ListItem, ListItemAvatar, Avatar, List, ListItemText } from "ui";
 import { RouteComponentProps } from "react-router-dom";
 import { sendMessage } from "../../message/message.service";
 
