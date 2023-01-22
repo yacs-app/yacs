@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Button, CircularProgress, FormLabel, Switch } from "@material-ui/core";
-import { Alert } from "@material-ui/lab";
 import { allowDiscoverable, getLocation, hasPermission } from "../discover.api";
 import { useProfile } from "../../profile/profile.hooks";
 import { useHistory } from "react-router-dom";
-import { Dialog } from "ui";
+import { Dialog, Alert, Button, CircularProgress, FormLabel, Switch } from "ui";
 import styled from "styled-components";
 
 const FormGroup = styled.div`

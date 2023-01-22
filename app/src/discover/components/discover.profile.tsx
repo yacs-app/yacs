@@ -1,11 +1,10 @@
-import { Grid } from "@material-ui/core";
 import React, { useState } from "react";
 import { useHistory, useRouteMatch } from "react-router-dom";
 import { Button, Loading, Text } from "ui";
 import { IUser } from "../../user/types";
 import { connect, fetchUser } from "../discover.api";
 import { useAsync } from "react-use";
-import { Dialog } from "ui";
+import { Dialog, Grid } from "ui";
 import avatar from "../../user/assets/avatar-male.webp";
 import { Chip } from "@mui/material";
 import Time from "../../../libs/Time";

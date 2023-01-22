@@ -1,17 +1,21 @@
 import React, { useState } from "react";
 import { IConversation } from "../../conversation/types";
-import CircularProgress from "@material-ui/core/CircularProgress";
-import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import Axios from "axios";
-import Button from "@material-ui/core/Button";
-import TextField from "@material-ui/core/TextField";
-import ExpansionPanel from "@material-ui/core/Accordion";
-import ExpansionPanelSummary from "@material-ui/core/AccordionSummary";
-import ExpansionPanelDetails from "@material-ui/core/AccordionDetails";
-import Typography from "@material-ui/core/Typography";
 
-import { Center } from "ui";
-import Alert from "@material-ui/lab/Alert";
+import {
+    Center,
+    Typography,
+    Button,
+    TextField,
+    Alert,
+    CircularProgress,
+    Accordion as ExpansionPanel,
+    AccordionDetails as ExpansionPanelDetails,
+    AccordionSummary as ExpansionPanelSummary,
+} from "ui";
+
+import { ExpandMore as ExpandMoreIcon } from "ui/icons";
+
 import SharableText from "../../../libs/SharableText";
 /* eslint-disable react/no-unused-prop-types */
 interface IProps {

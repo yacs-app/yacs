@@ -1,29 +1,27 @@
 /* eslint-disable react/require-default-props */
 import React, { useState } from "react";
 import { connect } from "react-redux";
-import CircularProgress from "@material-ui/core/CircularProgress";
-import Button from "@material-ui/core/Button";
-import ExpansionPanel from "@material-ui/core/Accordion";
-import ExpansionPanelSummary from "@material-ui/core/AccordionSummary";
-import Typography from "@material-ui/core/Typography";
-import ExpansionPanelDetails from "@material-ui/core/AccordionDetails";
-import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import App from "../../layouts/App";
 import AppInstall from "../../app/components/install";
 import Notifications from "../../../components/setting/notifications";
 import Profile from "../../../components/setting/Profile";
 import Account from "../../../components/setting/Account";
-import NotificationIcon from "@material-ui/icons/NotificationsActive";
-import UserIcon from "@material-ui/icons/Person";
-import AccountIcon from "@material-ui/icons/AccountCircle";
-import PublicIcon from "@material-ui/icons/Public";
 import PublicProfile from "../../../components/setting/PublicProfile";
-import { Loading } from "ui";
-import type { AppState } from "../../store";
+import { Loading, Typography, Accordion as ExpansionPanel, Button, CircularProgress } from "ui";
 import { IProfile } from "../../profile/types";
 import { DiscoverProfileSetting } from "../../discover/components/profile-setting";
 import { Devices } from "../../device/components/device";
-import DeviceIcon from "@material-ui/icons/DeviceHub";
+import {
+    DeviceHub as DeviceIcon,
+    Public as PublicIcon,
+    AccountCircle as AccountIcon,
+    Person as UserIcon,
+    NotificationsActive as NotificationIcon,
+    ExpandMore as ExpandMoreIcon,
+    AccordionDetails as ExpansionPanelDetails,
+    AccordionSummary as ExpansionPanelSummary,
+} from "ui/icons";
+import type { AppState } from "../../store";
 
 interface IProps {
     user?: IProfile;

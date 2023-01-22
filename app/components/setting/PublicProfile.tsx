@@ -2,11 +2,7 @@
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { UPDATE_USER } from "../../src/auth/types";
-import TextField from "@material-ui/core/TextField";
-import Switch from "@material-ui/core/Switch";
-import Button from "@material-ui/core/Button";
-import CircularProgress from "@material-ui/core/CircularProgress";
-import { Alert } from "ui";
+import { Alert, TextField, CircularProgress, Button, Switch } from "ui";
 import Axios from "axios";
 import { Dispatch } from "../../src/store";
 import SharableText from "../../libs/SharableText";

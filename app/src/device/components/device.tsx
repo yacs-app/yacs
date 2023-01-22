@@ -3,17 +3,8 @@ import { createDevice, fetchDevices, IDevice, removeDevice } from "../device.api
 import { useAsync } from "react-use";
 import { Loading, Button } from "ui";
 import { useAsyncPost } from "../../../hooks/async";
-import {
-    CircularProgress,
-    IconButton,
-    List,
-    ListItem,
-    ListItemSecondaryAction,
-    ListItemText,
-    Typography,
-} from "@material-ui/core";
-import { Close } from "@material-ui/icons";
-import { Alert } from "@material-ui/lab";
+import { CircularProgress, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Typography, Alert } from "ui";
+import { Close } from "ui/icons";
 import { useDevice } from "../../profile/profile.hooks";
 import SharableText from "../../../libs/SharableText";
 

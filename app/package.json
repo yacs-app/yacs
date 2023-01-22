@@ -7,9 +7,6 @@
         "build": "webpack --config webpack.config.prod.js"
     },
     "dependencies": {
-        "@material-ui/core": "^4.9.9",
-        "@material-ui/icons": "^4.9.1",
-        "@material-ui/lab": "^4.0.0-alpha.49",
         "@sandstreamdev/react-swipeable-list": "^0.5.0",
         "@types/google.accounts": "^0.0.2",
         "animated-scroll-to": "^2.0.8",

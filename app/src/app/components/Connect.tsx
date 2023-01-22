@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Center, Loading } from "ui";
+import { Center, Loading, Alert, AlertTitle } from "ui";
 import { RouteComponentProps } from "react-router-dom";
 import App from "../../layouts/App";
-import Alert from "@material-ui/lab/Alert";
-import AlertTitle from "@material-ui/lab/AlertTitle";
 import { AppState } from "../../store";
 import { connect } from "react-redux";
 import { IAuthState } from "../../auth/types";

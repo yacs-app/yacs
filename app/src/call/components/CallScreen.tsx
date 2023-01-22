@@ -1,15 +1,14 @@
 import React, { useEffect, useMemo } from "react";
 import styled from "styled-components";
 import { IConversation } from "../../conversation/types";
-import { Button, Divider, Modal } from "@material-ui/core";
 import { Wait } from "ui";
 import { connect } from "react-redux";
 import { AppState } from "../../store";
 import * as callAction from "../call.action";
 import { ICallState, CallStatus } from "../types";
-import Alert from "@material-ui/lab/Alert";
 import { timeConverter } from "../../../libs/timer-converter";
 import { avatarMale as defaultAvatar } from "../../user/assets";
+import { Alert, Button, Divider, Modal } from "ui";
 
 const Container = styled.div`
     position: absolute;

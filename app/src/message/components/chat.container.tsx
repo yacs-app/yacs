@@ -10,19 +10,14 @@ import * as conversationAction from "../../conversation/conversation.action";
 import * as notificationAction from "../../notification/notification.action";
 import Time from "../../../libs/Time";
 import App from "../../layouts/App";
-import { Wait, Loading, Center } from "ui";
-import Alert from "@material-ui/lab/Alert";
-import IconButton from "@material-ui/core/IconButton";
-import CloseIcon from "@material-ui/icons/Close";
-import DeleteIcon from "@material-ui/icons/Delete";
-import CopyIcon from "@material-ui/icons/FileCopy";
-import SelectAllIcon from "@material-ui/icons/SelectAll";
-import AlertTitle from "@material-ui/lab/AlertTitle";
-import ButtonBase from "@material-ui/core/ButtonBase";
+import { Wait, Loading, Center, IconButton, Alert, AlertTitle, ButtonBase } from "ui";
+import { Close as CloseIcon, Delete as DeleteIcon, FileCopy as CopyIcon, SelectAll as SelectAllIcon } from "ui/icons";
+
 import { sleep } from "../../../libs/timer";
 import * as call from "../../call/call.action";
 import * as messageAction from "../message.action";
 import { IMessage } from "../message.interface";
+
 interface IProps extends RouteComponentProps<{ conversation: string }> {
     dispatch?: any;
     isConversationReady: boolean;

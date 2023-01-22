@@ -1,6 +1,6 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import { Box, Button, Checkbox, Drawer, Fab, FormControlLabel, FormGroup, Slider } from "@material-ui/core";
-import { FilterList as Filter } from "@material-ui/icons";
+import { Box, Button, Checkbox, Drawer, Fab, FormControlLabel, FormGroup, Slider } from "ui";
+import { FilterList as Filter } from "ui/icons";
 import React, { useState } from "react";
 import { useAsync } from "react-use";
 import styled from "styled-components";

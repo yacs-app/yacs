@@ -1,11 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { RouteComponentProps } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import IconButton from "@material-ui/core/IconButton";
-import IconShare from "@material-ui/icons/Share";
-import IconDownload from "@material-ui/icons/CloudDownload";
-import IconBack from "@material-ui/icons/ArrowBack";
-import IconDelete from "@material-ui/icons/Delete";
+import { Share as IconShare, Delete as IconDelete, ArrowBack as IconBack, CloudDownload as IconDownload } from "ui/icons";
+import { IconButton } from "ui";
 import "./photo.scss";
 import qs from "qs";
 import { Dispatch } from "../../store";

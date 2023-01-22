@@ -1,11 +1,9 @@
 import React from "react";
-import { createTheme, ThemeProvider } from "@material-ui/core/styles";
 import { hot } from "react-hot-loader/root";
 import { withRouter, RouteComponentProps } from "react-router-dom";
 import Routes from "./Routes";
 import CallScreen from "../../call/components/CallScreen";
 import { ThemeProvider as UITheme, createTheme as createUItheme } from "ui";
-import { StylesProvider } from "@material-ui/core/styles";
 import { DialogProvider } from "../../../components/dialog";
 
 interface IPushMessageProps {
@@ -23,8 +21,7 @@ const themeProps = {
     },
 };
 
-const theme = createTheme(themeProps);
-const theme2 = createUItheme(themeProps);
+const theme = createUItheme(themeProps);
 
 interface IProps extends RouteComponentProps {}
 
@@ -53,15 +50,11 @@ class AppContainer extends React.Component<IProps> {
 
     public render() {
         return (
-            <UITheme theme={theme2}>
-                <StylesProvider injectFirst>
-                    <ThemeProvider theme={theme}>
-                        <DialogProvider>
-                            <Routes />
-                            <CallScreen />
-                        </DialogProvider>
-                    </ThemeProvider>
-                </StylesProvider>
+            <UITheme theme={theme}>
+                <DialogProvider>
+                    <Routes />
+                    <CallScreen />
+                </DialogProvider>
             </UITheme>
         );
     }

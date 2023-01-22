@@ -1,11 +1,6 @@
 import React, { useState } from "react";
-import TextField from "@material-ui/core/TextField";
-import Button from "@material-ui/core/Button";
-import Switch from "@material-ui/core/Switch";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
-import Progress from "@material-ui/core/CircularProgress";
+
+import { Button, TextField, Switch, CircularProgress as Progress, DialogTitle, DialogContent, DialogActions } from "ui";
 import Axios from "axios";
 import { useHistory } from "react-router-dom";
 import { IConversation } from "../types";

@@ -1,14 +1,10 @@
 import React, { useState } from "react";
 import { IConversation, ADD as ADD_CONVERSATION } from "../types";
-import Progress from "@material-ui/core/CircularProgress";
-import TextField from "@material-ui/core/TextField";
-import { Alert, Button } from "ui";
+import { Alert, Button, CircularProgress as Progress, TextField, DialogActions, DialogContent } from "ui";
 import Axios from "axios";
 import { useHistory } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Dispatch } from "../../store";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
 
 interface IProps {
     onClose(): void;

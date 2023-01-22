@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { useRef, useEffect } from "react";
 import scriptLoader from "../../../libs/script-loader";
 import { google as config } from "../../config";
-import { LinearProgress } from "@material-ui/core";
-import { Alert } from "@material-ui/lab";
+import { LinearProgress } from "ui";
+import { Alert } from "ui";
 import { signInWithGoogleUser } from "../../auth/authentication";
 
 type CredentialResponse = google.accounts.id.CredentialResponse;

@@ -4,10 +4,10 @@ import "./chat.scss";
 import type { IConversation } from "../../conversation/types";
 import Welcome from "./Welcome";
 import Message from "./Message";
-import CircularProgress from "@material-ui/core/CircularProgress";
 import styled from "styled-components";
 import "./message-swipeable.scss";
 import { useSelector } from "../../store/hooks";
+import { CircularProgress } from "ui";
 
 interface IProps {
     onSend: (message: string) => void;

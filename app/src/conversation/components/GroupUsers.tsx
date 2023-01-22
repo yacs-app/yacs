@@ -1,27 +1,29 @@
 import React, { useMemo, useState, useEffect } from "react";
-import IconButton from "@material-ui/core/IconButton";
-import CloseIcon from "@material-ui/icons/Close";
-import Avatar from "@material-ui/core/Avatar";
-import List from "@material-ui/core/List";
-import ListItem from "@material-ui/core/ListItem";
-import ListItemAvatar from "@material-ui/core/ListItemAvatar";
-import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction";
-import ListItemText from "@material-ui/core/ListItemText";
-import Dialog from "@material-ui/core/Dialog";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogActions from "@material-ui/core/DialogActions";
-import CircularProgress from "@material-ui/core/CircularProgress";
-import Checkbox from "@material-ui/core/Checkbox";
+
 import { toThumb, getUserColor } from "../../../libs/name";
-import Button from "@material-ui/core/Button";
-import TextField from "@material-ui/core/TextField";
 import { Loading } from "ui";
 import type { IConversation } from "../types";
 import type { IUser } from "../../user/types";
 import { useDispatch } from "react-redux";
-import AddIcon from "@material-ui/icons/Add";
 import { Dispatch } from "../../store";
-import Divider from "@material-ui/core/Divider";
+import {
+    Avatar,
+    List,
+    ListItem,
+    ListItemText,
+    ListItemSecondaryAction,
+    Divider,
+    Button,
+    TextField,
+    Checkbox,
+    CircularProgress,
+    DialogContent,
+    DialogActions,
+    Dialog,
+    IconButton,
+    ListItemAvatar,
+} from "ui";
+import { Add as AddIcon, Close as CloseIcon } from "ui/icons";
 import Axios from "axios";
 import * as messageAction from "../../message/message.action";
 import { IMessage } from "../../message/message.interface";

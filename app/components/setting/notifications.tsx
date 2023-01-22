@@ -1,11 +1,8 @@
 import React, { useState } from "react";
-import Button from "@material-ui/core/Button";
-import Switch from "@material-ui/core/Switch";
 import { useSelector, useDispatch } from "react-redux";
 import styled from "styled-components";
 import * as authAction from "../../src/auth/auth.action";
-import { Alert, AlertTitle } from "ui";
-import Progress from "@material-ui/core/CircularProgress";
+import { Alert, AlertTitle, Button, Switch, CircularProgress as Progress } from "ui";
 import * as serviceWorker from "../../src/service-worker-register";
 import imgAllowHint from "../../src/notification/assets/allow-notification-hint.png";
 import { Types, UPDATE_USER } from "../../src/auth/types";
