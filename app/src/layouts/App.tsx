@@ -5,7 +5,6 @@ import { AppState } from "../store";
 import { INotification } from "../notification/types";
 import * as notificationAction from "../notification/notification.action";
 import { useHistory } from "react-router-dom";
-import Time from "../../libs/Time";
 import {
     Notifications as NotificationsIcon,
     Close as CloseIcon,
@@ -27,6 +26,7 @@ import {
     ListItemSecondaryAction,
     Typography,
     Toolbar,
+    Time,
 } from "ui";
 
 import "./app.scss";

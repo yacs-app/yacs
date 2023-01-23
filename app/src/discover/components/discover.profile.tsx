@@ -4,10 +4,9 @@ import { Button, Loading, Text } from "ui";
 import { IUser } from "../../user/types";
 import { connect, fetchUser } from "../discover.api";
 import { useAsync } from "react-use";
-import { Dialog, Grid } from "ui";
+import { Dialog, Grid, Time } from "ui";
 import avatar from "../../user/assets/avatar-male.webp";
 import { Chip } from "@mui/material";
-import Time from "../../../libs/Time";
 
 interface IProfileProps {
     user: IUser;

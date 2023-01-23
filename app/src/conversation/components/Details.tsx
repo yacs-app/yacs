@@ -7,12 +7,11 @@ import type { AppState } from "../../store";
 import type { IConversation } from "../types";
 
 import type { IUser } from "../../user/types";
-import Time from "../../../libs/Time";
 import Group from "./Group";
 import styled from "styled-components";
 import { Text } from "ui/lib/text";
 import { avatarMale as defaultAvatar } from "../../user/assets";
-import { Dialog, IconButton, Divider, Card, Alert, CardContent, useMediaQuery, useTheme } from "ui";
+import { Time, Dialog, IconButton, Divider, Card, Alert, CardContent, useMediaQuery, useTheme } from "ui";
 import { Close as IconClose } from "ui/icons";
 
 const Photo = styled.img`

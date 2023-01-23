@@ -13,6 +13,7 @@ import {
     ListItemAvatar,
     ListItemText,
     CardContent,
+    Time,
 } from "ui";
 import { LocationOn } from "ui/icons";
 import { fetchUsers, getLocation, updateLocation } from "../discover.api";
@@ -21,7 +22,6 @@ import { Route, useHistory } from "react-router-dom";
 import { DiscoverProfileDialog } from "./discover.profile";
 import { DiscoverFilter } from "./discover-filter";
 import { IFilter } from "../discover.interfaces";
-import Time from "../../../libs/Time";
 import { IUser } from "../../user/types";
 import { avatarMale } from "../../user/assets";
 

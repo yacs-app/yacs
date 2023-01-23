@@ -1,1 +1,1 @@
-module.exports = require("./lib/icons");
+export * from "./lib/icons";

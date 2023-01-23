@@ -23,7 +23,7 @@ class Reader {
 
     async text() {
         this.reader.readAsText(this.file);
-        return <Promise<string | null>> this.loadData();
+        return <Promise<string | null>>this.loadData();
     }
 }
 

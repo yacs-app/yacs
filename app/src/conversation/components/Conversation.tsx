@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from "react";
 import { IConversation } from "../types";
-import Time from "../../../libs/Time";
 import { toThumb, getUserColor } from "../../../libs/name";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../conversation.action";
@@ -17,6 +16,7 @@ import {
     List,
     ListItemText,
     ListItem,
+    Time,
 } from "ui";
 import { MoreVert as MoreVertIcon } from "ui/icons";
 import Launcher from "./Launcher";

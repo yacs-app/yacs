@@ -45,7 +45,7 @@ export default class Photo {
             top: 0,
             width: 0,
             height: 0,
-            fScaleToTargetWidth: true
+            fScaleToTargetWidth: true,
         };
         const srcwidth = this.width;
         const srcheight = this.height;

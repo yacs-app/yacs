@@ -8,9 +8,8 @@ import { IConversation } from "../../conversation/types";
 import { AppState } from "../../store";
 import * as conversationAction from "../../conversation/conversation.action";
 import * as notificationAction from "../../notification/notification.action";
-import Time from "../../../libs/Time";
 import App from "../../layouts/App";
-import { Wait, Loading, Center, IconButton, Alert, AlertTitle, ButtonBase } from "ui";
+import { Wait, Loading, Center, IconButton, Alert, AlertTitle, ButtonBase, Time } from "ui";
 import { Close as CloseIcon, Delete as DeleteIcon, FileCopy as CopyIcon, SelectAll as SelectAllIcon } from "ui/icons";
 
 import { sleep } from "../../../libs/timer";
