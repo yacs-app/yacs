@@ -62,6 +62,7 @@ export * from "./wait";
 export * from "./text";
 export * from "./dialog";
 export * from "./time";
+export * from "./long-press";
 export { useForm } from "material-ui-react-form";
 
 (TextField as any).defaultProps = {

@@ -2,12 +2,12 @@ import React from "react";
 
 type Timeout = ReturnType<typeof setTimeout>;
 
-interface IProps {
+export interface LongPressProps {
     children: React.ReactElement;
     onLongPress: (e: React.MouseEvent<HTMLElement>) => void;
     onClick?: (e: React.MouseEvent<HTMLElement>) => void;
 }
-export default class LongPress extends React.Component<IProps> {
+export class LongPress extends React.Component<LongPressProps> {
     private buttonPressTimer?: Timeout;
 
     private hasPress: boolean = false;
@@ -28,7 +28,6 @@ export default class LongPress extends React.Component<IProps> {
             this.hasPress = false;
             return;
         }
-        console.log("Trigger click");
         if (this.props.onClick) {
             this.props.onClick(e);
         }

@@ -2883,7 +2883,7 @@
     "@types/koa" "*"
     "@types/node" "*"
 
-"@types/koa-multer@^1.0.0":
+"@types/koa-multer@^1.0.1":
   version "1.0.1"
   resolved "https://registry.yarnpkg.com/@types/koa-multer/-/koa-multer-1.0.1.tgz#9c9734a9011682e959f0c423c3df7077586ced5a"
   integrity sha512-KFUcRz+qZVMNxFFFyOkuabvoYELx4sCrwSN3EFJ39GQBRCvO9UOatOX2eKUi0TQiGoxkuvAXyPUCK4JnV9FTOg==
