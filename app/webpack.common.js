@@ -1,0 +1,60 @@
+const dotenv = require("dotenv");
+dotenv.config({
+    path: "../.env",
+});
+const path = require("path");
+const webpack = require("webpack");
+const WebpackPwaManifest = require("webpack-pwa-manifest");
+const MomentLocalesPlugin = require("moment-locales-webpack-plugin");
+const HTMLWebpackPlugin = require("html-webpack-plugin");
+const workbox = require("workbox-webpack-plugin");
+
+const envExpose = ["WEBPUSH_PUBLIC_KEY", "GOOGLE_AUTH_CLIENT", "SERVICE_WORKER"];
+
+const tsLoader = {
+    test: /\.tsx?$/,
+    use: {
+        loader: "babel-loader",
+        options: {
+            cacheDirectory: path.resolve(__dirname, "../node_modules/.cache/app/babel"),
+        },
+    },
+};
+
+const envs = envExpose.reduce((data, env) => {
+    data[`process.env.${env}`] = JSON.stringify(process.env[env]);
+    return data;
+}, {});
+
+console.table(envs);
+
+module.exports = {
+    cache: {
+        type: "filesystem",
+        allowCollectingMemory: true,
+        cacheDirectory: path.resolve(__dirname, "../node_modules/.cache/app/webpack"),
+    },
+    module: {
+        rules: [
+            tsLoader,
+            { test: /\.(mp3|wav|png|jpe?g|webp)$/, loader: "file-loader" },
+            { test: /\.svg$/, loader: "@svgr/webpack" },
+        ],
+    },
+    plugins: [
+        new HTMLWebpackPlugin({
+            template: path.resolve(__dirname, "templates/index.html"),
+            favicon: path.resolve(__dirname, "assets/favicon.png"),
+        }),
+        new MomentLocalesPlugin(),
+        new webpack.ProvidePlugin({
+            Buffer: ["buffer", "Buffer"],
+        }),
+        new webpack.DefinePlugin(envs),
+        process.env.SERVICE_WORKER === "true" &&
+            new workbox.InjectManifest({
+                swSrc: path.resolve(__dirname, "service-worker.ts"),
+            }),
+        process.env.SERVICE_WORKER === "true" && new WebpackPwaManifest(require("./manifest")),
+    ].filter(Boolean),
+};

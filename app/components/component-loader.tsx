@@ -1,12 +1,11 @@
-/* eslint-disable react/jsx-props-no-spreading */
 import React, { useState, useEffect } from "react";
-import Loading from "./Loading";
+import { Loading } from "ui";
 
 type ComponentType<T> = Promise<{
     default: React.FC<T> | React.ComponentClass<T>;
 }>;
 
-export default function componentLoader<T = {}>(callback: () => ComponentType<T>) {
+export default function componentLoader<T extends {}>(callback: () => ComponentType<T>) {
     return function Component(props: T) {
         const [component, setComponent] = useState<React.ReactElement | null>(null);
         useEffect(() => {

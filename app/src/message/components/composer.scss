@@ -1,0 +1,45 @@
+@import "../../../components/variables.scss";
+.tr-reply-enter {
+    max-height: 0px;
+}
+.tr-reply-enter-active {
+    max-height: 100px;
+    transition: all 0.3s;
+}
+.tr-reply-exit {
+    max-height: 100px;
+}
+.tr-reply-exit-active {
+    max-height: 0px;
+    transition: all 0.3s;
+}
+
+.composer {
+    position: relative;
+    .composer-action-container {
+        position: absolute;
+        right: 0px;
+        bottom: 0px;
+    }
+    textarea {
+        display: block;
+        border: none;
+        font-family: inherit;
+        width: 100%;
+        font-size: 1rem;
+        resize: none;
+        outline: none;
+        background: none;
+        padding: 16px 48px;
+        padding-left: 68px;
+        &:nth-child(2) {
+            display: block;
+            transition: background-color 0.3s, height 0.1s;
+            background-color: #eeeeee;
+            margin: 0;
+        }
+        &:focus {
+            background-color: #fff;
+        }
+    }
+}

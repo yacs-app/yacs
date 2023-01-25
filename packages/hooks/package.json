@@ -1,0 +1,12 @@
+{
+    "name": "hooks",
+    "main": "./lib/index.js",
+    "version": "1.0.0",
+    "scripts": {
+        "build": "tsc --build",
+        "dev": "tsc -w"
+    },
+    "peerDependencies": {
+        "react": ">=17.0.0"
+    }
+}

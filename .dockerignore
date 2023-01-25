@@ -1,6 +1,2 @@
-/node_modules
-/.env
-/app/ext
-/api/ext
-/app/socket-events.ts
-/db
+node_modules
+/media

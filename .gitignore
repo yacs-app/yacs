@@ -1,9 +1,8 @@
+.turbo
+node_modules
 /.env
-/node_modules
-/dist
-/app/webshare
-/stats.json
-/app/socket-events.ts
-/app/ext
-/api/ext
 /db
+tsconfig.tsbuildinfo
+yarn-error.log
+yarn.lock
+!/yarn.lock

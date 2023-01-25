@@ -1,6 +1,6 @@
 {
     "cSpell.words": [
-        "WEBPUSH",
+        "cacheable",
         "conv",
         "core",
         "cropperjs",
@@ -12,6 +12,7 @@
         "middlewares",
         "originalname",
         "peerjs",
+        "precache",
         "ratelimit",
         "signin",
         "svg",
@@ -20,12 +21,10 @@
         "unreads",
         "visibilitychange",
         "webappsec",
+        "WEBPUSH",
         "webshare",
         "yacs",
         "yacssession"
     ],
-    "typescript.tsdk": "node_modules/typescript/lib",
-    "[typescriptreact]": {
-        "editor.defaultFormatter": "rvest.vs-code-prettier-eslint"
-    }
+    "typescript.tsdk": "node_modules/typescript/lib"
 }

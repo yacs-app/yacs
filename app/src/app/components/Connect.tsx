@@ -1,0 +1,40 @@
+import React, { useEffect, useState } from "react";
+import { Center, Loading, Alert, AlertTitle } from "ui";
+import { RouteComponentProps } from "react-router-dom";
+import App from "../../layouts/App";
+import { AppState } from "../../store";
+import { connect } from "react-redux";
+import { IAuthState } from "../../auth/types";
+import { addConnection } from "../app.service";
+
+const renderError = (message: string) => (
+    <Center>
+        <Alert severity="error">
+            <AlertTitle style={{ textAlign: "left" }}>Connect error</AlertTitle>
+            {message}
+        </Alert>
+    </Center>
+);
+
+interface IProps extends RouteComponentProps<{ user: string }> {
+    auth: IAuthState;
+}
+
+function Connect(props: IProps) {
+    const [error, setError] = useState("");
+    useEffect(() => {
+        if (!props.auth.isLoggedIn) {
+            return;
+        }
+        addConnection(props.match.params.user)
+            .then((data) => {
+                props.history.replace(`/${data._id}`);
+            })
+            .catch((err) => {
+                setError(err.response?.data ?? err.message);
+            });
+    }, [props.auth.isLoggedIn]);
+    return <App title="Let's connect">{error ? renderError(error) : <Loading />}</App>;
+}
+
+export default connect((state: AppState) => ({ auth: state.auth }))(Connect);
