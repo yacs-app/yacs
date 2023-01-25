@@ -1,7 +1,7 @@
 import React, { useState, useRef } from "react";
-import { IUser } from "../../src/user/types";
+import { IUser } from "../user/types";
 import { useDispatch } from "react-redux";
-import { Dispatch } from "../../src/store";
+import { Dispatch } from "../store";
 import { Drawer as Dialog, Button, IconButton, CircularProgress } from "ui";
 import { Close as CloseIcon } from "ui/icons";
 import Cropper from "react-cropper";
@@ -10,7 +10,7 @@ import styled from "styled-components";
 import "cropperjs/dist/cropper.css";
 import Axios from "axios";
 import avatarPlaceholder from "../../src/user/assets/dummy-profile.png";
-import { useConfirm } from "../dialog";
+import { useConfirm } from "../../components/dialog";
 
 const Actions = styled.div`
     position: fixed;
@@ -48,17 +48,22 @@ interface IProps {
     user: IUser;
 }
 
-const getCropperBlob = (cropper: Cropper, type: string, quality?: number) =>
-    new Promise<Blob | null>((resolve) => {
+const getCropperBlob = (element: any | undefined, type: string, quality?: number) => {
+    if (!element) {
+        throw new Error("Something went wrong");
+    }
+    const cropper: Cropper = element.cropper;
+    return new Promise<Blob | null>((resolve) => {
         const canvas = cropper.getCroppedCanvas({ height: 400, width: 400 });
         canvas.toBlob(resolve, type, quality);
     });
+};
 
 export default function Avatar({ user }: IProps) {
     const avatar = user.photo?.large ?? avatarPlaceholder;
     const [isContainerReady, setContainerReady] = useState(false);
     const [isRequesting, setRequesting] = useState(false);
-    const cropper = useRef<Cropper>(null);
+    const cropper = useRef<HTMLImageElement>(null);
     const [isCropping, setIsCropping] = useState(false);
     const [imageUrl, setImageUrl] = useState("");
     const dispatch = useDispatch<Dispatch>();
@@ -74,10 +79,10 @@ export default function Avatar({ user }: IProps) {
 
     const handleCrop = async () => {
         setRequesting(true);
-        const image = await getCropperBlob(cropper.current!, "image/jpeg");
-        const form = new FormData();
-        form.append("photo", image!, "photo.jpg");
         try {
+            const image = await getCropperBlob(cropper.current, "image/jpeg");
+            const form = new FormData();
+            form.append("photo", image!, "photo.jpg");
             const { data: newAvatar } = await Axios.put("/api/profile/avatar", form);
             dispatch({
                 type: "@@auth/user/update",

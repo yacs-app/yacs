@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
-import * as authAction from "../../src/auth/auth.action";
+import * as authAction from "../auth/auth.action";
 import { useDispatch } from "react-redux";
 import { Button, TextField, Snackbar } from "ui";
-import { IUser } from "../../src/user/types";
-import Avatar from "./Avatar";
+import { IUser } from "../user/types";
+import Avatar from "./avatar";
 import { Tags, TagsProps } from "ui/lib/tags";
 import axios from "axios";
 
-export default function Profile(props: { user: IUser }) {
+export function Profile(props: { user: IUser }) {
     const [name, setName] = useState(props.user.name);
     const [options, setOptions] = useState([]);
     const [about, setAbout] = useState("");

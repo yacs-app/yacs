@@ -1,12 +1,12 @@
 /* eslint-disable no-useless-escape */
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
-import { UPDATE_USER } from "../../src/auth/types";
+import { UPDATE_USER } from "../auth/types";
 import { Alert, TextField, CircularProgress, Button, Switch } from "ui";
 import Axios from "axios";
-import { Dispatch } from "../../src/store";
+import { Dispatch } from "../store";
 import SharableText from "../../libs/SharableText";
-import { IProfile } from "../../src/profile/types";
+import { IProfile } from "../profile/types";
 
 interface IProps {
     user: IProfile;

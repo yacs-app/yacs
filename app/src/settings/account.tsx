@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from "react";
 import Axios from "axios";
 import { Alert, Divider, AlertTitle, Button, CircularProgress as Progress } from "ui";
-import * as authentication from "../../src/auth/authentication";
-import { IProfile } from "../../src/profile/types";
-import { Login } from "../../src/setting/components/login";
+import * as authentication from "../auth/authentication";
+import { IProfile } from "../profile/types";
+import { Login } from "./login";
 
 interface IProps {
     user: IProfile;
@@ -58,7 +58,7 @@ const Credential = (props: IProps) => {
     );
 };
 
-export default function Account(props: IProps) {
+export function Account(props: IProps) {
     const [isPending, setPending] = useState(false);
     const handleDelete = useMemo(
         () => async () => {

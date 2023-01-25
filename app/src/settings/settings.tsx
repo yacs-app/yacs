@@ -1,12 +1,12 @@
 /* eslint-disable react/require-default-props */
 import React, { useState } from "react";
 import { connect } from "react-redux";
-import App from "../../layouts/App";
-import AppInstall from "../../app/components/install";
-import Notifications from "../../../components/setting/notifications";
-import Profile from "../../../components/setting/Profile";
-import Account from "../../../components/setting/Account";
-import PublicProfile from "../../../components/setting/PublicProfile";
+import App from "../layouts/App";
+import AppInstall from "../app/components/install";
+import Notifications from "./notifications";
+import { Profile } from "./profile";
+import { Account } from "./account";
+import PublicProfile from "./public-profile";
 import {
     Loading,
     Typography,
@@ -16,9 +16,9 @@ import {
     AccordionDetails as ExpansionPanelDetails,
     AccordionSummary as ExpansionPanelSummary,
 } from "ui";
-import { IProfile } from "../../profile/types";
-import { DiscoverProfileSetting } from "../../discover/components/profile-setting";
-import { Devices } from "../../device/components/device";
+import { IProfile } from "../profile/types";
+import { DiscoverProfileSetting } from "../discover/components/profile-setting";
+import { Devices } from "../device/components/device";
 import {
     DeviceHub as DeviceIcon,
     Public as PublicIcon,
@@ -27,7 +27,7 @@ import {
     NotificationsActive as NotificationIcon,
     ExpandMore as ExpandMoreIcon,
 } from "ui/icons";
-import type { AppState } from "../../store";
+import type { AppState } from "../store";
 
 interface IProps {
     user?: IProfile;
@@ -108,7 +108,7 @@ export const SettingScreen = connect((state: AppState) => ({
     user: state.auth.user,
 }))(Setting);
 
-export default function SettingsPage() {
+export function SettingsPage() {
     const [updating, setUpdating] = useState(false);
     const handleUpdate = async () => {
         if (updating) {

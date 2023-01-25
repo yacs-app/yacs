@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import styled from "styled-components";
-import * as authAction from "../../src/auth/auth.action";
+import * as authAction from "../auth/auth.action";
 import { Alert, AlertTitle, Button, Switch, CircularProgress as Progress } from "ui";
-import * as serviceWorker from "../../src/service-worker-register";
+import * as serviceWorker from "../service-worker-register";
 import imgAllowHint from "../../src/notification/assets/allow-notification-hint.png";
-import { Types, UPDATE_USER } from "../../src/auth/types";
-import type { AppState, Dispatch } from "../../src/store";
-import { IDevice, IProfile } from "../../src/profile/types";
+import { Types, UPDATE_USER } from "../auth/types";
+import type { AppState, Dispatch } from "../store";
+import { IDevice, IProfile } from "../profile/types";
 
 const Row = styled.div`
     display: flex;
