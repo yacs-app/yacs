@@ -24,7 +24,6 @@ import { FixedSizeList } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
 import "../styles/conversation.scss";
 import { IMessage } from "../../message/message.interface";
-import { useSelector } from "../../store/hooks";
 import { useConfirm } from "../../../components/dialog";
 
 const HomePage = componentLoader(() => import("./Home"));
@@ -163,14 +162,6 @@ const Conversation = ({ conversation, onSelect, style }: IConversationProps) => 
     );
 };
 
-const ConversationMemo = React.memo<Omit<IConversationProps, "conversation">>(function ConversationIndex(props) {
-    const conversation = useSelector((state) => state.conversation.data[props.index]);
-    if (!conversation) {
-        return null;
-    }
-    return <Conversation conversation={conversation} {...props} />;
-});
-
 interface IProps {
     conversations: IConversation[];
     onAdd: () => any;
@@ -199,7 +190,9 @@ function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
                                 if (!c) {
                                     return null;
                                 }
-                                return <ConversationMemo style={style} index={index} onSelect={onSelect} key={c._id} />;
+                                return (
+                                    <Conversation index={index} onSelect={onSelect} conversation={c} key={c._id} style={style} />
+                                );
                             }}
                         </FixedSizeList>
                     </List>
