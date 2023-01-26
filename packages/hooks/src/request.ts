@@ -19,7 +19,8 @@ export const useGet = (url: string, params: Record<string, any>, runOn = []) => 
     }, runOn);
 
     return {
-        isPending, data
+        isPending,
+        data,
     };
 };
 
@@ -40,6 +41,7 @@ export const usePost = (url: string, params: Record<string, any>, runOn = []) =>
     }, runOn);
 
     return {
-        isPending, data
+        isPending,
+        data,
     };
 };

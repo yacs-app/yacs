@@ -3,6 +3,7 @@ const path = require("path");
 const ForkTsCheckerWebpackPlugin = require("fork-ts-checker-webpack-plugin");
 
 module.exports = {
+    ...common,
     entry: ["react-hot-loader/patch", "./src/main.tsx"],
     cache: common.cache,
     output: {
@@ -19,12 +20,6 @@ module.exports = {
         ],
     },
     plugins: [new ForkTsCheckerWebpackPlugin(), ...common.plugins],
-    resolve: {
-        alias: {
-            querystring: "qs",
-        },
-        extensions: [".ts", ".tsx", ".js"],
-    },
     devServer: {
         port: 9000,
         host: "0.0.0.0",

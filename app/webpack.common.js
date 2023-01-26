@@ -41,6 +41,13 @@ module.exports = {
             { test: /\.svg$/, loader: "@svgr/webpack" },
         ],
     },
+    resolve: {
+        alias: {
+            querystring: "qs",
+            src: path.resolve(__dirname, "src/"),
+        },
+        extensions: [".ts", ".tsx", ".js"],
+    },
     plugins: [
         new HTMLWebpackPlugin({
             template: path.resolve(__dirname, "templates/index.html"),

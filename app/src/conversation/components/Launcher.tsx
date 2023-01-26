@@ -18,7 +18,7 @@ import WhatsApp from "./whatsapp";
 import { DiscoverPermission } from "../../discover/components/permission";
 import { useHistory } from "react-router-dom";
 import { useProfile } from "../../profile/profile.hooks";
-import { useScreen } from "../../hooks/screen";
+import { useScreen } from "hooks/lib/screen";
 
 function getPlatform() {
     if (!window.navigator?.userAgent) {

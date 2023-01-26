@@ -3,6 +3,7 @@ const common = require("./webpack.common");
 
 const path = require("path");
 module.exports = {
+    ...common,
     cache: common.cache,
     entry: "./src/main.tsx",
     output: {
@@ -26,12 +27,7 @@ module.exports = {
         }),
         ...common.plugins,
     ],
-    resolve: {
-        alias: {
-            querystring: "qs",
-        },
-        extensions: [".ts", ".tsx", ".js"],
-    },
+
     optimization: {
         splitChunks: {
             chunks: "all",

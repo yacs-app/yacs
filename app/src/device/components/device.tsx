@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createDevice, fetchDevices, IDevice, removeDevice } from "../device.api";
 import { useAsync } from "react-use";
 import { Loading, Button } from "ui";
-import { useAsyncPost } from "../../../hooks/async";
+import { useAsyncPost } from "hooks/lib/async";
 import { CircularProgress, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Typography, Alert } from "ui";
 import { Close } from "ui/icons";
 import { useDevice } from "../../profile/profile.hooks";
