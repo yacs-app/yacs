@@ -37,28 +37,30 @@ export function Initialize(props: IProps) {
         setLoading(false);
     };
     useEffect(() => {
-        init();
+        init().catch((err: Error) => {
+            setError(err.message);
+            setLoading(false);
+        });
     }, []);
+
     if (loading) {
         return <Loading />;
     }
     if (error) {
-        return <SomethingWrong loading={loading} error={error} onRetry={init} />;
+        return <SomethingWrong error={error} />;
     }
     return props.children;
 }
 
 interface IWrongProps {
     error: string;
-    loading: boolean;
-    onRetry(): void;
 }
 function SomethingWrong(props: IWrongProps) {
     return (
         <Center>
             <Alert severity="error">
                 {props.error}
-                <Button loading={props.loading} color="inherit" onClick={props.onRetry}>
+                <Button color="inherit" onClick={() => window.location.reload()}>
                     Reload
                 </Button>
             </Alert>

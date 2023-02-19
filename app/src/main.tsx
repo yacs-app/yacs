@@ -1,6 +1,6 @@
 import React from "react";
-import ReactDOM from "react-dom";
-import AppContainer from "./app/components/AppContainer";
+import { render } from "react-dom";
+import type AppContainer from "./app/components/AppContainer";
 import { setConfig } from "react-hot-loader";
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router-dom";
@@ -12,18 +12,12 @@ import "./conversation/refresh";
 import { Initialize } from "./app/components/Initialize";
 import { SocketProvider } from "./socket-listener";
 
-document.getElementById("page-loader")!.remove();
-
-const app = document.createElement("div");
-document.body.appendChild(app);
-app.id = "app";
-
 setConfig({
     reloadHooks: false,
 });
 
-const render = (App: typeof AppContainer, root: HTMLDivElement) => {
-    ReactDOM.render(
+export function renderApp(App: typeof AppContainer, root: HTMLDivElement) {
+    render(
         <Provider store={store}>
             <SocketProvider>
                 <BrowserRouter>
@@ -35,6 +29,4 @@ const render = (App: typeof AppContainer, root: HTMLDivElement) => {
         </Provider>,
         root
     );
-};
-
-render(AppContainer, app);
+}

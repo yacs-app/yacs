@@ -5,7 +5,7 @@ const path = require("path");
 module.exports = {
     ...common,
     cache: common.cache,
-    entry: "./src/main.tsx",
+    entry: "./src/index.ts",
     output: {
         filename: "[name]-[fullhash].js",
         publicPath: "/",
