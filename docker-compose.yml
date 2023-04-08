@@ -8,6 +8,7 @@ services:
         volumes:
             - ./media:/app/media
         env_file: .env.production
+        image: yacs_app
     redis:
         image: redis
     server:
@@ -24,9 +25,9 @@ services:
         depends_on:
             - app
     mongo:
-      image: mongo
-      volumes:
-        - mongodb:/data/db
+        image: mongo
+        volumes:
+            - mongodb:/data/db
 
 volumes:
-  mongodb:
+    mongodb:
