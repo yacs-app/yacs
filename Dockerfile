@@ -11,5 +11,6 @@ COPY packages/webshare/package.json ./packages/webshare/package.json
 COPY packages/hooks/package.json ./packages/hooks/package.json
 RUN --mount=type=cache,target=/root/.yarn YARN_CACHE_FOLDER=/root/.yarn yarn --frozen-lockfile
 COPY . .
+COPY .env.production .env
 RUN --mount=type=cache,target=/app/node_modules/.cache yarn build
 CMD ["node", "api"]

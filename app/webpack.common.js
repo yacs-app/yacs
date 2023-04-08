@@ -1,8 +1,8 @@
 const dotenv = require("dotenv");
-dotenv.config({
-    path: "../.env",
-});
 const path = require("path");
+dotenv.config({
+    path: path.resolve(__dirname, "../.env"),
+});
 const webpack = require("webpack");
 const WebpackPwaManifest = require("webpack-pwa-manifest");
 const MomentLocalesPlugin = require("moment-locales-webpack-plugin");

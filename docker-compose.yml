@@ -7,7 +7,6 @@ services:
             - mongo
         volumes:
             - ./media:/app/media
-        env_file: .env.production
         image: yacs_app
     redis:
         image: redis
