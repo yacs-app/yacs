@@ -7,10 +7,15 @@ import mongoose from "mongoose";
 import User from "./modules/user/User";
 import Debug from "debug";
 const debug = Debug("app:server");
-mongoose.connect(database.mongo).then(async () => {
-    await User.resetStatus();
-    debug("Reset user online status");
-});
+mongoose
+    .connect(database.mongo)
+    .then(async () => {
+        await User.resetStatus();
+        debug("Reset user online status");
+    })
+    .catch((err) => {
+        console.log("unable to connect to mongodb", err.message);
+    });
 export const app = new Koa();
 app.proxy = true;
 export const server = http.createServer(app.callback());

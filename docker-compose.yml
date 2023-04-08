@@ -4,9 +4,10 @@ services:
         restart: unless-stopped
         depends_on:
             - redis
+            - mongo
         volumes:
             - ./media:/app/media
-            - ./.env:/app/.env
+        env_file: .env.production
     redis:
         image: redis
     server:
@@ -22,3 +23,10 @@ services:
         env_file: .env.production
         depends_on:
             - app
+    mongo:
+      image: mongo
+      volumes:
+        - mongodb:/data/db
+
+volumes:
+  mongodb:
