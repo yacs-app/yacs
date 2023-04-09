@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import path from "path";
-export const root = path.resolve(process.cwd(), "..");
+export const root = path.resolve(__dirname, "../..");
 
 dotenv.config({
     path: path.resolve(root, ".env"),
