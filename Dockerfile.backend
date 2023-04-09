@@ -7,7 +7,7 @@ COPY api/package.json ./api/package.json
 COPY packages/dto/package.json ./packages/dto/package.json
 RUN --mount=type=cache,target=/root/.yarn YARN_CACHE_FOLDER=/root/.yarn yarn --frozen-lockfile
 COPY api api
-COPY packages packages
+COPY packages/dto packages/dto
 COPY .env.production .env
 RUN --mount=type=cache,target=/app/node_modules/.cache yarn build
 WORKDIR /app/api
