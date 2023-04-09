@@ -1,30 +1,32 @@
 services:
-    app:
-        build: .
+    backend:
+        build:
+            context: .
+            dockerfile: Dockerfile.backend
         restart: unless-stopped
         depends_on:
             - redis
             - mongo
         volumes:
             - ./media:/app/media
-        image: yacs_app
     redis:
+        restart: unless-stopped
         image: redis
-    server:
+    frontend:
         restart: unless-stopped
         build:
             context: .
-            dockerfile: Dockerfile.nginx
+            dockerfile: Dockerfile.frontend
         volumes:
             - ./nginx:/etc/nginx/conf.d:ro
             - ./media:/app/media
         ports:
             - 4000:80
-        env_file: .env.production
         depends_on:
-            - app
+            - backend
     mongo:
         image: mongo
+        restart: unless-stopped
         volumes:
             - mongodb:/data/db
 
