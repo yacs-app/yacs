@@ -1,13 +1,12 @@
 #!/bin/bash
 name=yacs
-domain=$name.live
+domain=$name.in
+server_user=ubuntu
+server_host=$domain
+git_pass=$GIT_PASSWORD
 url=https://$domain
-directory=/var/www/$name/public
-
-# if ! { [ "$TERM" = "screen" ] && [ -n "$TMUX" ]; } then
-# 	echo  "Tmux session is not running";
-# 	exit 1;
-# fi
+directory=/home/adil/$name
+current_branch=`git branch --show-current`
 
 function start {
 	tmux split-window
@@ -20,13 +19,12 @@ function start {
 }
 
 function ssl_renew {
-	sudo certbot certonly --webroot -w $directory -d $domain
+	sudo certbot -d $domain
 }
 
 # startAll;
 function setup {
 	install
-	link_deps
 	copy_config
 }
 
@@ -34,12 +32,29 @@ function install {
 	yarn
 }
 
-function link_deps {
-	yarn link:deps
+function build {
+	docker compose 
 }
 
-function copy_config {
-	cp .env.example .env
+function ssh_command {
+	ssh $server_user@$server_host "$1"
+}
+
+function deploy_command {
+	echo cd $directory
+	echo ls
+	echo git pull https://md-adil:$GIT_PASSWORD@github.com/md-adil/yacs $current_branch
+	echo git checkout $current_branch
+	echo git reset --hard origin/$current_branch
+	echo docker compose up -d --build
+}
+
+function decimal {
+	ssh_command "cd $directory; ls"
+}
+
+function deploy {
+	ssh_command "`deploy_command`"
 }
 
 function help {
