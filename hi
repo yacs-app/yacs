@@ -42,11 +42,9 @@ function ssh_command {
 
 function deploy_command {
 	echo cd $directory
-	echo git pull https://md-adil:$GIT_PASSWORD@github.com/md-adil/yacs $current_branch
-	echo git checkout $current_branch
-	echo git reset --hard origin/$current_branch
+	echo git fetch https://md-adil:$GIT_PASSWORD@github.com/md-adil/yacs $current_branch
 	echo git log -1 --pretty=%B
-	echo docker compose up -d --build
+	# echo docker compose up -d --build
 }
 
 function decimal {
