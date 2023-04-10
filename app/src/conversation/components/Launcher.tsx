@@ -157,7 +157,7 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog title="Username" fullWidth open={username} onClose={() => setUsername(false)}>
+            <Dialog title="Oh! you know them? let's find out." fullWidth open={username} onClose={() => setUsername(false)}>
                 <Connect
                     onClose={() => {
                         setActionOpen(false);

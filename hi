@@ -27,7 +27,7 @@ function ssh_command {
 
 function deploy_command {
 	echo cd $directory
-	echo git pull https://md-adil:$git_pass@github.com/md-adil/yacs $current_branch
+	echo git pull https://md-adil:$git_pass@github.com/md-adil/yacs $current_branch -s recursive -X theirs
 	echo git log -1 --pretty=%B
 	echo docker compose up -d --build
 }
