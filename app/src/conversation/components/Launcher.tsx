@@ -149,7 +149,7 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog title="Accept invitation" fullWidth open={invitation} onClose={() => setInvitation(false)}>
+            <Dialog title="Congratulations 🎉! you're invited." fullWidth open={invitation} onClose={() => setInvitation(false)}>
                 <AcceptCode
                     onClose={() => {
                         setActionOpen(false);
