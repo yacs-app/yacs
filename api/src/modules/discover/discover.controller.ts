@@ -6,19 +6,21 @@ import { createConnection } from "../conversation/user";
 import { getDistance } from "../../libs/location";
 
 export async function getUsers(context: Context) {
+    const query = new URLSearchParams(context.querystring);
     const authUser = context.state.user;
-    const query = context.query;
+    const d = query.get("distance");
+    const label = query.getAll("label[]");
     if (!authUser.location) {
         context.body = [];
         return;
     }
     const filter: FilterQuery<IUserProps> = {};
     let distance = 1000;
-    if (query.distance) {
-        distance = parseFloat(query.distance as string) * 1000;
+    if (d) {
+        distance = parseFloat(d as string) * 1000;
     }
-    if (Array.isArray(query.label) && query.label.length) {
-        filter.$and = query.label.map((l) => ({ label: l }));
+    if (label.length) {
+        filter.$and = label.map((l) => ({ label: l }));
     }
 
     const users: any[] = [];

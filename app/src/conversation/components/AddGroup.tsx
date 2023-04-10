@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-import { Button, TextField, Switch, CircularProgress as Progress, DialogTitle, DialogContent, DialogActions } from "ui";
+import { Button, TextField, Switch, CircularProgress as Progress } from "ui";
 import Axios from "axios";
 import { useHistory } from "react-router-dom";
 import { IConversation } from "../types";
@@ -25,22 +25,19 @@ export default function AddGroup(props: IProps) {
 
     return (
         <form onSubmit={handleAdd}>
-            <DialogTitle>New group</DialogTitle>
-            <DialogContent>
-                <TextField
-                    onChange={(e) => setName(e.target.value)}
-                    autoFocus
-                    fullWidth
-                    label="Group name"
-                    placeholder="Enter group name"
-                    value={name}
-                />
-                <div className="text-right mt-5">
-                    <span onClick={() => setPublic(!isPublic)}>Allow any fucking monsters to connect.</span>
-                    <Switch checked={isPublic} onChange={() => setPublic(!isPublic)} />
-                </div>
-            </DialogContent>
-            <DialogActions>
+            <TextField
+                onChange={(e) => setName(e.target.value)}
+                autoFocus
+                fullWidth
+                label="Group name"
+                placeholder="Enter group name"
+                value={name}
+            />
+            <div className="text-right mt-5">
+                <span onClick={() => setPublic(!isPublic)}>Allow any fucking monsters to connect.</span>
+                <Switch checked={isPublic} onChange={() => setPublic(!isPublic)} />
+            </div>
+            <div className="text-right">
                 <Button onClick={props.onClose} color="secondary">
                     Cancel
                 </Button>
@@ -48,7 +45,7 @@ export default function AddGroup(props: IProps) {
                     Add&nbsp;
                     {progress && <Progress color="inherit" size={12} />}
                 </Button>
-            </DialogActions>
+            </div>
         </form>
     );
 }

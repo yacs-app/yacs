@@ -8,6 +8,7 @@ import User from "./modules/user/User";
 import Debug from "debug";
 const debug = Debug("app:server");
 mongoose
+    .set("strictQuery", true)
     .connect(database.mongo)
     .then(async () => {
         await User.resetStatus();

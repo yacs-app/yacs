@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { UPDATE, IConversation } from "../types";
 import { useDispatch } from "react-redux";
-import { Alert, TextField, Button, DialogTitle, DialogContent, DialogActions, CircularProgress } from "ui";
+import { Alert, TextField, Button, CircularProgress } from "ui";
 import Axios from "axios";
 import { useHistory } from "react-router-dom";
 
@@ -34,23 +34,20 @@ export function Connect(props: IProps) {
 
     return (
         <form onSubmit={handleConnect}>
-            <DialogTitle>Connect</DialogTitle>
-            <DialogContent>
-                <TextField
-                    fullWidth
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value?.toLowerCase()!)}
-                    autoFocus
-                    placeholder="username"
-                    label="Enter username here"
-                />
-                {error && (
-                    <Alert style={{ marginTop: 10 }} severity="error">
-                        {error}
-                    </Alert>
-                )}
-            </DialogContent>
-            <DialogActions>
+            <TextField
+                fullWidth
+                value={username}
+                onChange={(e) => setUsername(e.target.value?.toLowerCase()!)}
+                autoFocus
+                placeholder="username"
+                label="Enter username here"
+            />
+            {error && (
+                <Alert style={{ marginTop: 10 }} severity="error">
+                    {error}
+                </Alert>
+            )}
+            <div className="text-right" style={{ marginTop: "1rem" }}>
                 <Button onClick={props.onClose} color="secondary">
                     Cancel
                 </Button>
@@ -58,7 +55,7 @@ export function Connect(props: IProps) {
                     Connect
                     {isConnecting && <CircularProgress size={14} />}
                 </Button>
-            </DialogActions>
+            </div>
         </form>
     );
 }

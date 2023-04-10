@@ -37,25 +37,24 @@ export default function AcceptCode(props: IProps) {
 
     return (
         <form onSubmit={handleAccept}>
-            <DialogContent>
-                <TextField
-                    autoFocus
-                    label="Do you have invitation code ?"
-                    onChange={(e) => setCode(e.target.value)}
-                    value={code}
-                    style={{ width: "100%" }}
-                    placeholder="Enter your invitation code"
-                />
-                <div style={{ paddingTop: 10, color: "#666", fontSize: "0.9em" }}>
-                    Type <strong>Help</strong> to talk to the developer.
-                </div>
-                {error && (
-                    <Alert style={{ marginTop: 10 }} onClose={() => setError("")} severity="error">
-                        {error}
-                    </Alert>
-                )}
-            </DialogContent>
-            <DialogActions>
+            <TextField
+                autoFocus
+                label="Do you have invitation code ?"
+                onChange={(e) => setCode(e.target.value)}
+                value={code}
+                style={{ width: "100%" }}
+                placeholder="Enter your invitation code"
+            />
+            <div style={{ paddingTop: 10, color: "#666", fontSize: "0.9em" }}>
+                Type <strong>Help</strong> to talk to the developer.
+            </div>
+            {error && (
+                <Alert style={{ marginTop: 10 }} onClose={() => setError("")} severity="error">
+                    {error}
+                </Alert>
+            )}
+            <br />
+            <div className="text-right">
                 <Button onClick={props.onClose} color="secondary">
                     Cancel
                 </Button>
@@ -63,7 +62,7 @@ export default function AcceptCode(props: IProps) {
                     Accept
                     {isLoading && <Progress size={16} thickness={5} />}
                 </Button>
-            </DialogActions>
+            </div>
         </form>
     );
 }

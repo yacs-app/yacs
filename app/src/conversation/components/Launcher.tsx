@@ -141,7 +141,7 @@ export default function Launcher(props: IProps) {
             <Fab color="primary" className="launcher-btn" aria-label="add" onClick={() => setActionOpen(!actionOpen)}>
                 <AddIcon />
             </Fab>
-            <Dialog fullWidth open={addGroup} onClose={() => setAddGroup(false)}>
+            <Dialog title="Add a group" fullWidth open={addGroup} onClose={() => setAddGroup(false)}>
                 <AddGroup
                     onClose={() => {
                         setActionOpen(false);
@@ -149,7 +149,7 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog fullWidth open={invitation} onClose={() => setInvitation(false)}>
+            <Dialog title="Accept invitation" fullWidth open={invitation} onClose={() => setInvitation(false)}>
                 <AcceptCode
                     onClose={() => {
                         setActionOpen(false);
@@ -157,7 +157,7 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog fullWidth open={username} onClose={() => setUsername(false)}>
+            <Dialog title="Username" fullWidth open={username} onClose={() => setUsername(false)}>
                 <Connect
                     onClose={() => {
                         setActionOpen(false);
@@ -165,14 +165,13 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog fullWidth open={whatsApp} onClose={() => setWhatsApp(false)}>
-                <WhatsApp
-                    onClose={() => {
-                        setActionOpen(false);
-                        setWhatsApp(false);
-                    }}
-                />
-            </Dialog>
+            <WhatsApp
+                open={whatsApp}
+                onClose={() => {
+                    setActionOpen(false);
+                    setWhatsApp(false);
+                }}
+            />
             <DiscoverPermission
                 open={discoverPermission}
                 onClose={() => {
