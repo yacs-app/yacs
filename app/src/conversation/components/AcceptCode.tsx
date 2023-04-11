@@ -36,7 +36,7 @@ export default function AcceptCode(props: IProps) {
     };
 
     return (
-        <form onSubmit={handleAccept}>
+        <form onSubmit={handleAccept} autoComplete="off">
             <TextField
                 autoComplete="off"
                 autoFocus

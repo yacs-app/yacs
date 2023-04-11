@@ -45,7 +45,7 @@ function GroupDetail(props: IGroupDetailProps) {
     };
 
     return (
-        <form onSubmit={handleSave} style={{ flex: 1 }}>
+        <form onSubmit={handleSave} style={{ flex: 1 }} autoComplete="off">
             <TextField
                 defaultValue={props.conversation.name}
                 name="name"

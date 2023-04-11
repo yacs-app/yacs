@@ -33,7 +33,7 @@ export function Connect(props: IProps) {
     };
 
     return (
-        <form onSubmit={handleConnect}>
+        <form onSubmit={handleConnect} autoComplete="off">
             <TextField
                 fullWidth
                 autoComplete="off"

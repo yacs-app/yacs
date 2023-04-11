@@ -24,7 +24,7 @@ export default function AddGroup(props: IProps) {
     };
 
     return (
-        <form onSubmit={handleAdd}>
+        <form onSubmit={handleAdd} autoComplete="off">
             <TextField
                 autoComplete="off"
                 onChange={(e) => setName(e.target.value)}
