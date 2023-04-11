@@ -4,9 +4,15 @@ domain=$name.in
 server_user=ubuntu
 server_host=$domain
 git_pass=$GIT_PASSWORD
+git_user=md-adil
+
 url=https://$domain
 directory=/home/adil/$name
 current_branch=`git branch --show-current`
+
+function update_script {
+	rsync hi $server_user@$server_host:$directory --progress
+}
 
 function ssl_renew {
 	sudo certbot -d $domain
@@ -22,7 +28,16 @@ function install {
 }
 
 function ssh_command {
-	ssh $server_user@$server_host "$1"
+	ssh $server_user@$server_host "$@"
+}
+
+function remote_deploy {
+	branch=$1
+	username=$2
+	password=$3
+	git pull https://$username:$password@github.com/md-adil/yacs $branch -s recursive -X theirs
+	git log -1 --pretty=%B
+	docker compose up -d --build
 }
 
 function deploy_command {
@@ -30,6 +45,10 @@ function deploy_command {
 	echo git pull https://md-adil:$git_pass@github.com/md-adil/yacs $current_branch -s recursive -X theirs
 	echo git log -1 --pretty=%B
 	echo docker compose up -d --build
+}
+
+function ssh_deploy {
+	ssh_command "cd $directory; ./hi remote_deploy $current_branch $git_user $git_pass"
 }
 
 function deploy {
@@ -46,7 +65,7 @@ function help {
 if [ $# -eq 0 ]; then
 	help
 else
-	for fn in $@; do
-		$fn
-	done;
+	command=$1
+	args=${*:2}
+	$command $args
 fi

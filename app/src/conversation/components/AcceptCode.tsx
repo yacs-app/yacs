@@ -38,6 +38,7 @@ export default function AcceptCode(props: IProps) {
     return (
         <form onSubmit={handleAccept}>
             <TextField
+                autoComplete="off"
                 autoFocus
                 label="Do you have invitation code ?"
                 onChange={(e) => setCode(e.target.value)}

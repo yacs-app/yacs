@@ -36,6 +36,7 @@ export function Connect(props: IProps) {
         <form onSubmit={handleConnect}>
             <TextField
                 fullWidth
+                autoComplete="off"
                 value={username}
                 onChange={(e) => setUsername(e.target.value?.toLowerCase()!)}
                 autoFocus

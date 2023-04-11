@@ -13,20 +13,11 @@ export default function WhatsApp(props: IProps) {
         action = `+91${action}`;
     }
     action = `https://wa.me/${action}`;
-    const actions = (
-        <>
-            <Button onClick={props.onClose} color="secondary">
-                Cancel
-            </Button>
-            <Button type="submit" color="primary" disabled={!phone}>
-                Open
-            </Button>
-        </>
-    );
     return (
-        <Dialog fullWidth actions={actions} title="Connect on WhatsApp" open={props.open} onClose={props.onClose}>
+        <Dialog fullWidth title="Connect on WhatsApp" open={props.open} onClose={props.onClose}>
             <form action={action} onSubmit={props.onClose} target="whatsapp">
                 <TextField
+                    autoComplete="off"
                     onChange={(e) => setPhone(e.target.value)}
                     autoFocus
                     fullWidth
@@ -36,6 +27,14 @@ export default function WhatsApp(props: IProps) {
                 />
                 <div className="text-right mt-5">
                     <span>Enter phone number to connect to WhatsApp</span>
+                </div>
+                <div className="text-right" style={{ paddingTop: "1rem" }}>
+                    <Button onClick={props.onClose} color="secondary">
+                        Cancel
+                    </Button>
+                    <Button type="submit" color="primary" disabled={!phone}>
+                        Open
+                    </Button>
                 </div>
             </form>
         </Dialog>

@@ -26,6 +26,7 @@ export default function AddGroup(props: IProps) {
     return (
         <form onSubmit={handleAdd}>
             <TextField
+                autoComplete="off"
                 onChange={(e) => setName(e.target.value)}
                 autoFocus
                 fullWidth
