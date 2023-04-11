@@ -141,7 +141,7 @@ export default function Launcher(props: IProps) {
             <Fab color="primary" className="launcher-btn" aria-label="add" onClick={() => setActionOpen(!actionOpen)}>
                 <AddIcon />
             </Fab>
-            <Dialog title="Add a group" fullWidth open={addGroup} onClose={() => setAddGroup(false)}>
+            <Dialog title="Let's get the party started" fullWidth open={addGroup} onClose={() => setAddGroup(false)}>
                 <AddGroup
                     onClose={() => {
                         setActionOpen(false);
@@ -149,7 +149,7 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog title="Congratulations 🎉! you're invited." fullWidth open={invitation} onClose={() => setInvitation(false)}>
+            <Dialog title="Seems like people liked your vibe!" fullWidth open={invitation} onClose={() => setInvitation(false)}>
                 <AcceptCode
                     onClose={() => {
                         setActionOpen(false);
@@ -157,7 +157,7 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog title="Oh! you know them? let's find out." fullWidth open={username} onClose={() => setUsername(false)}>
+            <Dialog title="Oh! you have friends?" fullWidth open={username} onClose={() => setUsername(false)}>
                 <Connect
                     onClose={() => {
                         setActionOpen(false);
