@@ -46,11 +46,6 @@ function deploy {
 	ssh_command "cd $directory; ./hi remote_deploy $current_branch $git_user $git_pass"
 }
 
-function deploy {
-	git push
-	ssh_command "`deploy_command`"
-}
-
 function help {
 	echo start : start development server
 	echo ssl_renew : ssl renew 

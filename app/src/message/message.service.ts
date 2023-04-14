@@ -81,10 +81,10 @@ function handleNotification(message: IMessage, state: AppState) {
     const setting = state.auth.user?.notificationSetting;
     const isActive = state.conversation.active === message.conversationId;
     if (isActive && device.isVisible()) {
-        notificationBell();
         update({ _id: message._id, status: MessageStatus.SEEN });
         return;
     }
+    notificationBell();
     socket.emit(MessageEvent.UPDATE, { _id: message._id, status: MessageStatus.DELIVERED });
     const conversation = state.conversation.data.find((c) => c._id === message.conversationId);
     const notifyPayload = notificationAction.add({
