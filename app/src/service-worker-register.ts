@@ -1,10 +1,10 @@
 // * Only register a service worker if it's supported */
 import Axios from "axios";
-import { publicKey } from "./config";
+import { publicKey, serviceWorkerEnabled } from "./config";
 import { INotificationSetting } from "./profile/types";
 
 function isSupported() {
-    return process.env.SERVICE_WORKER === "true" && "serviceWorker" in navigator;
+    return serviceWorkerEnabled && "serviceWorker" in navigator;
 }
 
 const urlBase64ToUint8Array = (base64String: string) => {

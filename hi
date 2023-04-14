@@ -35,9 +35,9 @@ function remote_deploy {
 	branch=$1
 	username=$2
 	password=$3
-	git stash
-	git pull https://$username:$password@github.com/md-adil/yacs $branch -s recursive -X theirs
-	git log -1 --pretty=%B
+	git stash && \
+	git pull https://$username:$password@github.com/md-adil/yacs $branch -s recursive -X theirs && \
+	git log -1 --pretty=%B && \
 	docker compose up -d --build
 }
 

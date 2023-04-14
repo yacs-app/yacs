@@ -28,7 +28,7 @@ export class SocketListener {
         return this;
     }
 
-    private async handle(callback: Callback<any>, data: any, ack?: Ack) {
+    private async handle(callback: Callback<any>, data: unknown, ack?: Ack) {
         try {
             const returned = await callback({
                 socket: this.socket,

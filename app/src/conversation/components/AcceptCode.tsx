@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { IConversation, ADD as ADD_CONVERSATION } from "../types";
-import { Alert, Button, CircularProgress as Progress, TextField, DialogActions, DialogContent } from "ui";
+import { Alert, Button, TextField } from "ui";
 import Axios from "axios";
 import { useHistory } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -59,9 +59,8 @@ export default function AcceptCode(props: IProps) {
                 <Button onClick={props.onClose} color="secondary">
                     Cancel
                 </Button>
-                <Button type="submit" color="primary" disabled={!code}>
+                <Button loading={isLoading} type="submit" color="primary" disabled={!code}>
                     Accept
-                    {isLoading && <Progress size={16} thickness={5} />}
                 </Button>
             </div>
         </form>

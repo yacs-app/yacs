@@ -220,7 +220,7 @@ export const accept = async (ctx: Context): Promise<void> => {
     await conversation.withMessages(currentUser);
     const user = await conversation.getUser(currentUser);
     if (!user) {
-        ctx.throw(422, "You friend/stranger has been deactivated, Invitation can't be accepted");
+        ctx.throw(422, "Your friend/stranger has been deactivated, Invitation can't be accepted");
     }
     conversation.user = user;
     ctx.body = await acceptConversation(conversation, currentUser);

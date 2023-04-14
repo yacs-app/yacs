@@ -26,6 +26,8 @@ const envs = envExpose.reduce((data, env) => {
     return data;
 }, {});
 
+const isServiceWorkerEnabled = process.env.SERVICE_WORKER === "true";
+
 console.table(envs);
 
 module.exports = {
@@ -58,10 +60,10 @@ module.exports = {
             Buffer: ["buffer", "Buffer"],
         }),
         new webpack.DefinePlugin(envs),
-        process.env.SERVICE_WORKER === "true" &&
+        isServiceWorkerEnabled &&
             new workbox.InjectManifest({
                 swSrc: path.resolve(__dirname, "service-worker.ts"),
             }),
-        process.env.SERVICE_WORKER === "true" && new WebpackPwaManifest(require("./manifest")),
+        isServiceWorkerEnabled && new WebpackPwaManifest(require("./manifest")),
     ].filter(Boolean),
 };
