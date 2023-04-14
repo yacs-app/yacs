@@ -35,20 +35,14 @@ function remote_deploy {
 	branch=$1
 	username=$2
 	password=$3
+	echo 'stashing'
 	git stash && \
 	git pull https://$username:$password@github.com/md-adil/yacs $branch -s recursive -X theirs && \
 	git log -1 --pretty=%B && \
 	docker compose up -d --build
 }
 
-function deploy_command {
-	echo cd $directory
-	echo git pull https://md-adil:$git_pass@github.com/md-adil/yacs $current_branch -s recursive -X theirs
-	echo git log -1 --pretty=%B
-	echo docker compose up -d --build
-}
-
-function ssh_deploy {
+function deploy {
 	ssh_command "cd $directory; ./hi remote_deploy $current_branch $git_user $git_pass"
 }
 

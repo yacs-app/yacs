@@ -184,7 +184,7 @@ function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
             <AutoSizer>
                 {({ width, height }) => (
                     <List disablePadding>
-                        <FixedSizeList height={height} width={width} itemCount={conversations.length + 1} itemSize={84}>
+                        <FixedSizeList height={height!} width={width!} itemCount={conversations.length + 1} itemSize={84}>
                             {({ index, style }) => {
                                 const c = conversations[index];
                                 if (!c) {
