@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import { Box, Button, Checkbox, Drawer, Fab, FormControlLabel, FormGroup, Slider } from "ui";
+import { Box, Button, Checkbox, Dialog, Drawer, Fab, FormControlLabel, FormGroup, Slider } from "ui";
 import { FilterList as Filter } from "ui/icons";
 import React, { useState } from "react";
 import { useAsync } from "react-use";
@@ -19,20 +19,24 @@ interface IFilterProps {
 }
 export function DiscoverFilter(props: IFilterProps) {
     const [isSelecting, setSelecting] = useState(false);
+    const handleChange = (arg: any) => {
+        props.onChange(arg);
+        setSelecting(false);
+    };
     return (
         <Container>
             <Fab color="primary" onClick={() => setSelecting(true)}>
                 <Filter />
             </Fab>
-            <Drawer anchor="bottom" open={isSelecting} onClose={() => setSelecting(false)}>
-                <Filters {...props} />
-            </Drawer>
+            <Dialog title="Set your desire match" fullWidth open={isSelecting} onClose={() => setSelecting(false)}>
+                <Filters {...props} onChange={handleChange} />
+            </Dialog>
         </Container>
     );
 }
 
 const FilterContainer = styled.div`
-    padding: 1rem;
+    padding: 0;
 `;
 
 function Filters(props: IFilterProps) {
@@ -65,10 +69,11 @@ function Filters(props: IFilterProps) {
                         max={100}
                         valueLabelDisplay="on"
                         getAriaValueText={(v) => `${v}KM`}
+                        style={{ marginTop: "0.4rem" }}
                     />
                 </Box>
             </FormGroup>
-            <FormGroup>
+            <FormGroup style={{ maxHeight: 240 }}>
                 {labels.value?.map((label) => (
                     <FormControlLabel
                         checked={selected.includes(label)}
