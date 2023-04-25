@@ -41,8 +41,6 @@ interface IProps extends RouteComponentProps {
     conversations: IConversation[];
 }
 
-const isYoutubeLink = (link: string) => /^https?:\/\/(youtu\.be|www\.youtube\.com)/.test(link);
-
 function Share(props: IProps) {
     const query = new URL(window.location as any).searchParams;
     const text = query.get("text");

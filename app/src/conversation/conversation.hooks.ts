@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useRouteMatch } from "react-router-dom";
 import { useSelector } from "../store/hooks";
 
 export function useConversation() {
@@ -7,6 +8,7 @@ export function useConversation() {
 }
 
 export function useActiveConversation() {
-    const state = useSelector((state) => state.conversation);
-    return useMemo(() => state.data.find((x) => state.active), [state]);
+    const matched = useRouteMatch<{ conversation: string }>();
+    const conversations = useSelector((state) => state.conversation.data);
+    return useMemo(() => conversations.find((x) => x._id === matched.params.conversation), [conversations]);
 }

@@ -46,40 +46,42 @@ const Story = styled.div`
     }
 `;
 
-export default () => (
-    <Container>
-        <Content>
-            <div className="row center middle">
-                <Logo />
-                <Brand>YACS</Brand>
+export default function Home() {
+    return (
+        <Container>
+            <Content>
+                <div className="row center middle">
+                    <Logo />
+                    <Brand>YACS</Brand>
+                </div>
+                <div className="text-center">
+                    <small>Yet another chatting software.</small>
+                </div>
+                <div>
+                    <Story>
+                        <div>Connect</div>
+                        <ConnectIcon height={100} />
+                    </Story>
+                    <Story>
+                        <ShareFileIcon height={100} />
+                        <div>Share files</div>
+                    </Story>
+                    <Story>
+                        <div>And chat</div>
+                        <ChatIcon height={100} />
+                    </Story>
+                </div>
+            </Content>
+            <div
+                style={{
+                    width: "100%",
+                    textAlign: "right",
+                    paddingRight: 80,
+                    marginTop: 40,
+                }}
+            >
+                Let's start with taping on little plus button sitting in the corner.
             </div>
-            <div className="text-center">
-                <small>Yet another chatting software.</small>
-            </div>
-            <div>
-                <Story>
-                    <div>Connect</div>
-                    <ConnectIcon height={100} />
-                </Story>
-                <Story>
-                    <ShareFileIcon height={100} />
-                    <div>Share files</div>
-                </Story>
-                <Story>
-                    <div>And chat</div>
-                    <ChatIcon height={100} />
-                </Story>
-            </div>
-        </Content>
-        <div
-            style={{
-                width: "100%",
-                textAlign: "right",
-                paddingRight: 80,
-                marginTop: 40
-            }}
-        >
-            Let's start with taping on little plus button sitting in the corner.
-        </div>
-    </Container>
-);
+        </Container>
+    );
+}

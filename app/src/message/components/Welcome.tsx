@@ -17,6 +17,7 @@ import {
 import { ExpandMore as ExpandMoreIcon } from "ui/icons";
 
 import SharableText from "../../../libs/SharableText";
+import { useActiveConversation } from "src/conversation/conversation.hooks";
 /* eslint-disable react/no-unused-prop-types */
 interface IProps {
     conversation: IConversation;
@@ -79,12 +80,14 @@ const ShareCode = (props: IProps) => {
     const handleCopy = () => {
         setCopied(true);
     };
+    const conversation = useActiveConversation();
+    const url = new URL(`/~${conversation?.code}`, location.href);
 
     return (
         <Center style={{ maxWidth: "100%" }}>
             <div style={{ textAlign: "center", maxWidth: "100%" }}>
                 <p style={{ color: "#666" }}>Share this link to your friend / stranger to start conversation.</p>
-                <SharableText onCopy={handleCopy} title="YACS Chat" text="Let's chat" url={location.href} />
+                <SharableText onCopy={handleCopy} title="YACS Chat" text="Let's chat" url={url.href} />
                 {copied && <Alert style={{ marginTop: 10 }}>Link has been copied to your clipboard</Alert>}
             </div>
         </Center>

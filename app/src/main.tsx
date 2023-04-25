@@ -11,22 +11,27 @@ import store from "./store";
 import "./conversation/refresh";
 import { Initialize } from "./app/components/Initialize";
 import { SocketProvider } from "./socket-listener";
+import { QueryClient, QueryClientProvider } from "react-query";
 
 setConfig({
     reloadHooks: false,
 });
 
+const queryClient = new QueryClient({});
+
 export function renderApp(App: typeof AppContainer, root: HTMLDivElement) {
     render(
-        <Provider store={store}>
-            <SocketProvider>
-                <BrowserRouter>
-                    <Initialize>
-                        <App />
-                    </Initialize>
-                </BrowserRouter>
-            </SocketProvider>
-        </Provider>,
+        <QueryClientProvider client={queryClient}>
+            <Provider store={store}>
+                <SocketProvider>
+                    <BrowserRouter>
+                        <Initialize>
+                            <App />
+                        </Initialize>
+                    </BrowserRouter>
+                </SocketProvider>
+            </Provider>
+        </QueryClientProvider>,
         root
     );
 }
