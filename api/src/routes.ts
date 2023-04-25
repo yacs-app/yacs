@@ -14,6 +14,7 @@ import { discoverRoutes } from "./modules/discover/routes";
 import { labelRoutes } from "./modules/label/label.route";
 import { profileRoutes } from "./modules/profile";
 import { call } from "./modules/call/call.controller";
+import { userRoutes } from "./modules/user/user.router";
 
 const upload = multer();
 
@@ -33,13 +34,14 @@ app.use(
 
 app.get("/init", homeController.init);
 app.get("/login/:token", loginController.loginWithTokenQuery);
-app.post("/login", loginController.login);
 app.post("/login/token", loginController.loginWithToken);
 app.post("/login/google", auth(true), loginController.loginWithGoogle);
 app.use(auth());
 app.use(discoverRoutes);
 app.use(labelRoutes);
 app.use(profileRoutes);
+app.use("/users", userRoutes);
+
 app.post("/logout", loginController.logout);
 app.get("/me", homeController.index);
 app.get("/devices", deviceController.index);

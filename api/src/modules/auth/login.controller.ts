@@ -1,29 +1,9 @@
 import type { Context } from "../../koa";
-import bcrypt from "bcrypt";
 import User from "../user/User";
 import * as config from "../../config";
 import moment from "moment";
 import { OAuth2Client } from "google-auth-library";
 import { Token } from "../token/token.schema";
-
-export const login = async (ctx: Context) => {
-    const { id, password } = ctx.request.body;
-    const user = await User.findById(id);
-    if (!user) {
-        ctx.throw(422, "Login is not possible");
-    }
-    if (!bcrypt.compare(password, user.attributes.password!)) {
-        ctx.throw(422, "Login is not possible");
-    }
-    const token = await user.createSession(ctx.ip, ctx.request.headers["user-agent"]!);
-    ctx.cookies.set(config.session.key, token, {
-        path: "/",
-        httpOnly: false,
-        expires: moment().add(1, "month").toDate(),
-    });
-
-    ctx.body = { token, user: user.payload() };
-};
 
 export const loginWithToken = (ctx: Context) => {
     const token = ctx.request.body.token;

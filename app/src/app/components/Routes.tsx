@@ -10,6 +10,7 @@ import Connect from "./Connect";
 import Details from "../../conversation/components/Details";
 import Share from "../../conversation/components/Share";
 import DiscoverPage from "../../discover/components/discover.page";
+import { UserPage } from "src/user/components/user";
 
 export interface IHeader {
     back?: string;
@@ -25,6 +26,8 @@ const Routes = () => {
             <TransitionGroup className="app">
                 <CSSTransition timeout={200} key={key} classNames="tr-route">
                     <Switch location={location}>
+                        <Route path="/@:user" component={UserPage} />
+                        <Route path="/~:token" component={Connect} />
                         <Route path="/share" component={Share} />
                         <Route path="/setting" component={Settings} />
                         <Route path="/discover" component={DiscoverPage} />

@@ -43,6 +43,10 @@ export default class Conversation {
         }
     }
 
+    static async exists(query: FilterQuery<IConversationProps>) {
+        return Boolean(await this.model.exists(query));
+    }
+
     public user?: User;
 
     constructor(public readonly attributes: IConversation, public messages?: Message[]) {}

@@ -8,7 +8,7 @@ COPY packages/dto/package.json ./packages/dto/package.json
 COPY packages/ui/package.json ./packages/ui/package.json
 COPY packages/webshare/package.json ./packages/webshare/package.json
 COPY packages/hooks/package.json ./packages/hooks/package.json
-RUN --mount=type=cache,target=/root/.yarn YARN_CACHE_FOLDER=/root/.yarn yarn --frozen-lockfile
+RUN --mount=type=cache,target=/root/.yarn YARN_CACHE_FOLDER=/root/.yarn yarn --immutable
 COPY app app
 COPY packages packages
 COPY .env.production .env

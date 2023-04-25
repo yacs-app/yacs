@@ -5,7 +5,6 @@ import * as jwt from "../../libs/jwt";
 import Notification from "./user.notification";
 import { IDevice } from "./device.schema";
 import { IUser, IUserProps, schema } from "./user.schema";
-import bcrypt from "bcrypt";
 import { io } from "../../server";
 import Conversation from "../conversation/conversation.model";
 import { daily } from "../../libs/scheduler";
@@ -145,9 +144,6 @@ export default class User {
             if (await User.model.count({ username: data.username, _id: { $ne: this._id } })) {
                 throw new Error("Username can't assign");
             }
-        }
-        if (data.password) {
-            data.password = await bcrypt.hash(data.password, 10);
         }
         if (data.name) {
             data.tmpName = undefined;

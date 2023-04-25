@@ -5,6 +5,7 @@ import { IDevice } from "./device.schema";
 import Debug from "debug";
 import timer from "./../../libs/timer";
 import { SocketContext } from "../../libs/socket";
+import { Context } from "../../koa";
 
 const debug = Debug("app:user/controller");
 export const onUpdateOnlineStatus = async (currentUser: User, isOnline: boolean, notify: boolean = true) => {
@@ -57,4 +58,18 @@ export function onStatus({ user, device, data: { active } }: SocketContext<{ act
     }
     debug("%s from status", active);
     onOnlineStatusChanged(user, device, active);
+}
+
+export async function find(ctx: Context) {
+    const user = await User.findOne(
+        {
+            _id: ctx.params.user,
+        },
+        "name tmpName label lastSeen isOnline about photo"
+    );
+
+    if (!user) {
+        ctx.throw("Invalid user", 401);
+    }
+    ctx.body = user;
 }

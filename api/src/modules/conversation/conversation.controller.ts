@@ -9,38 +9,10 @@ import { Conversations, Conversation as ConversationSchema } from "dto/lib/conve
 import { toArray } from "../../libs/iterator";
 import { ConversationEvent, MessageEvent } from "dto/lib/events";
 import { toPlainObject } from "../../libs/object";
+import { acceptConversation, attachConversationDetails, buildConversationResponse } from "./conversation.service";
+import { randomId } from "../../libs/random";
 
 const debug = Debug("app:controllers:conversation");
-
-const acceptConversation = async (conversation: Conversation, currentUser: User) => {
-    const message = await conversation.accept(currentUser);
-    for await (const user of conversation.getUsers(currentUser)) {
-        io.to(user.id).emit(MessageEvent.CREATE, message, currentUser);
-        if (!user?.isConnected && user.notification.setting.accept) {
-            user.notification.send({
-                title: `${user.name}`,
-                body: message.text,
-                data: {
-                    uri: `/${conversation.id}`,
-                },
-            });
-        }
-    }
-    conversation.messages = await conversation.getMessages(currentUser);
-    return conversation;
-};
-
-async function attachConversationDetails(conversation: Conversation, user: User) {
-    const out: any = conversation.toJSON();
-    if (!conversation.isGroup) {
-        const recipientId = conversation.getUserId(user);
-        if (recipientId) {
-            out.user = await User.findById(recipientId, "name tmpName isOnline photo");
-        }
-    }
-    out.unreads = await Message.getUnreads(conversation, user);
-    return out;
-}
 
 export const index = async (ctx: Context): Promise<void> => {
     const user = ctx.state.user;
@@ -70,18 +42,17 @@ export const create = async (ctx: Context) => {
         ...ctx.request.body,
         userId: ctx.state.user._id,
         usersId: [ctx.state.user._id],
+        code: await randomId((x) => Conversation.exists({ code: x })),
     });
     ctx.body = { ...conversation.toObject(), messages: [] };
 };
-
-const buildConversationResponse = (conversation: Conversation) => ConversationSchema.encode(toPlainObject(conversation)).finish();
 
 export const find = async (ctx: Context): Promise<void> => {
     const currentUser = ctx.state.user;
     const conversation = await Conversation.findById(ctx.params.conversation, "-unreads");
     const userId = ctx.state.user._id.toString();
     if (!conversation) {
-        return ctx.throw(422, "Chat link is expired, deleted or not valid.");
+        ctx.throw(422, "Chat link is expired, deleted or not valid.");
     }
     await conversation.withMessages(ctx.state.user);
     if (conversation.isGroup) {
