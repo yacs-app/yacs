@@ -76,32 +76,8 @@ export const find = async (ctx: Context): Promise<void> => {
         ctx.body = ConversationSchema.encode(toPlainObject(conversation)).finish();
         return;
     }
-
-    let recipientId: string | null = null;
-    let authorId: string | null = null;
-    conversation.attributes.usersId.forEach((uId) => {
-        if (uId.toString() === userId) {
-            authorId = uId.toString();
-        } else {
-            recipientId = uId.toString();
-        }
-    });
-    if (!recipientId) {
-        ctx.body = buildConversationResponse(conversation);
-        return;
-    }
     const user = await conversation.getUser(ctx.state.user);
-    if (!user) {
-        return ctx.throw(422);
-    }
-    conversation.user = user.payload() as any;
-    if (!authorId) {
-        if (conversation.attributes.usersId.length > 1) {
-            ctx.throw(422);
-        }
-        ctx.body = buildConversationResponse(await acceptConversation(conversation, ctx.state.user));
-        return;
-    }
+    conversation.user = user?.payload();
     ctx.body = buildConversationResponse(conversation);
 };
 

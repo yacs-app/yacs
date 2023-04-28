@@ -17,7 +17,11 @@ setConfig({
     reloadHooks: false,
 });
 
-const queryClient = new QueryClient({});
+const queryClient = new QueryClient({
+   defaultOptions: {
+    queries: {retry: 0}
+   }
+});
 
 export function renderApp(App: typeof AppContainer, root: HTMLDivElement) {
     render(

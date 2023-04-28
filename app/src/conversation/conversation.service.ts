@@ -7,6 +7,15 @@ import * as conversationAction from "./conversation.action";
 import store from "../store";
 import { IUser } from "../user/types";
 
+export async function acceptCode(code: string) {
+    try {
+        const { data } = await Axios.post<IConversation>("/api/conversations/accept", { code });
+        return data;
+    } catch(err: any) {
+        throw new Error(err.response.data ?? err.message);
+    }
+}
+
 export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
     dateToJson(query);
     const { data } = await Axios.get<Uint8Array>(`/api/conversations`, {

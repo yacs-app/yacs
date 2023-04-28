@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Center, Loading, Alert, AlertTitle } from "ui";
-import { RouteComponentProps } from "react-router-dom";
+import { RouteComponentProps, useHistory, useRouteMatch } from "react-router-dom";
 import App from "../../layouts/App";
 import { AppState } from "../../store";
 import { connect } from "react-redux";
 import { IAuthState } from "../../auth/types";
 import { addConnection } from "../app.service";
+import { useAcceptCode } from "src/conversation/conversation.hooks";
 
 const renderError = (message: string) => (
     <Center>
@@ -20,21 +21,15 @@ interface IProps extends RouteComponentProps<{ user: string }> {
     auth: IAuthState;
 }
 
-function Connect(props: IProps) {
+export default function Connect(props: IProps) {
     const [error, setError] = useState("");
+    const [accept] = useAcceptCode();
+    const history = useHistory();
+    const matched = useRouteMatch<{token: string}>();
     useEffect(() => {
-        if (!props.auth.isLoggedIn) {
-            return;
-        }
-        addConnection(props.match.params.user)
-            .then((data) => {
-                props.history.replace(`/${data._id}`);
-            })
-            .catch((err) => {
-                setError(err.response?.data ?? err.message);
-            });
-    }, [props.auth.isLoggedIn]);
+        console.log(matched.params.token);
+        accept(matched.params.token).then(x => history.push(`/${x._id}`)).catch(x => setError(x.message));
+    }, [matched.params.token]);
     return <App title="Let's connect">{error ? renderError(error) : <Loading />}</App>;
 }
 
-export default connect((state: AppState) => ({ auth: state.auth }))(Connect);

@@ -6,6 +6,7 @@ import Debug from "debug";
 import timer from "./../../libs/timer";
 import { SocketContext } from "../../libs/socket";
 import { Context } from "../../koa";
+import { isValidObjectId } from "mongoose";
 
 const debug = Debug("app:user/controller");
 export const onUpdateOnlineStatus = async (currentUser: User, isOnline: boolean, notify: boolean = true) => {
@@ -61,10 +62,15 @@ export function onStatus({ user, device, data: { active } }: SocketContext<{ act
 }
 
 export async function find(ctx: Context) {
+    let q: any = {};
+    const userId = ctx.params.user;
+    if (isValidObjectId(userId)) {
+        q._id = userId;
+    } else {
+        q.username = userId;
+    }
     const user = await User.findOne(
-        {
-            _id: ctx.params.user,
-        },
+       q,
         "name tmpName label lastSeen isOnline about photo"
     );
 
