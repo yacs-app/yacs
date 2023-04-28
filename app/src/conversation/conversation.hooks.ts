@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useRouteMatch } from "react-router-dom";
 import { useDispatch, useSelector } from "../store/hooks";
 import { useMutation } from "react-query";
-import { acceptCode } from "./conversation.service";
+import { acceptCode, connect as connectUser } from "./conversation.service";
 import { ADD } from "./types";
 
 
@@ -28,4 +28,18 @@ export function useAcceptCode() {
         return conversation;
     }
    return [accept, isLoading]as const;
+}
+
+export function useConnect() {
+    const dispatch = useDispatch();
+    const [isLoading, setLoading] = useState(false);
+    async function connect(user: string) {
+        setLoading(true);
+        const conversation = await connectUser(user).finally(() => {
+            setLoading(false);
+        })
+        dispatch({type: ADD, payload: conversation})
+        return conversation;
+    }
+   return [connect, isLoading]as const;
 }

@@ -9,7 +9,7 @@ import { AppState } from "../../store";
 import * as conversationAction from "../../conversation/conversation.action";
 import * as notificationAction from "../../notification/notification.action";
 import App from "../../layouts/App";
-import { Wait, Loading, Center, IconButton, Alert, AlertTitle, ButtonBase, Time } from "ui";
+import { Wait, Center, IconButton, Alert, AlertTitle, ButtonBase, Time } from "ui";
 import { Close as CloseIcon, Delete as DeleteIcon, FileCopy as CopyIcon, SelectAll as SelectAllIcon } from "ui/icons";
 
 import { sleep } from "../../../libs/timer";
@@ -37,7 +37,6 @@ class ChatContainer extends React.Component<IProps, IState> {
     };
     lastPosition = Infinity;
     originalTitle?: string;
-    private hasFinishedMessage = false;
 
     public componentDidMount() {
         this.originalTitle = document.title;
@@ -114,7 +113,6 @@ class ChatContainer extends React.Component<IProps, IState> {
             return;
         }
         await this.props.dispatch(messageAction.removeMessages(this.props.conversation._id, this.state.selected));
-        // this.props.dispatch(messageAction.removeAll(this.props.conversation._id, [...this.state.selected.keys()]));
         this.handleClearSelection();
     };
 

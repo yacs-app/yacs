@@ -25,13 +25,11 @@ export default (isOptional = false) => {
             const data = await validate(ctx.cookies.get(session.key)!);
             ctx.state.user = data.user;
             ctx.state.device = data.device;
-            await next();
         } catch (err: any) {
-            if (isOptional) {
-                await next();
-            } else {
+            if (!isOptional) {
                 ctx.throw(401, err.message);
             }
         }
+        await next();
     };
 };

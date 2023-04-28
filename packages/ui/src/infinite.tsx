@@ -4,7 +4,7 @@ interface ILoaderProps extends HTMLProps<HTMLDivElement> {
     onNext(): Promise<void> | void;
     threshold?: number;
 }
-export function InfiniteLoader({ onNext, threshold = 10, children, ...props }: ILoaderProps) {
+export function InfiniteLoader({ onNext, threshold = 100, children, ...props }: ILoaderProps) {
     const element = useRef<HTMLDivElement>(null);
     const state = useRef({ active: true, loading: false });
     const handleScroll = async () => {

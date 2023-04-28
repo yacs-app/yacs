@@ -6,6 +6,7 @@ import { conversationSchemaToConversation } from "./schema-converter";
 import * as conversationAction from "./conversation.action";
 import store from "../store";
 import { IUser } from "../user/types";
+import axios from "axios";
 
 export async function acceptCode(code: string) {
     try {
@@ -61,4 +62,15 @@ export function onConversationUpdate(payload: Partial<IConversation>) {
         type: UPDATE,
         payload,
     });
+}
+
+export async function connect(id: string) {
+    try {
+        const {data} = await axios.post<IConversation>('/api/conversations/connect', {
+            user: id
+        });
+        return data;
+    } catch(err: any) {
+        throw new Error(err.response?.data ?? err.message);
+    }
 }

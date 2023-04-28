@@ -240,7 +240,6 @@ export const connect = async (ctx: Context) => {
     });
     if (!user) {
         ctx.throw(422, "Username is not valid");
-        return;
     }
     const conversation = await Conversation.findOne({
         _id: ctx.params.conversation,
@@ -248,7 +247,6 @@ export const connect = async (ctx: Context) => {
     });
     if (!conversation) {
         ctx.throw(422, "Invalid conversation");
-        return;
     }
     const message = await conversation?.accept(user);
     conversation.messages = [new Message(message)];

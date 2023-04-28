@@ -65,15 +65,11 @@ const ConversationAction = ({ conversation }: { conversation: IConversation }) =
     const [el, setEl] = useState<any>(null);
     const dispatch = useDispatch();
     const confirm = useConfirm();
-
     const handleDelete = async () => {
         const message = conversation.isGroup
             ? "Are you sure to leave the conversation?"
             : "Conversation will be deleted along with messages from both ends, are you sure ?";
-        if (!(await confirm(message))) {
-            return;
-        }
-        dispatch(conversationAction.remove(conversation));
+        confirm(message, async () => { await dispatch(conversationAction.remove(conversation)) });
     };
 
     return (
