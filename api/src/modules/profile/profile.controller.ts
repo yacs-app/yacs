@@ -48,27 +48,23 @@ export const updateNotificationSetting = async (ctx: Context) => {
 export const connect = async (ctx: Context) => {
     const currentUser = ctx.state.user;
     const q: any = {};
-    const {params} = ctx;
+    const { params } = ctx;
     if (isValidObjectId(params.user)) {
         q._id = params.user;
     } else {
         q.username = params.user;
     }
     const user = await User.findOne({
-        $and: [
-            { _id: { $ne: currentUser._id } },
-            { isPublic: true },
-            q
-        ]
+        $and: [{ _id: { $ne: currentUser._id } }, { isPublic: true }, q],
     });
     if (!user) {
-        ctx.throw(422, 'The person you are trying to reach is not a mood.');
+        ctx.throw(422, "The person you are trying to reach is not a mood.");
     }
     let conversation = await Conversation.findOne({
         usersId: [user._id, ctx.state.user._id],
     });
     if (conversation) {
-        ctx.body = { _id: conversation._id };
+        ctx.body = conversation;
         return;
     }
     conversation = await Conversation.create({
@@ -93,7 +89,7 @@ export const connect = async (ctx: Context) => {
             },
         });
     }
-    ctx.body = { _id: conversation._id };
+    ctx.body = conversation;
 };
 
 export const destroy = async (ctx: Context) => {

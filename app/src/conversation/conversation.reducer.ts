@@ -26,6 +26,26 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
         }
         case ADD:
             return { ...state, data: [action.payload, ...state.data] };
+        case Types.ADD_OR_UPDATE: {
+            let isUpdated = false;
+            const newState = {
+                ...state,
+                data: state.data.map((x) => {
+                    if (x._id === action.payload._id) {
+                        isUpdated = true;
+                        return { ...x, ...action.payload };
+                    }
+                    return x;
+                }),
+            };
+            if (isUpdated) {
+                return newState;
+            }
+            return {
+                ...state,
+                data: [action.payload, ...state.data],
+            };
+        }
         case Types.REMOVE:
             return { ...state, data: state.data.filter((c) => c._id !== action.payload._id) };
         case UPDATE: {

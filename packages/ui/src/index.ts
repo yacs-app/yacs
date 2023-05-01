@@ -8,6 +8,8 @@ export {
     SnackbarProps,
     LinearProgress,
     CircularProgress,
+    Container,
+    Chip,
     // Accordion
     Accordion,
     AccordionDetails,

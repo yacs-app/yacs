@@ -2,7 +2,7 @@ import React from "react";
 import { useMutation, useQuery } from "react-query";
 import { useHistory, useRouteMatch } from "react-router-dom";
 import App from "src/layouts/App";
-import { Alert, Button, Loading } from "ui";
+import { Alert, Button, Loading, Chip, Divider, Time, Container } from "ui";
 import type { User } from "dto/lib/user";
 import axios from "axios";
 import { useConnect } from "src/conversation/conversation.hooks";
@@ -21,11 +21,9 @@ export function UserPage() {
             <App>
                 <Alert severity="error">{(error as any).message}</Alert>
             </App>
-        )
+        );
     }
-    return <App>{
-        isLoading ? <Loading /> : <UserDetail user={user!} />
-        }</App>;
+    return <App>{isLoading ? <Loading /> : <UserDetail user={user!} />}</App>;
 }
 
 interface UserDetailProps {
@@ -34,22 +32,39 @@ interface UserDetailProps {
 
 function UserDetail({ user }: UserDetailProps) {
     const [connect, isLoading] = useConnect();
-    const history = useHistory()
+    const history = useHistory();
     const handleConnect = async () => {
         try {
-            const conversation = await connect(user._id)
+            const conversation = await connect(user._id);
             history.push(`/${conversation._id}`);
-        } catch(err: any) {
+        } catch (err: any) {
             alert(err.message);
         }
-    }
+    };
     return (
-        <div>
-            <Avatar user={user as any} />
-            User is {user.name}
-            {user.photo?.thumb}
-            { user.name }
-            <Button loading={isLoading} onClick={handleConnect}>Connect</Button>
-        </div>
+        <Container>
+            <div>
+                <img src={user.photo?.large} alt={user.name} />
+            </div>
+            <h2>{user.name}</h2>
+            <Divider />
+            <div>{user.about}</div>
+            <Divider />
+            <div>
+                {user.label.map((label) => (
+                    <Chip label={label} key={label} />
+                ))}
+            </div>
+            <div>
+                Last seen: <Time value={user.lastSeen} />
+            </div>
+            <div>
+                <h2>Shared media</h2>
+            </div>
+            <Button loading={isLoading} onClick={handleConnect}>
+                Connect
+            </Button>
+            <Button color="warning">Block</Button>
+        </Container>
     );
 }

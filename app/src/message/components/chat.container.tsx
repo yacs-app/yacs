@@ -58,10 +58,6 @@ class ChatContainer extends React.Component<IProps, IState> {
 
     public async onReady() {
         if (!this.props.conversation) {
-            const conversation = await this.loadConversation();
-            if (conversation) {
-                this.setActiveConversation(conversation._id);
-            }
             return;
         }
         if (!this.props.conversation.isFetched) {

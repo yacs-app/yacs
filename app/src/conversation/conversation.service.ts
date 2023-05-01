@@ -12,7 +12,7 @@ export async function acceptCode(code: string) {
     try {
         const { data } = await Axios.post<IConversation>("/api/conversations/accept", { code });
         return data;
-    } catch(err: any) {
+    } catch (err: any) {
         throw new Error(err.response.data ?? err.message);
     }
 }
@@ -66,11 +66,9 @@ export function onConversationUpdate(payload: Partial<IConversation>) {
 
 export async function connect(id: string) {
     try {
-        const {data} = await axios.post<IConversation>('/api/conversations/connect', {
-            user: id
-        });
+        const { data } = await axios.post<IConversation>(`/api/connect/${id}`);
         return data;
-    } catch(err: any) {
+    } catch (err: any) {
         throw new Error(err.response?.data ?? err.message);
     }
 }

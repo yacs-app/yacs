@@ -4,6 +4,7 @@ import { useDispatch } from "react-redux";
 import { Alert, TextField, Button, CircularProgress } from "ui";
 import Axios from "axios";
 import { useHistory } from "react-router-dom";
+import { useConnect } from "../conversation.hooks";
 
 interface IProps {
     onClose(): void;
@@ -12,20 +13,17 @@ export function Connect(props: IProps) {
     const [isConnecting, setConnecting] = useState(false);
     const [error, setError] = useState("");
     const [username, setUsername] = useState("");
-    const dispatch = useDispatch();
     const history = useHistory();
+    const [connectUser] = useConnect();
     const handleConnect = async (e: any) => {
         e.preventDefault();
         setConnecting(true);
         try {
-            const { data } = await Axios.post<IConversation>(`/api/connect/${username}`);
+            const conv = await connectUser(username);
+            console.log({ conv });
             setConnecting(false);
-            dispatch({
-                type: UPDATE,
-                payload: data,
-            });
             props.onClose();
-            history.push(`/${data._id}`);
+            history.push(`/${conv._id}`);
         } catch (err: any) {
             setError(err.response?.data ?? err.message);
             setConnecting(false);

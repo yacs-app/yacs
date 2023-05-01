@@ -1,10 +1,8 @@
 import { useMemo, useState } from "react";
 import { useRouteMatch } from "react-router-dom";
 import { useDispatch, useSelector } from "../store/hooks";
-import { useMutation } from "react-query";
 import { acceptCode, connect as connectUser } from "./conversation.service";
-import { ADD } from "./types";
-
+import { UPDATE, ADD, Types } from "./types";
 
 export function useConversation() {
     function update() {}
@@ -23,11 +21,11 @@ export function useAcceptCode() {
     async function accept(code: string) {
         setLoading(true);
         const conversation = await acceptCode(code);
-        dispatch({type: ADD, payload: conversation})
+        dispatch({ type: ADD, payload: conversation });
         setLoading(false);
         return conversation;
     }
-   return [accept, isLoading]as const;
+    return [accept, isLoading] as const;
 }
 
 export function useConnect() {
@@ -37,9 +35,9 @@ export function useConnect() {
         setLoading(true);
         const conversation = await connectUser(user).finally(() => {
             setLoading(false);
-        })
-        dispatch({type: ADD, payload: conversation})
+        });
+        dispatch({ type: Types.ADD_OR_UPDATE, payload: conversation });
         return conversation;
     }
-   return [connect, isLoading]as const;
+    return [connect, isLoading] as const;
 }
