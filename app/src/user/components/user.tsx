@@ -1,13 +1,13 @@
 import React from "react";
-import { useMutation, useQuery } from "react-query";
+import { useQuery } from "react-query";
 import { useHistory, useRouteMatch } from "react-router-dom";
 import App from "src/layouts/App";
-import { Alert, Button, Loading, Chip, Divider, Time, Container } from "ui";
+import { Alert, Button, Loading, Chip, Divider, Time, Container, Center } from "ui";
 import type { User } from "dto/lib/user";
 import axios from "axios";
 import { useConnect } from "src/conversation/conversation.hooks";
-import Avatar from "src/settings/avatar";
-
+import styled from "styled-components";
+import { avatarMale as defaultAvatar } from "../assets";
 async function fetchUser(id: string) {
     const { data } = await axios.get<User>(`/api/users/${id}`);
     return data;
@@ -30,6 +30,13 @@ interface UserDetailProps {
     user: User;
 }
 
+const Photo = styled.img`
+    align-self: center;
+    border-radius: 50%;
+    width: 250px;
+    border: 5px solid #fff;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+`;
 function UserDetail({ user }: UserDetailProps) {
     const [connect, isLoading] = useConnect();
     const history = useHistory();
@@ -43,9 +50,9 @@ function UserDetail({ user }: UserDetailProps) {
     };
     return (
         <Container>
-            <div>
-                <img src={user.photo?.large} alt={user.name} />
-            </div>
+            <Center>
+                <Photo alt={user?.name} src={user.photo?.large ?? defaultAvatar} />
+            </Center>
             <h2>{user.name}</h2>
             <Divider />
             <div>{user.about}</div>
@@ -62,7 +69,7 @@ function UserDetail({ user }: UserDetailProps) {
                 <h2>Shared media</h2>
             </div>
             <Button loading={isLoading} onClick={handleConnect}>
-                Connect
+                Chat
             </Button>
             <Button color="warning">Block</Button>
         </Container>
