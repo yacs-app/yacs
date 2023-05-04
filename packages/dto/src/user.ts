@@ -27,6 +27,8 @@ export class User extends Schema<User> {
 
     @Field.d(8, "string")
     about?: string;
+
+    label?: string[];
 }
 
 @Type.d("Users")

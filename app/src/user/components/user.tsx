@@ -2,12 +2,19 @@ import React from "react";
 import { useQuery } from "react-query";
 import { useHistory, useRouteMatch } from "react-router-dom";
 import App from "src/layouts/App";
-import { Alert, Button, Loading, Chip, Divider, Time, Container, Center } from "ui";
+import { Alert, Button, Loading, Chip, Time, Container, Center } from "ui";
 import type { User } from "dto/lib/user";
 import axios from "axios";
 import { useConnect } from "src/conversation/conversation.hooks";
 import styled from "styled-components";
 import { avatarMale as defaultAvatar } from "../assets";
+
+const Block = styled.div`
+    padding-bottom: 1rem;
+    padding-top: 1rem;
+    border-bottom: 1px solid #bbb;
+`;
+
 async function fetchUser(id: string) {
     const { data } = await axios.get<User>(`/api/users/${id}`);
     return data;
@@ -54,20 +61,15 @@ function UserDetail({ user }: UserDetailProps) {
                 <Photo alt={user?.name} src={user.photo?.large ?? defaultAvatar} />
             </Center>
             <h2>{user.name}</h2>
-            <Divider />
-            <div>{user.about}</div>
-            <Divider />
-            <div>
-                {user.label.map((label) => (
-                    <Chip label={label} key={label} />
+            {user.about && <Block>{user.about}</Block>}
+            <Block>
+                {user.label?.map((label) => (
+                    <Chip style={{ margin: "0 0.25rem" }} label={label} key={label} />
                 ))}
-            </div>
-            <div>
+            </Block>
+            <Block>
                 Last seen: <Time value={user.lastSeen} />
-            </div>
-            <div>
-                <h2>Shared media</h2>
-            </div>
+            </Block>
             <Button loading={isLoading} onClick={handleConnect}>
                 Chat
             </Button>
