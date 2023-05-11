@@ -2,7 +2,7 @@ import React from "react";
 import { useQuery } from "react-query";
 import { useHistory, useRouteMatch } from "react-router-dom";
 import App from "src/layouts/App";
-import { Alert, Button, Loading, Chip, Time, Container, Center } from "ui";
+import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent } from "ui";
 import type { User } from "dto/lib/user";
 import axios from "axios";
 import { useConnect } from "src/conversation/conversation.hooks";
@@ -56,24 +56,44 @@ function UserDetail({ user }: UserDetailProps) {
         }
     };
     return (
-        <Container>
-            <Center>
+        <div style={{ height: "100%", padding: "1rem 0" }}>
+            <Center style={{ height: "340px" }}>
                 <Photo alt={user?.name} src={user.photo?.large ?? defaultAvatar} />
             </Center>
-            <h2>{user.name}</h2>
-            {user.about && <Block>{user.about}</Block>}
-            <Block>
-                {user.label?.map((label) => (
-                    <Chip style={{ margin: "0 0.25rem" }} label={label} key={label} />
-                ))}
-            </Block>
-            <Block>
-                Last seen: <Time value={user.lastSeen} />
-            </Block>
-            <Button loading={isLoading} onClick={handleConnect}>
-                Chat
-            </Button>
-            <Button color="warning">Block</Button>
-        </Container>
+            <br />
+            <Card>
+                <CardContent>
+                    <h2>{user.name}</h2>
+                    <div>
+                        Last seen: <Time value={user.lastSeen} />
+                    </div>
+                    {user.about && (
+                        <>
+                            <Divider style={{ margin: "0.5rem 0" }} />
+                            <div>{user.about}</div>
+                        </>
+                    )}
+                    {user.label && (
+                        <>
+                            <Divider style={{ margin: "0.5rem 0" }} />
+                            <div style={{ margin: "0 -0.25rem" }}>
+                                {user.label?.map((label) => (
+                                    <Chip style={{ margin: "0.25rem" }} label={label} key={label} />
+                                ))}
+                            </div>
+                        </>
+                    )}
+                </CardContent>
+            </Card>
+            <br />
+            <Card>
+                <CardContent>
+                    <Button loading={isLoading} onClick={handleConnect}>
+                        Chat
+                    </Button>
+                    <Button color="warning">Block</Button>
+                </CardContent>
+            </Card>
+        </div>
     );
 }
