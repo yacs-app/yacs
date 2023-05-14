@@ -16,6 +16,89 @@ import { sleep } from "../../../libs/timer";
 import * as call from "../../call/call.action";
 import * as messageAction from "../message.action";
 import { IMessage } from "../message.interface";
+import { useConfirm } from "components/dialog";
+import { useDispatch } from "src/store/hooks";
+
+interface HeadingProps {
+    selected: Set<string>;
+    onClearSelection: () => void;
+    conversation: IConversation;
+    onCopySelection(): void;
+    onSelectAll(): void;
+    onDetail(): void;
+}
+function Heading({ selected, onClearSelection, onCopySelection, onSelectAll, onDetail, conversation }: HeadingProps) {
+    const confirm = useConfirm();
+    const dispatch = useDispatch();
+
+    const handleDeleteSelected = async () => {
+        confirm("Only your messages will be deleted, sure to continue?", async () => {
+            await dispatch(messageAction.removeMessages(conversation._id, selected) as any);
+            onClearSelection();
+        });
+    };
+
+    if (selected.size) {
+        return (
+            <div
+                style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                }}
+            >
+                <IconButton style={{ color: "#fff" }} onClick={onClearSelection}>
+                    <CloseIcon />
+                </IconButton>
+                <span>{selected.size} Items</span>
+                <div>
+                    <IconButton style={{ color: "#fff" }} onClick={handleDeleteSelected} title="Delete">
+                        <DeleteIcon />
+                    </IconButton>
+                    <IconButton style={{ color: "#fff" }} onClick={onCopySelection} title="Copy">
+                        <CopyIcon />
+                    </IconButton>
+                    <IconButton style={{ color: "#fff" }} onClick={onSelectAll} title="Select All">
+                        <SelectAllIcon />
+                    </IconButton>
+                </div>
+            </div>
+        );
+    }
+    if (conversation.isGroup) {
+        return (
+            <ButtonBase style={{ display: "block", padding: 8, borderRadius: 3 }} component="div" onClick={onDetail}>
+                <div>
+                    <strong>{conversation.name || "No name"}</strong>
+                </div>
+                <div style={{ fontSize: "0.9em" }}>{conversation.typing && <Wait>{conversation.typing}</Wait>}</div>
+            </ButtonBase>
+        );
+    }
+    const user = conversation.user;
+    if (!user) {
+        return null;
+    }
+    return (
+        <ButtonBase style={{ display: "block", padding: 8, borderRadius: 3 }} component="div" onClick={onDetail}>
+            <div>
+                <strong>{user.name}</strong>
+            </div>
+            <div style={{ fontSize: "0.9em" }}>
+                {conversation.typing ? (
+                    <Wait>{conversation.typing}</Wait>
+                ) : user.isOnline ? (
+                    "online"
+                ) : (
+                    <span>
+                        Last seen&nbsp;
+                        <Time value={user.lastSeen} />
+                    </span>
+                )}
+            </div>
+        </ButtonBase>
+    );
+}
 
 interface IProps extends RouteComponentProps<{ conversation: string }> {
     dispatch?: any;
@@ -84,35 +167,20 @@ class ChatContainer extends React.Component<IProps, IState> {
         this.props.dispatch(messageAction.updateSeen(conversation));
     }
 
-    public setActiveConversation(id?: string) {
+    private setActiveConversation(id?: string) {
         this.props.dispatch(conversationAction.setActive(id!));
         if (id) {
             this.props.dispatch(notificationAction.clearByRef(id));
         }
     }
 
-    public handleBack = () => {
-        this.props.history.push("/");
-    };
-
-    public handleSend = (message: string) => {
+    private handleSend = (message: string) => {
         if (this.props.conversation) {
             sendMessage(this.props.conversation, { text: message });
         }
     };
 
-    public handleDeleteSelected = async () => {
-        if (!confirm("Only your messages will be deleted, sure to continue?")) {
-            return;
-        }
-        if (!this.props.conversation) {
-            return;
-        }
-        await this.props.dispatch(messageAction.removeMessages(this.props.conversation._id, this.state.selected));
-        this.handleClearSelection();
-    };
-
-    public handleCopySelected = () => {
+    private handleCopySelected = () => {
         let txt: string = "";
         for (const id of this.state.selected.keys()) {
             const message = this.props.conversation?.messages.find((m) => m._id === id);
@@ -146,75 +214,11 @@ class ChatContainer extends React.Component<IProps, IState> {
         this.setState({ selected: d });
     };
 
-    headerContent() {
-        if (this.state.selected.size) {
-            return (
-                <div
-                    style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                    }}
-                >
-                    <IconButton style={{ color: "#fff" }} onClick={this.handleClearSelection}>
-                        <CloseIcon />
-                    </IconButton>
-                    <span>{this.state.selected.size} Items</span>
-                    <div>
-                        <IconButton style={{ color: "#fff" }} onClick={this.handleDeleteSelected} title="Delete">
-                            <DeleteIcon />
-                        </IconButton>
-                        <IconButton style={{ color: "#fff" }} onClick={this.handleCopySelected} title="Copy">
-                            <CopyIcon />
-                        </IconButton>
-                        <IconButton style={{ color: "#fff" }} onClick={this.handleSelectAll} title="Select All">
-                            <SelectAllIcon />
-                        </IconButton>
-                    </div>
-                </div>
-            );
-        }
-        const conversation = this.props.conversation!;
-        if (conversation.isGroup) {
-            return (
-                <ButtonBase style={{ display: "block", padding: 8, borderRadius: 3 }} component="div" onClick={this.handleDetail}>
-                    <div>
-                        <strong>{conversation.name || "No name"}</strong>
-                    </div>
-                    <div style={{ fontSize: "0.9em" }}>{conversation.typing && <Wait>{conversation.typing}</Wait>}</div>
-                </ButtonBase>
-            );
-        }
-        const user = this.props.conversation?.user;
-        if (!user) {
-            return null;
-        }
-        return (
-            <ButtonBase style={{ display: "block", padding: 8, borderRadius: 3 }} component="div" onClick={this.handleDetail}>
-                <div>
-                    <strong>{user.name}</strong>
-                </div>
-                <div style={{ fontSize: "0.9em" }}>
-                    {conversation.typing ? (
-                        <Wait>{conversation.typing}</Wait>
-                    ) : user.isOnline ? (
-                        "online"
-                    ) : (
-                        <span>
-                            Last seen&nbsp;
-                            <Time value={user.lastSeen} />
-                        </span>
-                    )}
-                </div>
-            </ButtonBase>
-        );
-    }
-
-    public handleDetail = () => {
+    private handleDetail = () => {
         this.props.history.push(`/${this.props.conversation?._id}/details`);
     };
 
-    public handleSelect = (id: string, isSelected: boolean) => {
+    private handleSelect = (id: string, isSelected: boolean) => {
         if (!isSelected) {
             const d = new Set(this.state.selected);
             d.delete(id);
@@ -230,8 +234,7 @@ class ChatContainer extends React.Component<IProps, IState> {
         }
     };
 
-    public handleNext = async () => {
-        console.log("Getting next");
+    private handleNext = async () => {
         this.setState({ isPaging: true });
         await this.props.dispatch(messageAction.fetchNextMessages(this.props.conversation!));
         this.setState({ isPaging: false });
@@ -258,7 +261,16 @@ class ChatContainer extends React.Component<IProps, IState> {
         return (
             <App
                 noControls={Boolean(this.state.selected.size)}
-                header={this.headerContent()}
+                header={
+                    <Heading
+                        onClearSelection={this.handleClearSelection}
+                        onDetail={this.handleDetail}
+                        conversation={this.props.conversation}
+                        onCopySelection={this.handleCopySelected}
+                        onSelectAll={this.handleSelectAll}
+                        selected={this.state.selected}
+                    />
+                }
                 onCall={this.props.conversation.isGroup ? undefined : this.handleCall}
             >
                 <Chat

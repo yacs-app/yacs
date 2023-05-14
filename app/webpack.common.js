@@ -47,6 +47,7 @@ module.exports = {
         alias: {
             querystring: "qs",
             src: path.resolve(__dirname, "src/"),
+            components: path.resolve(__dirname, "components/"),
         },
         extensions: [".ts", ".tsx", ".js"],
     },
