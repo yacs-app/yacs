@@ -21,14 +21,6 @@ class ConversationContainer extends React.Component<IProps, IState> {
         query: "",
     };
 
-    shouldComponentUpdate(nextProps: IProps) {
-        return this.isActive(nextProps);
-    }
-
-    isActive(props: IProps) {
-        return props.location.pathname === "/";
-    }
-
     public handleSelectConversation = (c: IConversation) => {
         this.props.history.push(`/${c._id}`);
     };

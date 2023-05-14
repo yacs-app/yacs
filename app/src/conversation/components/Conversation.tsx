@@ -4,20 +4,7 @@ import { toThumb, getUserColor } from "../../../libs/name";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../conversation.action";
 import componentLoader from "../../../components/component-loader";
-import {
-    Wait,
-    Badge,
-    Menu,
-    MenuItem,
-    IconButton,
-    Avatar,
-    ListItemAvatar,
-    ListItemSecondaryAction,
-    List,
-    ListItemText,
-    ListItem,
-    Time,
-} from "ui";
+import { Wait, Badge, Menu, MenuItem, IconButton, Avatar, ListItemAvatar, List, ListItemText, Time, ListItemButton } from "ui";
 import { MoreVert as MoreVertIcon } from "ui/icons";
 import Launcher from "./Launcher";
 import { FixedSizeList } from "react-window";
@@ -69,18 +56,20 @@ const ConversationAction = ({ conversation }: { conversation: IConversation }) =
         const message = conversation.isGroup
             ? "Are you sure to leave the conversation?"
             : "Conversation will be deleted along with messages from both ends, are you sure ?";
-        confirm(message, async () => { await dispatch(conversationAction.remove(conversation)) });
+        confirm(message, async () => {
+            await dispatch(conversationAction.remove(conversation));
+        });
     };
 
     return (
-        <>
+        <div style={{ position: "absolute", right: "1rem", zIndex: 100, top: "0.5rem" }}>
             <Menu open={Boolean(el)} anchorEl={el} onClose={() => setEl(null)}>
                 <MenuItem onClick={handleDelete}>{conversation.isGroup ? "Leave" : "Delete"}</MenuItem>
             </Menu>
             <IconButton onClick={(e) => setEl(e.target)}>
                 <MoreVertIcon />
             </IconButton>
-        </>
+        </div>
     );
 };
 
@@ -128,33 +117,33 @@ const Conversation = ({ conversation, onSelect, style }: IConversationProps) => 
     );
 
     return (
-        <ListItem button onClick={() => onSelect(conversation)} style={{ height: "100%" }} ContainerProps={{ style }}>
-            <ListItemAvatar>
-                {user.isOnline ? (
-                    <Badge
-                        overlap="circular"
-                        anchorOrigin={{
-                            vertical: "bottom",
-                            horizontal: "right",
-                        }}
-                        variant="dot"
-                        color="success"
-                    >
+        <div style={style}>
+            <ListItemButton onClick={() => onSelect(conversation)}>
+                <ListItemAvatar>
+                    {user.isOnline ? (
+                        <Badge
+                            overlap="circular"
+                            anchorOrigin={{
+                                vertical: "bottom",
+                                horizontal: "right",
+                            }}
+                            variant="dot"
+                            color="success"
+                        >
+                            <Avatar src={user.avatar} style={{ backgroundColor: color }}>
+                                {thumb}
+                            </Avatar>
+                        </Badge>
+                    ) : (
                         <Avatar src={user.avatar} style={{ backgroundColor: color }}>
                             {thumb}
                         </Avatar>
-                    </Badge>
-                ) : (
-                    <Avatar src={user.avatar} style={{ backgroundColor: color }}>
-                        {thumb}
-                    </Avatar>
-                )}
-            </ListItemAvatar>
-            <ListItemText primary={primary} secondary={message} />
-            <ListItemSecondaryAction>
-                <ConversationAction conversation={conversation} />
-            </ListItemSecondaryAction>
-        </ListItem>
+                    )}
+                </ListItemAvatar>
+                <ListItemText primary={primary} secondary={message} />
+            </ListItemButton>
+            <ConversationAction conversation={conversation} />
+        </div>
     );
 };
 
@@ -180,12 +169,9 @@ function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
             <AutoSizer>
                 {({ width, height }) => (
                     <List disablePadding>
-                        <FixedSizeList height={height!} width={width!} itemCount={conversations.length + 1} itemSize={84}>
+                        <FixedSizeList height={height! - 84} width={width!} itemCount={conversations.length} itemSize={84}>
                             {({ index, style }) => {
                                 const c = conversations[index];
-                                if (!c) {
-                                    return null;
-                                }
                                 return (
                                     <Conversation index={index} onSelect={onSelect} conversation={c} key={c._id} style={style} />
                                 );
@@ -194,9 +180,7 @@ function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
                     </List>
                 )}
             </AutoSizer>
-            <div style={{ height: 60 }}>
-                <Launcher onNewChat={onAdd} />
-            </div>
+            <Launcher onNewChat={onAdd} />
         </div>
     );
 }
