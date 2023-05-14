@@ -20,8 +20,6 @@ declare global {
     }
 }
 
-import "./db/media";
-
 let socket: Socket;
 interface ITyping {
     conversationId: string;

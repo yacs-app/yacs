@@ -4,7 +4,8 @@
     "license": "UNLICENSED",
     "scripts": {
         "dev": "webpack-dev-server",
-        "build": "webpack --config webpack.config.prod.js"
+        "build": "webpack --config webpack.config.prod.js",
+        "typecheck": "tsc --noEmit"
     },
     "dependencies": {
         "@sandstreamdev/react-swipeable-list": "^1.0.2",

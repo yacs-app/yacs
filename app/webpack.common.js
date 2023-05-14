@@ -48,6 +48,7 @@ module.exports = {
             querystring: "qs",
             src: path.resolve(__dirname, "src/"),
             components: path.resolve(__dirname, "components/"),
+            libs: path.resolve(__dirname, "libs/"),
         },
         extensions: [".ts", ".tsx", ".js"],
     },

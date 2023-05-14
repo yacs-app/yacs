@@ -119,8 +119,8 @@ export const removeMessages = (conversationId: string, id: Set<string>) => async
 };
 
 export const fetchNextMessages = (conversation: IConversation) => async (dispatch: Dispatch, getState: () => AppState) => {
-    const {message: allMessage} = getState();
-    const messages = allMessage[conversation._id] ?? []
+    const { message: allMessage } = getState();
+    const messages = allMessage[conversation._id] ?? [];
     const message = messages[messages.length - 1];
     if (!message) {
         return [];

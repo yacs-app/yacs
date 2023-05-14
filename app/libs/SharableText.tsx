@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import styled from "styled-components";
-import documentCopy from "./documentCopy";
+import { documentCopy } from "./document-copy";
 import { IconButton } from "ui";
 import { makeStyles } from "@mui/styles";
 

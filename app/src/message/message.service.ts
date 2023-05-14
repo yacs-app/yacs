@@ -1,7 +1,7 @@
 import Axios from "axios";
 import { Messages } from "dto/lib/message";
 import { IMessage, MessageEventPayload } from "./message.interface";
-import { dateToJson } from "../../libs/date";
+import { dateToJson } from "libs/date";
 import { IMessageReadPayload, MessageEvent } from "dto/lib/events";
 import { IUser } from "../user/types";
 import * as messageAction from "./message.action";
@@ -12,11 +12,10 @@ import * as device from "./../device";
 import { getSocket } from "../socket";
 import { notificationBell } from "../notification/notification.service";
 import * as notificationAction from "../notification/notification.action";
-import * as notify from "../../libs/notification";
-import { IConversation, UPDATE } from "../conversation/types";
+import * as notify from "libs/notification";
+import { IConversation } from "../conversation/types";
 import shortid from "shortid";
 import omit from "lodash/omit";
-import { removeMedia, storeMedia } from "../db/media";
 import { Socket } from "socket.io-client";
 
 export const fetchAll = async (conversation: string, query: any = {}): Promise<IMessage[]> => {

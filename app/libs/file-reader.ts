@@ -6,7 +6,7 @@ class Reader {
     }
 
     loadData() {
-        return new Promise<string | ArrayBuffer | null>((res, reject) => {
+        return new Promise<FileReader["result"]>((res, reject) => {
             this.reader.onload = (e) => res(this.reader.result);
             this.reader.onerror = () => reject(this.reader.error);
         });

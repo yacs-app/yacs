@@ -4,13 +4,12 @@
     "license": "UNLICENSED",
     "private": true,
     "scripts": {
-        "start": "turbo run start",
         "test": "turbo run test",
         "dev": "turbo run dev --parallel --continue",
         "build": "turbo run build",
         "build:deps": "turbo run build --filter=!app --filter=!api",
-        "dev:server": "tsc-watch -p api --onSuccess 'node ./dist/index.js'",
-        "dev:client": "webpack-dev-server",
+        "dev:server": "turbo run dev --filter=api",
+        "dev:client": "turbo run dev --filter=app",
         "lint": "eslint --ext .ts,.tsx ."
     },
     "workspaces": [
