@@ -5,10 +5,10 @@ import { ResponseError } from "../../error";
 export class Permission {
     constructor(private user: User) {}
 
-    async sendMessage(conversation: Conversation): Promise<void | never> {
-        const unreads = await Message.getUnreads(conversation, this.user);
+    async sendMessage(conversation: Conversation, recipient: User): Promise<void | never> {
+        const unreads = await Message.getUnreads(conversation, recipient);
         if (unreads.length > 10) {
-            throw new Error("Seems you trying to exhaust your friend by sending too many messages, relax...");
+            throw new ResponseError("Seems you trying to exhaust your friend by sending too many messages, relax...");
         }
     }
     async updateMessage(message: Message | null): Promise<void | never> {

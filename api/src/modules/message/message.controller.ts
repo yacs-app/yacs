@@ -13,6 +13,7 @@ import { onUpdateOnlineStatus } from "../user/user.controller";
 import { v1 as uuid } from "uuid";
 import { SocketContext } from "../../libs/socket";
 import { ResponseError } from "../../error";
+import { IConversation } from "../conversation/conversation.schema";
 
 function toPlainObject(data: any) {
     return JSON.parse(JSON.stringify(data));
@@ -102,10 +103,17 @@ export const removeMessages = async (ctx: Context): Promise<void> => {
             messages: ctx.request.body,
         });
     }
+    conversation.attributes.messages = await getLatestConversationMessage(conversation);
+    await conversation.save();
     ctx.body = {
         status: "ok",
     };
 };
+
+async function getLatestConversationMessage(conversation: Conversation): Promise<IConversation["messages"]> {
+    const messages = await conversation.getMessages(undefined, {}, 1);
+    return messages.map((x) => ({ text: x.text, _id: x.id, createdAt: x.attributes.createdAt }));
+}
 
 const isValidImage = async (file: Buffer) => {
     if (!file) {
@@ -155,7 +163,12 @@ export async function onMessage({ socket, user: currentUser, data: payload }: So
     if (!conversation) {
         throw new Error("Invalid conversation");
     }
-    await currentUser.can.sendMessage(conversation);
+    // if (!conversation.isGroup) {
+    //     const recipient = await conversation.getUser(currentUser);
+    //     if (recipient) {
+    //         await currentUser.can.sendMessage(conversation, recipient);
+    //     }
+    // }
     const message = await conversation.addMessage({
         ...payload,
         userId: currentUser._id,
