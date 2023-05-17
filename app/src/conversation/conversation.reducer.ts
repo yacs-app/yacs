@@ -24,8 +24,13 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             state.data[index] = { ...c, ...action.payload };
             return state;
         }
-        case ADD:
+        case ADD: {
+            if (state.data.find((x) => x._id === action.payload._id)) {
+                // do not add if exists
+                return state;
+            }
             return { ...state, data: [action.payload, ...state.data] };
+        }
         case Types.ADD_OR_UPDATE: {
             let isUpdated = false;
             const newState = {
@@ -51,6 +56,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
         case UPDATE: {
             const index = state.data.findIndex((x) => x._id === action.payload._id);
             if (index === -1) {
+                // do not update if not exists
                 return state;
             }
             const c = state.data[index];
@@ -60,6 +66,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
         case Types.NEW_MESSAGE: {
             const index = state.data.findIndex((x) => x._id === action.payload._id);
             if (index === -1) {
+                // if not exists, just return new data
                 return {
                     ...state,
                     data: [
@@ -80,7 +87,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
                     data: arrayMove(state.data, index, 0),
                 };
             }
-            return state;
+            return { ...state, data: [...state.data] };
         }
         case Types.UPDATE_USER: {
             const index = state.data.findIndex((x) => action.payload._id);

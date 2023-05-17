@@ -30,8 +30,7 @@ export default function message(state: IMessageState = defaultState, action: Mes
 
 function add(state: IMessageState, message: IMessage): IMessageState {
     if (!(message.conversationId in state)) {
-        state[message.conversationId] = [message];
-        return state;
+        state[message.conversationId] = [];
     }
     return { ...state, [message.conversationId]: [message, ...state[message.conversationId]] };
 }
