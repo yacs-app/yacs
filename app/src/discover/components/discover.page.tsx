@@ -92,7 +92,9 @@ function Discover({ refresh, filters }: IDiscoverProps) {
         return (
             <Center>
                 <Card>
-                    <CardContent> Seems someone doesn&apos;t want to be poked right now.</CardContent>
+                    <CardContent>
+                        <div>Seems someone doesn&apos;t want to be poked right now.</div>
+                    </CardContent>
                 </Card>
             </Center>
         );

@@ -12,6 +12,7 @@ import AutoSizer from "react-virtualized-auto-sizer";
 import "../styles/conversation.scss";
 import { IMessage } from "../../message/message.interface";
 import { useConfirm } from "../../../components/dialog";
+import { css } from "@emotion/react";
 
 const HomePage = componentLoader(() => import("./Home"));
 
@@ -165,7 +166,12 @@ function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
         );
     }
     return (
-        <div className="conversations" style={{ paddingTop: 8 }}>
+        <div
+            className="conversations"
+            css={css`
+                padding-top: 8px;
+            `}
+        >
             <AutoSizer>
                 {({ width, height }) => (
                     <List disablePadding>

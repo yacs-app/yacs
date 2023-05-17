@@ -4,7 +4,7 @@ import Conversation from "./Conversation";
 import type { AppState } from "../../store";
 import type { IConversationState, IConversation } from "../types";
 import * as conversation from "../conversation.action";
-import App from "../../layouts/App";
+import App from "src/layouts/App";
 import { History } from "history";
 interface IProps {
     conversation: IConversationState;
