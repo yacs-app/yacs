@@ -16,12 +16,12 @@ export default function FileUpload(props: IProps) {
     const hint = useComposerHint();
     const handleFileUpload = async (e: any) => {
         for (const file of e.target.files) {
-            dispatch(messageAction.sendImage(props.conversation, file));
+            dispatch(messageAction.sendImage(props.conversation, file) as any);
         }
     };
     const handleSendFile = async (e: any) => {
         for (const file of e.target.files) {
-            dispatch(sendFile(props.conversation, file));
+            dispatch(sendFile(props.conversation, file) as any);
         }
     };
 

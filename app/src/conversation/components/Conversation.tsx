@@ -58,7 +58,7 @@ const ConversationAction = ({ conversation }: { conversation: IConversation }) =
             ? "Are you sure to leave the conversation?"
             : "Conversation will be deleted along with messages from both ends, are you sure ?";
         confirm(message, async () => {
-            await dispatch(conversationAction.remove(conversation));
+            await dispatch(conversationAction.remove(conversation) as any);
         });
     };
 
@@ -165,6 +165,7 @@ function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
             </>
         );
     }
+    console.log("updating count");
     return (
         <div
             className="conversations"

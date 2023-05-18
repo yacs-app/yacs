@@ -87,7 +87,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
                     data: arrayMove(state.data, index, 0),
                 };
             }
-            return { ...state, data: [...state.data] };
+            return state;
         }
         case Types.UPDATE_USER: {
             const index = state.data.findIndex((x) => action.payload._id);
