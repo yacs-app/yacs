@@ -1,5 +1,6 @@
 import { IConversationState, ConversationActionTypes, ADD, FETCH_ALL, IConversation, FETCH, UPDATE, Types } from "./types";
 import arrayMove from "array-move";
+import { IUser } from "src/user/types";
 
 const defaultState: IConversationState = {
     isLoading: true,
@@ -16,87 +17,24 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
         case FETCH_ALL:
             return { ...state, data: action.payload, isFetched: true };
         case FETCH: {
-            const index = state.data.findIndex((x) => x._id === action.payload._id);
-            if (index === -1) {
-                return { ...state, data: [action.payload].concat(state.data) };
-            }
-            const c = state.data[index];
-            state.data[index] = { ...c, ...action.payload };
-            return state;
+            return load(state, action.payload);
         }
         case ADD: {
-            if (state.data.find((x) => x._id === action.payload._id)) {
-                // do not add if exists
-                return state;
-            }
-            return { ...state, data: [action.payload, ...state.data] };
+            return add(state, action.payload);
         }
         case Types.ADD_OR_UPDATE: {
-            let isUpdated = false;
-            const newState = {
-                ...state,
-                data: state.data.map((x) => {
-                    if (x._id === action.payload._id) {
-                        isUpdated = true;
-                        return { ...x, ...action.payload };
-                    }
-                    return x;
-                }),
-            };
-            if (isUpdated) {
-                return newState;
-            }
-            return {
-                ...state,
-                data: [action.payload, ...state.data],
-            };
+            return addOrUpdate(state, action.payload);
         }
         case Types.REMOVE:
             return { ...state, data: state.data.filter((c) => c._id !== action.payload._id) };
         case UPDATE: {
-            const index = state.data.findIndex((x) => x._id === action.payload._id);
-            if (index === -1) {
-                // do not update if not exists
-                return state;
-            }
-            const c = state.data[index];
-            state.data[index] = { ...c, ...action.payload };
-            return { ...state };
+            return update(state, action.payload);
         }
         case Types.NEW_MESSAGE: {
-            const index = state.data.findIndex((x) => x._id === action.payload._id);
-            if (index === -1) {
-                // if not exists, just return new data
-                return {
-                    ...state,
-                    data: [
-                        { ...action.payload, unreads: action.payload.messages!.map((x) => x._id!) } as IConversation,
-                        ...state.data,
-                    ],
-                };
-            }
-            const c = state.data[index];
-            const newConversation = { ...c, ...action.payload };
-            if (action.isUnread) {
-                newConversation.unreads = [...newConversation.unreads, ...action.payload.messages!.map((x) => x._id!)];
-            }
-            state.data[index] = newConversation;
-            if (index !== 0) {
-                return {
-                    ...state,
-                    data: arrayMove(state.data, index, 0),
-                };
-            }
-            return { ...state, data: [...state.data] };
+            return addMessage(state, action.payload, action.isUnread);
         }
         case Types.UPDATE_USER: {
-            const index = state.data.findIndex((x) => action.payload._id);
-            if (index === -1) {
-                return state;
-            }
-            const c = state.data[index];
-            c.user = { ...c.user, ...action.payload } as any;
-            return { ...state };
+            return updateUser(state, action.payload);
         }
         case Types.PREPEND:
             return { ...state, data: prepend(state.data, action.payload) };
@@ -104,6 +42,88 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             return state;
     }
 };
+
+function load(state: IConversationState, conversation: IConversation) {
+    const index = state.data.findIndex((x) => x._id === conversation._id);
+    if (index === -1) {
+        return { ...state, data: [conversation].concat(state.data) };
+    }
+    const c = state.data[index];
+    state.data[index] = { ...c, ...conversation };
+    return state;
+}
+
+function add(state: IConversationState, conversation: IConversation) {
+    if (state.data.find((x) => x._id === conversation._id)) {
+        // do not add if exists
+        return state;
+    }
+    return { ...state, data: [conversation, ...state.data] };
+}
+
+function addOrUpdate(state: IConversationState, conversation: IConversation) {
+    let isUpdated = false;
+    const newState = {
+        ...state,
+        data: state.data.map((x) => {
+            if (x._id === conversation._id) {
+                isUpdated = true;
+                return { ...x, ...conversation };
+            }
+            return x;
+        }),
+    };
+    if (isUpdated) {
+        return newState;
+    }
+    return {
+        ...state,
+        data: [conversation, ...state.data],
+    };
+}
+
+function update(state: IConversationState, conversation: Partial<IConversation>) {
+    const index = state.data.findIndex((x) => x._id === conversation._id);
+    if (index === -1) {
+        return state;
+    }
+    const c = state.data[index];
+    state.data[index] = { ...c, ...conversation };
+    return { ...state };
+}
+
+function addMessage(state: IConversationState, conversation: AtLeast<IConversation, "_id" | "messages">, isUnread?: boolean) {
+    const index = state.data.findIndex((x) => x._id === conversation._id);
+    if (index === -1) {
+        return {
+            ...state,
+            data: [{ ...conversation, unreads: conversation.messages!.map((x) => x._id!) } as IConversation, ...state.data],
+        };
+    }
+    const c = state.data[index];
+    const newConversation = { ...c, ...conversation };
+    if (isUnread) {
+        newConversation.unreads = [...newConversation.unreads, ...conversation.messages!.map((x) => x._id!)];
+    }
+    state.data[index] = newConversation;
+    if (index !== 0) {
+        return {
+            ...state,
+            data: arrayMove(state.data, index, 0),
+        };
+    }
+    return state;
+}
+
+function updateUser(state: IConversationState, user: AtLeast<IUser, "_id">) {
+    const index = state.data.findIndex((x) => user._id);
+    if (index === -1) {
+        return state;
+    }
+    const c = state.data[index];
+    c.user = { ...c.user, ...user } as any;
+    return { ...state };
+}
 
 function prepend(list: IConversation[], upcoming: IConversation[]) {
     const existingKeys = new Map<string, number>();
