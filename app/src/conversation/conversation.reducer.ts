@@ -99,8 +99,19 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             return { ...state };
         }
         case Types.PREPEND:
-            return { ...state, data: [...action.payload, ...state.data] };
+            return { ...state, data: prepend(state.data, action.payload) };
         default:
             return state;
     }
 };
+
+function prepend(list: IConversation[], upcoming: IConversation[]) {
+    const existingKeys = new Map<string, number>();
+    list.forEach((x, i) => existingKeys.set(x._id, i));
+    upcoming.forEach((x) => {
+        if (existingKeys.has(x._id)) {
+            delete list[existingKeys.get(x._id)!];
+        }
+    });
+    return [...upcoming, ...list];
+}
