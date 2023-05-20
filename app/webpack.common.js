@@ -36,6 +36,7 @@ module.exports = {
         allowCollectingMemory: true,
         cacheDirectory: path.resolve(__dirname, "../node_modules/.cache/app/webpack"),
     },
+    devtool: "eval-cheap-source-map",
     module: {
         rules: [
             tsLoader,
