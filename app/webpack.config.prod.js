@@ -5,6 +5,7 @@ const path = require("path");
 module.exports = {
     ...common,
     cache: common.cache,
+    devtool: "source-map",
     entry: "./src/index.ts",
     output: {
         filename: "[name]-[fullhash].js",
