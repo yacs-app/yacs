@@ -178,7 +178,6 @@ function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
                         <FixedSizeList height={height! - 84} width={width!} itemCount={conversations.length} itemSize={84}>
                             {({ index, style }) => {
                                 const c = conversations[index];
-                                if (!c) return null;
                                 return (
                                     <Conversation index={index} onSelect={onSelect} conversation={c} key={c._id} style={style} />
                                 );

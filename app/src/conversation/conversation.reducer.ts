@@ -133,5 +133,5 @@ function prepend(list: IConversation[], upcoming: IConversation[]) {
             delete list[existingKeys.get(x._id)!];
         }
     });
-    return [...upcoming, ...list];
+    return [...upcoming, ...list.filter(Boolean)];
 }
