@@ -9,7 +9,6 @@ import * as deviceController from "./modules/profile/device.controller";
 import auth from "./modules/auth/auth.middleware";
 import bodyParser from "koa-bodyparser";
 import multer from "koa-multer";
-import compress from "koa-compress";
 import { discoverRoutes } from "./modules/discover/routes";
 import { labelRoutes } from "./modules/label/label.route";
 import { profileRoutes } from "./modules/profile";
@@ -23,14 +22,6 @@ const app = new Router({
 });
 
 app.use(bodyParser());
-app.use(
-    compress({
-        filter(type: string) {
-            return /octet-stream/i.test(type);
-        },
-        threshold: 2048,
-    })
-);
 
 app.get("/init", homeController.init);
 app.get("/login/:token", loginController.loginWithTokenQuery);
