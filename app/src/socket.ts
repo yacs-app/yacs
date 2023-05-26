@@ -91,6 +91,7 @@ const handleReconnect = () => {
 type Timeout = ReturnType<typeof setTimeout>;
 const conversationTimers: Map<string, Timeout> = new Map();
 const handleTyping = (payload: ITyping) => {
+    console.log("hello world");
     store.dispatch({
         type: UPDATE,
         payload: {

@@ -26,7 +26,7 @@ export function Profile(props: { user: IUser }) {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setProgress(true);
-        await dispatch(authAction.update({ name, about, label: tags }));
+        await dispatch(authAction.update({ name, about, label: tags }) as any);
         setMessage("Updated successfully");
         setProgress(false);
     };

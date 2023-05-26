@@ -109,7 +109,7 @@ export default function ShareFile({ message }: IProps) {
 
     const handleAccept = async () => {
         setAccepting(true);
-        await dispatch(acceptFile(message));
+        await dispatch(acceptFile(message) as any);
         setAccepting(false);
     };
 
@@ -144,7 +144,7 @@ export default function ShareFile({ message }: IProps) {
                     </Button>
                 )}
                 {isCancellable && (
-                    <Button size="small" color="secondary" onClick={() => dispatch(cancelFile(message))}>
+                    <Button size="small" color="secondary" onClick={() => dispatch(cancelFile(message) as any)}>
                         Cancel
                     </Button>
                 )}

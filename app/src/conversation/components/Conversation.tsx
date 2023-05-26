@@ -58,7 +58,7 @@ const ConversationAction = ({ conversation }: { conversation: IConversation }) =
             ? "Are you sure to leave the conversation?"
             : "Conversation will be deleted along with messages from both ends, are you sure ?";
         confirm(message, async () => {
-            await dispatch(conversationAction.remove(conversation));
+            await dispatch(conversationAction.remove(conversation) as any);
         });
     };
 
@@ -155,7 +155,6 @@ interface IProps {
     length: number;
 }
 
-// eslint-disable-next-line object-curly-newline
 function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
     if (length === 0) {
         return (
