@@ -9,8 +9,8 @@ import {
     InsertInvitation as InvitationIcon,
 } from "ui/icons";
 import styled from "styled-components";
-import AddGroup from "./AddGroup";
-import AcceptCode from "./AcceptCode";
+import { AddGroup } from "./groups";
+import { AcceptCode } from "./accept-code";
 import { Connect } from "./Connect";
 import WhatsAppIcon from "../assets/whatsapp.svg";
 import classnames from "classnames";

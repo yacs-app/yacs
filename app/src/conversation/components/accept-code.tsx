@@ -1,15 +1,15 @@
 import React, { useState } from "react";
-import { IConversation, ADD as ADD_CONVERSATION } from "../types";
+import { ADD as ADD_CONVERSATION } from "../types";
 import { Alert, Button, TextField } from "ui";
-import Axios from "axios";
 import { useHistory } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Dispatch } from "../../store";
+import { acceptCode } from "../conversation.service";
 
 interface IProps {
     onClose(): void;
 }
-export default function AcceptCode(props: IProps) {
+export function AcceptCode(props: IProps) {
     const [code, setCode] = useState("");
     const [isLoading, setLoading] = useState(false);
     const [error, setError] = useState<string>();
@@ -22,13 +22,13 @@ export default function AcceptCode(props: IProps) {
         }
         setLoading(true);
         try {
-            const { data } = await Axios.post<IConversation>("/api/conversations/accept", { code });
+            const conversation = await acceptCode(code);
             dispatch({
                 type: ADD_CONVERSATION,
-                payload: data,
+                payload: conversation,
             });
             props.onClose();
-            history.push(`/${data._id}`);
+            history.push(`/${conversation._id}`);
         } catch (err: any) {
             setError(err.response.data ?? err.message);
         }

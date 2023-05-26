@@ -23,7 +23,7 @@ function LinearProgressWithLabel({ value }: { value: number }) {
 
 export default function DownloadListItem(props: IProps) {
     const download = props.download;
-    const percent = useMemo(() => Math.round((download.downloaded * 100) / download.total), [props.download.downloaded]);
+    const percent = useMemo(() => Math.round((download.downloaded * 100) / download.total), [download.downloaded]);
     const handleCancel = () => {
         if (!confirm("Are you sure to cancel download?")) {
             return;

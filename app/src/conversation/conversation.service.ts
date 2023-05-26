@@ -71,3 +71,8 @@ export async function connect(id: string) {
         throw new Error(err.response?.data ?? err.message);
     }
 }
+
+export async function createConversation(props: Partial<IConversation>) {
+    const { data } = await Axios.post<IConversation>("/api/conversations", props);
+    return data;
+}

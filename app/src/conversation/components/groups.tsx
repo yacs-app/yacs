@@ -1,14 +1,12 @@
 import React, { useState } from "react";
-
 import { Button, TextField, Switch, CircularProgress as Progress } from "ui";
-import Axios from "axios";
 import { useHistory } from "react-router-dom";
-import { IConversation } from "../types";
+import { createConversation } from "../conversation.service";
 
 interface IProps {
     onClose(): void;
 }
-export default function AddGroup(props: IProps) {
+export function AddGroup(props: IProps) {
     const [isPublic, setPublic] = useState(false);
     const [name, setName] = useState("");
     const [progress, setProgress] = useState(false);
@@ -17,10 +15,10 @@ export default function AddGroup(props: IProps) {
     const handleAdd = async (e: any) => {
         e.preventDefault();
         setProgress(true);
-        const { data } = await Axios.post<IConversation>("/api/conversations", { isGroup: true, isPublic, name });
+        const conversation = await createConversation({ isGroup: true, isPublic, name });
         setProgress(false);
         props.onClose();
-        history.push(`/${data._id}`);
+        history.push(`/${conversation._id}`);
     };
 
     return (
