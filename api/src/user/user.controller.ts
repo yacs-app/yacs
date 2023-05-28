@@ -1,11 +1,11 @@
 import { UserEvent } from "dto/lib/events";
 import User from "./user.model";
-import { io } from "../../server";
+import { io } from "../server";
 import { IDevice } from "./device.schema";
 import Debug from "debug";
-import timer from "./../../libs/timer";
-import { SocketContext } from "../../libs/socket";
-import { Context } from "../../koa";
+import timer from "./../libs/timer";
+import { SocketContext } from "../libs/socket";
+import { Context } from "./../koa";
 import { isValidObjectId } from "mongoose";
 
 const debug = Debug("app:user/controller");
@@ -69,10 +69,7 @@ export async function find(ctx: Context) {
     } else {
         q.username = userId;
     }
-    const user = await User.findOne(
-       q,
-        "name tmpName label lastSeen isOnline about photo"
-    );
+    const user = await User.findOne(q, "name tmpName label lastSeen isOnline about photo");
 
     if (!user) {
         ctx.throw("Invalid user", 401);

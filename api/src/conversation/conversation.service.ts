@@ -1,10 +1,10 @@
 import { MessageEvent } from "dto/lib/events";
 import User from "../user/User";
-import { io } from "../../server";
+import { io } from "../server";
 import { Conversation as ConversationSchema } from "dto/lib/conversation";
 import Conversation from "./conversation.model";
 import Message from "../message/message.model";
-import { toPlainObject } from "../../libs/object";
+import { toPlainObject } from "../libs/object";
 
 export async function acceptConversation(conversation: Conversation, currentUser: User) {
     const message = await conversation.accept(currentUser);

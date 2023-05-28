@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 import { v1 as uuid } from "uuid";
-import { daily } from "../../libs/scheduler";
+import { daily } from "../libs/scheduler";
 
 export type Payload = Record<string, string>;
 

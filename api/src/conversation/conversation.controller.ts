@@ -1,16 +1,16 @@
-import { Context } from "../../koa";
+import { Context } from "../koa";
 import User from "../user/User";
 import Conversation from "./conversation.model";
 import Message from "../message/message.model";
-import { io } from "../../server";
+import { io } from "../server";
 import Debug from "debug";
 import { Messages } from "dto/lib/message";
 import { Conversations, Conversation as ConversationSchema } from "dto/lib/conversation";
-import { toArray } from "../../libs/iterator";
+import { toArray } from "../libs/iterator";
 import { ConversationEvent, MessageEvent } from "dto/lib/events";
-import { toPlainObject } from "../../libs/object";
+import { toPlainObject } from "../libs/object";
 import { acceptConversation, attachConversationDetails, buildConversationResponse } from "./conversation.service";
-import { randomId } from "../../libs/random";
+import { randomId } from "../libs/random";
 
 const debug = Debug("app:controllers:conversation");
 

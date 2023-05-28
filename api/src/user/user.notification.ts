@@ -1,4 +1,4 @@
-import * as config from "../../config";
+import * as config from "../config";
 import User, { IDevice, INotificationSetting } from "./User";
 import webPush, { PushSubscription } from "web-push";
 

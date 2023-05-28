@@ -1,6 +1,6 @@
-import type { Context } from "../../koa";
+import type { Context } from "../koa";
 import User from "../user/User";
-import * as config from "../../config";
+import * as config from "../config";
 import moment from "moment";
 import { OAuth2Client } from "google-auth-library";
 import { Token } from "../token/token.schema";

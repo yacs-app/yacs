@@ -1,6 +1,6 @@
 import { Socket } from "socket.io";
 import { ResponseError } from "../error";
-import User from "../modules/user/user.model";
+import User from "../user/user.model";
 
 export type Ack<T = unknown> = (data: T, err?: Error) => void;
 export interface SocketContext<T = unknown, U = unknown> {

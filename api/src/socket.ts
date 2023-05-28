@@ -1,12 +1,11 @@
-import Debug from "debug";
 import { Socket } from "socket.io";
 import { SocketListener } from "./libs/socket";
 import { io } from "./server";
 import _ from "lodash";
 import { CallEvent, ConnectionEvent, MessageEvent, UserEvent } from "dto/lib/events";
-import { onDeleteMessage, onMessage, onMessageRead, onTyping, onUpdateMessage } from "./modules/message/message.controller";
-import { onDisconnect, onStatus, onUpdateOnlineStatus } from "./modules/user/user.controller";
-import { onAnswerCall, onDisconnectCall } from "./modules/call/call.controller";
+import { onDeleteMessage, onMessage, onMessageRead, onTyping, onUpdateMessage } from "./message/message.controller";
+import { onDisconnect, onStatus, onUpdateOnlineStatus } from "./user/user.controller";
+import { onAnswerCall, onDisconnectCall } from "./call/call.controller";
 
 export default () => {
     io.on(ConnectionEvent.Connect, handleConnect);

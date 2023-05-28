@@ -1,7 +1,7 @@
 import { CallEvent } from "dto/lib/events";
-import { Context } from "../../koa";
-import { SocketContext } from "../../libs/socket";
-import { io } from "../../server";
+import { Context } from "../koa";
+import { SocketContext } from "../libs/socket";
+import { io } from "../server";
 import Conversation from "../conversation/conversation.model";
 import Message, { MessageStatus } from "../message/message.model";
 

@@ -1,18 +1,18 @@
 import fs from "fs";
 import Debug from "debug";
-import { Context } from "../../koa";
+import { Context } from "../koa";
 import sharp from "sharp";
-import { paths } from "../../config";
+import { paths } from "../config";
 import Conversation from "../conversation/conversation.model";
 import Message, { IMessage, MessageStatus } from "./message.model";
-import { io } from "../../server";
+import { io } from "../server";
 import { IMessageReadPayload, MessageEvent } from "dto/lib/events";
 import multer, { File } from "koa-multer";
 import User from "../user/user.model";
 import { onUpdateOnlineStatus } from "../user/user.controller";
 import { v1 as uuid } from "uuid";
-import { SocketContext } from "../../libs/socket";
-import { ResponseError } from "../../error";
+import { SocketContext } from "../libs/socket";
+import { ResponseError } from "../error";
 import { IConversation } from "../conversation/conversation.schema";
 
 function toPlainObject(data: any) {

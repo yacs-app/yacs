@@ -1,15 +1,16 @@
-import { Context } from "../../koa";
-import { io } from "../../server";
+import moment from "moment";
+
+import { Context } from "../koa";
+import { io } from "../server";
 import User from "../user/User";
 import Conversation from "../conversation/conversation.model";
 import Message from "../message/message.model";
-import moment from "moment";
 import { v1 as uuid } from "uuid";
-import { paths } from "../../config";
+import { paths } from "../config";
 import sharp from "sharp";
 import { promises as fs } from "fs";
 
-import * as config from "../../config";
+import * as config from "../config";
 import { ConversationEvent, UserEvent } from "dto/lib/events";
 import { isValidObjectId } from "mongoose";
 

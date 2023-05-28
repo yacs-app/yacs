@@ -1,9 +1,9 @@
 import { FilterQuery } from "mongoose";
-import { Context } from "../../koa";
+import { Context } from "../koa";
 import User from "../user/User";
 import { IUserProps } from "../user/user.schema";
 import { createConnection } from "../conversation/user";
-import { getDistance } from "../../libs/location";
+import { getDistance } from "../libs/location";
 
 export async function getUsers(context: Context) {
     const query = new URLSearchParams(context.querystring);

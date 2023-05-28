@@ -1,16 +1,16 @@
 import moment from "moment";
 import { model, FilterQuery, ObjectId } from "mongoose";
 import { UAParser } from "ua-parser-js";
-import * as jwt from "../../libs/jwt";
+import * as jwt from "../libs/jwt";
 import Notification from "./user.notification";
 import { IDevice } from "./device.schema";
 import { IUser, IUserProps, schema } from "./user.schema";
-import { io } from "../../server";
+import { io } from "../server";
 import Conversation from "../conversation/conversation.model";
-import { daily } from "../../libs/scheduler";
+import { daily } from "../libs/scheduler";
 import { MessageEvent } from "dto/lib/events";
 import { Permission } from "./permission";
-import { toArray } from "../../libs/iterator";
+import { toArray } from "../libs/iterator";
 
 type DeleteMessage = [MessageEvent.DELETE, { _id: string; conversationId: string }];
 type DeleteManyMessages = [MessageEvent.DELETE_ALL, { conversationId: string; messages: string[] }];
