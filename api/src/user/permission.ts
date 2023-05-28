@@ -1,5 +1,5 @@
-import User from "./user.model";
-import Conversation from "../conversation/conversation.model";
+import type User from "./user.model";
+import type Conversation from "../conversation/conversation.model";
 import Message from "../message/message.model";
 import { ResponseError } from "../error";
 export class Permission {

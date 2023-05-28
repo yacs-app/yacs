@@ -6,7 +6,7 @@ import Axios from "axios";
 import * as timer from "../../libs/timer";
 import * as messageAction from "../message/message.action";
 import * as ringtone from "../../libs/ringtone";
-import { CallEvent } from "dto/lib/events";
+import { CallEvent } from "dto/events";
 import { IMessage } from "../message/message.interface";
 import { MessageStatus } from "../message/types";
 import { getSocket } from "../socket";

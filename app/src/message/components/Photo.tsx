@@ -7,7 +7,7 @@ import "./photo.scss";
 import qs from "qs";
 import { Dispatch } from "../../store";
 import { Types } from "../../conversation/types";
-import { MessageEvent } from "dto/lib/events";
+import { MessageEvent } from "dto/events";
 import * as messageAction from "../message.action";
 import { getSocket } from "../../socket";
 import { Image } from "../../db/components/image";

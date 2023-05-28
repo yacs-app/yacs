@@ -1,4 +1,4 @@
-import { MessageEvent } from "dto/lib/events";
+import { MessageEvent } from "dto/events";
 import { IConversation } from "../conversation/types";
 import { update } from "../message/message.action";
 import { IMessage } from "../message/message.interface";

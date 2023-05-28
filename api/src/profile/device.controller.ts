@@ -1,6 +1,6 @@
 import moment from "moment";
-import { Context } from "../koa";
-import { IDevice } from "../user/User";
+import type { Context } from "../koa";
+import type { IDevice } from "../user/User";
 import { Token } from "../token/token.schema";
 
 export const index = (ctx: Context) => {

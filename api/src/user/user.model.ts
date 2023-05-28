@@ -3,12 +3,12 @@ import { model, FilterQuery, ObjectId } from "mongoose";
 import { UAParser } from "ua-parser-js";
 import * as jwt from "../libs/jwt";
 import Notification from "./user.notification";
-import { IDevice } from "./device.schema";
+import type { IDevice } from "./device.schema";
 import { IUser, IUserProps, schema } from "./user.schema";
 import { io } from "../server";
 import Conversation from "../conversation/conversation.model";
 import { daily } from "../libs/scheduler";
-import { MessageEvent } from "dto/lib/events";
+import type { MessageEvent } from "dto/events";
 import { Permission } from "./permission";
 import { toArray } from "../libs/iterator";
 

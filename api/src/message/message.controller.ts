@@ -1,19 +1,20 @@
 import fs from "fs";
 import Debug from "debug";
-import { Context } from "../koa";
+import type { Context } from "../koa";
 import sharp from "sharp";
 import { paths } from "../config";
 import Conversation from "../conversation/conversation.model";
 import Message, { IMessage, MessageStatus } from "./message.model";
 import { io } from "../server";
-import { IMessageReadPayload, MessageEvent } from "dto/lib/events";
-import multer, { File } from "koa-multer";
-import User from "../user/user.model";
+import { IMessageReadPayload, MessageEvent } from "dto/events";
+import multer from "koa-multer";
+import type { File } from "koa-multer";
+import type User from "../user/user.model";
 import { onUpdateOnlineStatus } from "../user/user.controller";
 import { v1 as uuid } from "uuid";
-import { SocketContext } from "../libs/socket";
+import type { SocketContext } from "../libs/socket";
 import { ResponseError } from "../error";
-import { IConversation } from "../conversation/conversation.schema";
+import type { IConversation } from "../conversation/conversation.schema";
 
 function toPlainObject(data: any) {
     return JSON.parse(JSON.stringify(data));
@@ -21,7 +22,7 @@ function toPlainObject(data: any) {
 
 const debug = Debug("app:controllers:conversation");
 
-async function saveMedia(file: multer.File) {
+async function saveMedia(file: File) {
     try {
         const ext = file.originalname.split(".").pop();
         const name = `${uuid()}.${ext}`;

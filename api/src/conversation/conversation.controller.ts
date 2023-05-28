@@ -1,4 +1,4 @@
-import { Context } from "../koa";
+import type { Context } from "../koa";
 import User from "../user/User";
 import Conversation from "./conversation.model";
 import Message from "../message/message.model";
@@ -7,7 +7,7 @@ import Debug from "debug";
 import { Messages } from "dto/lib/message";
 import { Conversations, Conversation as ConversationSchema } from "dto/lib/conversation";
 import { toArray } from "../libs/iterator";
-import { ConversationEvent, MessageEvent } from "dto/lib/events";
+import { ConversationEvent, MessageEvent } from "dto/events";
 import { toPlainObject } from "../libs/object";
 import { acceptConversation, attachConversationDetails, buildConversationResponse } from "./conversation.service";
 import { randomId } from "../libs/random";

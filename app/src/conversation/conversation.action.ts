@@ -16,7 +16,7 @@ import Axios from "axios";
 import * as notification from "../../libs/notification";
 import * as conversationService from "./conversation.service";
 import * as messageAction from "../message/message.action";
-import { MessageEvent } from "dto/lib/events";
+import { MessageEvent } from "dto/events";
 import { getSocket } from "../socket";
 
 export const typingTimeout = 5;

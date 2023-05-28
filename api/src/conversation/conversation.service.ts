@@ -1,8 +1,8 @@
-import { MessageEvent } from "dto/lib/events";
+import { MessageEvent } from "dto/events";
 import User from "../user/User";
 import { io } from "../server";
 import { Conversation as ConversationSchema } from "dto/lib/conversation";
-import Conversation from "./conversation.model";
+import type Conversation from "./conversation.model";
 import Message from "../message/message.model";
 import { toPlainObject } from "../libs/object";
 

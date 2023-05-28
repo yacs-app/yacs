@@ -1,5 +1,5 @@
 import { Schema, Document, ObjectId } from "mongoose";
-import { PushSubscription } from "web-push";
+import type { PushSubscription } from "web-push";
 
 interface IDeviceProps {
     isOnline: boolean;

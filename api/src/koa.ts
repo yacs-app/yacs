@@ -1,5 +1,6 @@
-import { Context as KoaContext, Request as KoaRequest } from "koa";
-import User, { IDevice } from "./user/User";
+import type { Context as KoaContext, Request as KoaRequest } from "koa";
+import type User from "./user/User";
+import type { IDevice } from "./user/User";
 interface Request extends KoaRequest {
     body?: any;
 }

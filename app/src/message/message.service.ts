@@ -2,7 +2,7 @@ import Axios from "axios";
 import { Messages } from "dto/lib/message";
 import { IMessage, MessageEventPayload } from "./message.interface";
 import { dateToJson } from "libs/date";
-import { IMessageReadPayload, MessageEvent } from "dto/lib/events";
+import { IMessageReadPayload, MessageEvent } from "dto/events";
 import { IUser } from "../user/types";
 import * as messageAction from "./message.action";
 import * as conversationAction from "../conversation/conversation.action";

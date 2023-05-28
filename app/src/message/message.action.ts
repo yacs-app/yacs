@@ -4,7 +4,7 @@ import { sleep } from "../../libs/timer";
 import Photo from "../../libs/Photo";
 import Axios from "axios";
 import scrollTo from "animated-scroll-to";
-import { MessageEvent } from "dto/lib/events";
+import { MessageEvent } from "dto/events";
 import { IAddMessage, IMessage, IRemoveAll, IRemoveMessage, IUpdateMessage, MessageActions } from "./message.interface";
 import { MessageStatus, Types } from "./types";
 import { truncate } from "../../libs/string";

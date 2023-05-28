@@ -1,11 +1,11 @@
-import { UserEvent } from "dto/lib/events";
+import { UserEvent } from "dto/events";
 import User from "./user.model";
 import { io } from "../server";
-import { IDevice } from "./device.schema";
+import type { IDevice } from "./device.schema";
 import Debug from "debug";
 import timer from "./../libs/timer";
-import { SocketContext } from "../libs/socket";
-import { Context } from "./../koa";
+import type { SocketContext } from "../libs/socket";
+import type { Context } from "./../koa";
 import { isValidObjectId } from "mongoose";
 
 const debug = Debug("app:user/controller");

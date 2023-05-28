@@ -1,4 +1,4 @@
-import { Context } from "../koa";
+import type { Context } from "../koa";
 import User from "../user/User";
 import faker from "faker";
 import * as jwt from "../libs/jwt";

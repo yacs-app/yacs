@@ -1,6 +1,6 @@
 import moment from "moment";
 
-import { Context } from "../koa";
+import type { Context } from "../koa";
 import { io } from "../server";
 import User from "../user/User";
 import Conversation from "../conversation/conversation.model";
@@ -11,7 +11,7 @@ import sharp from "sharp";
 import { promises as fs } from "fs";
 
 import * as config from "../config";
-import { ConversationEvent, UserEvent } from "dto/lib/events";
+import { ConversationEvent, UserEvent } from "dto/events";
 import { isValidObjectId } from "mongoose";
 
 export const profile = (ctx: Context) => {

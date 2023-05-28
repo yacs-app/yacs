@@ -2,10 +2,11 @@ import { model, ObjectId } from "mongoose";
 import Conversation from "../conversation/conversation.model";
 import Debug from "debug";
 import fs from "fs";
-import User, { IUserProps } from "../user/User";
+import type User from "../user/User";
+import type { IUserProps } from "../user/User";
 import { paths } from "../config";
 import { IMessage, IMessageProps, messageSchema, MessageStatus } from "./message.schema";
-import { IMessageReadPayload } from "dto/lib/events";
+import type { IMessageReadPayload } from "dto/events";
 const debug = Debug("app:model:message");
 
 export { IMessage, MessageStatus, IMessageProps };
