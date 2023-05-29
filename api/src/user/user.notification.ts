@@ -1,7 +1,7 @@
 import * as config from "../config";
 import type { IDevice, INotificationSetting } from "./User";
 import type User from "./User";
-import webPush, { PushSubscription } from "web-push";
+import webPush, { PushSubscription, SendResult } from "web-push";
 
 webPush.setVapidDetails("mailto:adil.sudo@gmail.com", config.webPush.publicKey!, config.webPush.privateKey!);
 
@@ -29,9 +29,9 @@ export default class Notification {
         return this.user.attributes.notificationSetting || Notification.defaultSetting;
     }
 
-    async send(payload: Record<string, any>, myDevice?: IDevice): Promise<webPush.SendResult[]> {
+    async send(payload: Record<string, any>, myDevice?: IDevice): Promise<SendResult[]> {
         const devices = myDevice ? [myDevice] : this.user.devices;
-        const responses: webPush.SendResult[] = [];
+        const responses: SendResult[] = [];
         for (const device of devices) {
             if (!device.notification) {
                 continue;
