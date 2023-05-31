@@ -18,7 +18,7 @@ export function DiscoverPermission(props: IProps) {
     const [isLoading, setLoading] = useState(false);
     const [profile, updateProfile] = useProfile();
     const [locationPermission, setLocationPermission] = useState(false);
-    const [isDiscoverable, setDiscoverable] = useState(() => profile.allowDiscover);
+    const [isDiscoverable, setDiscoverable] = useState(() => profile.discover?.enabled);
     const [error, setError] = useState<string>();
     const router = useHistory();
     useEffect(() => {
@@ -39,7 +39,7 @@ export function DiscoverPermission(props: IProps) {
             setLoading(true);
             const position = await getLocation();
             await allowDiscoverable(position.coords);
-            updateProfile({ allowDiscover: true });
+            updateProfile({ discover: { enabled: true, updatedAt: new Date() } });
             setLoading(false);
             props.onClose();
             router.push("/discover");

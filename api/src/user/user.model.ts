@@ -178,7 +178,7 @@ export default class User {
         return this;
     }
 
-    async *getConnectionsId() {
+    async *getConnectionsId(): AsyncIterableIterator<ObjectId> {
         const data = Conversation.model
             .aggregate()
             .match({

@@ -30,7 +30,7 @@ export async function allowDiscoverable(coords: GeolocationPosition["coords"]) {
 
 export async function disallowDiscoverable() {
     const { data } = await Axios.put("/api/profile", {
-        allowDiscover: false,
+        discover: { enabled: true },
     });
     return data;
 }
@@ -46,7 +46,7 @@ export async function connect(userId: string) {
 
 export function getLocation() {
     if (!navigator.geolocation) {
-        return Promise.reject("Not supported");
+        throw new Error("Not supported");
     }
     return new Promise<GeolocationPosition>((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(resolve, reject);
