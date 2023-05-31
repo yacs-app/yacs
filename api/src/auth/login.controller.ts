@@ -4,16 +4,7 @@ import * as config from "../config";
 import moment from "moment";
 import { OAuth2Client } from "google-auth-library";
 import { Token } from "../token/token.schema";
-
-export const loginWithToken = (ctx: Context) => {
-    const token = ctx.request.body.token;
-    ctx.cookies.set(config.session.key, token, {
-        path: "/",
-        httpOnly: false,
-        expires: moment().add(1, "month").toDate(),
-    });
-    ctx.body = { token };
-};
+import { authenticate, withSession } from "./auth-service";
 
 export const loginWithTokenQuery = async (ctx: Context) => {
     const payload = await Token.use(ctx.params.token);
@@ -30,12 +21,7 @@ export const loginWithTokenQuery = async (ctx: Context) => {
         ...User.parseUserAgent(ctx.request.headers["user-agent"]!),
     });
     await user!.save();
-    const token = User.createToken(device);
-    ctx.cookies.set(config.session.key, token, {
-        path: "/",
-        httpOnly: false,
-        expires: moment().add(1, "month").toDate(),
-    });
+    await withSession(ctx, device, user);
     return ctx.redirect("/");
 };
 
@@ -47,7 +33,7 @@ export const loginWithGoogle = async (ctx: Context) => {
     });
     const payload = ticket.getPayload();
     if (!payload) {
-        ctx.throw(422, "Could not retrieve data");
+        ctx.throw(422, new Error("Could not retrieve data"));
     }
     let user = await User.findOne({
         email: payload.email,
@@ -57,13 +43,7 @@ export const loginWithGoogle = async (ctx: Context) => {
         if (user.attributes.isGuest) {
             user.attributes.isGuest = false;
         }
-        const device = await user.addDevice(ctx.ip, ctx.headers["user-agent"]);
-        const token = user.sessionToken(device);
-        ctx.cookies.set(config.session.key, token, {
-            path: "/",
-            httpOnly: false,
-            expires: moment().add(1, "month").toDate(),
-        });
+        const [token, device] = await authenticate(ctx, user);
         ctx.body = { user: user.payload(), token, device };
         return;
     }
