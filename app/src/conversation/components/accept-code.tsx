@@ -30,7 +30,7 @@ export function AcceptCode(props: IProps) {
             props.onClose();
             history.push(`/${conversation._id}`);
         } catch (err: any) {
-            setError(err.response.data ?? err.message);
+            setError(err.message);
         }
         setLoading(false);
     };

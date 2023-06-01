@@ -13,7 +13,7 @@ export async function acceptCode(code: string) {
         const { data } = await Axios.post<IConversation>("/api/conversations/accept", { code });
         return data;
     } catch (err: any) {
-        throw new Error(err.response.data ?? err.message);
+        throw new Error(err.response?.data ?? err.message);
     }
 }
 

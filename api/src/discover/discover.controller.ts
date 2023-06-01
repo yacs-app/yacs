@@ -78,7 +78,7 @@ export async function connect(context: Context) {
     }
     try {
         const conversation = await createConnection(context.state.user, user);
-        context.body = { _id: conversation.id };
+        context.body = conversation;
     } catch (err: any) {
         context.throw(422, err.message);
     }

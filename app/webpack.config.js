@@ -1,6 +1,7 @@
 const common = require("./webpack.common");
 const path = require("path");
 const ForkTsCheckerWebpackPlugin = require("fork-ts-checker-webpack-plugin");
+const ip = require("ip").address();
 
 module.exports = {
     ...common,
@@ -30,10 +31,10 @@ module.exports = {
         historyApiFallback: true,
         proxy: {
             "/api": {
-                target: "http://127.0.0.1:3000",
+                target: `http://${ip}:3000`,
             },
             "/socket.io": {
-                target: "http://127.0.0.1:3000",
+                target: `http://${ip}:3000`,
                 ws: true,
             },
         },

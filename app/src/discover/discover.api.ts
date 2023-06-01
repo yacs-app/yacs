@@ -1,4 +1,5 @@
 import Axios from "axios";
+import { IConversation } from "src/conversation/types";
 import { IUser } from "../user/types";
 import { IFilter } from "./discover.interfaces";
 
@@ -37,7 +38,7 @@ export async function disallowDiscoverable() {
 
 export async function connect(userId: string) {
     try {
-        const { data } = await Axios.get<{ _id: string }>(`/api/discover/users/${userId}/connect`);
+        const { data } = await Axios.get<IConversation>(`/api/discover/users/${userId}/connect`);
         return data;
     } catch (err: any) {
         throw err.response?.data ? new Error(err.response.data) : err;
