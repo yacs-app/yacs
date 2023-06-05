@@ -105,7 +105,7 @@ export default function Launcher(props: IProps) {
     };
 
     const handleDiscover = () => {
-        if (profile.discover?.enabled) {
+        if (profile.discover.enabled) {
             router.push("/discover");
         } else {
             setDiscoverPermission(true);

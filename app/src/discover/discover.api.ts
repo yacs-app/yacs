@@ -31,7 +31,7 @@ export async function allowDiscoverable(coords: GeolocationPosition["coords"]) {
 
 export async function disallowDiscoverable() {
     const { data } = await Axios.put("/api/profile", {
-        discover: { enabled: true },
+        "discover.enabled": false,
     });
     return data;
 }

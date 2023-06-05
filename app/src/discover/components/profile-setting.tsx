@@ -15,7 +15,7 @@ interface IProfileProps {
 }
 export function DiscoverProfileSetting(props: IProfileProps) {
     const [loading, setLoading] = useState(false);
-    const [isAllowed, setAllowed] = useState(() => props.user.discover?.enabled);
+    const [isAllowed, setAllowed] = useState(() => props.user.discover.enabled);
     const [, updateProfile] = useProfile();
     const [error, setError] = useState<string>();
     const handleSave = async () => {

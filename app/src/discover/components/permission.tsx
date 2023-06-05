@@ -18,7 +18,7 @@ export function DiscoverPermission(props: IProps) {
     const [isLoading, setLoading] = useState(false);
     const [profile, updateProfile] = useProfile();
     const [locationPermission, setLocationPermission] = useState(false);
-    const [isDiscoverable, setDiscoverable] = useState(() => profile.discover?.enabled);
+    const [isDiscoverable, setDiscoverable] = useState(() => profile.discover.enabled);
     const [error, setError] = useState<string>();
     const router = useHistory();
     useEffect(() => {
