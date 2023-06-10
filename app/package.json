@@ -11,7 +11,7 @@
         "@emotion/react": "^11.11.0",
         "@sandstreamdev/react-swipeable-list": "^1.0.2",
         "@types/google.accounts": "^0.0.2",
-        "animated-scroll-to": "^2.0.8",
+        "animated-scroll-to": "^2.3.0",
         "array-move": "^2.2.1",
         "axios": "^0.26.0",
         "classnames": "^2.2.6",

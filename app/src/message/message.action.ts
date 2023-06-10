@@ -7,7 +7,7 @@ import scrollTo from "animated-scroll-to";
 import { MessageEvent } from "dto/lib/events";
 import { IAddMessage, IMessage, IRemoveAll, IRemoveMessage, IUpdateMessage, MessageActions } from "./message.interface";
 import { MessageStatus, Types } from "./types";
-import { truncate } from "../../libs/string";
+import { truncate } from "libs/string";
 import * as messageService from "./message.service";
 import * as conversationAction from "../conversation/conversation.action";
 import { getSocket } from "../socket";
@@ -70,7 +70,6 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
     await scrollToBottom();
     try {
         const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
-        console.log({ message });
         dispatch(conversationAction.updateAndSort({ _id: conversation._id, messages: [message] }));
         dispatch({
             type: Types.UPDATE_KEY,
