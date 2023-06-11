@@ -65,7 +65,7 @@ export const authenticate = async (): Promise<IAuthResponse> => {
     // if (saved) {
     //     return saved;
     // }
-    return guestInitialize();
+    return transformAuth(await guestInitialize());
 };
 
 const saveCredential = async ({ id, name }: { name: string; id: string }) => {
