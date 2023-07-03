@@ -1,7 +1,10 @@
 {
     "name": "hooks",
     "main": "./lib/index.js",
-    "exports": "./lib/index.js",
+    "exports": {
+        ".": "./lib/index.js",
+        "./async": "./lib/async.js"
+    },
     "type": "module",
     "version": "1.0.0",
     "scripts": {

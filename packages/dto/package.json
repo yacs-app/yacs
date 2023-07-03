@@ -6,6 +6,7 @@
         ".": "./lib/index.js",
         "./events": "./lib/events/index.js",
         "./message": "./lib/message.js",
+        "./conversation": "./lib/conversation.js",
         "./user": "./lib/user.js",
         "./photo": "./lib/photo.js",
         "./lib/message": "./lib/message.js",

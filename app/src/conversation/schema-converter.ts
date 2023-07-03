@@ -1,6 +1,6 @@
-import { Conversation } from "dto/lib/conversation";
-import { Message } from "dto/lib/message";
-import { User } from "dto/lib/user";
+import { Conversation } from "dto/conversation";
+import { Message } from "dto/message";
+import { User } from "dto/user";
 import { IConversation } from "./types";
 import { IUser } from "../user/types";
 import { IMessage } from "../message/message.interface";

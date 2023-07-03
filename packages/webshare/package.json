@@ -9,6 +9,7 @@
     },
     "devDependencies": {
         "@types/lodash": "^4.14.168",
+        "@types/node": "^20.3.3",
         "babel-regenerator-runtime": "^6.5.0",
         "peer": "^0.5.2"
     },

@@ -115,7 +115,7 @@ class Composer extends React.Component<IProps, IState> {
                 <div className="composer">
                     <FileUpload conversation={c} />
                     <TextareaAutosize
-                        ref={(e) => (textInput = e)}
+                        ref={(e: any) => (textInput = e)}
                         placeholder="Write your message"
                         value={this.state.message}
                         onChange={this.handleMessage}
