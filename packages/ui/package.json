@@ -13,7 +13,8 @@
         "@mui/material": "^5.11.5",
         "@mui/styles": "^5.11.2",
         "hooks": "*",
-        "material-ui-react-form": "*"
+        "material-ui-react-form": "*",
+        "moment": "^2.29.4"
     },
     "devDependencies": {
         "@types/react": "^17.0.41"
