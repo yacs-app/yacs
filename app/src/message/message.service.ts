@@ -15,7 +15,10 @@ import * as notificationAction from "../notification/notification.action";
 import * as notify from "libs/notification";
 import { IConversation } from "../conversation/types";
 import shortid from "shortid";
-import omit from "lodash/omit";
+import _ from "lodash";
+
+const { omit } = _;
+
 import { Socket } from "socket.io-client";
 
 export const fetchAll = async (conversation: string, query: any = {}): Promise<IMessage[]> => {

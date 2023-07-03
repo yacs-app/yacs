@@ -8,6 +8,7 @@ const WebpackPwaManifest = require("webpack-pwa-manifest");
 const MomentLocalesPlugin = require("moment-locales-webpack-plugin");
 const HTMLWebpackPlugin = require("html-webpack-plugin");
 const workbox = require("workbox-webpack-plugin");
+const NodePolyfillPlugin = require("node-polyfill-webpack-plugin");
 
 const envExpose = ["WEBPUSH_PUBLIC_KEY", "GOOGLE_AUTH_CLIENT", "SERVICE_WORKER"];
 
@@ -45,9 +46,9 @@ module.exports = {
         ],
     },
     resolve: {
-        fallback: {
-            "events": require.resolve("events")
-        },
+        // fallback: {
+        //     "events": require.resolve("events")
+        // },
         alias: {
             querystring: "qs",
             src: path.resolve(__dirname, "src/"),
@@ -62,9 +63,10 @@ module.exports = {
             favicon: path.resolve(__dirname, "assets/favicon.png"),
         }),
         new MomentLocalesPlugin(),
-        new webpack.ProvidePlugin({
-            Buffer: ["buffer", "Buffer"],
-        }),
+        // new webpack.ProvidePlugin({
+        //     Buffer: ["buffer", "Buffer"],
+        // }),
+        new NodePolyfillPlugin(),
         new webpack.DefinePlugin(envs),
         isServiceWorkerEnabled &&
             new workbox.InjectManifest({
