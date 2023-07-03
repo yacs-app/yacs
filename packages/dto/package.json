@@ -1,13 +1,14 @@
 {
     "name": "dto",
     "version": "1.0.0",
-    "main": "./src/index.ts",
+    "type": "module",
+    "exports": "./lib/index.js",
     "scripts": {
         "build": "tsc",
         "dev": "tsc -w"
     },
     "dependencies": {
-        "protobufjs": "^6.11.2"
+        "protobufjs": "^7.2.4"
     },
     "devDependencies": {
         "typescript": "^4.6.2"

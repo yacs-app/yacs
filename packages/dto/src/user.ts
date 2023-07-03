@@ -1,6 +1,6 @@
 /* eslint-disable max-classes-per-file */
-import { Message as Schema, Type, Field } from "protobufjs/light";
-import { Photo } from "./photo";
+import { Message as Schema, Type, Field } from "protobufjs/light.js";
+import { Photo } from "./photo.js";
 
 @Type.d("User")
 export class User extends Schema<User> {
