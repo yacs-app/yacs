@@ -1,5 +1,6 @@
 /* eslint-disable max-classes-per-file */
-import { Message as Schema, Type, Field } from "protobufjs/light.js";
+import { Field, Schema, Type } from "./proto.js";
+
 import { Photo } from "./photo.js";
 
 @Type.d("User")

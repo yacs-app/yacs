@@ -11,6 +11,6 @@
         "rootDir": "./src",
         "esModuleInterop": true,
         "noImplicitReturns": true,
-        "moduleResolution": "Node"
+        "moduleResolution": "Bundler"
     }
 }
