@@ -1,6 +1,9 @@
 import typescript from "@rollup/plugin-typescript";
 import run from "@rollup/plugin-run";
 import json from "@rollup/plugin-json";
+import externals from "rollup-plugin-node-externals";
+
+const isProduction = process.env.NODE_ENV === "production";
 
 /**
  * @type {import('rollup').RollupOptions}
@@ -13,17 +16,12 @@ const config = {
         format: "es",
     },
     plugins: [
+        externals(),
         typescript({
             outputToFilesystem: false,
         }),
-        nodeResolve({
-            preferBuiltins: false,
-            modulesOnly: true,
-            preserveSymlinks: true,
-        }),
-        commonjs(),
         json(),
-        run({ killSignal: "SIGKILL" }),
+        !isProduction && run({ killSignal: "SIGKILL", allowRestarts: true }),
     ],
     // preserveEntrySignatures: false,
 };

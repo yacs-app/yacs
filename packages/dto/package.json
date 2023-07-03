@@ -2,7 +2,15 @@
     "name": "dto",
     "version": "1.0.0",
     "type": "module",
-    "exports": "./lib/index.js",
+    "exports": {
+        ".": "./lib/index.js",
+        "./events": "./lib/events/index.js",
+        "./message": "./lib/message.js",
+        "./user": "./lib/user.js",
+        "./photo": "./lib/photo.js",
+        "./lib/message": "./lib/message.js",
+        "./lib/conversation": "./lib/conversation.js"
+    },
     "scripts": {
         "build": "tsc",
         "dev": "tsc -w"
@@ -11,6 +19,6 @@
         "protobufjs": "^7.2.4"
     },
     "devDependencies": {
-        "typescript": "^4.6.2"
+        "typescript": "*"
     }
 }
