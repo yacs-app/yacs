@@ -45,6 +45,9 @@ module.exports = {
         ],
     },
     resolve: {
+        fallback: {
+            events: require.resolve("events"),
+        },
         alias: {
             querystring: "qs",
             src: path.resolve(__dirname, "src/"),

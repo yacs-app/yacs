@@ -8,7 +8,7 @@ import * as conversationAction from "./conversation/conversation.action";
 import * as notificationAction from "./notification/notification.action";
 import * as callAction from "./call/call.action";
 import { ConnectionEvent, CallEvent, MessageEvent, UserEvent } from "dto/events";
-import { ConversationEvent } from "dto/lib/events/conversation-event";
+import { ConversationEvent } from "dto/events";
 import { IMessage } from "./message/message.interface";
 import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead } from "./message/message.service";
 import { onConversationUpdate, onUpdateUser } from "./conversation/conversation.service";

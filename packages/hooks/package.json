@@ -1,6 +1,8 @@
 {
     "name": "hooks",
     "main": "./lib/index.js",
+    "exports": "./lib/index.js",
+    "type": "module",
     "version": "1.0.0",
     "scripts": {
         "build": "tsc --build",
@@ -8,5 +10,12 @@
     },
     "peerDependencies": {
         "react": ">=17.0.0"
+    },
+    "devDependencies": {
+        "@types/react": "^17.0.39",
+        "axios": "^0.26.0",
+        "qs": "^6.9.4",
+        "react": "^17.0.2",
+        "typescript": "^5.1.6"
     }
 }

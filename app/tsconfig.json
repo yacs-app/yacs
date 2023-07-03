@@ -1,7 +1,7 @@
 {
+    "include": ["./**/*"],
     "compilerOptions": {
         "incremental": true,
-        "skipLibCheck": true,
         "target": "ESNext",
         "module": "ESNext",
         "allowJs": false,
@@ -14,6 +14,8 @@
         "emitDecoratorMetadata": true,
         "allowSyntheticDefaultImports": true,
         "moduleResolution": "Bundler",
+        "skipLibCheck": true,
+        "skipDefaultLibCheck": true,
         "baseUrl": "."
     }
 }
