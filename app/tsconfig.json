@@ -2,8 +2,8 @@
     "compilerOptions": {
         "incremental": true,
         "skipLibCheck": true,
-        "target": "ES2016",
-        "module": "commonjs",
+        "target": "ESNext",
+        "module": "ESNext",
         "allowJs": false,
         "jsx": "react-jsx",
         "jsxImportSource": "@emotion/react",
@@ -13,6 +13,7 @@
         "experimentalDecorators": true,
         "emitDecoratorMetadata": true,
         "allowSyntheticDefaultImports": true,
+        "moduleResolution": "Bundler",
         "baseUrl": "."
     }
 }

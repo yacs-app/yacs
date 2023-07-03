@@ -3,7 +3,7 @@ import { useQuery } from "react-query";
 import { useHistory, useRouteMatch } from "react-router-dom";
 import App from "src/layouts/App";
 import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent } from "ui";
-import type { User } from "dto/lib/user";
+import type { User } from "dto/user";
 import axios from "axios";
 import { useConnect } from "src/conversation/conversation.hooks";
 import styled from "styled-components";
