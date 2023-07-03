@@ -22,8 +22,11 @@ export interface IDialogProps {
     children: ReactNode;
     onClose(): void;
     actions?: ReactNode;
+    fullWidth?: boolean;
     dialogProps?: Omit<DialogProps, "open" | "onClose">;
     drawerProps?: Omit<DrawerProps, "open" | "onClose">;
+    fullScreen?: boolean;
+    PaperProps?: DialogProps["PaperProps"];
 }
 
 export function Dialog({ children, title, actions, dialogProps, drawerProps, ...props }: IDialogProps) {

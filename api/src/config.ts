@@ -26,7 +26,7 @@ export const webPush = {
 
 export const paths = {
     public: path.resolve(root, "public"),
-    media: path.resolve(root, "media"),
+    media: path.resolve(root, process.env.MEDIA_PATH ?? "media"),
 };
 
 export const database = {

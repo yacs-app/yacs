@@ -6,6 +6,8 @@ export const app = {
 
 export const publicKey = process.env.WEBPUSH_PUBLIC_KEY;
 
+export const serviceWorkerEnabled = process.env.SERVICE_WORKER === "true";
+
 export const google = {
     clientId: process.env.GOOGLE_AUTH_CLIENT!,
 } as const;

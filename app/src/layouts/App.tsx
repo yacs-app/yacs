@@ -1,29 +1,33 @@
 import React, { useState, useMemo } from "react";
-import makeStyles from "@material-ui/core/styles/makeStyles";
-import AppBar from "@material-ui/core/AppBar";
-import Toolbar from "@material-ui/core/Toolbar";
-import Typography from "@material-ui/core/Typography";
-import IconButton from "@material-ui/core/IconButton";
-import MenuIcon from "@material-ui/icons/Menu";
-import Badge from "@material-ui/core/Badge";
-import Menu from "@material-ui/core/Menu";
-import MenuItem from "@material-ui/core/MenuItem";
-import NotificationsIcon from "@material-ui/icons/Notifications";
+import makeStyles from "@mui/styles/makeStyles";
 import { connect } from "react-redux";
 import { AppState } from "../store";
 import { INotification } from "../notification/types";
-import ListItemText from "@material-ui/core/ListItemText";
-import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction";
-import CloseIcon from "@material-ui/icons/Close";
 import * as notificationAction from "../notification/notification.action";
 import { useHistory } from "react-router-dom";
-import Divider from "@material-ui/core/Divider";
-import ListItem from "@material-ui/core/ListItem";
-import InputBase from "@material-ui/core/InputBase";
-import BackIcon from "@material-ui/icons/ArrowBack";
-import SearchIcon from "@material-ui/icons/Search";
-import Time from "../../libs/Time";
-import CallIcon from "@material-ui/icons/Call";
+import {
+    Notifications as NotificationsIcon,
+    Close as CloseIcon,
+    Call as CallIcon,
+    Search as SearchIcon,
+    ArrowBack as BackIcon,
+    Menu as MenuIcon,
+} from "ui/icons";
+import {
+    MenuItem,
+    IconButton,
+    Badge,
+    Menu,
+    AppBar,
+    ListItem,
+    Divider,
+    InputBase,
+    ListItemText,
+    ListItemSecondaryAction,
+    Typography,
+    Toolbar,
+    Time,
+} from "ui";
 
 import "./app.scss";
 
@@ -48,7 +52,7 @@ function Search(props: ISearchProps) {
     return <InputBase autoFocus onChange={(e) => props.onSearch(e.target.value)} style={styles.search} placeholder="Search" />;
 }
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles((theme: any) => ({
     root: {
         flexGrow: 1,
     },

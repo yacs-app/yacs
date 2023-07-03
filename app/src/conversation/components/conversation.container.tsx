@@ -4,7 +4,7 @@ import Conversation from "./Conversation";
 import type { AppState } from "../../store";
 import type { IConversationState, IConversation } from "../types";
 import * as conversation from "../conversation.action";
-import App from "../../layouts/App";
+import App from "src/layouts/App";
 import { History } from "history";
 interface IProps {
     conversation: IConversationState;
@@ -20,14 +20,6 @@ class ConversationContainer extends React.Component<IProps, IState> {
     state: IState = {
         query: "",
     };
-
-    shouldComponentUpdate(nextProps: IProps) {
-        return this.isActive(nextProps);
-    }
-
-    isActive(props: IProps) {
-        return props.location.pathname === "/";
-    }
 
     public handleSelectConversation = (c: IConversation) => {
         this.props.history.push(`/${c._id}`);

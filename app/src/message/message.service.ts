@@ -1,8 +1,8 @@
 import Axios from "axios";
 import { Messages } from "dto/lib/message";
 import { IMessage, MessageEventPayload } from "./message.interface";
-import { dateToJson } from "../../libs/date";
-import { IMessageReadPayload, MessageEvent } from "dto/lib/events";
+import { dateToJson } from "libs/date";
+import { IMessageReadPayload, MessageEvent } from "dto/events";
 import { IUser } from "../user/types";
 import * as messageAction from "./message.action";
 import * as conversationAction from "../conversation/conversation.action";
@@ -12,11 +12,10 @@ import * as device from "./../device";
 import { getSocket } from "../socket";
 import { notificationBell } from "../notification/notification.service";
 import * as notificationAction from "../notification/notification.action";
-import * as notify from "../../libs/notification";
-import { IConversation, UPDATE } from "../conversation/types";
+import * as notify from "libs/notification";
+import { IConversation } from "../conversation/types";
 import shortid from "shortid";
 import omit from "lodash/omit";
-import { removeMedia, storeMedia } from "../db/media";
 import { Socket } from "socket.io-client";
 
 export const fetchAll = async (conversation: string, query: any = {}): Promise<IMessage[]> => {
@@ -81,10 +80,10 @@ function handleNotification(message: IMessage, state: AppState) {
     const setting = state.auth.user?.notificationSetting;
     const isActive = state.conversation.active === message.conversationId;
     if (isActive && device.isVisible()) {
-        notificationBell();
         update({ _id: message._id, status: MessageStatus.SEEN });
         return;
     }
+    notificationBell();
     socket.emit(MessageEvent.UPDATE, { _id: message._id, status: MessageStatus.DELIVERED });
     const conversation = state.conversation.data.find((c) => c._id === message.conversationId);
     const notifyPayload = notificationAction.add({

@@ -1,23 +1,18 @@
 /* eslint-disable react/jsx-closing-tag-location */
 /* eslint-disable default-case */
 import React, { useMemo } from "react";
-import ReplyIcon from "@material-ui/icons/Reply";
-import Box from "@material-ui/core/Box";
 import classnames from "classnames";
 import { useDispatch } from "react-redux";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
 import styled from "styled-components";
-import Time from "../../../libs/Time";
 import { focusInput } from "./Composer";
 import { useHistory } from "react-router-dom";
 import ShareFile from "../../fileshare/components/ShareFile";
-import { Wait } from "ui";
-import Tooltip from "@material-ui/core/Tooltip";
-import ErrorIcon from "@material-ui/icons/ErrorOutline";
+import { Wait, Tooltip, ButtonBase, Box, Time } from "ui";
+import { ErrorOutline as ErrorIcon, Reply as ReplyIcon } from "ui/icons";
 import { useHint } from "./hint";
 import Linkify from "react-linkify";
 import type { IUser } from "../../user/types";
-import ButtonBase from "@material-ui/core/ButtonBase";
 import { getUserColor } from "../../../libs/name";
 import CallHistory from "../../call/components/CallHistory";
 import * as messageAction from "../message.action";

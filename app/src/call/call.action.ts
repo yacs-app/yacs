@@ -1,12 +1,12 @@
 import store from "../store/index";
 import { Types, CallStatus, ICallState } from "./types";
-import Peer from "peerjs";
+import Peer, { MediaConnection } from "peerjs";
 import { peerConfig } from "../config";
 import Axios from "axios";
 import * as timer from "../../libs/timer";
 import * as messageAction from "../message/message.action";
 import * as ringtone from "../../libs/ringtone";
-import { CallEvent } from "dto/lib/events";
+import { CallEvent } from "dto/events";
 import { IMessage } from "../message/message.interface";
 import { MessageStatus } from "../message/types";
 import { getSocket } from "../socket";
@@ -126,7 +126,7 @@ export const incoming = (message: IMessage) => {
     });
 };
 
-const askAnswer = (message: IMessage, call: Peer.MediaConnection, peer: Peer) => {
+const askAnswer = (message: IMessage, call: MediaConnection, peer: Peer) => {
     ringtone.play();
     store.dispatch({
         type: Types.SET,

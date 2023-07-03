@@ -4,17 +4,17 @@ import "./chat.scss";
 import type { IConversation } from "../../conversation/types";
 import Welcome from "./Welcome";
 import Message from "./Message";
-import CircularProgress from "@material-ui/core/CircularProgress";
 import styled from "styled-components";
 import "./message-swipeable.scss";
 import { useSelector } from "../../store/hooks";
+import { CircularProgress, InfiniteLoader } from "ui";
 
 interface IProps {
     onSend: (message: string) => void;
     conversation: IConversation;
     onSelect: (id: string, selected: boolean) => void;
     selected: Set<string>;
-    onScroll: (e: any) => void;
+    onNext: () => any;
     isPaging: boolean;
 }
 
@@ -36,7 +36,7 @@ export default function Chat({ onSend, conversation, ...props }: IProps) {
     );
     return (
         <>
-            <div onScroll={props.onScroll} className="chat chat-messages">
+            <InfiniteLoader threshold={30} onNext={props.onNext} className="chat chat-messages">
                 {messages.map((message) => (
                     <Message key={message.key} onSelect={props.onSelect} selected={props.selected} message={message} />
                 ))}
@@ -46,7 +46,7 @@ export default function Chat({ onSend, conversation, ...props }: IProps) {
                         <CircularProgress size={16} thickness={5} />
                     </LoadingNext>
                 )}
-            </div>
+            </InfiniteLoader>
             <div style={{ flex: "none" }} className="chat-footer">
                 <Composer conversation={conversation} onSend={onSend} />
             </div>

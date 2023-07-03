@@ -1,10 +1,10 @@
 import { IConversation, UPDATE } from "../conversation/types";
-import { Dispatch } from "../store";
+import { AppState, Dispatch } from "../store";
 import { sleep } from "../../libs/timer";
 import Photo from "../../libs/Photo";
 import Axios from "axios";
 import scrollTo from "animated-scroll-to";
-import { MessageEvent } from "dto/lib/events";
+import { MessageEvent } from "dto/events";
 import { IAddMessage, IMessage, IRemoveAll, IRemoveMessage, IUpdateMessage, MessageActions } from "./message.interface";
 import { MessageStatus, Types } from "./types";
 import { truncate } from "../../libs/string";
@@ -118,8 +118,10 @@ export const removeMessages = (conversationId: string, id: Set<string>) => async
     await Axios.post(`/api/conversations/${conversationId}/messages/remove`, ids);
 };
 
-export const fetchNextMessages = (conversation: IConversation) => async (dispatch: Dispatch) => {
-    const message = conversation.messages[conversation.messages.length - 1];
+export const fetchNextMessages = (conversation: IConversation) => async (dispatch: Dispatch, getState: () => AppState) => {
+    const { message: allMessage } = getState();
+    const messages = allMessage[conversation._id] ?? [];
+    const message = messages[messages.length - 1];
     if (!message) {
         return [];
     }

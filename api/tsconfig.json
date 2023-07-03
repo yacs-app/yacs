@@ -13,6 +13,7 @@
         // "declarationMap": true,
         "esModuleInterop": true,
         "noImplicitReturns": true,
-        "moduleResolution": "node"
+        "moduleResolution": "node",
+        "importsNotUsedAsValues": "error"
     }
 }

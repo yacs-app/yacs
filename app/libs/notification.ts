@@ -27,14 +27,13 @@ export const send = async (notify: INotification): Promise<void> => {
     if (typeof Notification === "undefined" || Notification.permission !== "granted") {
         return;
     }
-    console.log("Pusing");
     const registration = await navigator.serviceWorker.ready;
     await registration.showNotification(notify.title, {
         icon,
         badge,
         body: notify.body,
         data: {
-            uri: notify.uri
-        }
+            uri: notify.uri,
+        },
     });
 };

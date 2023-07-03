@@ -1,18 +1,16 @@
-/* eslint-disable jsx-a11y/no-static-element-interactions */
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 import React, { useRef } from "react";
 import styled from "styled-components";
-import documentCopy from "./documentCopy";
-import IconButton from "@material-ui/core/IconButton";
-import CopyIcon from "@material-ui/icons/FileCopy";
-import ShareIcon from "@material-ui/icons/Share";
-import { makeStyles } from "@material-ui/core/styles";
+import { documentCopy } from "./document-copy";
+import { IconButton } from "ui";
+import { makeStyles } from "@mui/styles";
+
+import { Share as ShareIcon, FileCopy as CopyIcon } from "ui/icons";
 import classnames from "classnames";
 
-const useStyle = makeStyles((theme) => ({
+const useStyle = makeStyles((theme: any) => ({
     root: {
-        color: theme.palette.primary.main
-    }
+        color: theme.palette.primary.main,
+    },
 }));
 
 const Code = styled.div`
@@ -59,7 +57,7 @@ export default function SharableText(props: IProps) {
         const shareData = {
             title: props.title,
             text: props.text,
-            url: props.url
+            url: props.url,
         };
         if (navigator.share) {
             await navigator.share(shareData);

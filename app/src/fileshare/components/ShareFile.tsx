@@ -1,26 +1,25 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
 import styled from "styled-components";
-import Box from "@material-ui/core/Box";
-
-import FileIcon from "@material-ui/icons/FileCopyOutlined";
-import ImageIcon from "@material-ui/icons/Image";
-// cspell:disable-next
-import PDFICon from "@material-ui/icons/PictureAsPdf";
-// cspell:disable-next
-import AudioIcon from "@material-ui/icons/Audiotrack";
-import VideoIcon from "@material-ui/icons/VideoLibrary";
 import SheetIcon from "../assets/microsoft-excel.svg";
-import AndroidIcon from "@material-ui/icons/Android";
-import ArchiveIcon from "@material-ui/icons/Archive";
+
 import ExeIcon from "../assets/exe.svg";
 
-import { Button, LinearProgress as Progress, CircularProgress as Loader } from "@material-ui/core";
 import * as messageAction from "../../message/message.action";
 import { EventEmitter } from "events";
 import { acceptFile, cancelFile, humanFileSize } from "../fileshare.service";
 import { IMessage } from "../../message/message.interface";
 import { MessageStatus } from "../../message/types";
+import { Button, Box, LinearProgress as Progress, CircularProgress as Loader } from "ui";
+import {
+    FileCopyOutlined as FileIcon,
+    Image as ImageIcon,
+    PictureAsPdf as PDFICon,
+    Archive as ArchiveIcon,
+    Android as AndroidIcon,
+    VideoLibrary as VideoIcon,
+    Audiotrack as AudioIcon,
+} from "ui/icons";
 
 const styles = {
     icon: {
@@ -110,7 +109,7 @@ export default function ShareFile({ message }: IProps) {
 
     const handleAccept = async () => {
         setAccepting(true);
-        await dispatch(acceptFile(message));
+        await dispatch(acceptFile(message) as any);
         setAccepting(false);
     };
 
@@ -145,7 +144,7 @@ export default function ShareFile({ message }: IProps) {
                     </Button>
                 )}
                 {isCancellable && (
-                    <Button size="small" color="secondary" onClick={() => dispatch(cancelFile(message))}>
+                    <Button size="small" color="secondary" onClick={() => dispatch(cancelFile(message) as any)}>
                         Cancel
                     </Button>
                 )}

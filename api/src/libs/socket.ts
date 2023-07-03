@@ -1,6 +1,6 @@
-import { Socket } from "socket.io";
+import type { Socket } from "socket.io";
 import { ResponseError } from "../error";
-import User from "../modules/user/user.model";
+import type User from "../user/user.model";
 
 export type Ack<T = unknown> = (data: T, err?: Error) => void;
 export interface SocketContext<T = unknown, U = unknown> {
@@ -12,7 +12,7 @@ export interface SocketContext<T = unknown, U = unknown> {
     ack?: Ack<U>;
 }
 
-export type Callback<T = unknown, U = unknown> = (ctx: SocketContext<T, U>) => Promise<U> | U;
+export type Callback<T = unknown, U = unknown> = (ctx: SocketContext<T, U>) => Awaited<U>;
 
 export class SocketListener {
     user: User;
@@ -28,7 +28,7 @@ export class SocketListener {
         return this;
     }
 
-    private async handle(callback: Callback<any>, data: any, ack?: Ack) {
+    private async handle(callback: Callback<any>, data: unknown, ack?: Ack) {
         try {
             const returned = await callback({
                 socket: this.socket,

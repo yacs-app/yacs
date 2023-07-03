@@ -2,15 +2,7 @@ import http from "http";
 import Koa from "koa";
 import { Server as SocketServer } from "socket.io";
 import { PeerServer } from "peer";
-import { database } from "./config";
-import mongoose from "mongoose";
-import User from "./modules/user/User";
-import Debug from "debug";
-const debug = Debug("app:server");
-mongoose.connect(database.mongo).then(async () => {
-    await User.resetStatus();
-    debug("Reset user online status");
-});
+
 export const app = new Koa();
 app.proxy = true;
 export const server = http.createServer(app.callback());

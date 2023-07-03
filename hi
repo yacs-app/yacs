@@ -1,56 +1,61 @@
 #!/bin/bash
 name=yacs
-domain=$name.live
+domain=$name.in
+server_user=ubuntu
+server_host=$domain
+git_pass=$GIT_PASSWORD
+git_user=md-adil
+
 url=https://$domain
-directory=/var/www/$name/public
+directory=/home/adil/$name
+current_branch=`git branch --show-current`
 
-# if ! { [ "$TERM" = "screen" ] && [ -n "$TMUX" ]; } then
-# 	echo  "Tmux session is not running";
-# 	exit 1;
-# fi
-
-function start {
-	tmux split-window
-	tmux select-pane -t ".1"
-	tmux split-window -h
-	
-	tmux send-keys -t 1 "yarn server:compile" Enter
-	tmux send-keys -t 2 "yarn server:start" Enter
-	tmux send-keys -t 3 "yarn watch:webpack" Enter
+function update_script {
+	rsync hi $server_user@$server_host:$directory --progress
 }
 
 function ssl_renew {
-	sudo certbot certonly --webroot -w $directory -d $domain
+	sudo certbot -d $domain
 }
 
 # startAll;
 function setup {
 	install
-	link_deps
-	copy_config
 }
 
 function install {
 	yarn
 }
 
-function link_deps {
-	yarn link:deps
+function ssh_command {
+	ssh $server_user@$server_host "$@"
 }
 
-function copy_config {
-	cp .env.example .env
+function remote_deploy {
+	branch=$1
+	username=$2
+	password=$3
+	echo 'stashing'
+	git stash && \
+	git pull https://$username:$password@github.com/md-adil/yacs $branch -s recursive -X theirs && \
+	git log -1 --pretty=%B && \
+	docker compose up -d --build
+}
+
+function deploy {
+	ssh_command "cd $directory; ./hi remote_deploy $current_branch $git_user $git_pass"
 }
 
 function help {
 	echo start : start development server
 	echo ssl_renew : ssl renew 
+	echo deploy: Deploy current branch
 }
 
 if [ $# -eq 0 ]; then
 	help
 else
-	for fn in $@; do
-		$fn
-	done;
+	command=$1
+	args=${*:2}
+	$command $args
 fi

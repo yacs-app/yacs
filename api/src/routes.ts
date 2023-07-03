@@ -1,19 +1,20 @@
 import Router from "koa-router";
-import * as homeController from "./modules/home.controller";
-import * as conversationController from "./modules/conversation/conversation.controller";
-import * as messageController from "./modules/message/message.controller";
-import * as profileController from "./modules/profile/profile.controller";
-import * as loginController from "./modules/auth/login.controller";
-import * as ytdlController from "./modules/downloader/ytdlController";
-import * as deviceController from "./modules/profile/device.controller";
-import auth from "./modules/auth/auth.middleware";
 import bodyParser from "koa-bodyparser";
 import multer from "koa-multer";
-import compress from "koa-compress";
-import { discoverRoutes } from "./modules/discover/routes";
-import { labelRoutes } from "./modules/label/label.route";
-import { profileRoutes } from "./modules/profile";
-import { call } from "./modules/call/call.controller";
+
+import * as homeController from "./home/home.controller";
+import * as conversationController from "./conversation/conversation.controller";
+import * as messageController from "./message/message.controller";
+import * as profileController from "./profile/profile.controller";
+import * as loginController from "./auth/login.controller";
+import * as deviceController from "./profile/device.controller";
+
+import auth from "./auth/auth.middleware";
+import { discoverRoutes } from "./discover/routes";
+import { labelRoutes } from "./label/label.route";
+import { profileRoutes } from "./profile";
+import { call } from "./call/call.controller";
+import { userRoutes } from "./user/user.router";
 
 const upload = multer();
 
@@ -22,24 +23,17 @@ const app = new Router({
 });
 
 app.use(bodyParser());
-app.use(
-    compress({
-        filter(type: string) {
-            return /octet-stream/i.test(type);
-        },
-        threshold: 2048,
-    })
-);
 
 app.get("/init", homeController.init);
 app.get("/login/:token", loginController.loginWithTokenQuery);
-app.post("/login", loginController.login);
 app.post("/login/token", loginController.loginWithToken);
 app.post("/login/google", auth(true), loginController.loginWithGoogle);
 app.use(auth());
 app.use(discoverRoutes);
 app.use(labelRoutes);
 app.use(profileRoutes);
+app.use("/users", userRoutes);
+
 app.post("/logout", loginController.logout);
 app.get("/me", homeController.index);
 app.get("/devices", deviceController.index);
@@ -56,8 +50,6 @@ app.post("/profile/notifications/subscribe", profileController.subscribeNotifica
 app.post("/profile/notifications/setting", profileController.updateNotificationSetting);
 app.put("/profile/location", profileController.updateLocation);
 app.put("/profile/searchable", profileController.updateSearchable);
-app.get("/ytdl/info", ytdlController.info);
-app.get("/ytdl/download", ytdlController.download);
 app.get("/", homeController.index);
 
 // Conversation
@@ -77,4 +69,5 @@ app.post("/conversations/:conversation/users", conversationController.addUsers);
 app.delete("/conversations/:conversation/users/:user", conversationController.removeUser);
 app.post("/conversations/:conversation/connect", conversationController.connect);
 app.put("/messages/:message", messageController.update);
-export default app;
+
+export { app };

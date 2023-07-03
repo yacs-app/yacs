@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 import ConversationContainer from "../../conversation/components/conversation.container";
-import ChatContainer from "../../message/components/chat.container";
+import ChatContainer from "src/message/components/chat.container";
 import { Route, Switch, useLocation } from "react-router-dom";
-import Setting from "../../setting/components/Setting";
+import { Settings } from "../../settings";
 import "../styles/main.scss";
 import { TransitionGroup, CSSTransition } from "react-transition-group";
 import PhotoComponent from "../../message/components/Photo";
@@ -10,6 +10,7 @@ import Connect from "./Connect";
 import Details from "../../conversation/components/Details";
 import Share from "../../conversation/components/Share";
 import DiscoverPage from "../../discover/components/discover.page";
+import { UserPage } from "src/user/components/user";
 
 export interface IHeader {
     back?: string;
@@ -25,8 +26,10 @@ const Routes = () => {
             <TransitionGroup className="app">
                 <CSSTransition timeout={200} key={key} classNames="tr-route">
                     <Switch location={location}>
+                        <Route path="/@:user" component={UserPage} />
+                        <Route path="/~:token" component={Connect} />
                         <Route path="/share" component={Share} />
-                        <Route path="/setting" component={Setting} />
+                        <Route path="/setting" component={Settings} />
                         <Route path="/discover" component={DiscoverPage} />
                         <Route path="/connect/:user" component={Connect} />
                         <Route path="/:conversation" component={ChatContainer} />

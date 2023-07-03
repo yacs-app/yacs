@@ -1,9 +1,10 @@
 {
+    "include": ["./src/**/*.ts", "./src/**/*.tsx"],
     "compilerOptions": {
         "incremental": true,
         "module": "esnext",
         "target": "ES6",
-        "jsx": "react",
+        "jsx": "react-jsx",
         "rootDir": "src",
         "outDir": "lib",
         "skipLibCheck": true,
@@ -11,6 +12,7 @@
         "moduleResolution": "node",
         "declaration": true,
         "declarationMap": true,
-        "sourceMap": true
+        "sourceMap": true,
+        "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
     }
 }

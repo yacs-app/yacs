@@ -1,28 +1,18 @@
 import React, { useState, useMemo } from "react";
 import { IConversation } from "../types";
-import Time from "../../../libs/Time";
-import Menu from "@material-ui/core/Menu";
-import MenuItem from "@material-ui/core/MenuItem";
-import IconButton from "@material-ui/core/IconButton";
-import MoreVertIcon from "@material-ui/icons/MoreVert";
-import List from "@material-ui/core/List";
-import ListItem from "@material-ui/core/ListItem";
-import ListItemText from "@material-ui/core/ListItemText";
-import ListItemSecondaryAction from "@material-ui/core/ListItemSecondaryAction";
-import ListItemAvatar from "@material-ui/core/ListItemAvatar";
-import Avatar from "@material-ui/core/Avatar";
 import { toThumb, getUserColor } from "../../../libs/name";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../conversation.action";
 import componentLoader from "../../../components/component-loader";
-import { Wait, Badge } from "ui";
+import { Wait, Badge, Menu, MenuItem, IconButton, Avatar, ListItemAvatar, List, ListItemText, Time, ListItemButton } from "ui";
+import { MoreVert as MoreVertIcon } from "ui/icons";
 import Launcher from "./Launcher";
 import { FixedSizeList } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
 import "../styles/conversation.scss";
 import { IMessage } from "../../message/message.interface";
-import { useSelector } from "../../store/hooks";
 import { useConfirm } from "../../../components/dialog";
+import { css } from "@emotion/react";
 
 const HomePage = componentLoader(() => import("./Home"));
 
@@ -63,26 +53,24 @@ const ConversationAction = ({ conversation }: { conversation: IConversation }) =
     const [el, setEl] = useState<any>(null);
     const dispatch = useDispatch();
     const confirm = useConfirm();
-
     const handleDelete = async () => {
         const message = conversation.isGroup
             ? "Are you sure to leave the conversation?"
             : "Conversation will be deleted along with messages from both ends, are you sure ?";
-        if (!(await confirm(message))) {
-            return;
-        }
-        dispatch(conversationAction.remove(conversation));
+        confirm(message, async () => {
+            await dispatch(conversationAction.remove(conversation) as any);
+        });
     };
 
     return (
-        <>
+        <div style={{ position: "absolute", right: "1rem", zIndex: 100, top: "0.5rem" }}>
             <Menu open={Boolean(el)} anchorEl={el} onClose={() => setEl(null)}>
                 <MenuItem onClick={handleDelete}>{conversation.isGroup ? "Leave" : "Delete"}</MenuItem>
             </Menu>
             <IconButton onClick={(e) => setEl(e.target)}>
                 <MoreVertIcon />
             </IconButton>
-        </>
+        </div>
     );
 };
 
@@ -130,43 +118,35 @@ const Conversation = ({ conversation, onSelect, style }: IConversationProps) => 
     );
 
     return (
-        <ListItem button onClick={() => onSelect(conversation)} style={{ height: "100%" }} ContainerProps={{ style }}>
-            <ListItemAvatar>
-                {user.isOnline ? (
-                    <Badge
-                        overlap="circular"
-                        anchorOrigin={{
-                            vertical: "bottom",
-                            horizontal: "right",
-                        }}
-                        variant="dot"
-                        color="success"
-                    >
+        <div style={style}>
+            <ListItemButton onClick={() => onSelect(conversation)}>
+                <ListItemAvatar>
+                    {user.isOnline ? (
+                        <Badge
+                            overlap="circular"
+                            anchorOrigin={{
+                                vertical: "bottom",
+                                horizontal: "right",
+                            }}
+                            variant="dot"
+                            color="success"
+                        >
+                            <Avatar src={user.avatar} style={{ backgroundColor: color }}>
+                                {thumb}
+                            </Avatar>
+                        </Badge>
+                    ) : (
                         <Avatar src={user.avatar} style={{ backgroundColor: color }}>
                             {thumb}
                         </Avatar>
-                    </Badge>
-                ) : (
-                    <Avatar src={user.avatar} style={{ backgroundColor: color }}>
-                        {thumb}
-                    </Avatar>
-                )}
-            </ListItemAvatar>
-            <ListItemText primary={primary} secondary={message} />
-            <ListItemSecondaryAction>
-                <ConversationAction conversation={conversation} />
-            </ListItemSecondaryAction>
-        </ListItem>
+                    )}
+                </ListItemAvatar>
+                <ListItemText primary={primary} secondary={message} />
+            </ListItemButton>
+            <ConversationAction conversation={conversation} />
+        </div>
     );
 };
-
-const ConversationMemo = React.memo<Omit<IConversationProps, "conversation">>(function ConversationIndex(props) {
-    const conversation = useSelector((state) => state.conversation.data[props.index]);
-    if (!conversation) {
-        return null;
-    }
-    return <Conversation conversation={conversation} {...props} />;
-});
 
 interface IProps {
     conversations: IConversation[];
@@ -175,7 +155,6 @@ interface IProps {
     length: number;
 }
 
-// eslint-disable-next-line object-curly-newline
 function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
     if (length === 0) {
         return (
@@ -186,25 +165,27 @@ function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
         );
     }
     return (
-        <div className="conversations" style={{ paddingTop: 8 }}>
+        <div
+            className="conversations"
+            css={css`
+                padding-top: 8px;
+            `}
+        >
             <AutoSizer>
                 {({ width, height }) => (
                     <List disablePadding>
-                        <FixedSizeList height={height} width={width} itemCount={conversations.length + 1} itemSize={84}>
+                        <FixedSizeList height={height! - 84} width={width!} itemCount={conversations.length} itemSize={84}>
                             {({ index, style }) => {
                                 const c = conversations[index];
-                                if (!c) {
-                                    return null;
-                                }
-                                return <ConversationMemo style={style} index={index} onSelect={onSelect} key={c._id} />;
+                                return (
+                                    <Conversation index={index} onSelect={onSelect} conversation={c} key={c._id} style={style} />
+                                );
                             }}
                         </FixedSizeList>
                     </List>
                 )}
             </AutoSizer>
-            <div style={{ height: 60 }}>
-                <Launcher onNewChat={onAdd} />
-            </div>
+            <Launcher onNewChat={onAdd} />
         </div>
     );
 }

@@ -1,8 +1,8 @@
 const dotenv = require("dotenv");
-dotenv.config({
-    path: "../.env",
-});
 const path = require("path");
+dotenv.config({
+    path: path.resolve(__dirname, "../.env"),
+});
 const webpack = require("webpack");
 const WebpackPwaManifest = require("webpack-pwa-manifest");
 const MomentLocalesPlugin = require("moment-locales-webpack-plugin");
@@ -26,6 +26,8 @@ const envs = envExpose.reduce((data, env) => {
     return data;
 }, {});
 
+const isServiceWorkerEnabled = process.env.SERVICE_WORKER === "true";
+
 console.table(envs);
 
 module.exports = {
@@ -34,15 +36,22 @@ module.exports = {
         allowCollectingMemory: true,
         cacheDirectory: path.resolve(__dirname, "../node_modules/.cache/app/webpack"),
     },
+    devtool: "eval-cheap-source-map",
     module: {
         rules: [
             tsLoader,
-            { test: /\.(mp3|wav)$/, loader: "file-loader" },
-            { test: /\.png$/, loader: "file-loader" },
-            { test: /\.jpe?g$/, loader: "file-loader" },
-            { test: /\.webp$/, loader: "file-loader" },
-            { test: /\.svg$/, loader: "react-svg-loader" },
+            { test: /\.(mp3|wav|png|jpe?g|webp)$/, loader: "file-loader" },
+            { test: /\.svg$/, loader: "@svgr/webpack" },
         ],
+    },
+    resolve: {
+        alias: {
+            querystring: "qs",
+            src: path.resolve(__dirname, "src/"),
+            components: path.resolve(__dirname, "components/"),
+            libs: path.resolve(__dirname, "libs/"),
+        },
+        extensions: [".ts", ".tsx", ".js"],
     },
     plugins: [
         new HTMLWebpackPlugin({
@@ -54,10 +63,10 @@ module.exports = {
             Buffer: ["buffer", "Buffer"],
         }),
         new webpack.DefinePlugin(envs),
-        process.env.SERVICE_WORKER === "true" &&
+        isServiceWorkerEnabled &&
             new workbox.InjectManifest({
                 swSrc: path.resolve(__dirname, "service-worker.ts"),
             }),
-        process.env.SERVICE_WORKER === "true" && new WebpackPwaManifest(require("./manifest")),
+        isServiceWorkerEnabled && new WebpackPwaManifest(require("./manifest")),
     ].filter(Boolean),
 };

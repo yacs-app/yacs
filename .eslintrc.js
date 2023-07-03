@@ -14,7 +14,9 @@ module.exports = {
         sourceType: "module",
     },
     plugins: ["react", "@typescript-eslint", "prettier"],
-    rules: {},
+    rules: {
+        "react/no-unknown-property": "off",
+    },
     settings: {
         "import/resolver": {
             node: {

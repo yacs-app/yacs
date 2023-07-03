@@ -7,11 +7,11 @@
         "build": "tsc"
     },
     "dependencies": {
-        "@emotion/react": "^11.8.2",
+        "@emotion/react": "^11.10.5",
         "@emotion/styled": "^11.8.1",
         "@mui/icons-material": "^5.5.1",
-        "@mui/material": "^5.5.1",
-        "@mui/styles": "^5.5.1",
+        "@mui/material": "^5.11.5",
+        "@mui/styles": "^5.11.2",
         "hooks": "*",
         "material-ui-react-form": "*"
     },
@@ -19,6 +19,6 @@
         "@types/react": "^17.0.41"
     },
     "peerDependencies": {
-        "react": "^16.14.0"
+        "react": "^17.0.0"
     }
 }

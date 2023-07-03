@@ -40,7 +40,7 @@ class Sender extends EventEmitter {
     constructor(public readonly peerConfig: PeerJSOption, private readonly file: File, public readonly id?: string) {
         super();
         this.chunks = getTotal(file.size);
-        const peer = new Peer(id, peerConfig);
+        const peer = new Peer(id!, peerConfig);
         this.peer = peer;
         peer.on("close", () => {
             this.emit("close");
@@ -103,7 +103,7 @@ class Sender extends EventEmitter {
     }
 
     connected() {
-        this.connection?.on("data", this.handleData);
+        this.connection?.on<any>("data", this.handleData);
         if (this.isCancelled) {
             this.connection?.send(
                 JSON.stringify({

@@ -6,6 +6,16 @@ import { conversationSchemaToConversation } from "./schema-converter";
 import * as conversationAction from "./conversation.action";
 import store from "../store";
 import { IUser } from "../user/types";
+import axios from "axios";
+
+export async function acceptCode(code: string) {
+    try {
+        const { data } = await Axios.post<IConversation>("/api/conversations/accept", { code });
+        return data;
+    } catch (err: any) {
+        throw new Error(err.response.data ?? err.message);
+    }
+}
 
 export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
     dateToJson(query);
@@ -16,7 +26,6 @@ export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
     let conversations: Conversations;
     try {
         conversations = Conversations.decode(Buffer.from(data));
-        console.log(conversations);
     } catch (err) {
         return [];
     }
@@ -52,4 +61,18 @@ export function onConversationUpdate(payload: Partial<IConversation>) {
         type: UPDATE,
         payload,
     });
+}
+
+export async function connect(id: string) {
+    try {
+        const { data } = await axios.post<IConversation>(`/api/connect/${id}`);
+        return data;
+    } catch (err: any) {
+        throw new Error(err.response?.data ?? err.message);
+    }
+}
+
+export async function createConversation(props: Partial<IConversation>) {
+    const { data } = await Axios.post<IConversation>("/api/conversations", props);
+    return data;
 }

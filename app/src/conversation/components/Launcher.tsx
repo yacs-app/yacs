@@ -1,27 +1,24 @@
 import React, { useState } from "react";
-import Fab from "@material-ui/core/Fab";
-import ButtonBase from "@material-ui/core/ButtonBase";
-import Progress from "@material-ui/core/CircularProgress";
-import AddIcon from "@material-ui/icons/Add";
+import { Dialog, ButtonBase, CircularProgress as Progress, Fab } from "ui";
+import {
+    Public as TravelExplore,
+    PersonAdd as UsernameIcon,
+    Add as AddIcon,
+    Chat as ChatIcon,
+    GroupAdd as GroupIcon,
+    InsertInvitation as InvitationIcon,
+} from "ui/icons";
 import styled from "styled-components";
-import ChatIcon from "@material-ui/icons/Chat";
-import CloseIcon from "@material-ui/icons/Close";
-import GroupIcon from "@material-ui/icons/GroupAdd";
-import InvitationIcon from "@material-ui/icons/InsertInvitation";
-import UsernameIcon from "@material-ui/icons/PersonAdd";
-import DiscoverIcon from "@material-ui/icons/PublicRounded";
-import Dialog from "@material-ui/core/Dialog";
-import AddGroup from "./AddGroup";
-import AcceptCode from "./AcceptCode";
+import { AddGroup } from "./groups";
+import { AcceptCode } from "./accept-code";
 import { Connect } from "./Connect";
 import WhatsAppIcon from "../assets/whatsapp.svg";
-import TravelExplore from "@material-ui/icons/Public";
 import classnames from "classnames";
 import WhatsApp from "./whatsapp";
 import { DiscoverPermission } from "../../discover/components/permission";
 import { useHistory } from "react-router-dom";
 import { useProfile } from "../../profile/profile.hooks";
-import { useScreen } from "../../hooks/screen";
+import { useScreen } from "hooks/lib/screen";
 
 function getPlatform() {
     if (!window.navigator?.userAgent) {
@@ -144,7 +141,7 @@ export default function Launcher(props: IProps) {
             <Fab color="primary" className="launcher-btn" aria-label="add" onClick={() => setActionOpen(!actionOpen)}>
                 <AddIcon />
             </Fab>
-            <Dialog fullWidth open={addGroup} onClose={() => setAddGroup(false)}>
+            <Dialog title="Let's get the party started" fullWidth open={addGroup} onClose={() => setAddGroup(false)}>
                 <AddGroup
                     onClose={() => {
                         setActionOpen(false);
@@ -152,7 +149,7 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog fullWidth open={invitation} onClose={() => setInvitation(false)}>
+            <Dialog title="Seems like people liked your vibe!" fullWidth open={invitation} onClose={() => setInvitation(false)}>
                 <AcceptCode
                     onClose={() => {
                         setActionOpen(false);
@@ -160,7 +157,7 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog fullWidth open={username} onClose={() => setUsername(false)}>
+            <Dialog title="Oh! you have friends?" fullWidth open={username} onClose={() => setUsername(false)}>
                 <Connect
                     onClose={() => {
                         setActionOpen(false);
@@ -168,14 +165,13 @@ export default function Launcher(props: IProps) {
                     }}
                 />
             </Dialog>
-            <Dialog fullWidth open={whatsApp} onClose={() => setWhatsApp(false)}>
-                <WhatsApp
-                    onClose={() => {
-                        setActionOpen(false);
-                        setWhatsApp(false);
-                    }}
-                />
-            </Dialog>
+            <WhatsApp
+                open={whatsApp}
+                onClose={() => {
+                    setActionOpen(false);
+                    setWhatsApp(false);
+                }}
+            />
             <DiscoverPermission
                 open={discoverPermission}
                 onClose={() => {

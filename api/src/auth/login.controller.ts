@@ -1,0 +1,88 @@
+import type { Context } from "../koa";
+import User from "../user/User";
+import * as config from "../config";
+import moment from "moment";
+import { OAuth2Client } from "google-auth-library";
+import { Token } from "../token/token.schema";
+
+export const loginWithToken = (ctx: Context) => {
+    const token = ctx.request.body.token;
+    ctx.cookies.set(config.session.key, token, {
+        path: "/",
+        httpOnly: false,
+        expires: moment().add(1, "month").toDate(),
+    });
+    ctx.body = { token };
+};
+
+export const loginWithTokenQuery = async (ctx: Context) => {
+    const payload = await Token.use(ctx.params.token);
+    if (!payload) {
+        ctx.throw(404);
+    }
+    const [device, user] = await User.findDeviceById(payload.deviceId);
+    if (!device) {
+        ctx.throw(404);
+    }
+    device.ip = ctx.ip;
+    Object.assign(device, {
+        ip: ctx.ip,
+        ...User.parseUserAgent(ctx.request.headers["user-agent"]!),
+    });
+    await user!.save();
+    const token = User.createToken(device);
+    ctx.cookies.set(config.session.key, token, {
+        path: "/",
+        httpOnly: false,
+        expires: moment().add(1, "month").toDate(),
+    });
+    return ctx.redirect("/");
+};
+
+export const loginWithGoogle = async (ctx: Context) => {
+    const client = new OAuth2Client(config.google.clientId);
+    const ticket = await client.verifyIdToken({
+        audience: config.google.clientId,
+        idToken: ctx.request.body.token,
+    });
+    const payload = ticket.getPayload();
+    if (!payload) {
+        ctx.throw(422, "Could not retrieve data");
+    }
+    let user = await User.findOne({
+        email: payload.email,
+    });
+
+    if (user) {
+        if (user.attributes.isGuest) {
+            user.attributes.isGuest = false;
+        }
+        const device = await user.addDevice(ctx.ip, ctx.headers["user-agent"]);
+        const token = user.sessionToken(device);
+        ctx.cookies.set(config.session.key, token, {
+            path: "/",
+            httpOnly: false,
+            expires: moment().add(1, "month").toDate(),
+        });
+        ctx.body = { user: user.payload(), token, device };
+        return;
+    }
+    user = ctx.state.user;
+    user.attributes.email = payload.email!;
+    user.attributes.isGuest = false;
+    if (!user.attributes.name) {
+        user.attributes.name = payload.name;
+    }
+    await user.attributes.save();
+    ctx.body = { user: user.payload(), device: ctx.state.device };
+};
+
+export const logout = async (ctx: Context) => {
+    ctx.cookies.set(config.session.key, "", {
+        expires: moment().subtract(1, "day").toDate(),
+    });
+    await ctx.state.user.removeDevice(ctx.state.device._id);
+    ctx.body = {
+        status: "ok",
+    };
+};

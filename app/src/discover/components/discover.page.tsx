@@ -1,18 +1,27 @@
 import React, { useState } from "react";
 import App from "../../layouts/App";
-import { Center, Loading } from "ui";
+import {
+    Center,
+    Loading,
+    Card,
+    Alert,
+    Avatar,
+    CircularProgress,
+    IconButton,
+    List,
+    ListItem,
+    ListItemAvatar,
+    ListItemText,
+    CardContent,
+    Time,
+} from "ui";
+import { LocationOn } from "ui/icons";
 import { fetchUsers, getLocation, updateLocation } from "../discover.api";
 import { useAsync } from "react-use";
-import { Alert } from "@material-ui/lab";
-import Card from "@material-ui/core/Card";
-import CardContent from "@material-ui/core/CardContent";
-import { Avatar, CircularProgress, IconButton, List, ListItem, ListItemAvatar, ListItemText } from "@material-ui/core";
-import { LocationOn } from "@material-ui/icons";
 import { Route, useHistory } from "react-router-dom";
 import { DiscoverProfileDialog } from "./discover.profile";
 import { DiscoverFilter } from "./discover-filter";
 import { IFilter } from "../discover.interfaces";
-import Time from "../../../libs/Time";
 import { IUser } from "../../user/types";
 import { avatarMale } from "../../user/assets";
 
@@ -83,7 +92,9 @@ function Discover({ refresh, filters }: IDiscoverProps) {
         return (
             <Center>
                 <Card>
-                    <CardContent> Seems someone doesn&apos;t want to be poked right now.</CardContent>
+                    <CardContent>
+                        <div>Seems someone doesn&apos;t want to be poked right now.</div>
+                    </CardContent>
                 </Card>
             </Center>
         );

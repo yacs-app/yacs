@@ -8,7 +8,8 @@
         "declaration": true,
         "emitDecoratorMetadata": true,
         "skipLibCheck": true,
-        "moduleResolution": "node"
+        "moduleResolution": "node",
+        "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
     },
     "include": ["src/**/*.ts"]
 }

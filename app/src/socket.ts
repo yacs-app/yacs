@@ -7,7 +7,7 @@ import * as messageAction from "./message/message.action";
 import * as conversationAction from "./conversation/conversation.action";
 import * as notificationAction from "./notification/notification.action";
 import * as callAction from "./call/call.action";
-import { ConnectionEvent, CallEvent, MessageEvent, UserEvent } from "dto/lib/events";
+import { ConnectionEvent, CallEvent, MessageEvent, UserEvent } from "dto/events";
 import { ConversationEvent } from "dto/lib/events/conversation-event";
 import { IMessage } from "./message/message.interface";
 import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead } from "./message/message.service";
@@ -19,8 +19,6 @@ declare global {
         socket: Socket;
     }
 }
-
-import "./db/media";
 
 let socket: Socket;
 interface ITyping {
@@ -93,6 +91,7 @@ const handleReconnect = () => {
 type Timeout = ReturnType<typeof setTimeout>;
 const conversationTimers: Map<string, Timeout> = new Map();
 const handleTyping = (payload: ITyping) => {
+    console.log("hello world");
     store.dispatch({
         type: UPDATE,
         payload: {

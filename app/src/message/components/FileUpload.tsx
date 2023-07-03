@@ -1,15 +1,12 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import React from "react";
-import IconButton from "@material-ui/core/IconButton";
-import ImageIcon from "@material-ui/icons/Image";
 import { useDispatch } from "react-redux";
 import * as messageAction from "../message.action";
 import { IConversation } from "../../conversation/types";
-import FileIcon from "@material-ui/icons/AttachFile";
-import Box from "@material-ui/core/Box";
-import Tooltip from "@material-ui/core/Tooltip";
 import { useComposerHint } from "./hint";
 import { sendFile } from "../../fileshare/fileshare.service";
+import { Tooltip, IconButton, Box } from "ui";
+import { AttachFile as FileIcon, Image as ImageIcon } from "ui/icons";
 
 interface IProps {
     conversation: IConversation;
@@ -19,12 +16,12 @@ export default function FileUpload(props: IProps) {
     const hint = useComposerHint();
     const handleFileUpload = async (e: any) => {
         for (const file of e.target.files) {
-            dispatch(messageAction.sendImage(props.conversation, file));
+            dispatch(messageAction.sendImage(props.conversation, file) as any);
         }
     };
     const handleSendFile = async (e: any) => {
         for (const file of e.target.files) {
-            dispatch(sendFile(props.conversation, file));
+            dispatch(sendFile(props.conversation, file) as any);
         }
     };
 

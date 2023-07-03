@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo } from "react";
-import ReplyIcon from "@material-ui/icons/Reply";
 import { sleep } from "../../../libs/timer";
-import type { TooltipProps } from "@material-ui/core/Tooltip";
 import { IMessage } from "../message.interface";
+import { Reply as ReplyIcon } from "ui/icons";
+import type { TooltipProps } from "ui";
 
 const REPLY_HINT = "hint:reply";
 const SELECT_HINT = "hint:select";

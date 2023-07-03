@@ -3,7 +3,7 @@ import moment, { Moment } from "moment";
 
 type Interval = ReturnType<typeof setInterval>;
 
-interface IProps {
+export interface TimeProps {
     value: Date | string | Moment;
     style?: any;
 }
@@ -12,7 +12,7 @@ interface IState {
     formatted: string;
 }
 
-export default class Time extends React.Component<IProps, IState> {
+export class Time extends React.Component<TimeProps, IState> {
     static format(d: Moment | Date | string) {
         const date = moment(d);
         if (date.isSame(moment(), "day")) {
@@ -40,7 +40,7 @@ export default class Time extends React.Component<IProps, IState> {
         }
     }
 
-    componentDidUpdate(prev: IProps) {
+    componentDidUpdate(prev: TimeProps) {
         if (this.props.value !== prev.value) {
             this.date = moment(this.props.value);
             this.setTime();

@@ -17,9 +17,15 @@ export enum Types {
     NEW_MESSAGE = "conversation/new-message",
     PREPEND = "conversation/prepend",
     UPDATE = "@@conversation/update",
+    ADD_OR_UPDATE = "@@conversation/add-or-update",
 }
 interface IAdd {
     type: typeof ADD;
+    payload: IConversation;
+}
+
+interface IAddOrUpdate {
+    type: Types.ADD_OR_UPDATE;
     payload: IConversation;
 }
 export interface IFetchAll {
@@ -98,4 +104,5 @@ export type ConversationActionTypes =
     | IPrepend
     | ISetActive
     | IUpdateState
+    | IAddOrUpdate
     | INewMessage;
