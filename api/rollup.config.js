@@ -1,7 +1,5 @@
 import typescript from "@rollup/plugin-typescript";
 import run from "@rollup/plugin-run";
-import { nodeResolve } from "@rollup/plugin-node-resolve";
-import commonjs from "@rollup/plugin-commonjs";
 import json from "@rollup/plugin-json";
 
 /**
@@ -12,7 +10,7 @@ const config = {
     output: {
         sourcemap: true,
         dir: "dist",
-        format: "commonjs",
+        format: "es",
     },
     plugins: [
         typescript({
@@ -25,7 +23,7 @@ const config = {
         }),
         commonjs(),
         json(),
-        run({ killSignal: "SIGILL" }),
+        run({ killSignal: "SIGKILL" }),
     ],
     // preserveEntrySignatures: false,
 };

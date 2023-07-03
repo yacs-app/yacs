@@ -6,3 +6,7 @@ tsconfig.tsbuildinfo
 yarn-error.log
 yarn.lock
 !/yarn.lock
+.yarn/*
+!.yarn/releases
+!.yarn/sdks
+.pnp.*

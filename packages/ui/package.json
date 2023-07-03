@@ -12,8 +12,8 @@
         "@mui/icons-material": "^5.5.1",
         "@mui/material": "^5.5.1",
         "@mui/styles": "^5.5.1",
-        "material-ui-react-form": "*",
-        "hooks": "*"
+        "hooks": "*",
+        "material-ui-react-form": "*"
     },
     "devDependencies": {
         "@types/react": "^17.0.41"
