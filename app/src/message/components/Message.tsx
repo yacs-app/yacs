@@ -11,7 +11,7 @@ import ShareFile from "../../fileshare/components/ShareFile";
 import { Wait, Tooltip, ButtonBase, Box, Time } from "ui";
 import { ErrorOutline as ErrorIcon, Reply as ReplyIcon } from "ui/icons";
 import { useHint } from "./hint";
-import Linkify from "react-linkify";
+import Linkify from "linkify-react";
 import type { IUser } from "../../user/types";
 import { getUserColor } from "../../../libs/name";
 import CallHistory from "../../call/components/CallHistory";
@@ -138,7 +138,7 @@ const MessageContent = ({ message }: { message: IMessage }) => {
     if (message.type === "call") {
         return <CallHistory message={message} />;
     }
-    return <Linkify>{message.text}</Linkify>;
+    return <Linkify options={{ target: "_blank" }}>{message.text}</Linkify>;
 };
 
 interface IMessageUserProps {
