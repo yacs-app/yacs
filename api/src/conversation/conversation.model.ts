@@ -1,12 +1,12 @@
-import mongoose, { FilterQuery, ObjectId, QueryOptions } from "mongoose";
+import mongoose, { type FilterQuery, type ObjectId, type QueryOptions } from "mongoose";
 import _ from "lodash";
 import Debug from "debug";
-import User, { IUserProps } from "../user/User";
-import Message from "../message/message.model";
-import { conversationSchema, IConversation, IConversationProps } from "./conversation.schema";
+import User, { type IUserProps } from "../user/User";
+import { Message } from "src/message/message.model";
+import { conversationSchema, type IConversation, type IConversationProps } from "./conversation.schema";
 
 const debug = Debug("app:model:conversation");
-export default class Conversation {
+export class Conversation {
     public static readonly model = mongoose.model<IConversation>("Conversation", conversationSchema);
 
     static async create(attributes: IConversationProps) {

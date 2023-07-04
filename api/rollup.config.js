@@ -3,8 +3,12 @@ import run from "@rollup/plugin-run";
 import json from "@rollup/plugin-json";
 import externals from "rollup-plugin-node-externals";
 import commonjs from "@rollup/plugin-commonjs";
+import dotenv from "dotenv";
+
+dotenv.config({ path: "../.env" });
 
 const isProduction = process.env.NODE_ENV === "production";
+const isDevelopment = process.env.ROLLUP_WATCH === "true";
 
 /**
  * @type {import('rollup').RollupOptions}
@@ -17,17 +21,14 @@ const config = {
         format: "es",
     },
     plugins: [
-        externals({
-            include: ["protobufjs"],
-        }),
+        externals({}),
         typescript({
             outputToFilesystem: false,
         }),
         json(),
         commonjs(),
-        !isProduction && run({ killSignal: "SIGKILL", allowRestarts: true }),
+        isDevelopment && run({ killSignal: "SIGKILL", allowRestarts: true }),
     ],
-    // preserveEntrySignatures: false,
 };
 
 export default config;

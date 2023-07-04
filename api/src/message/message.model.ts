@@ -1,22 +1,22 @@
-import { model, ObjectId } from "mongoose";
-import Conversation from "../conversation/conversation.model";
+import { model, type ObjectId } from "mongoose";
+import type { Conversation } from "../conversation/conversation.model";
 import Debug from "debug";
 import fs from "fs";
 import type User from "../user/User";
 import type { IUserProps } from "../user/User";
 import { paths } from "../config";
-import { IMessage, IMessageProps, messageSchema, MessageStatus } from "./message.schema";
+import { type IMessage, type IMessageProps, messageSchema, MessageStatus } from "./message.schema";
 import type { IMessageReadPayload } from "dto/events";
 const debug = Debug("app:model:message");
 
-export { IMessage, MessageStatus, IMessageProps };
+export { type IMessage, MessageStatus, type IMessageProps };
 interface IUpdateResponse {
     _id: ObjectId;
     conversationId: ObjectId;
     [key: string]: any;
 }
 
-export default class Message {
+export class Message {
     public static readonly model = model<IMessage>("Message", messageSchema);
 
     static status = MessageStatus;
@@ -77,7 +77,8 @@ export default class Message {
         return this.attributes.userId;
     }
 
-    getConversation() {
+    async getConversation() {
+        const { Conversation } = await import("../conversation/conversation.model");
         return Conversation.findById(this.attributes.conversationId);
     }
 

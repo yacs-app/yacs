@@ -1,4 +1,4 @@
-import { Schema, Document } from "mongoose";
+import { Schema, type Document } from "mongoose";
 
 export interface ILabel {
     name: string;

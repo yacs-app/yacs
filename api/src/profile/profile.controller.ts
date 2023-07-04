@@ -1,10 +1,9 @@
 import moment from "moment";
-
 import type { Context } from "../koa";
 import { io } from "../server";
 import User from "../user/User";
-import Conversation from "../conversation/conversation.model";
-import Message from "../message/message.model";
+import { Conversation } from "../conversation/conversation.model";
+import { Message } from "../message/message.model";
 import { v1 as uuid } from "uuid";
 import { paths } from "../config";
 import sharp from "sharp";

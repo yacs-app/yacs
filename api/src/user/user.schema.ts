@@ -1,7 +1,7 @@
-import { Schema, Types, Document, ObjectId } from "mongoose";
+import { Schema, type Types, type Document, type ObjectId } from "mongoose";
 
-import { deviceSchema, IDevice } from "./device.schema";
-import { IGeoLocation, locationSchema } from "./location.schema";
+import { deviceSchema, type IDevice } from "./device.schema";
+import { type IGeoLocation, locationSchema } from "./location.schema";
 
 export interface INotificationSetting {
     message: boolean;

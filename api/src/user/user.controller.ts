@@ -1,5 +1,5 @@
 import { UserEvent } from "dto/events";
-import User from "./user.model";
+import { User } from "./user.model";
 import { io } from "../server";
 import type { IDevice } from "./device.schema";
 import Debug from "debug";

@@ -2,7 +2,8 @@ FROM node:lts
 
 WORKDIR /app
 
-COPY package.json yarn.lock turbo.json ./
+COPY package.json yarn.lock turbo.json .yarnrc.yml ./
+COPY .yarn .yarn
 COPY api/package.json ./api/package.json
 COPY packages/dto/package.json ./packages/dto/package.json
 RUN --mount=type=cache,target=/root/.yarn YARN_CACHE_FOLDER=/root/.yarn yarn --immutable

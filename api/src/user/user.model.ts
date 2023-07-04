@@ -1,12 +1,11 @@
 import moment from "moment";
-import { model, FilterQuery, ObjectId } from "mongoose";
+import { model, type FilterQuery, type ObjectId } from "mongoose";
 import { UAParser } from "ua-parser-js";
 import * as jwt from "../libs/jwt";
 import Notification from "./user.notification";
 import type { IDevice } from "./device.schema";
-import { IUser, IUserProps, schema } from "./user.schema";
+import { type IUser, type IUserProps, schema } from "./user.schema";
 import { io } from "../server";
-import Conversation from "../conversation/conversation.model";
 import { daily } from "../libs/scheduler";
 import type { MessageEvent } from "dto/events";
 import { Permission } from "./permission";
@@ -16,7 +15,7 @@ type DeleteMessage = [MessageEvent.DELETE, { _id: string; conversationId: string
 type DeleteManyMessages = [MessageEvent.DELETE_ALL, { conversationId: string; messages: string[] }];
 
 type EventEmitterTypes = DeleteMessage | DeleteManyMessages;
-export default class User {
+export class User {
     public static readonly model = model<IUser>("User", schema);
 
     public readonly notification: Notification;
@@ -179,6 +178,7 @@ export default class User {
     }
 
     async *getConnectionsId(): AsyncIterableIterator<ObjectId> {
+        const { Conversation } = await import("../conversation/conversation.model");
         const data = Conversation.model
             .aggregate()
             .match({
@@ -223,6 +223,7 @@ export default class User {
     }
 
     async destroy() {
+        const { Conversation } = await import("../conversation/conversation.model");
         const conversations = Conversation.find({ usersId: this._id });
         for await (const c of conversations) {
             await c.remove(this);

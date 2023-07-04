@@ -1,6 +1,6 @@
 import { ConversationEvent } from "dto/events";
-import Conversation from "./conversation.model";
-import Message from "../message/message.model";
+import { Conversation } from "./conversation.model";
+import { Message } from "../message/message.model";
 import type User from "../user/User";
 import { io } from "../server";
 

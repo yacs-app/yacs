@@ -8,9 +8,10 @@
         "noEmit": true,
         "sourceMap": true,
         "strict": true,
-        "rootDir": "./src",
+        "baseUrl": ".",
         "esModuleInterop": true,
         "noImplicitReturns": true,
-        "moduleResolution": "Bundler"
+        "moduleResolution": "Bundler",
+        "verbatimModuleSyntax": true
     }
 }

@@ -1,7 +1,7 @@
 import type { Context } from "../koa";
 import User from "../user/User";
-import Conversation from "./conversation.model";
-import Message from "../message/message.model";
+import { Conversation } from "./conversation.model";
+import { Message } from "../message/message.model";
 import { io } from "../server";
 import Debug from "debug";
 import { Messages } from "dto/lib/message";
