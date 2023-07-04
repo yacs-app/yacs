@@ -5152,7 +5152,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"animated-scroll-to@npm:^2.0.8":
+"animated-scroll-to@npm:^2.3.0":
   version: 2.3.0
   resolution: "animated-scroll-to@npm:2.3.0"
   checksum: 36278249c16d040edc9d2689993587b8d2577e62d8b58cc7c8dc93a35eb46d47ce1911ade2d08525e7d1f9564250987c89f186c2cfd6fb8c076d54c7572042c8
@@ -5323,7 +5323,7 @@ __metadata:
     "@types/shortid": ^0.0.29
     "@types/styled-components": ^5.1.24
     "@types/webappsec-credential-management": ^0.6.2
-    animated-scroll-to: ^2.0.8
+    animated-scroll-to: ^2.3.0
     array-move: ^2.2.1
     axios: ^0.26.0
     babel-loader: ^9.1.2
