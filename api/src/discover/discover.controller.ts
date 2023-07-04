@@ -4,6 +4,7 @@ import User from "../user/User";
 import type { IUserProps } from "../user/user.schema";
 import { createConnection } from "../conversation/user";
 import { getDistance } from "../libs/location";
+import moment from "moment";
 
 export async function getUsers(context: Context) {
     const query = new URLSearchParams(context.querystring);
@@ -14,7 +15,10 @@ export async function getUsers(context: Context) {
         context.body = [];
         return;
     }
-    const filter: FilterQuery<IUserProps> = {};
+    const filter: FilterQuery<IUserProps> = {
+        "discover.enabled": true,
+        "discover.updatedAt": { $gte: moment().subtract(14, "days").toDate() },
+    };
     let distance = 1000;
     if (d) {
         distance = parseFloat(d as string) * 1000;
@@ -43,7 +47,7 @@ export async function getUsers(context: Context) {
 
 export async function getUser(context: Context) {
     const user = await User.findOne(
-        { _id: context.params.user, allowDiscover: true },
+        { _id: context.params.user, "discover.enabled": true },
         {
             name: 1,
             tmpName: 1,
@@ -74,7 +78,7 @@ export async function connect(context: Context) {
     }
     try {
         const conversation = await createConnection(context.state.user, user);
-        context.body = { _id: conversation.id };
+        context.body = conversation;
     } catch (err: any) {
         context.throw(422, err.message);
     }

@@ -168,7 +168,10 @@ export async function updateLocation(ctx: Context) {
 export async function updateSearchable(ctx: Context) {
     const body = ctx.request.body;
     await ctx.state.user.update({
-        allowDiscover: true,
+        discover: {
+            enabled: true,
+            updatedAt: new Date(),
+        },
         location: {
             type: "Point",
             coordinates: [body.lng, body.lat],

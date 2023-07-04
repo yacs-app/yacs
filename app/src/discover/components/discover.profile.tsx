@@ -7,6 +7,8 @@ import { useAsync } from "react-use";
 import { Dialog, Grid, Time } from "ui";
 import avatar from "../../user/assets/avatar-male.webp";
 import { Chip } from "@mui/material";
+import { useDispatch } from "src/store/hooks";
+import { ADD } from "src/conversation/types";
 
 interface IProfileProps {
     user: IUser;
@@ -44,6 +46,7 @@ export function DiscoverProfileDialog() {
     const router = useHistory();
     const match = useRouteMatch<{ profileUser: string }>();
     const user = useAsync(() => fetchUser(match.params.profileUser), [match.params.profileUser]);
+    const dispatch = useDispatch();
     const handleClose = () => {
         router.push("/discover");
     };
@@ -54,6 +57,8 @@ export function DiscoverProfileDialog() {
         setLoading(true);
         try {
             const conversation = await connect(user.value!._id);
+            console.log({ conversation });
+            dispatch({ type: ADD, payload: conversation });
             router.push(`/${conversation._id}`);
         } catch (err: any) {
             setError(err.message);

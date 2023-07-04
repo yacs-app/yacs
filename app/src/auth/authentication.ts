@@ -1,6 +1,7 @@
 import * as config from "../config";
 import Axios from "axios";
 import { IDevice, IProfile } from "../profile/types";
+import moment from "moment";
 
 declare let gapi: any;
 
@@ -37,10 +38,23 @@ const guestInitialize = async () => {
     return data;
 };
 
+function transformDiscover(discover: IProfile["discover"]): IProfile["discover"] {
+    if (!discover) {
+        return { enabled: false, updatedAt: moment().subtract(1, "month").toDate() };
+    }
+    discover.updatedAt = new Date(discover.updatedAt);
+    return discover;
+}
+
+function transformAuth(response: IAuthResponse) {
+    response.user.discover = transformDiscover(response.user.discover);
+    return response;
+}
+
 export const authenticate = async (): Promise<IAuthResponse> => {
     try {
         const { data } = await Axios.get<IAuthResponse>("/api/me");
-        return data;
+        return transformAuth(data);
     } catch (err: any) {
         if (err.response?.status !== 401) {
             throw err;
@@ -51,7 +65,7 @@ export const authenticate = async (): Promise<IAuthResponse> => {
     // if (saved) {
     //     return saved;
     // }
-    return guestInitialize();
+    return transformAuth(await guestInitialize());
 };
 
 const saveCredential = async ({ id, name }: { name: string; id: string }) => {

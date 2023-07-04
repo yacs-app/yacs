@@ -1,3 +1,3 @@
 export const colors = {
-    primary: "teal",
+    primary: "#34495E",
 };

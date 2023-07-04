@@ -18,13 +18,15 @@ export interface IUserProps {
     email: string;
     isOnline: boolean;
     lastSeen: Date;
-    isInstalled: boolean;
     notificationSetting?: INotificationSetting;
     devices: Types.DocumentArray<IDevice>;
     isPublic: boolean;
     photo?: { thumb: string; large: string };
     location?: IGeoLocation;
-    allowDiscover: boolean;
+    discover: {
+        enabled: boolean;
+        updatedAt: Date;
+    };
     label: string[];
 }
 
@@ -53,9 +55,11 @@ export const schema = new Schema<IUser>(
         about: String,
         notificationSetting: Object,
         devices: [deviceSchema],
-        isInstalled: Boolean,
         isPublic: Boolean,
-        allowDiscover: Boolean,
+        discover: {
+            enabled: Boolean,
+            updatedAt: Date,
+        },
         label: [String],
         location: locationSchema,
     },

@@ -72,7 +72,6 @@ async function updateMessage(data: IMessagePayload) {
 }
 
 const sendNotification = async (payload: NotificationPayload) => {
-    console.log("triggering notification", payload);
     const data = await self.registration.showNotification(payload.title, {
         vibrate: [100, 50, 100],
         badge,

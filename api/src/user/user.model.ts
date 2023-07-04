@@ -68,7 +68,7 @@ export default class User {
         return new this(user);
     }
 
-    static async findOne(query: FilterQuery<IUserProps>, projection?: any) {
+    static async findOne(query: FilterQuery<IUserProps>, projection?: any): Promise<User | null> {
         const user = await this.model.findOne(query, projection);
         if (!user) {
             return null;
@@ -148,7 +148,7 @@ export default class User {
         if (data.name) {
             data.tmpName = undefined;
         }
-        await this.attributes.update(data);
+        await this.attributes.updateOne(data);
         return this;
     }
 
@@ -178,7 +178,7 @@ export default class User {
         return this;
     }
 
-    async *getConnectionsId() {
+    async *getConnectionsId(): AsyncIterableIterator<ObjectId> {
         const data = Conversation.model
             .aggregate()
             .match({

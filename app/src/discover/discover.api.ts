@@ -1,4 +1,5 @@
 import Axios from "axios";
+import { IConversation } from "src/conversation/types";
 import { IUser } from "../user/types";
 import { IFilter } from "./discover.interfaces";
 
@@ -30,14 +31,14 @@ export async function allowDiscoverable(coords: GeolocationPosition["coords"]) {
 
 export async function disallowDiscoverable() {
     const { data } = await Axios.put("/api/profile", {
-        allowDiscover: false,
+        "discover.enabled": false,
     });
     return data;
 }
 
 export async function connect(userId: string) {
     try {
-        const { data } = await Axios.get<{ _id: string }>(`/api/discover/users/${userId}/connect`);
+        const { data } = await Axios.get<IConversation>(`/api/discover/users/${userId}/connect`);
         return data;
     } catch (err: any) {
         throw err.response?.data ? new Error(err.response.data) : err;
@@ -46,7 +47,7 @@ export async function connect(userId: string) {
 
 export function getLocation() {
     if (!navigator.geolocation) {
-        return Promise.reject("Not supported");
+        throw new Error("Not supported");
     }
     return new Promise<GeolocationPosition>((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(resolve, reject);

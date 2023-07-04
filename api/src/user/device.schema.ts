@@ -7,6 +7,7 @@ interface IDeviceProps {
     os: UAParser.IOS;
     browser: UAParser.IBrowser;
     notification?: PushSubscription;
+    isInstalled: boolean;
 }
 export interface IDevice extends Document, IDeviceProps {
     _id: ObjectId;
@@ -18,4 +19,5 @@ export const deviceSchema = new Schema<IDevice>({
     os: Object,
     browser: Object,
     notification: Object,
+    isInstalled: Boolean,
 });

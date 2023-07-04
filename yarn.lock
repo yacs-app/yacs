@@ -5338,6 +5338,7 @@ __metadata:
     generate-password: ^1.5.1
     hooks: "*"
     html-webpack-plugin: ^5.5.0
+    ip: ^1.1.8
     linkify-react: ^4.1.1
     linkifyjs: ^4.1.1
     localforage: ^1.10.0
@@ -9054,6 +9055,13 @@ __metadata:
     redis-parser: ^3.0.0
     standard-as-callback: ^2.1.0
   checksum: 6c98cb8f8772ad4bb2b6b7a0a224e4a63f4759f9a28e84205f18788552f08221d51f391c10892dca01a1b10b2804d0a7e6082b0b7decd65538a5fb6b0f4f1f82
+  languageName: node
+  linkType: hard
+
+"ip@npm:^1.1.8":
+  version: 1.1.8
+  resolution: "ip@npm:1.1.8"
+  checksum: a2ade53eb339fb0cbe9e69a44caab10d6e3784662285eb5d2677117ee4facc33a64679051c35e0dfdb1a3983a51ce2f5d2cb36446d52e10d01881789b76e28fb
   languageName: node
   linkType: hard
 
@@ -13956,7 +13964,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"turbo@npm:^1.9.9":
+"turbo@npm:^1.10.1":
   version: 1.10.7
   resolution: "turbo@npm:1.10.7"
   dependencies:
@@ -15136,7 +15144,7 @@ __metadata:
     eslint-plugin-react: ^7.29.4
     eslint-plugin-react-hooks: ^4.3.0
     prettier: ^2.6.0
-    turbo: ^1.9.9
+    turbo: ^1.10.1
     typescript: ^5.1.6
   languageName: unknown
   linkType: soft

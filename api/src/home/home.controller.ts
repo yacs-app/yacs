@@ -2,20 +2,12 @@ import type { Context } from "../koa";
 import User from "../user/User";
 import faker from "faker";
 import * as jwt from "../libs/jwt";
-import moment from "moment";
 import * as config from "../config";
-
-const sessionToken = (ctx: Context, token: string) => {
-    ctx.cookies.set(config.session.key, token!, {
-        httpOnly: false,
-        expires: moment().add(1, "month").toDate(),
-        path: "/",
-    });
-};
+import { authenticate, setSession } from "../auth/auth-service";
 
 export const index = (ctx: Context) => {
     const token = ctx.cookies.get(config.session.key);
-    sessionToken(ctx, token!);
+    setSession(ctx, token!);
     ctx.body = {
         token,
         device: {
@@ -59,8 +51,6 @@ export const init = async (ctx: Context) => {
         return;
     }
     user = await User.create({ tmpName: faker.name.findName(), isGuest: true });
-    const device = await user.addDevice(ctx.ip, ctx.headers["user-agent"]);
-    token = jwt.sign({ sub: device.id, iat: Date.now() });
-    sessionToken(ctx, token!);
-    ctx.body = { user: user.payload(), token, device: { _id: device.id, notification: false } };
+    const [tokenA, device] = await authenticate(ctx, user);
+    ctx.body = { user: user.payload(), token: tokenA, device: { _id: device.id, notification: false } };
 };

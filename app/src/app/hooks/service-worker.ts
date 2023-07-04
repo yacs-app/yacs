@@ -19,7 +19,7 @@ export function useMessageListener() {
                 history.replace(data.uri);
             }
         };
-        navigator.serviceWorker.addEventListener("message", handleMessage);
-        return () => navigator.serviceWorker.removeEventListener("message", handleMessage);
+        navigator.serviceWorker?.addEventListener("message", handleMessage);
+        return () => navigator.serviceWorker?.removeEventListener("message", handleMessage);
     }, []);
 }
