@@ -14300,12 +14300,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"utils@workspace:packages/utils":
-  version: 0.0.0-use.local
-  resolution: "utils@workspace:packages/utils"
-  languageName: unknown
-  linkType: soft
-
 "uuid@npm:^3.4.0":
   version: 3.4.0
   resolution: "uuid@npm:3.4.0"

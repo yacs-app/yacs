@@ -15,18 +15,14 @@ async function initializeDatabase() {
     return connection;
 }
 
-async function bootstrap() {
-    await initializeDatabase();
-    io.use(authSocket());
-    app.use(rateLimiter());
-    socket();
-    app.use(appRoutes.routes());
-    app.use(appRoutes.allowedMethods());
-    debug("Reset user online status");
-    await User.resetStatus();
-    server.listen(config.app.port, () => {
-        debug("Server is listening on %s", config.app.port);
-    });
-}
-
-bootstrap();
+await initializeDatabase();
+io.use(authSocket());
+app.use(rateLimiter());
+socket();
+app.use(appRoutes.routes());
+app.use(appRoutes.allowedMethods());
+debug("Reset user online status");
+await User.resetStatus();
+server.listen(config.app.port, () => {
+    debug("Server is listening on %s", config.app.port);
+});

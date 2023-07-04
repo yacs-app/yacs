@@ -9,6 +9,8 @@ services:
             - mongo
         volumes:
             - ./media:/app/media
+        env_file:
+            - ./.env.production
     redis:
         restart: unless-stopped
         image: redis

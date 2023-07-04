@@ -4,12 +4,17 @@ WORKDIR /app
 
 COPY package.json yarn.lock turbo.json .yarnrc.yml ./
 COPY .yarn .yarn
-COPY api/package.json ./api/package.json
-COPY packages/dto/package.json ./packages/dto/package.json
-RUN --mount=type=cache,target=/root/.yarn YARN_CACHE_FOLDER=/root/.yarn yarn --immutable
+COPY api/package.json api/package.json
+COPY packages/dto/package.json packages/dto/package.json
+
+RUN yarn
+
 COPY api api
 COPY packages/dto packages/dto
 COPY .env.production .env
-RUN --mount=type=cache,target=/app/node_modules/.cache yarn build
+
+RUN yarn build
+
 WORKDIR /app/api
-CMD ["node", "."]
+
+CMD ["yarn", "start"]
