@@ -6,8 +6,8 @@
     "main": "./dist/index.js",
     "scripts": {
         "start": "node ./dist/index.js",
-        "dev": "rollup -c rollup.config.js --watch",
-        "build": "rollup -c"
+        "dev": "ebx src/index.ts --watch --run --sourcemap",
+        "build": "ebx src/index.ts"
     },
     "dependencies": {
         "bufferutil": "^4.0.6",
@@ -40,10 +40,6 @@
         "web-push": "^3.4.3"
     },
     "devDependencies": {
-        "@rollup/plugin-commonjs": "^25.0.2",
-        "@rollup/plugin-json": "^6.0.0",
-        "@rollup/plugin-run": "^3.0.1",
-        "@rollup/plugin-typescript": "^11.1.2",
         "@types/bcrypt": "^3.0.0",
         "@types/debug": "^4.1.5",
         "@types/faker": "^4.1.11",
@@ -62,9 +58,7 @@
         "@types/ua-parser-js": "^0.7.33",
         "@types/uuid": "^9.0.1",
         "@types/web-push": "^3.3.0",
-        "rollup": "^3.26.0",
-        "rollup-plugin-node-externals": "^6.1.1",
-        "tslib": "^2.6.0",
+        "ebx": "^0.0.9",
         "typescript": "^5.1.6"
     }
 }
