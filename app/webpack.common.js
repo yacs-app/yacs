@@ -1,14 +1,18 @@
-const dotenv = require("dotenv");
-const path = require("path");
+import dotenv from "dotenv";
+import path from "path";
+
+export const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 dotenv.config({
     path: path.resolve(__dirname, "../.env"),
 });
-const webpack = require("webpack");
-const WebpackPwaManifest = require("webpack-pwa-manifest");
-const MomentLocalesPlugin = require("moment-locales-webpack-plugin");
-const HTMLWebpackPlugin = require("html-webpack-plugin");
-const workbox = require("workbox-webpack-plugin");
-const NodePolyfillPlugin = require("node-polyfill-webpack-plugin");
+import webpack from "webpack";
+import WebpackPwaManifest from "webpack-pwa-manifest";
+import MomentLocalesPlugin from "moment-locales-webpack-plugin";
+import HTMLWebpackPlugin from "html-webpack-plugin";
+import workbox from "workbox-webpack-plugin";
+import NodePolyfillPlugin from "node-polyfill-webpack-plugin";
+import { fileURLToPath } from "url";
 
 const envExpose = ["WEBPUSH_PUBLIC_KEY", "GOOGLE_AUTH_CLIENT", "SERVICE_WORKER"];
 
@@ -31,7 +35,7 @@ const isServiceWorkerEnabled = process.env.SERVICE_WORKER === "true";
 
 console.table(envs);
 
-module.exports = {
+export const common = {
     cache: {
         type: "filesystem",
         allowCollectingMemory: true,
@@ -46,9 +50,6 @@ module.exports = {
         ],
     },
     resolve: {
-        // fallback: {
-        //     "events": require.resolve("events")
-        // },
         alias: {
             querystring: "qs",
             src: path.resolve(__dirname, "src/"),

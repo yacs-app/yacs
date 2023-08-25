@@ -1,9 +1,10 @@
-const common = require("./webpack.common");
-const path = require("path");
-const ForkTsCheckerWebpackPlugin = require("fork-ts-checker-webpack-plugin");
-const ip = require("ip").address();
+import path from "node:path";
+import { common, __dirname } from "./webpack.common.js";
+import ForkTsCheckerWebpackPlugin from "fork-ts-checker-webpack-plugin";
+import ipAddress from "ip";
+const ip = ipAddress.address();
 
-module.exports = {
+export default {
     ...common,
     entry: ["react-hot-loader/patch", "./src/index.ts"],
     cache: common.cache,
