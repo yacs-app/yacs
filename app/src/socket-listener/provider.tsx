@@ -9,7 +9,7 @@ interface ISocketProviderProps {
 }
 export function SocketProvider({ children }: ISocketProviderProps) {
     useVisibility((active) => {
-        getSocket().emit(UserEvent.STATUS, { active });
+        getSocket()?.emit(UserEvent.STATUS, { active });
     });
     return <SocketContext.Provider value={getSocket()}>{children}</SocketContext.Provider>;
 }

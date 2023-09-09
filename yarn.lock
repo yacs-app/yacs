@@ -5315,7 +5315,7 @@ __metadata:
     debug: ^4.1.1
     dotenv: ^16.3.1
     dto: "*"
-    ebx: ^0.0.9
+    ebx: ^0.0.15
     faker: ^4.1.0
     gapi: ^0.0.3
     google-auth-library: ^6.0.0
@@ -7180,15 +7180,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ebx@npm:^0.0.9":
-  version: 0.0.9
-  resolution: "ebx@npm:0.0.9"
+"ebx@npm:^0.0.15":
+  version: 0.0.15
+  resolution: "ebx@npm:0.0.15"
   dependencies:
     esbuild: ^0.19.2
     typescript: ">=5.0.0"
   bin:
     ebx: cli.js
-  checksum: 88fbd5b72923d7d8028809a1fe894849fe57d33f2c9f365424de32645757288627654effd4feeb55e34e8e7a9ac0ab19b155c5f326f9337b0dcc5f3813aa7aed
+  checksum: 4cbb8ec486f3a38007c78d61e8ce7ae324d5e9e85fef52fe9c154aeed433f4f9a67a8c154eeca0b57bd3e677d557259a69ca7e140da72cb575b7f93aec93eca5
   languageName: node
   linkType: hard
 
@@ -12266,7 +12266,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react@npm:^17.0.2":
+"react@npm:17.0.2":
   version: 17.0.2
   resolution: "react@npm:17.0.2"
   dependencies:
