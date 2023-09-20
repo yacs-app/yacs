@@ -1,4 +1,5 @@
-import { Schema, Document, ObjectId } from "mongoose";
+import { Schema } from "mongoose";
+import type { ObjectId, Document } from "mongoose";
 export enum MessageStatus {
     SENDING = 0,
     SENT = 1,

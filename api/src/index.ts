@@ -25,7 +25,7 @@ async function bootstrap() {
     app.use(appRoutes.routes());
     app.use(appRoutes.allowedMethods());
     server.listen(config.app.port, () => {
-        debug("Server is listening on %s", config.app.port);
+        console.log("Server is listening on %s", config.app.port);
     });
 }
 

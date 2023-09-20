@@ -1,4 +1,5 @@
-import { Schema, Document, ObjectId } from "mongoose";
+import { Schema } from "mongoose";
+import type { ObjectId, Document } from "mongoose";
 import type { PushSubscription } from "web-push";
 
 interface IDeviceProps {

@@ -1,12 +1,13 @@
 import moment from "moment";
-import { model, FilterQuery, ObjectId } from "mongoose";
+import { model } from "mongoose";
+import type { FilterQuery, ObjectId } from "mongoose";
 import { UAParser } from "ua-parser-js";
 import * as jwt from "../libs/jwt";
 import Notification from "./user.notification";
 import type { IDevice } from "./device.schema";
-import { IUser, IUserProps, schema } from "./user.schema";
+import { schema } from "./user.schema";
+import type { IUser, IUserProps } from "./user.schema";
 import { io } from "../server";
-import Conversation from "../conversation/conversation.model";
 import { daily } from "../libs/scheduler";
 import type { MessageEvent } from "dto/events";
 import { Permission } from "./permission";
@@ -179,6 +180,7 @@ export default class User {
     }
 
     async *getConnectionsId() {
+        const { default: Conversation } = await import("../conversation/conversation.model");
         const data = Conversation.model
             .aggregate()
             .match({
@@ -223,6 +225,8 @@ export default class User {
     }
 
     async destroy() {
+        const { default: Conversation } = await import("../conversation/conversation.model");
+
         const conversations = Conversation.find({ usersId: this._id });
         for await (const c of conversations) {
             await c.remove(this);

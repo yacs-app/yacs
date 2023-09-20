@@ -7,11 +7,21 @@ export const app = new Koa();
 app.proxy = true;
 export const server = http.createServer(app.callback());
 export const io = new SocketServer(server, { serveClient: false });
-const peerServer = PeerServer({
-    port: 4337,
-    path: "/app",
-    proxied: true,
-});
+let peer: any;
+const peerServer = PeerServer(
+    {
+        port: 4337,
+        path: "/app",
+        proxied: true,
+    },
+    (_server) => (peer = _server)
+);
 peerServer.on("connection", (client) => {
     console.log("Connected client", client.getId());
+});
+
+process.on("SIGTERM", () => {
+    console.log("Closing servers");
+    peer.close();
+    server.close();
 });

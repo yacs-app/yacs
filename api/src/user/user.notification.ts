@@ -1,7 +1,8 @@
 import * as config from "../config";
 import type { IDevice, INotificationSetting } from "./User";
 import type User from "./User";
-import webPush, { PushSubscription } from "web-push";
+import webPush from "web-push";
+import type { PushSubscription } from "web-push";
 
 webPush.setVapidDetails("mailto:adil.sudo@gmail.com", config.webPush.publicKey!, config.webPush.privateKey!);
 

@@ -1,4 +1,5 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema } from "mongoose";
+import type { Document } from "mongoose";
 
 import { v1 as uuid } from "uuid";
 import { daily } from "../libs/scheduler";

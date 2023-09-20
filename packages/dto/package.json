@@ -1,7 +1,12 @@
 {
     "name": "dto",
     "version": "1.0.0",
-    "main": "./lib/index.js",
+    "type": "module",
+    "exports": {
+        "./events": "./lib/events/index.js",
+        "./lib/message": "./lib/message.js",
+        "./lib/conversation": "./lib/conversation.js"
+    },
     "scripts": {
         "build": "tsc",
         "dev": "tsc -w"
@@ -9,7 +14,5 @@
     "dependencies": {
         "protobufjs": "^6.11.2"
     },
-    "devDependencies": {
-        "typescript": "^4.6.2"
-    }
+    "devDependencies": {}
 }

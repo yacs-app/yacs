@@ -2,13 +2,14 @@
     "compilerOptions": {
         "incremental": true,
         "target": "ESNext",
-        "module": "CommonJS",
+        "module": "ESNext",
         "outDir": "lib",
         "experimentalDecorators": true,
         "declaration": true,
         "emitDecoratorMetadata": true,
         "skipLibCheck": true,
-        "moduleResolution": "node",
+        "esModuleInterop": true,
+        "moduleResolution": "bundler",
         "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
     },
     "include": ["src/**/*.ts"]

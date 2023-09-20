@@ -1,8 +1,9 @@
 /* eslint-disable max-classes-per-file */
-import { Message as Schema, Type, Field } from "protobufjs/light";
+import proto from "protobufjs/light.js";
+
 import { Message, ParentMessage } from "./message";
 import { User } from "./user";
-
+const { Message: Schema, Type, Field } = proto;
 @Type.d("Conversation")
 export class Conversation extends Schema<Conversation> {
     @Field.d(1, "string", "required")

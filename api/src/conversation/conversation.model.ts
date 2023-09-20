@@ -1,9 +1,12 @@
-import mongoose, { FilterQuery, ObjectId, QueryOptions } from "mongoose";
+import mongoose from "mongoose";
+import type { FilterQuery, ObjectId, QueryOptions } from "mongoose";
 import _ from "lodash";
 import Debug from "debug";
-import User, { IUserProps } from "../user/User";
+import User from "../user/User";
+import type { IUserProps } from "../user/User";
 import Message from "../message/message.model";
-import { conversationSchema, IConversation, IConversationProps } from "./conversation.schema";
+import { conversationSchema } from "./conversation.schema";
+import type { IConversation, IConversationProps } from "./conversation.schema";
 
 const debug = Debug("app:model:conversation");
 export default class Conversation {

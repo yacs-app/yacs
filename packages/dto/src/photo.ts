@@ -1,4 +1,5 @@
-import { Field, Message as Schema, Type } from "protobufjs/light";
+import proto from "protobufjs/light.js";
+const { Field, Message: Schema, Type } = proto;
 
 @Type.d("Phone")
 export class Photo extends Schema<Photo> {

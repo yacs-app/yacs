@@ -1,5 +1,6 @@
 /* eslint-disable max-classes-per-file */
-import { Message as Schema, Type, Field } from "protobufjs/light";
+import proto from "protobufjs/light.js";
+const { Message: Schema, Type, Field } = proto;
 import { User } from "./user";
 
 enum MessageTypes {

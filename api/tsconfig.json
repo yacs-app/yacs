@@ -2,17 +2,12 @@
     "compilerOptions": {
         "incremental": true,
         "target": "ESNEXT",
-        "module": "CommonJS",
+        "module": "ESNext",
         "skipLibCheck": true,
-        "sourceMap": true,
-        "outDir": "./dist",
         "strict": true,
-        "rootDir": "./src",
-        "declaration": true,
-        "declarationMap": true,
         "esModuleInterop": true,
         "noImplicitReturns": true,
-        "moduleResolution": "node",
-        "importsNotUsedAsValues": "error"
+        "moduleResolution": "bundler",
+        "verbatimModuleSyntax": true
     }
 }
