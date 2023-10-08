@@ -2,6 +2,7 @@
     "name": "dto",
     "version": "1.0.0",
     "type": "module",
+    "main": "lib/index.js",
     "exports": {
         ".": "./lib/index.js",
         "./events": "./lib/events/index.js",
@@ -17,9 +18,9 @@
         "dev": "tsc -w"
     },
     "dependencies": {
-        "protobufjs": "^7.2.4"
+        "protobufjs": "^7.2.5"
     },
     "devDependencies": {
-        "typescript": "*"
+        "typescript": "^5.2.2"
     }
 }

@@ -2,7 +2,7 @@
     "include": ["./src/**/*.ts", "./src/**/*.tsx"],
     "compilerOptions": {
         "incremental": true,
-        "module": "esnext",
+        "module": "ESNext",
         "target": "ES6",
         "jsx": "react-jsx",
         "rootDir": "src",

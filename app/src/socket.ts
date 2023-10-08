@@ -7,8 +7,7 @@ import * as messageAction from "./message/message.action";
 import * as conversationAction from "./conversation/conversation.action";
 import * as notificationAction from "./notification/notification.action";
 import * as callAction from "./call/call.action";
-import { ConnectionEvent, CallEvent, MessageEvent, UserEvent } from "dto/events";
-import { ConversationEvent } from "dto/events";
+import { ConnectionEvent, ConversationEvent, CallEvent, MessageEvent, UserEvent } from "dto/events";
 import { IMessage } from "./message/message.interface";
 import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead } from "./message/message.service";
 import { onConversationUpdate, onUpdateUser } from "./conversation/conversation.service";
@@ -113,7 +112,7 @@ const handleTyping = (payload: ITyping) => {
                         typing: false,
                     },
                 });
-            }, conversationAction.typingTimeout * 1000)
+            }, conversationAction.typingTimeout * 1000),
         );
     }
 };

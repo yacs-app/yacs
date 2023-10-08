@@ -1,8 +1,7 @@
-const MiniCssExtractPlugin = require("mini-css-extract-plugin");
-const common = require("./webpack.common");
-
-const path = require("path");
-module.exports = {
+import MiniCssExtractPlugin from "mini-css-extract-plugin";
+import { common, __dirname } from "./webpack.common.js";
+import path from "path";
+export default {
     ...common,
     cache: common.cache,
     devtool: "source-map",

@@ -1,6 +1,6 @@
 import type { Context } from "../koa";
 import User from "../user/User";
-import faker from "faker";
+import { faker } from "@faker-js/faker";
 import * as jwt from "../libs/jwt";
 import * as config from "../config";
 import { authenticate, setSession } from "../auth/auth-service";
