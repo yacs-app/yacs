@@ -50,7 +50,7 @@ export const init = async (ctx: Context) => {
         ctx.body = { token, user: user.payload() };
         return;
     }
-    user = await User.create({ tmpName: faker.name.findName(), isGuest: true });
+    user = await User.create({ tmpName: faker.person.fullName(), isGuest: true });
     const [tokenA, device] = await authenticate(ctx, user);
     ctx.body = { user: user.payload(), token: tokenA, device: { _id: device.id, notification: false } };
 };

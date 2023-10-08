@@ -1,7 +1,8 @@
 import dotenv from "dotenv";
 import path from "path";
-
 export const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+import manifest from "./manifest.js";
 
 dotenv.config({
     path: path.resolve(__dirname, "../.env"),
@@ -73,6 +74,6 @@ export const common = {
             new workbox.InjectManifest({
                 swSrc: path.resolve(__dirname, "service-worker.ts"),
             }),
-        isServiceWorkerEnabled && new WebpackPwaManifest(require("./manifest")),
+        isServiceWorkerEnabled && new WebpackPwaManifest(manifest),
     ].filter(Boolean),
 };

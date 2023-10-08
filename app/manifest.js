@@ -1,6 +1,9 @@
-const path = require("path");
-const icon = path.resolve(__dirname, "./assets");
-module.exports = {
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+export const __dirname = dirname(fileURLToPath(import.meta.url));
+const icon = resolve(__dirname, "./assets");
+
+export default {
     short_name: "YACS",
     name: "Yet another chatting software",
     description: "Chat with anyone without sharing any personal details",

@@ -1,5 +1,6 @@
 import MiniCssExtractPlugin from "mini-css-extract-plugin";
 import { common, __dirname } from "./webpack.common.js";
+
 import path from "path";
 export default {
     ...common,
