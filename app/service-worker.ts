@@ -24,7 +24,7 @@ registerRoute(
                 statuses: [200],
             }),
         ],
-    })
+    }),
 );
 
 interface IMessagePayload {
