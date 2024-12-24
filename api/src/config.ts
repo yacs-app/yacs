@@ -1,10 +1,6 @@
-import dotenv from "dotenv";
 import path from "path";
-export const root = path.resolve(process.cwd(), "..");
 
-dotenv.config({
-    path: path.resolve(root, ".env"),
-});
+export const root = path.resolve(process.cwd(), "..");
 
 export const google = {
     clientId: process.env.GOOGLE_AUTH_CLIENT,

@@ -1,4 +1,4 @@
-import type { Context } from "koa";
+import type { Context, Next } from "koa";
 import { session } from "../config";
 import * as jwt from "../libs/jwt";
 import User from "../user/User";
@@ -20,7 +20,7 @@ export const validate = async (token: string) => {
 };
 
 export default (isOptional = false) => {
-    return async (ctx: Context, next: () => Promise<void>) => {
+    return async (ctx: Context, next: Next) => {
         try {
             const data = await validate(ctx.cookies.get(session.key)!);
             ctx.state.user = data.user;

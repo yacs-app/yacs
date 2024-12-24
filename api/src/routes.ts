@@ -27,7 +27,7 @@ app.use(bodyParser());
 app.get("/init", homeController.init);
 app.get("/login/:token", loginController.loginWithTokenQuery);
 app.post("/login/google", auth(true), loginController.loginWithGoogle);
-app.use(auth());
+app.use(auth() as any);
 app.use(discoverRoutes);
 app.use(labelRoutes);
 app.use(profileRoutes);

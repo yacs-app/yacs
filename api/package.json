@@ -5,8 +5,8 @@
     "private": true,
     "main": "./dist/index.js",
     "scripts": {
-        "start": "node ./dist/index.js",
-        "dev": "ebx src/index.ts --watch --run --sourcemap",
+        "start": "node --import='./loaders.js' ./dist/index.js",
+        "dev": "ebx src/index.ts --watch --run --sourcemap --node-options='--import ./loaders.js'",
         "build": "ebx src/index.ts --ignore-types"
     },
     "dependencies": {

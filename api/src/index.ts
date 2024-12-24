@@ -15,7 +15,9 @@ async function initializeDatabase() {
     return connection;
 }
 
+debug('connecting to database')
 await initializeDatabase();
+debug('database connected successfully!')
 io.use(authSocket());
 app.use(rateLimiter());
 socket();
