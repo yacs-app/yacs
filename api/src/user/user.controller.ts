@@ -75,4 +75,5 @@ export async function find(ctx: Context) {
         ctx.throw("Invalid user", 401);
     }
     ctx.body = user;
+    return user;
 }

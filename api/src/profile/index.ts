@@ -1,4 +1,4 @@
-import Router from "koa-router";
+import Router from "@koa/router";
 import { getLabels } from "./profile.controller";
 
 const app = new Router({

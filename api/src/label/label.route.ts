@@ -1,4 +1,4 @@
-import Router from "koa-router";
+import Router from "@koa/router";
 import { all } from "./label.controller";
 
 const router = new Router({

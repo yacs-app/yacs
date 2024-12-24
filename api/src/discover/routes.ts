@@ -1,4 +1,4 @@
-import Router from "koa-router";
+import Router from "@koa/router";
 import { getUsers, connect, getUser } from "./discover.controller";
 
 const router = new Router({

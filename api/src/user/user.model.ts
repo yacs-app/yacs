@@ -140,7 +140,7 @@ export class User {
 
     async update(data: Partial<IUser>) {
         if (data.username) {
-            if (await User.model.count({ username: data.username, _id: { $ne: this._id } })) {
+            if (await User.model.countDocuments({ username: data.username, _id: { $ne: this._id } })) {
                 throw new Error("Username can't assign");
             }
         }
@@ -228,7 +228,7 @@ export class User {
         for await (const c of conversations) {
             await c.remove(this);
         }
-        await this.attributes.remove();
+        await this.attributes.deleteOne();
     }
 
     emit(...args: EventEmitterTypes) {
@@ -256,7 +256,7 @@ export class User {
         if (!device) {
             return this;
         }
-        device.remove();
+        device.deleteOne();
         return this.save();
     }
 

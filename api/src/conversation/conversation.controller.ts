@@ -208,7 +208,7 @@ export const update = async (ctx: Context): Promise<void> => {
     }
     const body = ctx.request.body;
     if (body.code) {
-        if (await Conversation.model.count({ code: body.code })) {
+        if (await Conversation.model.countDocuments({ code: body.code })) {
             ctx.throw(422, "This code can't assign, please choose another");
         }
     }

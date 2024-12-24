@@ -31,7 +31,7 @@ export class Message {
         return new this(await this.model.create(props));
     }
 
-    static async *find(...args: any[]) {
+    static async *find(...args: [any, any?]) {
         for await (const message of this.model.find(...args)) {
             yield new this(message);
         }
@@ -99,7 +99,7 @@ export class Message {
             return;
         }
         await this.attributes.save();
-        return { ...data, _id: this.attributes._id, conversationId: this.attributes.conversationId };
+        return { ...data, _id: this.attributes._id as ObjectId, conversationId: this.attributes.conversationId };
     }
 
     async getConnectionId(user: User) {
@@ -116,7 +116,7 @@ export class Message {
                 debug("%o", err);
             }
         }
-        await this.attributes.remove();
+        await this.attributes.deleteOne();
         return this;
     }
 

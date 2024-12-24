@@ -18,9 +18,9 @@
         "dev": "tsc -w"
     },
     "dependencies": {
-        "protobufjs": "^7.2.5"
+        "protobufjs": "^7.4.0"
     },
     "devDependencies": {
-        "typescript": "^5.2.2"
+        "typescript": "^5.7.2"
     }
 }

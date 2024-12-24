@@ -154,7 +154,7 @@ export class Conversation {
             throw new Error("Not valid");
         }
         await Message.model.deleteMany({ conversationId: this.attributes._id });
-        await this.attributes.remove();
+        await this.attributes.deleteOne();
         return this;
     }
 
@@ -183,7 +183,7 @@ export class Conversation {
 
     async addMessage(payload: any) {
         const message = await Message.model.create(payload);
-        this.attributes.messages = [{ _id: message._id, text: message.text, createdAt: message.createdAt }];
+        this.attributes.messages = [{ _id: message._id as ObjectId , text: message.text, createdAt: message.createdAt }];
         await this.save();
         return message;
     }

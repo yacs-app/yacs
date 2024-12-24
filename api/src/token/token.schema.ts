@@ -43,7 +43,7 @@ export class Token {
 
     static async cleanup() {
         for await (const token of this.model.find({ expiresAt: { $lt: new Date() } })) {
-            await token.remove();
+            await token.deleteOne();
         }
     }
 
@@ -55,7 +55,7 @@ export class Token {
             return null;
         }
         if (data.expiresAt.getTime() < new Date().getTime()) {
-            await data.remove();
+            await data.deleteOne();
             return null;
         }
         return new Token(data);
@@ -78,7 +78,7 @@ export class Token {
     }
 
     remove() {
-        return this.attributes.remove();
+        return this.attributes.deleteOne();
     }
 
     get payload() {

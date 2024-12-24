@@ -1,4 +1,4 @@
-import Router from "koa-router";
+import Router from "@koa/router";
 import bodyParser from "koa-bodyparser";
 import multer from "koa-multer";
 
