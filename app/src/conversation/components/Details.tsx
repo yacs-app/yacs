@@ -1,8 +1,7 @@
 /* eslint-disable max-len */
-import React, { useState } from "react";
-import { RouteComponentProps } from "react-router";
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router";
 import App from "../../layouts/App";
-import { connect } from "react-redux";
 import type { AppState } from "../../store";
 import type { IConversation } from "../types";
 
@@ -13,6 +12,7 @@ import { Text } from "ui/lib/text";
 import { avatarMale as defaultAvatar } from "../../user/assets";
 import { Time, Dialog, IconButton, Divider, Card, Alert, CardContent, useMediaQuery, useTheme } from "ui";
 import { Close as IconClose } from "ui/icons";
+import { useSelector } from "react-redux";
 
 const Photo = styled.img`
     align-self: center;
@@ -77,18 +77,17 @@ function Chat(props: IChatProps) {
     );
 }
 
-interface IProps extends RouteComponentProps<{ conversation: string }> {
-    conversation?: IConversation;
-    conversations: IConversation[];
-    user: IUser;
-}
-
-function Details(props: IProps) {
+export default function Details() {
+    const params = useParams<{ conversation: string }>();
+    const navigate = useNavigate();
     const handleBack = () => {
-        props.history.goBack();
+        navigate(-1);
     };
-
-    const conversation = props.conversation;
+    const conversations = useSelector<AppState, IConversation[]>((state) => state.conversation.data);
+    const conversation = useSelector<AppState, IConversation | undefined>((state) =>
+        state.conversation.data.find((c) => c._id === params.conversation),
+    );
+    const user = useSelector<AppState, IUser>((state) => state.auth.user as IUser);
     if (!conversation) {
         return (
             <App title="Conversation" onBack={handleBack}>
@@ -100,17 +99,10 @@ function Details(props: IProps) {
     return (
         <App title={conversation.isGroup ? conversation.name : (conversation.user?.name ?? "No Name")} onBack={handleBack}>
             {conversation.isGroup ? (
-                <Group user={props.user} conversations={props.conversations} conversation={conversation} />
+                <Group user={user} conversations={conversations} conversation={conversation} />
             ) : (
                 <Chat conversation={conversation} />
             )}
         </App>
     );
 }
-
-const mapState = (state: AppState, props: IProps) => ({
-    user: state.auth.user!,
-    conversation: state.conversation.data.find((c) => c._id === props.match.params.conversation),
-    conversations: state.conversation.data,
-});
-export default connect(mapState)(Details);

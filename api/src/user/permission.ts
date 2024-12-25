@@ -4,7 +4,7 @@ import type { Message } from "../message/message.model";
 import { ResponseError } from "../error";
 
 export class Permission {
-    constructor(private user: User) {}
+    constructor(public user: User) {}
 
     async sendMessage(conversation: Conversation, recipient: User): Promise<void | never> {
         const { Message } = await import("../message/message.model");
@@ -13,7 +13,7 @@ export class Permission {
             throw new ResponseError("Seems you trying to exhaust your friend by sending too many messages, relax...");
         }
     }
-    async updateMessage(message: Message | null): Promise<void | never> {
+    async updateMessage(_message: Message | null): Promise<void | never> {
         throw new ResponseError("You are not allowed to update this message");
     }
 }

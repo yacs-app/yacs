@@ -16,6 +16,7 @@ import * as messageAction from "../message.action";
 import type { IMessage } from "../message.interface";
 import { useConfirm } from "components/dialog";
 import { useDispatch } from "src/store/hooks";
+import type { RouteProps } from "src/router";
 
 interface HeadingProps {
     selected: Set<string>;
@@ -98,12 +99,11 @@ function Heading({ selected, onClearSelection, onCopySelection, onSelectAll, onD
     );
 }
 
-interface IProps {
+interface IProps extends RouteProps<{ conversation: string }> {
     dispatch?: any;
     isConversationReady: boolean;
     conversation?: IConversation;
     messages: IMessage[];
-    match: { params: { conversation: string } };
 }
 
 interface IState {
@@ -125,7 +125,7 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
 
     public componentDidUpdate(prev: IProps) {
-        if (this.props.match.params.conversation !== prev.match.params.conversation) {
+        if (this.props.params.conversation !== prev.params.conversation) {
             this.onReady();
         }
     }
@@ -153,7 +153,7 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
 
     public async loadConversation() {
-        const id = this.props.match.params.conversation;
+        const id = this.props.params.conversation;
         try {
             return await this.props.dispatch(conversationAction.fetch(id));
         } catch (err: any) {
@@ -213,7 +213,7 @@ class ChatContainer extends React.Component<IProps, IState> {
     };
 
     private handleDetail = () => {
-        this.props.history(`/${this.props.conversation?._id}/details`);
+        this.props.navigate(`/${this.props.conversation?._id}/details`);
     };
 
     private handleSelect = (id: string, isSelected: boolean) => {
@@ -286,8 +286,8 @@ class ChatContainer extends React.Component<IProps, IState> {
 
 const mapState = ({ conversation, message }: AppState, props: IProps) => {
     return {
-        conversation: conversation.data.find((c) => c._id === props.match.params.conversation),
-        messages: message[props.match.params.conversation] ?? [],
+        conversation: conversation.data.find((c) => c._id === props.params.conversation),
+        messages: message[props.params.conversation] ?? [],
     };
 };
 

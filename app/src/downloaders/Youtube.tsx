@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { List, ListItem, ListItemText, Alert } from "ui";
+import { List, ListItem, ListItemText, Alert, ListItemButton } from "ui";
 import { Loading } from "ui";
 import Axios from "axios";
 import * as downloadAction from "../download/action";
@@ -19,7 +19,7 @@ function Youtube(props: IProps) {
     const [infos, setInfos] = useState<IYoutubeInfo[]>([]);
     const [title, setTitle] = useState("");
     const [error, setError] = useState("");
-    const [isDownloadStarted, setDownloadStarted] = useState(false);
+    const [isDownloadStarted] = useState(false);
     useEffect(() => {
         console.log("mounted");
         setFetching(true);
@@ -59,9 +59,9 @@ function Youtube(props: IProps) {
                 </ListItem>
             )}
             {infos.map((info) => (
-                <ListItem key={info.itag} button onClick={() => handleDownload(info)}>
+                <ListItemButton key={info.itag} onClick={() => handleDownload(info)}>
                     <ListItemText primary={`${info.qualityLabel}`} secondary={`${title}.${info.container}`} />
-                </ListItem>
+                </ListItemButton>
             ))}
             {error && (
                 <ListItem>

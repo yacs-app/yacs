@@ -43,7 +43,6 @@ const setCallState = (payload: Partial<ICallState>) => {
 };
 
 let localStream: MediaStream | null;
-
 export const make = async (conversationId: string) => {
     ringtone.playDialTone();
     store.dispatch({
@@ -81,7 +80,6 @@ export const make = async (conversationId: string) => {
         }
         const call = peer.call(message.conversationId, localStream);
         call.on("stream", (stream) => {
-            remoteStream = stream;
             if (stream.active) {
                 playStream(stream);
             }
@@ -150,7 +148,6 @@ const askAnswer = (message: IMessage, call: MediaConnection, peer: Peer) => {
     });
 
     call.on("stream", (stream) => {
-        remoteStream = stream;
         if (stream.active) {
             playStream(stream);
         }
@@ -203,11 +200,10 @@ export const disconnect = async () => {
         stopAudioTrack(localStream);
     }
     localStream = null;
-    remoteStream = null;
     getSocket().emit(CallEvent.DISCONNECT, { messageId: callState.messageId, duration: totalDuration });
 };
 
-export const handleDisconnect = (paylaod: any) => {
+export const handleDisconnect = () => {
     ringtone.stop();
     ringtone.stopDialTone();
     const callState = store.getState().call;
@@ -228,7 +224,6 @@ export const handleDisconnect = (paylaod: any) => {
         stopAudioTrack(localStream);
     }
     localStream = null;
-    remoteStream = null;
 };
 
 export const decline = () => {};

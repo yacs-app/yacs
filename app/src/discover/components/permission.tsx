@@ -42,7 +42,7 @@ export function DiscoverPermission(props: IProps) {
             updateProfile({ discover: { enabled: true, updatedAt: new Date() } });
             setLoading(false);
             props.onClose();
-            router.push("/discover");
+            router("/discover");
         } catch (err: any) {
             setError(err.message);
             setLoading(false);

@@ -1,6 +1,5 @@
 import { createRoot } from "react-dom/client";
-import type AppContainer from "./app/components/AppContainer";
-import { setConfig } from "react-hot-loader";
+import type { App as AppContainer } from "./app/components/AppContainer";
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router";
 
@@ -13,10 +12,6 @@ import { SocketProvider } from "./socket-listener";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { ErrorBoundary } from "./error-boundary";
 import type { ReactElement } from "react";
-
-setConfig({
-    reloadHooks: false,
-});
 
 const queryClient = new QueryClient({
     defaultOptions: {

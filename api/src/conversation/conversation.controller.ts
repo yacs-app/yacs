@@ -3,7 +3,6 @@ import User from "../user/User";
 import { Conversation } from "./conversation.model";
 import { Message } from "../message/message.model";
 import { io } from "../server";
-import Debug from "debug";
 import { Messages } from "dto/lib/message";
 import { Conversations, Conversation as ConversationSchema } from "dto/lib/conversation";
 import { toArray } from "../libs/iterator";
@@ -11,8 +10,6 @@ import { ConversationEvent, MessageEvent } from "dto/events";
 import { toPlainObject } from "../libs/object";
 import { acceptConversation, attachConversationDetails, buildConversationResponse } from "./conversation.service";
 import { randomId } from "../libs/random";
-
-const debug = Debug("app:controllers:conversation");
 
 export const index = async (ctx: Context): Promise<void> => {
     const user = ctx.state.user;
@@ -50,7 +47,6 @@ export const create = async (ctx: Context) => {
 export const find = async (ctx: Context): Promise<void> => {
     const currentUser = ctx.state.user;
     const conversation = await Conversation.findById(ctx.params.conversation, "-unreads");
-    const userId = ctx.state.user._id.toString();
     if (!conversation) {
         ctx.throw(422, "Chat link is expired, deleted or not valid.");
     }
@@ -303,8 +299,8 @@ export const addUsers = async (ctx: Context) => {
                     conversationId: conversation._id,
                     type: "info",
                     text: `${currentUser.name} added ${user.name}`,
-                })
-            )
+                }),
+            ),
         );
     }
     await conversation.attributes.save();

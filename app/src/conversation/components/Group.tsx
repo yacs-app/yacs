@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useDispatch } from "react-redux";
 import type { Dispatch } from "../../store";
 import type { IConversation } from "../types";
@@ -35,7 +35,7 @@ function GroupDetail(props: IGroupDetailProps) {
         e.preventDefault();
         setUpdating(true);
         const name = e.target.elements.name.value;
-        const { data } = await Axios.put(`/api/conversations/${props.conversation._id}`, { name, isPublic });
+        await Axios.put(`/api/conversations/${props.conversation._id}`, { name, isPublic });
         dispatch({
             type: "@@conversation/update",
             payload: { _id: props.conversation._id, name, isPublic },

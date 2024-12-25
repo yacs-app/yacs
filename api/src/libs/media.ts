@@ -1,3 +1,3 @@
 import type { File } from "koa-multer";
 
-export function filePath(file: File) {}
+export function filePath(_file: File) {}

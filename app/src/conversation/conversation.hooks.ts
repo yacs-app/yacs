@@ -12,7 +12,7 @@ export function useConversation() {
 export function useActiveConversation() {
     const matched = useParams<{ conversation: string }>();
     const conversations = useSelector((state) => state.conversation.data);
-    return useMemo(() => conversations.find((x) => x._id === matched.params.conversation), [conversations]);
+    return useMemo(() => conversations.find((x) => x._id === matched.conversation), [conversations]);
 }
 
 export function useAcceptCode() {

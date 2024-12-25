@@ -20,7 +20,7 @@ import { useNavigate } from "react-router";
 import { useProfile } from "../../profile/profile.hooks";
 import { useScreen } from "hooks";
 
-function getPlatform() {
+export function getPlatform() {
     if (!window.navigator?.userAgent) {
         return false;
     }
@@ -32,8 +32,6 @@ function getPlatform() {
     }
     return false;
 }
-
-const isPortableDevice = getPlatform();
 
 const Container = styled.div`
     position: absolute;
@@ -106,7 +104,7 @@ export default function Launcher(props: IProps) {
 
     const handleDiscover = () => {
         if (profile.discover.enabled) {
-            router.push("/discover");
+            router("/discover");
         } else {
             setDiscoverPermission(true);
         }

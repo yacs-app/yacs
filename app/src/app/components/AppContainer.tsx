@@ -1,4 +1,3 @@
-import { hot } from "react-hot-loader/root";
 import Routes from "./Routes";
 import CallScreen from "../../call/components/CallScreen";
 import { ThemeProvider as UITheme, createTheme as createUItheme } from "ui";
@@ -17,7 +16,7 @@ const themeProps = {
 
 const theme = createUItheme(themeProps);
 
-function App() {
+export function App() {
     useMessageListener();
     const [profile] = useProfile();
     return (
@@ -30,5 +29,3 @@ function App() {
         </UITheme>
     );
 }
-
-export default hot(App);

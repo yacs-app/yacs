@@ -25,7 +25,7 @@ const devServer = {
  */
 export default {
     ...common,
-    entry: ["react-hot-loader/patch", "./src/index.ts"],
+    entry: ["./src/index.ts"],
     output: {
         publicPath: "/",
     },

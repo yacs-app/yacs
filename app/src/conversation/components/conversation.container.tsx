@@ -5,11 +5,11 @@ import type { AppState } from "../../store";
 import type { IConversationState, IConversation } from "../types";
 import * as conversation from "../conversation.action";
 import App from "src/layouts/App";
+import type { RouteProps } from "src/router";
 
-interface IProps {
+interface IProps extends RouteProps {
     conversation: IConversationState;
     dispatch: any;
-    history: History;
     location: Location;
 }
 interface IState {
@@ -22,12 +22,12 @@ class ConversationContainer extends React.Component<IProps, IState> {
     };
 
     public handleSelectConversation = (c: IConversation) => {
-        this.props.history(`/${c._id}`);
+        this.props.navigate(`/${c._id}`);
     };
 
     private handleAddConversation = async () => {
         const c: IConversation = await this.props.dispatch(conversation.add());
-        this.props.history(`/${c._id}`);
+        this.props.navigate(`/${c._id}`);
     };
 
     handleSearch = (query: string) => {

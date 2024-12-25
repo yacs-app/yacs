@@ -52,7 +52,7 @@ export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
     dispatch({ type: UPDATE, payload: { _id: conversationId, isFetching: true } });
     const data = await conversationService.fetch(conversationId);
     dispatch({ type: FETCH, payload: { ...data, isFetching: false } });
-    dispatch(messageAction.set(conversationId, data.messages));
+    dispatch(messageAction.set(conversationId, data.messages) as any);
     return data;
 };
 

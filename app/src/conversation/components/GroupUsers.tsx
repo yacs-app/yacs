@@ -1,15 +1,14 @@
-import React, { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 import { toThumb, getUserColor } from "../../../libs/name";
-import { Loading } from "ui";
+import { ListItemButton, Loading } from "ui";
 import type { IConversation } from "../types";
 import type { IUser } from "../../user/types";
 import { useDispatch } from "react-redux";
-import { Dispatch } from "../../store";
+import { type Dispatch } from "../../store";
 import {
     Avatar,
     List,
-    ListItem,
     ListItemText,
     ListItemSecondaryAction,
     Divider,
@@ -26,7 +25,7 @@ import {
 import { Add as AddIcon, Close as CloseIcon } from "ui/icons";
 import Axios from "axios";
 import * as messageAction from "../../message/message.action";
-import { IMessage } from "../../message/message.interface";
+import { type IMessage } from "../../message/message.interface";
 
 interface IUserSelectionProps {
     conversations: IConversation[];
@@ -80,7 +79,7 @@ function UserSelection(props: IUserSelectionProps) {
             <DialogContent>
                 <List style={{ margin: "0 -20px" }}>
                     {users.map((user) => (
-                        <ListItem key={user._id} button onClick={() => handleSelect(user._id)}>
+                        <ListItemButton key={user._id} onClick={() => handleSelect(user._id)}>
                             <ListItemAvatar>
                                 <Avatar style={{ backgroundColor: getUserColor(user._id) }}>{toThumb(user)}</Avatar>
                             </ListItemAvatar>
@@ -93,7 +92,7 @@ function UserSelection(props: IUserSelectionProps) {
                                     inputProps={{ "aria-labelledby": user._id }}
                                 />
                             </ListItemSecondaryAction>
-                        </ListItem>
+                        </ListItemButton>
                     ))}
                 </List>
             </DialogContent>
@@ -165,7 +164,7 @@ export default function GroupUsers(props: IProps) {
             <Loading loading={isLoading} containerStyle={{ minHeight: 150 }}>
                 <List style={{ margin: "0 -15px" }}>
                     {users.map((user) => (
-                        <ListItem button key={user._id}>
+                        <ListItemButton key={user._id}>
                             <ListItemAvatar>
                                 <Avatar style={{ backgroundColor: getUserColor(user._id) }}>{toThumb(user)}</Avatar>
                             </ListItemAvatar>
@@ -184,7 +183,7 @@ export default function GroupUsers(props: IProps) {
                                     </IconButton>
                                 </ListItemSecondaryAction>
                             )}
-                        </ListItem>
+                        </ListItemButton>
                     ))}
                 </List>
             </Loading>

@@ -1,6 +1,6 @@
-import React, { useMemo } from "react";
-import { IDownload } from "../../download/type";
-import { ListItem, ListItemAvatar, Avatar, ListItemText, LinearProgress, Box, Typography } from "ui";
+import { useMemo } from "react";
+import { type IDownload } from "../../download/type";
+import { ListItemAvatar, Avatar, ListItemText, LinearProgress, Box, Typography, ListItemButton } from "ui";
 import { CloudDownload as DownloadIcon } from "ui/icons";
 import * as downloadAction from "../../download/action";
 
@@ -32,13 +32,13 @@ export default function DownloadListItem(props: IProps) {
     };
 
     return (
-        <ListItem button onClick={handleCancel}>
+        <ListItemButton onClick={handleCancel}>
             <ListItemAvatar>
                 <Avatar style={{ backgroundColor: "teal" }}>
                     <DownloadIcon />
                 </Avatar>
             </ListItemAvatar>
             <ListItemText primary={<LinearProgressWithLabel value={percent} />} secondary={download.name} />
-        </ListItem>
+        </ListItemButton>
     );
 }

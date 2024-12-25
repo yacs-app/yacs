@@ -44,8 +44,8 @@ export const connect = (token: string) => {
     socket.on(MessageEvent.READ, onMessageRead);
 };
 
-const handleCallDisconnect = (payload: any) => {
-    callAction.handleDisconnect(payload);
+const handleCallDisconnect = () => {
+    callAction.handleDisconnect();
 };
 
 const handleCall = (message: IMessage) => {

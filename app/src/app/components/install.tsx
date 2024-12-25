@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Alert } from "ui";
 import { EventEmitter } from "events";
 import Axios from "axios";

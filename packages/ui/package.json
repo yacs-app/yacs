@@ -12,7 +12,7 @@
         "@mui/icons-material": "^6.3.0",
         "@mui/material": "^6.3.0",
         "@mui/styles": "^6.3.0",
-        "hooks": "^0.3.2",
+        "hooks": "*",
         "material-ui-react-form": "^0.0.6",
         "moment": "^2.30.1"
     },

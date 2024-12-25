@@ -61,7 +61,7 @@ function Filters(props: IFilterProps) {
             <FormGroup>
                 <Box py={2} pt={3} px={2}>
                     <Slider
-                        onChange={(e, v) => setDistance(v as number)}
+                        onChange={(_, v) => setDistance(v as number)}
                         marks={marks}
                         value={distance}
                         step={0.5}

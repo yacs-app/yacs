@@ -19,7 +19,6 @@ import {
     Badge,
     Menu,
     AppBar,
-    ListItem,
     Divider,
     InputBase,
     ListItemText,
@@ -27,6 +26,7 @@ import {
     Typography,
     Toolbar,
     Time,
+    ListItemButton,
 } from "ui";
 
 import "./app.scss";
@@ -178,7 +178,7 @@ function App(props: IProps) {
                     >
                         {props.notifications.map((n) => (
                             <div key={n.id}>
-                                <ListItem button onClick={() => handleNotification(history, n)}>
+                                <ListItemButton component="button" onClick={() => handleNotification(history, n)}>
                                     <ListItemText primary={n.title} secondary={renderNotificationContent(n)} />
                                     <ListItemSecondaryAction>
                                         <IconButton
@@ -189,7 +189,7 @@ function App(props: IProps) {
                                             <CloseIcon />
                                         </IconButton>
                                     </ListItemSecondaryAction>
-                                </ListItem>
+                                </ListItemButton>
                                 <Divider />
                             </div>
                         ))}

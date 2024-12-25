@@ -14,7 +14,7 @@ const initialize = async () => {
     }
     isInit = true;
 
-    await new Promise<void>((resolve, reject) => {
+    await new Promise<void>((resolve) => {
         gapi.load("client", () => resolve());
     });
     await gapi.client.init({
@@ -87,7 +87,8 @@ const saveCredential = async ({ id, name }: { name: string; id: string }) => {
     }
 };
 
-const tryWithSavedCredential = async () => {
+// seems unused!
+export const tryWithSavedCredential = async () => {
     try {
         const cred = await navigator.credentials.get({ federated: { providers: ["https://accounts.google.com"] } });
         if (!cred) {

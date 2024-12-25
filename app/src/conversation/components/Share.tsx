@@ -6,6 +6,7 @@ import App from "../../layouts/App";
 import { getUserColor, toThumb } from "../../../libs/name";
 import { ListItemAvatar, Avatar, List, ListItemText, ListItemButton } from "ui";
 import { sendMessage } from "../../message/message.service";
+import { useNavigate } from "react-router";
 
 interface IConversationProps {
     conversation: IConversation;
@@ -44,11 +45,12 @@ function Share(props: IProps) {
     const query = new URL(window.location as any).searchParams;
     const text = query.get("text");
 
+    const navigate = useNavigate();
     const handleSelect = async (conversation: IConversation) => {
         if (text) {
             sendMessage(conversation, { text });
         }
-        props.history.replace(`/${conversation._id}`);
+        navigate(`/${conversation._id}`, { replace: true });
     };
 
     return (

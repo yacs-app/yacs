@@ -11,6 +11,7 @@ import Details from "../../conversation/components/Details";
 import Share from "../../conversation/components/Share";
 import DiscoverPage from "../../discover/components/discover.page";
 import { UserPage } from "src/user/components/user";
+import { withRouter } from "src/router";
 
 export interface IHeader {
     back?: string;
@@ -22,26 +23,32 @@ const Routes = () => {
     const key = useMemo(() => location.pathname.split("/")[1], [location.pathname]);
     return (
         <>
-            <Route path="/" element={<ConversationContainer />} />
-            <TransitionGroup className="app">
-                <CSSTransition timeout={200} key={key} classNames="tr-route">
-                    <Switch location={location}>
-                        <Route path="/@:user" element={<UserPage />} />
-                        <Route path="/~:token" element={<Connect />} />
-                        <Route path="/share" element={<Share />} />
-                        <Route path="/setting" element={<Settings />} />
-                        <Route path="/discover" element={<DiscoverPage />} />
-                        <Route path="/connect/:user" element={<Connect />} />
-                        <Route path="/:conversation" element={<ChatContainer />} />
-                    </Switch>
-                </CSSTransition>
-                <CSSTransition timeout={200} key={location.key} classNames="tr-route">
-                    <Switch location={location}>
-                        <Route path="/:conversation/photos/:photo" element={<PhotoComponent />} />
-                        <Route path="/:conversation/details" element={<Details />} />
-                    </Switch>
-                </CSSTransition>
-            </TransitionGroup>
+            <Switch>
+                <Route path="/" element={withRouter(ConversationContainer)} />
+                <Route
+                    element={
+                        <TransitionGroup className="app">
+                            <CSSTransition timeout={200} key={key} classNames="tr-route">
+                                <Switch location={location}>
+                                    <Route path="/@:user" element={<UserPage />} />
+                                    <Route path="/~:token" element={<Connect />} />
+                                    <Route path="/share" element={<Share />} />
+                                    <Route path="/setting" element={<Settings />} />
+                                    <Route path="/discover" element={<DiscoverPage />} />
+                                    <Route path="/connect/:user" element={<Connect />} />
+                                    <Route path="/:conversation" element={withRouter(ChatContainer)} />
+                                </Switch>
+                            </CSSTransition>
+                            <CSSTransition timeout={200} key={location.key} classNames="tr-route">
+                                <Switch location={location}>
+                                    <Route path="/:conversation/photos/:photo" element={<PhotoComponent />} />
+                                    <Route path="/:conversation/details" element={<Details />} />
+                                </Switch>
+                            </CSSTransition>
+                        </TransitionGroup>
+                    }
+                />
+            </Switch>
         </>
     );
 };
