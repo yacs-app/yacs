@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import ConversationContainer from "../../conversation/components/conversation.container";
 import ChatContainer from "src/message/components/chat.container";
-import { Route, Switch, useLocation } from "react-router";
+import { Route, Routes as Switch, useLocation } from "react-router";
 import { Settings } from "../../settings";
 import "../styles/main.scss";
 import { TransitionGroup, CSSTransition } from "react-transition-group";
@@ -22,23 +22,23 @@ const Routes = () => {
     const key = useMemo(() => location.pathname.split("/")[1], [location.pathname]);
     return (
         <>
-            <Route path="/" component={ConversationContainer} />
+            <Route path="/" element={<ConversationContainer />} />
             <TransitionGroup className="app">
                 <CSSTransition timeout={200} key={key} classNames="tr-route">
                     <Switch location={location}>
-                        <Route path="/@:user" component={UserPage} />
-                        <Route path="/~:token" component={Connect} />
-                        <Route path="/share" component={Share} />
-                        <Route path="/setting" component={Settings} />
-                        <Route path="/discover" component={DiscoverPage} />
-                        <Route path="/connect/:user" component={Connect} />
-                        <Route path="/:conversation" component={ChatContainer} />
+                        <Route path="/@:user" element={<UserPage />} />
+                        <Route path="/~:token" element={<Connect />} />
+                        <Route path="/share" element={<Share />} />
+                        <Route path="/setting" element={<Settings />} />
+                        <Route path="/discover" element={<DiscoverPage />} />
+                        <Route path="/connect/:user" element={<Connect />} />
+                        <Route path="/:conversation" element={<ChatContainer />} />
                     </Switch>
                 </CSSTransition>
                 <CSSTransition timeout={200} key={location.key} classNames="tr-route">
                     <Switch location={location}>
-                        <Route path="/:conversation/photos/:photo" component={PhotoComponent} />
-                        <Route path="/:conversation/details" component={Details} />
+                        <Route path="/:conversation/photos/:photo" element={<PhotoComponent />} />
+                        <Route path="/:conversation/details" element={<Details />} />
                     </Switch>
                 </CSSTransition>
             </TransitionGroup>

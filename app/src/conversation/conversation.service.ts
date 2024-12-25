@@ -1,11 +1,11 @@
 import Axios from "axios";
 import { Conversation, Conversations } from "dto/lib/conversation";
-import { IConversation, UPDATE } from "./types";
+import { type IConversation, UPDATE } from "./types";
 import { dateToJson } from "../../libs/date";
 import { conversationSchemaToConversation } from "./schema-converter";
 import * as conversationAction from "./conversation.action";
-import store from "../store";
-import { IUser } from "../user/types";
+import { store } from "../store";
+import type { IUser } from "../user/types";
 import axios from "axios";
 
 export async function acceptCode(code: string) {

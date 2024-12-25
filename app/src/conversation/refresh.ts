@@ -1,5 +1,5 @@
-import store from "../store";
-import { IConversation, Types } from "./types";
+import { store } from "../store";
+import { type IConversation, Types } from "./types";
 import * as conversationService from "./conversation.service";
 import * as messageService from "../message/message.service";
 import { Types as MessageTypes } from "../message/types";

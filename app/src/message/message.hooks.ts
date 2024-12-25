@@ -1,6 +1,6 @@
 import { MessageEvent } from "dto/events";
 import { useSocket } from "../socket-listener";
-import { IMessage } from "./message.interface";
+import type { IMessage } from "./message.interface";
 import { useDispatch } from "src/store/hooks";
 import { Types } from "./types";
 

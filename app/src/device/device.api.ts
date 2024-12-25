@@ -1,5 +1,5 @@
 import Axios from "axios";
-import { IDevice as DeviceProps } from "../profile/types";
+import type { IDevice as DeviceProps } from "../profile/types";
 
 export interface IDevice extends DeviceProps {
     ip: string;

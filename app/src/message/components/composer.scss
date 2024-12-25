@@ -1,4 +1,4 @@
-@import "../../../components/variables.scss";
+@use "../../../components/variables.scss";
 .tr-reply-enter {
     max-height: 0px;
 }
@@ -37,7 +37,9 @@
         padding-left: 72px;
         &:nth-child(2) {
             display: block;
-            transition: background-color 0.3s, height 0.1s;
+            transition:
+                background-color 0.3s,
+                height 0.1s;
             background-color: #eeeeee;
             margin: 0;
         }

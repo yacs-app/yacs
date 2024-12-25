@@ -1,4 +1,4 @@
-import { CancelTokenSource } from "axios";
+import { type CancelTokenSource } from "axios";
 
 export enum Types {
     ADD = "downloads/add",

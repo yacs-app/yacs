@@ -1,4 +1,4 @@
-import { IAuthState, IAuthAction, LOGIN, UPDATE_USER, Types } from "./types";
+import { type IAuthState, type IAuthAction, LOGIN, UPDATE_USER, Types } from "./types";
 
 const defaultState: IAuthState = {
     isLoggedIn: false,

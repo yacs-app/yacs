@@ -5,7 +5,7 @@ import type { AppState } from "../../store";
 import type { IConversationState, IConversation } from "../types";
 import * as conversation from "../conversation.action";
 import App from "src/layouts/App";
-import { History } from "history";
+
 interface IProps {
     conversation: IConversationState;
     dispatch: any;
@@ -22,12 +22,12 @@ class ConversationContainer extends React.Component<IProps, IState> {
     };
 
     public handleSelectConversation = (c: IConversation) => {
-        this.props.history.push(`/${c._id}`);
+        this.props.history(`/${c._id}`);
     };
 
     private handleAddConversation = async () => {
         const c: IConversation = await this.props.dispatch(conversation.add());
-        this.props.history.push(`/${c._id}`);
+        this.props.history(`/${c._id}`);
     };
 
     handleSearch = (query: string) => {
@@ -35,6 +35,7 @@ class ConversationContainer extends React.Component<IProps, IState> {
     };
 
     public render() {
+        console.log("conversation", this.props);
         let conversations = this.props.conversation.data;
         if (this.state.query) {
             conversations = this.props.conversation.data.filter((conv) => {

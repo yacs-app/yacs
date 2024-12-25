@@ -1,5 +1,6 @@
-import { createStore, combineReducers, applyMiddleware, type Action } from "redux";
-import thunk, { type ThunkAction } from "redux-thunk";
+import { combineReducers, type Action } from "redux";
+import { configureStore } from "@reduxjs/toolkit";
+import { type ThunkAction } from "redux-thunk";
 import conversation from "../conversation/conversation.reducer";
 import auth from "../auth/auth.reducer";
 import notifications from "../notification/notification.reducer";
@@ -15,9 +16,8 @@ const rootReducer = combineReducers({
     call,
     download,
 });
-
-const store = createStore(rootReducer, applyMiddleware(thunk));
+const store = configureStore({ reducer: rootReducer });
 export type AppState = ReturnType<typeof rootReducer>;
 export type Dispatch = typeof store.dispatch;
 export type AsyncDispatch<ReturnType = void> = ThunkAction<ReturnType, AppState, unknown, Action<string>>;
-export default store;
+export { store };

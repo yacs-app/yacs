@@ -5,10 +5,9 @@ import SheetIcon from "../assets/microsoft-excel.svg";
 
 import ExeIcon from "../assets/exe.svg";
 
-import * as messageAction from "../../message/message.action";
 import { EventEmitter } from "events";
 import { acceptFile, cancelFile, humanFileSize } from "../fileshare.service";
-import { IMessage } from "../../message/message.interface";
+import type { IMessage } from "../../message/message.interface";
 import { MessageStatus } from "../../message/types";
 import { Button, Box, LinearProgress as Progress, CircularProgress as Loader } from "ui";
 import {

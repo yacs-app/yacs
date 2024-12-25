@@ -1,9 +1,9 @@
 import { Conversation } from "dto/conversation";
 import { Message } from "dto/message";
 import { User } from "dto/user";
-import { IConversation } from "./types";
-import { IUser } from "../user/types";
-import { IMessage } from "../message/message.interface";
+import type { IConversation } from "./types";
+import type { IUser } from "../user/types";
+import type { IMessage } from "../message/message.interface";
 
 export const messageSchemaToMessage = (message: Message): IMessage => ({
     ...message,

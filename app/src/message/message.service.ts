@@ -6,7 +6,7 @@ import { type IMessageReadPayload, MessageEvent } from "dto/events";
 import type { IUser } from "../user/types";
 import * as messageAction from "./message.action";
 import * as conversationAction from "../conversation/conversation.action";
-import store, { type AppState } from "../store";
+import { type AppState, store } from "../store";
 import { MessageStatus, Types } from "./types";
 import * as device from "./../device";
 import { getSocket } from "../socket";

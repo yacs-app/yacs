@@ -1,4 +1,3 @@
-import React from "react";
 import styled from "styled-components";
 import LogoIcon from "../../../assets/logo.svg";
 import ShareFileIcon from "../../../assets/files-and-folders.svg";

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Dialog, ButtonBase, CircularProgress as Progress, Fab } from "ui";
 import {
     Public as TravelExplore,

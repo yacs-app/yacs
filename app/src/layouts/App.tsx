@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from "react";
 import makeStyles from "@mui/styles/makeStyles";
 import { connect } from "react-redux";
-import { AppState } from "../store";
-import { INotification } from "../notification/types";
+import type { AppState } from "../store";
+import type { INotification } from "../notification/types";
 import * as notificationAction from "../notification/notification.action";
 import { useNavigate } from "react-router";
 import {

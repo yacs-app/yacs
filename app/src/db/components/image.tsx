@@ -1,5 +1,4 @@
-import React, { HTMLAttributes, ImgHTMLAttributes, useEffect, useState } from "react";
-import { getMedia } from "../media";
+import { type HTMLAttributes, type ImgHTMLAttributes, useState } from "react";
 import styled from "styled-components";
 
 interface IImageProps extends ImgHTMLAttributes<HTMLImageElement> {
@@ -21,7 +20,7 @@ export function Image({ imageId, container, onLoaded, ...props }: IImageProps) {
         <div {...container}>
             <img
                 {...props}
-                onError={(e: any) => {
+                onError={() => {
                     setError("Image not found");
                 }}
             />
@@ -50,14 +49,6 @@ function Error({ message }: { message: string }) {
                     <small> This image might have been deleted or not synced with this device</small>
                 </div>
             </div>
-        </Container>
-    );
-}
-
-function Loading() {
-    return (
-        <Container>
-            <span>Loading...</span>
         </Container>
     );
 }

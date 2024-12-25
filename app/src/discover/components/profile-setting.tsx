@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { IProfile } from "../../profile/types";
+import { useState } from "react";
+import type { IProfile } from "../../profile/types";
 import styled from "styled-components";
 import { Button, Alert, Switch, FormLabel } from "ui";
 import { useProfile } from "../../profile/profile.hooks";

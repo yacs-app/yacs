@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import App from "../../layouts/App";
 import {
     Center,
@@ -9,11 +9,11 @@ import {
     CircularProgress,
     IconButton,
     List,
-    ListItem,
     ListItemAvatar,
     ListItemText,
     CardContent,
     Time,
+    ListItemButton,
 } from "ui";
 import { LocationOn } from "ui/icons";
 import { fetchUsers, getLocation, updateLocation } from "../discover.api";
@@ -21,8 +21,8 @@ import { useAsync } from "react-use";
 import { Route, useNavigate } from "react-router";
 import { DiscoverProfileDialog } from "./discover.profile";
 import { DiscoverFilter } from "./discover-filter";
-import { IFilter } from "../discover.interfaces";
-import { IUser } from "../../user/types";
+import { type IFilter } from "../discover.interfaces";
+import { type IUser } from "../../user/types";
 import { avatarMale } from "../../user/assets";
 
 const defaultFilter: IFilter = {
@@ -38,7 +38,7 @@ export default function DiscoverPage() {
             <div style={{ flex: "1 1 auto", overflow: "auto" }}>
                 <Discover filters={filters} refresh={refresh} />
             </div>
-            <Route path="/discover/:profileUser" component={DiscoverProfileDialog} />
+            <Route path="/discover/:profileUser" element={<DiscoverProfileDialog />} />
             <DiscoverFilter filters={filters} onChange={setFilters} />
         </App>
     );
@@ -115,7 +115,7 @@ interface IProfileProps {
 function DiscoverProfile({ user }: IProfileProps) {
     const router = useNavigate();
     const handleProfile = () => {
-        router.push(`/discover/${user._id}`);
+        router(`/discover/${user._id}`);
     };
     const secondary = (
         <>
@@ -131,12 +131,12 @@ function DiscoverProfile({ user }: IProfileProps) {
         </>
     );
     return (
-        <ListItem button onClick={handleProfile}>
+        <ListItemButton component="button" onClick={handleProfile}>
             <ListItemAvatar style={{ minWidth: 120 }}>
                 <Avatar style={{ height: 100, width: 100 }} alt={user.name} src={user.photo?.large ?? avatarMale} />
             </ListItemAvatar>
             <ListItemText primary={user.name} secondary={secondary} secondaryTypographyProps={{ component: "div" }} />
-        </ListItem>
+        </ListItemButton>
     );
 }
 

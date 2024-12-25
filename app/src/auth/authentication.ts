@@ -1,6 +1,6 @@
 import * as config from "../config";
 import Axios from "axios";
-import { IDevice, IProfile } from "../profile/types";
+import type { IDevice, IProfile } from "../profile/types";
 import moment from "moment";
 
 declare let gapi: any;

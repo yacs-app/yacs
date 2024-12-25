@@ -1,5 +1,5 @@
 import { css } from "@emotion/react";
-import React, { Component, ReactNode } from "react";
+import { Component, type ReactNode } from "react";
 import { Accordion, AccordionDetails, AccordionSummary, Button, Card, CardContent, Center, Typography } from "ui";
 import { ExpandMore } from "ui/icons";
 interface IState {

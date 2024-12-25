@@ -1,11 +1,10 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { connect } from "react-redux";
 import type { AppState } from "../../store";
 import type { IConversation } from "../types";
 import App from "../../layouts/App";
 import { getUserColor, toThumb } from "../../../libs/name";
-import { ListItem, ListItemAvatar, Avatar, List, ListItemText } from "ui";
-import { RouteComponentProps } from "react-router";
+import { ListItemAvatar, Avatar, List, ListItemText, ListItemButton } from "ui";
 import { sendMessage } from "../../message/message.service";
 
 interface IConversationProps {
@@ -26,18 +25,18 @@ function Conversation({ conversation, onSelect }: IConversationProps) {
     const thumb = useMemo(() => toThumb(user), [user.name]);
 
     return (
-        <ListItem button onClick={onSelect}>
+        <ListItemButton onClick={onSelect}>
             <ListItemAvatar>
                 <Avatar src={user.avatar} style={{ backgroundColor: color }}>
                     {thumb}
                 </Avatar>
             </ListItemAvatar>
             <ListItemText primary={user.name} />
-        </ListItem>
+        </ListItemButton>
     );
 }
 
-interface IProps extends RouteComponentProps {
+interface IProps {
     conversations: IConversation[];
 }
 

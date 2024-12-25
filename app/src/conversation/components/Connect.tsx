@@ -1,8 +1,5 @@
-import React, { useState } from "react";
-import { UPDATE, IConversation } from "../types";
-import { useDispatch } from "react-redux";
+import { useState } from "react";
 import { Alert, TextField, Button, CircularProgress } from "ui";
-import Axios from "axios";
 import { useNavigate } from "react-router";
 import { useConnect } from "../conversation.hooks";
 
@@ -23,7 +20,7 @@ export function Connect(props: IProps) {
             console.log({ conv });
             setConnecting(false);
             props.onClose();
-            history.push(`/${conv._id}`);
+            history(`/${conv._id}`);
         } catch (err: any) {
             setError(err.response?.data ?? err.message);
             setConnecting(false);

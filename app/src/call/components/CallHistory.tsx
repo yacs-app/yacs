@@ -1,7 +1,6 @@
-import React from "react";
 import styled from "styled-components";
 import { timeConverter } from "../../../libs/timer-converter";
-import { IMessage } from "../../message/message.interface";
+import { type IMessage } from "../../message/message.interface";
 import { MessageStatus } from "../../message/types";
 import { Call as CallIcon } from "ui/icons";
 

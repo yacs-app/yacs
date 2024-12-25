@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Button, Loading, Text } from "ui";
-import { IUser } from "../../user/types";
+import type { IUser } from "../../user/types";
 import { connect, fetchUser } from "../discover.api";
 import { useAsync } from "react-use";
 import { Dialog, Grid, Time } from "ui";
@@ -14,7 +14,6 @@ interface IProfileProps {
     user: IUser;
 }
 export function DiscoverProfileDetail({ user }: IProfileProps) {
-    const router = useNavigate();
     return (
         <Grid container spacing={2}>
             <Grid item sm={6} md={4} xs={12}>
@@ -42,14 +41,14 @@ export function DiscoverProfileDetail({ user }: IProfileProps) {
 
 export function DiscoverProfileDialog() {
     const router = useNavigate();
-    const match = useParams<{ profileUser: string }>();
-    const user = useAsync(() => fetchUser(match.params.profileUser), [match.params.profileUser]);
+    const params = useParams<{ profileUser: string }>();
+    const user = useAsync(() => fetchUser(params.profileUser!), [params.profileUser]);
     const dispatch = useDispatch();
     const handleClose = () => {
-        router.push("/discover");
+        router("/discover");
     };
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string>();
+    const [_error, setError] = useState<string>();
     const handleSend = async () => {
         setError(undefined);
         setLoading(true);
@@ -57,7 +56,7 @@ export function DiscoverProfileDialog() {
             const conversation = await connect(user.value!._id);
             console.log({ conversation });
             dispatch({ type: ADD, payload: conversation });
-            router.push(`/${conversation._id}`);
+            router(`/${conversation._id}`);
         } catch (err: any) {
             setError(err.message);
         }

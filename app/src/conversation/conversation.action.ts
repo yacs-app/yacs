@@ -1,17 +1,17 @@
 /* eslint-disable no-unused-expressions */
 import {
-    IConversation,
+    type IConversation,
     ADD,
     FETCH,
     FETCH_ALL,
     UPDATE,
-    IUpdate,
-    IUpdateUser,
+    type IUpdate,
+    type IUpdateUser,
     Types,
-    IConversationState,
-    INewMessage,
+    type IConversationState,
+    type INewMessage,
 } from "./types";
-import { Dispatch } from "redux";
+import type { Dispatch } from "redux";
 import Axios from "axios";
 import * as notification from "../../libs/notification";
 import * as conversationService from "./conversation.service";

@@ -1,4 +1,3 @@
-import React from "react";
 import { hot } from "react-hot-loader/root";
 import Routes from "./Routes";
 import CallScreen from "../../call/components/CallScreen";
@@ -27,7 +26,6 @@ function App() {
                 <Routes />
                 <CallScreen />
                 {profile.discover.enabled && <UpdateLocation interval={1800} />}
-                {/* 30 minutes */}
             </DialogProvider>
         </UITheme>
     );

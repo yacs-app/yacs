@@ -17,7 +17,7 @@ let hasReplyHint = localStorage.getItem(REPLY_HINT) === "1";
 let hasSelectHint = localStorage.getItem(SELECT_HINT) === "1";
 let hasFiletHint = localStorage.getItem(FILE_HINT) === "1";
 
-export const useHint = (message: IMessage, effect: any[] = []) => {
+export const useHint = (message: IMessage, _effect: any[] = []) => {
     const [open, setOpen] = useState(false);
     useEffect(() => {
         let timer: any = null;

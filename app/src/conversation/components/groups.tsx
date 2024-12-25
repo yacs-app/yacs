@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Button, TextField, Switch, CircularProgress as Progress } from "ui";
 import { useNavigate } from "react-router";
 import { createConversation } from "../conversation.service";
@@ -18,7 +18,7 @@ export function AddGroup(props: IProps) {
         const conversation = await createConversation({ isGroup: true, isPublic, name });
         setProgress(false);
         props.onClose();
-        history.push(`/${conversation._id}`);
+        history(`/${conversation._id}`);
     };
 
     return (

@@ -5,7 +5,7 @@ export default class Photo {
         const reader = new FileReader();
         reader.readAsDataURL(file);
         const dataURL = await new Promise<string | null>((res, reject) => {
-            reader.onload = (e) => res(reader.result as string);
+            reader.onload = () => res(reader.result as string);
             reader.onerror = () => reject(reader.error);
         });
         if (!dataURL) {
@@ -31,7 +31,7 @@ export default class Photo {
         public readonly image: HTMLImageElement,
         public readonly name: string,
         public readonly type: string,
-        public readonly size: number
+        public readonly size: number,
     ) {
         this.height = image.naturalHeight;
         this.width = image.naturalWidth;
@@ -122,7 +122,10 @@ export default class Photo {
 }
 
 export class CanvasOutput {
-    constructor(public readonly canvas: HTMLCanvasElement, public readonly type: string) {}
+    constructor(
+        public readonly canvas: HTMLCanvasElement,
+        public readonly type: string,
+    ) {}
 
     url(quality: number) {
         return this.canvas.toDataURL(this.type, quality / 100);

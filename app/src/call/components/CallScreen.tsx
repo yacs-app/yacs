@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import styled from "styled-components";
-import { IConversation } from "../../conversation/types";
+import { type IConversation } from "../../conversation/types";
 import { Wait } from "ui";
 import { connect } from "react-redux";
-import { AppState } from "../../store";
+import type { AppState } from "../../store";
 import * as callAction from "../call.action";
-import { ICallState, CallStatus } from "../types";
+import { type ICallState, CallStatus } from "../types";
 import { timeConverter } from "../../../libs/timer-converter";
 import { avatarMale as defaultAvatar } from "../../user/assets";
 import { Alert, Button, Divider, Modal } from "ui";

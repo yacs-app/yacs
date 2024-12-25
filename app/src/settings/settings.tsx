@@ -16,7 +16,7 @@ import {
     AccordionDetails as ExpansionPanelDetails,
     AccordionSummary as ExpansionPanelSummary,
 } from "ui";
-import { IProfile } from "../profile/types";
+import type { IProfile } from "../profile/types";
 import { DiscoverProfileSetting } from "../discover/components/profile-setting";
 import { Devices } from "../device/components/device";
 import {

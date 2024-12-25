@@ -1,7 +1,7 @@
 import Axios from "axios";
-import { IDownload, Types } from "./type";
+import { type IDownload, Types } from "./type";
 import shortid from "shortid";
-import store from "../store";
+import { store } from "../store";
 
 export const add = async (path: string, filename: string) => {
     const id = shortid();

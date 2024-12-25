@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { IConversation } from "../types";
+import { type IConversation } from "../types";
 import { toThumb, getUserColor } from "../../../libs/name";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../conversation.action";
@@ -10,7 +10,7 @@ import Launcher from "./Launcher";
 import { FixedSizeList } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
 import "../styles/conversation.scss";
-import { IMessage } from "../../message/message.interface";
+import type { IMessage } from "../../message/message.interface";
 import { useConfirm } from "../../../components/dialog";
 import { css } from "@emotion/react";
 

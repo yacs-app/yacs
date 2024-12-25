@@ -1,5 +1,5 @@
-import store from "../store/index";
-import { Types, CallStatus, ICallState } from "./types";
+import { store } from "../store/index";
+import { Types, CallStatus, type ICallState } from "./types";
 import Peer, { MediaConnection } from "peerjs";
 import { peerConfig } from "../config";
 import Axios from "axios";
@@ -7,7 +7,7 @@ import * as timer from "../../libs/timer";
 import * as messageAction from "../message/message.action";
 import * as ringtone from "../../libs/ringtone";
 import { CallEvent } from "dto/events";
-import { IMessage } from "../message/message.interface";
+import { type IMessage } from "../message/message.interface";
 import { MessageStatus } from "../message/types";
 import { getSocket } from "../socket";
 
@@ -43,7 +43,6 @@ const setCallState = (payload: Partial<ICallState>) => {
 };
 
 let localStream: MediaStream | null;
-let remoteStream: MediaStream | null;
 
 export const make = async (conversationId: string) => {
     ringtone.playDialTone();
@@ -162,7 +161,7 @@ export const answer = async () => {
     ringtone.stop();
     const callState = store.getState().call;
     localStream = await getAudioStream();
-    const call = callState.call!;
+    const call = callState!.call!;
     call.answer(localStream || undefined);
     store.dispatch({
         type: Types.STATUS,
@@ -173,11 +172,7 @@ export const answer = async () => {
     getSocket().emit(CallEvent.ANSWER, { messageId: callState.messageId });
 };
 
-interface IAnswerPayload {
-    messageId: string;
-    conversation: string;
-}
-export const handleAnswer = (payload: IAnswerPayload) => {
+export const handleAnswer = () => {
     ringtone.stopDialTone();
     store.dispatch({
         type: Types.STATUS,
@@ -272,7 +267,7 @@ const updateDurationHistory = (d: number) => {
             _id: callState.messageId!,
             conversationId: callState.conversationId!,
             size: d,
-        } as any)
+        } as any),
     );
 };
 
@@ -283,6 +278,6 @@ const updateConnectedHistory = () => {
             _id: callState.messageId!,
             conversationId: callState.conversationId!,
             status: MessageStatus.ACCEPTED,
-        } as any)
+        } as any),
     );
 };

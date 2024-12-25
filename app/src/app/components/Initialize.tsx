@@ -1,7 +1,7 @@
-import React, { ReactElement, useEffect, useState } from "react";
+import { type ReactElement, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Center, Loading, Button, Alert } from "ui";
-import { Dispatch } from "../../store";
+import type { Dispatch } from "../../store";
 import { fetchInitialResources } from "../app.service";
 
 interface IProps {

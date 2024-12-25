@@ -21,10 +21,10 @@ const urlFile = async (url: string, name: string) => {
 function Photo() {
     const params = useParams<{ conversation: string; photo: string }>();
     const [searchParams] = useSearchParams();
-    const photo = useRef<any>();
+    const photo = useRef<any>(null);
     const imageId = params.photo!;
     const [path, setPath] = useState<string>("");
-    const src = useRef<string>();
+    const src = useRef<string>(null);
     const [sharing, setSharing] = useState(false);
     const [isFullscreen, setFullscreen] = useState(false);
     const [maxWidth, setMaxWidth] = useState(false);

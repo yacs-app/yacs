@@ -1,7 +1,7 @@
 import * as React from "react";
 import "./composer.scss";
 import { isMobile } from "../../device";
-import { IConversation } from "../../conversation/types";
+import type { IConversation } from "../../conversation/types";
 import styled from "styled-components";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../../conversation/conversation.action";
@@ -45,7 +45,7 @@ const ReplyMessage = (props: any) => {
         setOpen(Boolean(c.reply));
     }, [c.reply]);
     const removeReply = () => {
-        dispatch(conversationAction.update({ _id: props.conversation._id, reply: undefined }));
+        dispatch(conversationAction.update({ _id: props.conversation._id, reply: undefined }) as any);
     };
     const handleClose = () => {
         focusInput();

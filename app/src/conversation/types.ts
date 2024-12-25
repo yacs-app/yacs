@@ -1,4 +1,4 @@
-import { IMessage, IParentMessage } from "../message/message.interface";
+import type { IMessage, IParentMessage } from "../message/message.interface";
 import type { IUser } from "../user/types";
 
 export const ADD = "@@conversation/add";

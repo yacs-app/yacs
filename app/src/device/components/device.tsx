@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { createDevice, fetchDevices, IDevice, removeDevice } from "../device.api";
+import { useEffect, useState } from "react";
+import { createDevice, fetchDevices, type IDevice, removeDevice } from "../device.api";
 import { useAsync } from "react-use";
 import { Loading, Button } from "ui";
 import { useAsyncPost } from "hooks/async";
@@ -20,7 +20,7 @@ export function Devices() {
         setDevices((x) => x.filter((y) => y._id !== d._id));
     };
     const [dev] = useDevice();
-    const create = useAsyncPost(createDevice, (err, data) => {
+    const create = useAsyncPost(createDevice, (_, data) => {
         if (data) {
             setDevices((x) => [...x, data.device]);
         }

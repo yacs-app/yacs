@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { useDispatch, useSelector } from "../store/hooks";
 import { acceptCode, connect as connectUser } from "./conversation.service";
-import { UPDATE, ADD, Types } from "./types";
+import { ADD, Types } from "./types";
 
 export function useConversation() {
     function update() {}

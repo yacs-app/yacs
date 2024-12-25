@@ -1,6 +1,5 @@
 import React from "react";
 import { connect } from "react-redux";
-import { RouteComponentProps } from "react-router";
 import Chat from "./Chat";
 import { sendMessage } from "../message.service";
 import type { IConversation } from "../../conversation/types";
@@ -99,11 +98,12 @@ function Heading({ selected, onClearSelection, onCopySelection, onSelectAll, onD
     );
 }
 
-interface IProps extends RouteComponentProps<{ conversation: string }> {
+interface IProps {
     dispatch?: any;
     isConversationReady: boolean;
     conversation?: IConversation;
     messages: IMessage[];
+    match: { params: { conversation: string } };
 }
 
 interface IState {
@@ -213,7 +213,7 @@ class ChatContainer extends React.Component<IProps, IState> {
     };
 
     private handleDetail = () => {
-        this.props.history.push(`/${this.props.conversation?._id}/details`);
+        this.props.history(`/${this.props.conversation?._id}/details`);
     };
 
     private handleSelect = (id: string, isSelected: boolean) => {

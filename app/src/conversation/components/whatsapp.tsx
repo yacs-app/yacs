@@ -1,5 +1,5 @@
 import { Button, Dialog, TextField } from "ui";
-import React, { useState } from "react";
+import { useState } from "react";
 
 interface IProps {
     onClose(): void;

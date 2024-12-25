@@ -7,7 +7,7 @@ interface ScheduleOption {
     interval: number;
 }
 function useSchedule({ updatedAt, interval }: ScheduleOption, cb: () => any) {
-    const timer = useRef<any>();
+    const timer = useRef<any>(null);
     const clearTimer = () => {
         if (timer.current) {
             clearTimeout(timer.current);

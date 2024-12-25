@@ -1,11 +1,11 @@
 import { MessageEvent } from "dto/events";
-import { IConversation } from "../conversation/types";
+import { type IConversation } from "../conversation/types";
 import { update } from "../message/message.action";
-import { IMessage } from "../message/message.interface";
+import { type IMessage } from "../message/message.interface";
 import { sendMessage } from "../message/message.service";
 import { MessageStatus } from "../message/types";
 import { getSocket } from "../socket";
-import store, { Dispatch } from "../store";
+import { type Dispatch, store } from "../store";
 
 export function humanFileSize(bytes: number) {
     const thresh = 1024;
@@ -87,7 +87,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
                     conversationId: message.conversationId,
                     _error: err.message,
                     label: "",
-                })
+                }),
             );
         });
 
@@ -152,6 +152,6 @@ export const cancelFile = (message: IMessage) => async (dispatch: Dispatch) => {
             status: MessageStatus.CANCELLED,
             label: "",
             _error: "",
-        })
+        }),
     );
 };

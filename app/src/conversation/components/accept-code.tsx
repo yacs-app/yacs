@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { ADD as ADD_CONVERSATION } from "../types";
 import { Alert, Button, TextField } from "ui";
 import { useNavigate } from "react-router";
 import { useDispatch } from "react-redux";
-import { Dispatch } from "../../store";
+import { type Dispatch } from "../../store";
 import { acceptCode } from "../conversation.service";
 
 interface IProps {
@@ -28,7 +28,7 @@ export function AcceptCode(props: IProps) {
                 payload: conversation,
             });
             props.onClose();
-            history.push(`/${conversation._id}`);
+            history(`/${conversation._id}`);
         } catch (err: any) {
             setError(err.message);
         }

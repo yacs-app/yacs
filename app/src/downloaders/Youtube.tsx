@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Modal, List, ListItem, Button, ListItemText, Alert } from "ui";
+import { useState, useEffect } from "react";
+import { List, ListItem, ListItemText, Alert } from "ui";
 import { Loading } from "ui";
 import Axios from "axios";
 import * as downloadAction from "../download/action";

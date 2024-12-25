@@ -1,5 +1,4 @@
-import { IDownloadState, DownloadActionTypes, Types } from "./type";
-import Axios from "axios";
+import { type IDownloadState, type DownloadActionTypes, Types } from "./type";
 
 const defaultState: IDownloadState = [];
 

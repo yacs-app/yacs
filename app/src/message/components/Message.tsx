@@ -16,7 +16,7 @@ import type { IUser } from "../../user/types";
 import { getUserColor } from "../../../libs/name";
 import CallHistory from "../../call/components/CallHistory";
 import * as messageAction from "../message.action";
-import { IMessage } from "../message.interface";
+import type { IMessage } from "../message.interface";
 import { MessageStatus } from "../types";
 import { Image } from "../../db/components/image";
 
@@ -127,7 +127,7 @@ const MessageContent = ({ message }: { message: IMessage }) => {
         if (message.status === MessageStatus.SENDING) {
             return;
         }
-        history.push(`/${message.conversationId}/photos/${message._id}?path=${message.file}`);
+        history(`/${message.conversationId}/photos/${message._id}?path=${message.file}`);
     };
     if (message.type === "image") {
         return (
@@ -202,7 +202,7 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
         selected: isSelected,
     });
 
-    const handleSelect = (e: any) => {
+    const handleSelect = () => {
         if (!isSelectable) {
             return;
         }

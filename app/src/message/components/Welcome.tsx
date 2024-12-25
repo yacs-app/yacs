@@ -75,7 +75,7 @@ export const AssignCode = ({ conversation }: IProps) => {
     );
 };
 
-const ShareCode = (props: IProps) => {
+const ShareCode = () => {
     const [copied, setCopied] = useState(false);
     const handleCopy = () => {
         setCopied(true);
@@ -112,7 +112,7 @@ export default function Welcome(props: IProps) {
                     </ExpansionPanelSummary>
                     <ExpansionPanelDetails>
                         {/* eslint-disable react/jsx-props-no-spreading */}
-                        <ShareCode {...props} />
+                        <ShareCode />
                     </ExpansionPanelDetails>
                 </ExpansionPanel>
                 <ExpansionPanel expanded={mode === "code"} onChange={() => setMode("code")}>

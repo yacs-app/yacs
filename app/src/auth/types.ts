@@ -1,8 +1,8 @@
-import { IDevice, IProfile } from "../profile/types";
-import { Action } from "redux";
+import type { IDevice, IProfile } from "../profile/types";
+import type { Action } from "redux";
 
 export enum Types {
-    updateDevice = "@@auth/device/update"
+    updateDevice = "@@auth/device/update",
 }
 
 export const LOGIN = "@@auth/login";

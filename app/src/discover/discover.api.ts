@@ -1,7 +1,7 @@
 import Axios from "axios";
-import { IConversation } from "src/conversation/types";
-import { IUser } from "../user/types";
-import { IFilter } from "./discover.interfaces";
+import type { IConversation } from "src/conversation/types";
+import type { IUser } from "../user/types";
+import type { IFilter } from "./discover.interfaces";
 
 export async function fetchUsers(query: IFilter) {
     try {

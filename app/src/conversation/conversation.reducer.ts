@@ -1,6 +1,15 @@
-import { IConversationState, ConversationActionTypes, ADD, FETCH_ALL, IConversation, FETCH, UPDATE, Types } from "./types";
-import arrayMove from "array-move";
-import { IUser } from "src/user/types";
+import {
+    type IConversationState,
+    type ConversationActionTypes,
+    ADD,
+    FETCH_ALL,
+    type IConversation,
+    FETCH,
+    UPDATE,
+    Types,
+} from "./types";
+import { arrayMoveImmutable as arrayMove } from "array-move";
+import type { IUser } from "src/user/types";
 
 const defaultState: IConversationState = {
     isLoading: true,
@@ -116,7 +125,7 @@ function addMessage(state: IConversationState, conversation: AtLeast<IConversati
 }
 
 function updateUser(state: IConversationState, user: AtLeast<IUser, "_id">) {
-    const index = state.data.findIndex((x) => user._id);
+    const index = state.data.findIndex(() => user._id);
     if (index === -1) {
         return state;
     }

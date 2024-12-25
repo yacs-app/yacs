@@ -1,11 +1,11 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import { Box, Button, Checkbox, Dialog, Drawer, Fab, FormControlLabel, FormGroup, Slider } from "ui";
+import { Box, Button, Checkbox, Dialog, Fab, FormControlLabel, FormGroup, Slider } from "ui";
 import { FilterList as Filter } from "ui/icons";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useAsync } from "react-use";
 import styled from "styled-components";
 import { fetchLabels } from "../../profile/profile.api";
-import { IFilter } from "../discover.interfaces";
+import type { IFilter } from "../discover.interfaces";
 
 const Container = styled.div`
     position: absolute;
