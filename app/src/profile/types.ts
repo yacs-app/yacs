@@ -1,4 +1,4 @@
-import { IUser } from "../user/types";
+import type { IUser } from "../user/types";
 
 export interface INotificationSetting {
     message: boolean;

@@ -1,10 +1,10 @@
-import { Moment } from "moment";
+import type { Moment } from "moment";
 
 export enum Types {
     ADD = "@@notifications/add",
     REMOVE = "@@notification/remove",
     CLEAR = "@@notification/clear",
-    CLEAR_REF = "@@notification/clearref"
+    CLEAR_REF = "@@notification/clearref",
 }
 export interface INotification {
     id: string;
@@ -12,7 +12,7 @@ export interface INotification {
     body?: string;
     uri?: string;
     ref?: any;
-    createdAt: Moment
+    createdAt: Moment;
 }
 
 export interface IAdd {

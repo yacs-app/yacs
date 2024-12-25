@@ -1,5 +1,4 @@
-import { AppState } from "../store";
-import { NotificationState, NotificationActionTypes, Types } from "./types";
+import { type NotificationState, type NotificationActionTypes, Types } from "./types";
 
 export default (state: NotificationState = [], action: NotificationActionTypes): NotificationState => {
     switch (action.type) {

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useRouteMatch } from "react-router-dom";
+import { useParams } from "react-router";
 import { useDispatch, useSelector } from "../store/hooks";
 import { acceptCode, connect as connectUser } from "./conversation.service";
 import { UPDATE, ADD, Types } from "./types";
@@ -10,7 +10,7 @@ export function useConversation() {
 }
 
 export function useActiveConversation() {
-    const matched = useRouteMatch<{ conversation: string }>();
+    const matched = useParams<{ conversation: string }>();
     const conversations = useSelector((state) => state.conversation.data);
     return useMemo(() => conversations.find((x) => x._id === matched.params.conversation), [conversations]);
 }

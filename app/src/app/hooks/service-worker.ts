@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 interface IPushMessageProps {
     data?: {
@@ -9,14 +9,14 @@ interface IPushMessageProps {
 }
 
 export function useMessageListener() {
-    const history = useHistory();
+    const history = useNavigate();
     useEffect(() => {
         const handleMessage = ({ data }: IPushMessageProps) => {
             if (!data) {
                 return;
             }
             if (data.type === "redirect") {
-                history.replace(data.uri);
+                history(data.uri, { replace: true });
             }
         };
         navigator.serviceWorker?.addEventListener("message", handleMessage);

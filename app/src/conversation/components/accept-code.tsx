@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { ADD as ADD_CONVERSATION } from "../types";
 import { Alert, Button, TextField } from "ui";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useDispatch } from "react-redux";
 import { Dispatch } from "../../store";
 import { acceptCode } from "../conversation.service";
@@ -13,7 +13,7 @@ export function AcceptCode(props: IProps) {
     const [code, setCode] = useState("");
     const [isLoading, setLoading] = useState(false);
     const [error, setError] = useState<string>();
-    const history = useHistory();
+    const history = useNavigate();
     const dispatch = useDispatch<Dispatch>();
     const handleAccept = async (e: any) => {
         e.preventDefault();

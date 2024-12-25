@@ -1,5 +1,5 @@
 import io, { Socket } from "socket.io-client";
-import { UPDATE, Types as ConversationTypes, IConversation, ADD } from "./conversation/types";
+import { UPDATE, Types as ConversationTypes, type IConversation, ADD } from "./conversation/types";
 import store from "./store";
 import * as notify from "../libs/notification";
 import * as refresh from "./conversation/refresh";
@@ -8,7 +8,7 @@ import * as conversationAction from "./conversation/conversation.action";
 import * as notificationAction from "./notification/notification.action";
 import * as callAction from "./call/call.action";
 import { ConnectionEvent, ConversationEvent, CallEvent, MessageEvent, UserEvent } from "dto/events";
-import { IMessage } from "./message/message.interface";
+import type { IMessage } from "./message/message.interface";
 import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead } from "./message/message.service";
 import { onConversationUpdate, onUpdateUser } from "./conversation/conversation.service";
 import * as device from "./device";
@@ -125,7 +125,7 @@ window.addEventListener("visibilitychange", () => {
 
 const handleWakeUp = () => {
     const state = store.getState();
-    if (!state.conversation.active) {
+    if (!state.conversation?.active) {
         return;
     }
     const conversation = state.conversation.data.find((a) => a._id === state.conversation.active);

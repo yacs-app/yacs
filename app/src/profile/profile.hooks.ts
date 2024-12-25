@@ -1,11 +1,8 @@
 import { useDispatch, useSelector } from "react-redux";
-import { AppState, Dispatch } from "../store";
+import type { AppState, Dispatch } from "../store";
 import { UPDATE_USER } from "../auth/types";
-import { IProfile } from "./types";
-import { IDevice } from "../device/device.api";
-import { useNotification } from "../notification/notification.hooks";
-import { useActiveConversation } from "../conversation/conversation.hooks";
-import * as messageAction from "../message/message.action";
+import type { IProfile } from "./types";
+import type { IDevice } from "../device/device.api";
 
 export function useProfile() {
     const dispatch = useDispatch<Dispatch>();
@@ -18,15 +15,15 @@ export function useDevice() {
     return [device] as const;
 }
 
-const useWakeUp = () => {
-    const conversation = useActiveConversation();
-    const dispatch = useDispatch<Dispatch>();
-    const { clearByRef } = useNotification();
-    return function wakeUp() {
-        if (!conversation) {
-            return;
-        }
-        clearByRef(conversation._id);
-        dispatch(messageAction.updateSeen(conversation) as any);
-    };
-};
+// const _useWakeUp = () => {
+//     const conversation = useActiveConversation();
+//     const dispatch = useDispatch<Dispatch>();
+//     const { clearByRef } = useNotification();
+//     return function wakeUp() {
+//         if (!conversation) {
+//             return;
+//         }
+//         clearByRef(conversation._id);
+//         dispatch(messageAction.updateSeen(conversation) as any);
+//     };
+// };

@@ -1,17 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
-import { RouteComponentProps } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Share as IconShare, Delete as IconDelete, ArrowBack as IconBack, CloudDownload as IconDownload } from "ui/icons";
 import { IconButton } from "ui";
 import "./photo.scss";
-import qs from "qs";
-import { Dispatch } from "../../store";
-import { Types } from "../../conversation/types";
+import type { Dispatch } from "../../store";
 import { MessageEvent } from "dto/events";
 import * as messageAction from "../message.action";
 import { getSocket } from "../../socket";
 import { Image } from "../../db/components/image";
-import { useSelector } from "../../store/hooks";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 
 const urlFilename = (url: string) => url.split("/").pop()!;
 
@@ -21,28 +18,29 @@ const urlFile = async (url: string, name: string) => {
     return new File([blob], name, { type: blob.type });
 };
 
-interface IProps extends RouteComponentProps<{ conversation: string; photo: string }> {}
-
-function Photo(props: IProps) {
+function Photo() {
+    const params = useParams<{ conversation: string; photo: string }>();
+    const [searchParams] = useSearchParams();
     const photo = useRef<any>();
-    const imageId = props.match.params.photo;
+    const imageId = params.photo!;
     const [path, setPath] = useState<string>("");
     const src = useRef<string>();
     const [sharing, setSharing] = useState(false);
     const [isFullscreen, setFullscreen] = useState(false);
     const [maxWidth, setMaxWidth] = useState(false);
+    const navigate = useNavigate();
+
     const dispatch = useDispatch<Dispatch>();
     useEffect(() => {
-        const q = qs.parse(props.location.search.substring(1));
-        setPath(q.path as string);
-    }, [props.location.search]);
+        setPath(searchParams.get("path")!);
+    }, [searchParams]);
 
     const sharable = "share" in navigator;
     const handleBack = () => {
-        props.history.goBack();
+        navigate(-1);
     };
 
-    const handleFullscreen = async (e: any) => {
+    const handleFullscreen = async () => {
         try {
             await photo.current?.requestFullscreen();
             setFullscreen(!isFullscreen);
@@ -66,10 +64,10 @@ function Photo(props: IProps) {
             return;
         }
         getSocket().emit(MessageEvent.DELETE, {
-            _id: props.match.params.photo,
+            _id: params.photo,
         });
-        dispatch(messageAction.removeAll(props.match.params.conversation, [props.match.params.photo]));
-        props.history.goBack();
+        dispatch(messageAction.removeAll(params.conversation!, [params.photo!]));
+        navigate(-1);
     };
 
     const handleShare = async () => {

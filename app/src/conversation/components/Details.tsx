@@ -1,6 +1,6 @@
 /* eslint-disable max-len */
 import React, { useState } from "react";
-import { RouteComponentProps } from "react-router-dom";
+import { RouteComponentProps } from "react-router";
 import App from "../../layouts/App";
 import { connect } from "react-redux";
 import type { AppState } from "../../store";
@@ -98,7 +98,7 @@ function Details(props: IProps) {
     }
 
     return (
-        <App title={conversation.isGroup ? conversation.name : conversation.user?.name ?? "No Name"} onBack={handleBack}>
+        <App title={conversation.isGroup ? conversation.name : (conversation.user?.name ?? "No Name")} onBack={handleBack}>
             {conversation.isGroup ? (
                 <Group user={props.user} conversations={props.conversations} conversation={conversation} />
             ) : (

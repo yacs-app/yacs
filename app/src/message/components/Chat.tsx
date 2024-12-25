@@ -1,4 +1,3 @@
-import React from "react";
 import Composer from "./Composer";
 import "./chat.scss";
 import type { IConversation } from "../../conversation/types";
@@ -32,7 +31,7 @@ export default function Chat({ onSend, conversation, ...props }: IProps) {
         (state) => state.message[conversation._id] || [],
         (a, b) => {
             return a === b;
-        }
+        },
     );
     return (
         <>

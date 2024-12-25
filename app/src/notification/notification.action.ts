@@ -1,5 +1,5 @@
 import moment from "moment";
-import { Types, INotification, IAdd } from "./types";
+import { Types, type INotification, type IAdd } from "./types";
 import toneFile from "./assets/notification-sound.mp3";
 import * as device from "../device";
 

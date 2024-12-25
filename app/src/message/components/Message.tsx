@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
 import styled from "styled-components";
 import { focusInput } from "./Composer";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 import ShareFile from "../../fileshare/components/ShareFile";
 import { Wait, Tooltip, ButtonBase, Box, Time } from "ui";
 import { ErrorOutline as ErrorIcon, Reply as ReplyIcon } from "ui/icons";
@@ -122,7 +122,7 @@ const handleFocusMessage = (id?: string) => {
 };
 
 const MessageContent = ({ message }: { message: IMessage }) => {
-    const history = useHistory();
+    const history = useNavigate();
     const handleOpen = () => {
         if (message.status === MessageStatus.SENDING) {
             return;

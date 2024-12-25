@@ -1,4 +1,4 @@
-import React, { createContext, ReactNode } from "react";
+import { createContext, type ReactNode } from "react";
 import { Socket } from "socket.io-client";
 import { useVisibility } from "hooks";
 import { UserEvent } from "dto/events";

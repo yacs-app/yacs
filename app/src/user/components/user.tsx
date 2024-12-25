@@ -1,6 +1,5 @@
-import React from "react";
 import { useQuery } from "react-query";
-import { useHistory, useRouteMatch } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 import App from "src/layouts/App";
 import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent } from "ui";
 import type { User } from "dto/user";
@@ -9,20 +8,14 @@ import { useConnect } from "src/conversation/conversation.hooks";
 import styled from "styled-components";
 import { avatarMale as defaultAvatar } from "../assets";
 
-const Block = styled.div`
-    padding-bottom: 1rem;
-    padding-top: 1rem;
-    border-bottom: 1px solid #bbb;
-`;
-
 async function fetchUser(id: string) {
     const { data } = await axios.get<User>(`/api/users/${id}`);
     return data;
 }
 
 export function UserPage() {
-    const { params } = useRouteMatch<{ user: string }>();
-    const { data: user, isLoading, error } = useQuery<User>(`/api/users/${params.user}`, () => fetchUser(params.user));
+    const params = useParams<{ user: string }>();
+    const { data: user, isLoading, error } = useQuery<User>(`/api/users/${params.user}`, () => fetchUser(params.user!));
     if (error) {
         return (
             <App>
@@ -46,11 +39,11 @@ const Photo = styled.img`
 `;
 function UserDetail({ user }: UserDetailProps) {
     const [connect, isLoading] = useConnect();
-    const history = useHistory();
+    const navigate = useNavigate();
     const handleConnect = async () => {
         try {
             const conversation = await connect(user._id);
-            history.push(`/${conversation._id}`);
+            navigate(`/${conversation._id}`);
         } catch (err: any) {
             alert(err.message);
         }
@@ -77,9 +70,7 @@ function UserDetail({ user }: UserDetailProps) {
                         <>
                             <Divider style={{ margin: "0.5rem 0" }} />
                             <div style={{ margin: "0 -0.25rem" }}>
-                                {user.label?.map((label) => (
-                                    <Chip style={{ margin: "0.25rem" }} label={label} key={label} />
-                                ))}
+                                {user.label?.map((label) => <Chip style={{ margin: "0.25rem" }} label={label} key={label} />)}
                             </div>
                         </>
                     )}

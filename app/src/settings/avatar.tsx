@@ -1,7 +1,7 @@
-import React, { useState, useRef } from "react";
-import { IUser } from "../user/types";
+import { useState, useRef } from "react";
+import type { IUser } from "../user/types";
 import { useDispatch } from "react-redux";
-import { Dispatch } from "../store";
+import type { Dispatch } from "../store";
 import { Drawer as Dialog, Button, IconButton, CircularProgress } from "ui";
 import { Close as CloseIcon } from "ui/icons";
 import Cropper from "react-cropper";

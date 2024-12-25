@@ -1,6 +1,6 @@
 import ratelimit from "koa-ratelimit";
 import { database as config } from "../config";
-import {Redis} from "ioredis";
+import { Redis } from "ioredis";
 
 export function rateLimiter() {
     return ratelimit({

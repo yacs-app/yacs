@@ -4,7 +4,7 @@ import { connect } from "react-redux";
 import { AppState } from "../store";
 import { INotification } from "../notification/types";
 import * as notificationAction from "../notification/notification.action";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 import {
     Notifications as NotificationsIcon,
     Close as CloseIcon,
@@ -88,11 +88,11 @@ const handleNotification = (history: any, n: INotification) => {
 function App(props: IProps) {
     const [notifyEl, setNotifyEl] = useState<any>(null);
     const [isSearchActive, setSearchActive] = useState(false);
-    const history = useHistory();
+    const history = useNavigate();
     const classes = useStyles();
 
     const handleBack = () => {
-        history.replace("/");
+        history("/", { replace: true });
     };
 
     const btnAction = useMemo(() => {
@@ -102,7 +102,7 @@ function App(props: IProps) {
         if (props.root) {
             return (
                 <IconButton
-                    onClick={() => history.push("/setting")}
+                    onClick={() => history("/setting")}
                     edge="start"
                     className={classes.menuButton}
                     color="inherit"

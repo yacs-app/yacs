@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import styled from "styled-components";
 import * as authAction from "../auth/auth.action";
@@ -7,7 +7,7 @@ import * as serviceWorker from "../service-worker-register";
 import imgAllowHint from "../../src/notification/assets/allow-notification-hint.png";
 import { Types, UPDATE_USER } from "../auth/types";
 import type { AppState, Dispatch } from "../store";
-import { IDevice, IProfile } from "../profile/types";
+import type { IDevice, IProfile } from "../profile/types";
 
 const Row = styled.div`
     display: flex;
@@ -122,7 +122,7 @@ const Notifications = ({ user }: IProps) => {
             authAction.updateNotificationSetting(setting, {
                 ...nSetting,
                 ...setting,
-            }) as any
+            }) as any,
         );
     };
     return (

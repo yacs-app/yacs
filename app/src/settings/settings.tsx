@@ -1,5 +1,5 @@
 /* eslint-disable react/require-default-props */
-import React, { useState } from "react";
+import { useState } from "react";
 import { connect } from "react-redux";
 import App from "../layouts/App";
 import AppInstall from "../app/components/install";

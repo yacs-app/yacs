@@ -1,7 +1,10 @@
+import path from "node:path";
 import MiniCssExtractPlugin from "mini-css-extract-plugin";
 import { common, __dirname } from "./webpack.common.js";
 
-import path from "path";
+/**
+ * @type {import('webpack').Configuration}
+ */
 export default {
     ...common,
     cache: common.cache,

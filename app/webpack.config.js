@@ -3,11 +3,29 @@ import { common, __dirname } from "./webpack.common.js";
 import ForkTsCheckerWebpackPlugin from "fork-ts-checker-webpack-plugin";
 import ipAddress from "ip";
 const ip = ipAddress.address();
+/**
+ * @type {import('webpack-dev-server').Configuration}
+ */
+const devServer = {
+    port: 9000,
+    host: "0.0.0.0",
+    hot: true,
+    static: {
+        directory: path.join(__dirname, "../public"),
+    },
+    historyApiFallback: true,
+    proxy: [
+        { context: ["/api"], target: `http://${ip}:3000` },
+        { context: ["/socket.io"], target: `http://${ip}:3000`, ws: true },
+    ],
+};
 
+/**
+ * @type {import('webpack').Configuration}
+ */
 export default {
     ...common,
     entry: ["react-hot-loader/patch", "./src/index.ts"],
-    cache: common.cache,
     output: {
         publicPath: "/",
     },
@@ -22,22 +40,5 @@ export default {
         ],
     },
     plugins: [new ForkTsCheckerWebpackPlugin(), ...common.plugins],
-    devServer: {
-        port: 9000,
-        host: "0.0.0.0",
-        hot: true,
-        static: {
-            directory: path.join(__dirname, "../public"),
-        },
-        historyApiFallback: true,
-        proxy: {
-            "/api": {
-                target: `http://${ip}:3000`,
-            },
-            "/socket.io": {
-                target: `http://${ip}:3000`,
-                ws: true,
-            },
-        },
-    },
+    devServer,
 };

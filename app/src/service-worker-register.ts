@@ -1,7 +1,7 @@
 // * Only register a service worker if it's supported */
 import Axios from "axios";
 import { publicKey, serviceWorkerEnabled } from "./config";
-import { INotificationSetting } from "./profile/types";
+import type { INotificationSetting } from "./profile/types";
 
 function isSupported() {
     return serviceWorkerEnabled && "serviceWorker" in navigator;

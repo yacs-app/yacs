@@ -12,6 +12,8 @@
         "esModuleInterop": true,
         "noImplicitReturns": true,
         "moduleResolution": "Bundler",
-        "verbatimModuleSyntax": true
+        "verbatimModuleSyntax": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true
     }
 }

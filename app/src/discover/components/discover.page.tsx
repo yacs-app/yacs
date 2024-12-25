@@ -18,7 +18,7 @@ import {
 import { LocationOn } from "ui/icons";
 import { fetchUsers, getLocation, updateLocation } from "../discover.api";
 import { useAsync } from "react-use";
-import { Route, useHistory } from "react-router-dom";
+import { Route, useNavigate } from "react-router";
 import { DiscoverProfileDialog } from "./discover.profile";
 import { DiscoverFilter } from "./discover-filter";
 import { IFilter } from "../discover.interfaces";
@@ -113,7 +113,7 @@ interface IProfileProps {
 }
 
 function DiscoverProfile({ user }: IProfileProps) {
-    const router = useHistory();
+    const router = useNavigate();
     const handleProfile = () => {
         router.push(`/discover/${user._id}`);
     };

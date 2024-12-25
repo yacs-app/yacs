@@ -1,5 +1,5 @@
 import type { Receiver, Sender } from "webshare";
-import { IUser } from "../user/types";
+import type { IUser } from "../user/types";
 import { MessageStatus, Types } from "./types";
 
 export type MessageTypes = "message" | "info" | "image" | "file" | "call";

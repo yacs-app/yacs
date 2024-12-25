@@ -16,7 +16,7 @@ import WhatsAppIcon from "../assets/whatsapp.svg";
 import classnames from "classnames";
 import WhatsApp from "./whatsapp";
 import { DiscoverPermission } from "../../discover/components/permission";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useProfile } from "../../profile/profile.hooks";
 import { useScreen } from "hooks";
 
@@ -95,7 +95,7 @@ export default function Launcher(props: IProps) {
     const [invitation, setInvitation] = useState(false);
     const [whatsApp, setWhatsApp] = useState(false);
     const [discoverPermission, setDiscoverPermission] = useState(false);
-    const router = useHistory();
+    const router = useNavigate();
     const isPhone = useScreen("mobile");
     const handleAdd = async () => {
         setLoader(true);

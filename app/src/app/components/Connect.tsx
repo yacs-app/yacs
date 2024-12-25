@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Center, Loading, Alert, AlertTitle } from "ui";
-import { RouteComponentProps, useHistory, useRouteMatch } from "react-router-dom";
+import { RouteComponentProps, useNavigate, useParams } from "react-router";
 import App from "../../layouts/App";
 import { IAuthState } from "../../auth/types";
 import { useAcceptCode } from "src/conversation/conversation.hooks";
@@ -21,8 +21,8 @@ interface IProps extends RouteComponentProps<{ user: string }> {
 export default function Connect(props: IProps) {
     const [error, setError] = useState("");
     const [accept] = useAcceptCode();
-    const history = useHistory();
-    const matched = useRouteMatch<{ token: string }>();
+    const history = useNavigate();
+    const matched = useParams<{ token: string }>();
     useEffect(() => {
         console.log(matched.params.token);
         accept(matched.params.token)

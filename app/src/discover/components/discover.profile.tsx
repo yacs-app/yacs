@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useHistory, useRouteMatch } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 import { Button, Loading, Text } from "ui";
 import { IUser } from "../../user/types";
 import { connect, fetchUser } from "../discover.api";
@@ -14,7 +14,7 @@ interface IProfileProps {
     user: IUser;
 }
 export function DiscoverProfileDetail({ user }: IProfileProps) {
-    const router = useHistory();
+    const router = useNavigate();
     return (
         <Grid container spacing={2}>
             <Grid item sm={6} md={4} xs={12}>
@@ -24,9 +24,7 @@ export function DiscoverProfileDetail({ user }: IProfileProps) {
                 <h2>{user.name}</h2>
                 <Text>{user.about}</Text>
                 <div style={{ padding: "0.5rem 0" }}>
-                    {user.label?.map((x) => (
-                        <Chip style={{ marginRight: 4, marginBottom: 4 }} key={x} label={x} />
-                    ))}
+                    {user.label?.map((x) => <Chip style={{ marginRight: 4, marginBottom: 4 }} key={x} label={x} />)}
                 </div>
                 <div>
                     {user.isOnline ? (
@@ -43,8 +41,8 @@ export function DiscoverProfileDetail({ user }: IProfileProps) {
 }
 
 export function DiscoverProfileDialog() {
-    const router = useHistory();
-    const match = useRouteMatch<{ profileUser: string }>();
+    const router = useNavigate();
+    const match = useParams<{ profileUser: string }>();
     const user = useAsync(() => fetchUser(match.params.profileUser), [match.params.profileUser]);
     const dispatch = useDispatch();
     const handleClose = () => {

@@ -3,7 +3,7 @@ import { UPDATE, IConversation } from "../types";
 import { useDispatch } from "react-redux";
 import { Alert, TextField, Button, CircularProgress } from "ui";
 import Axios from "axios";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useConnect } from "../conversation.hooks";
 
 interface IProps {
@@ -13,7 +13,7 @@ export function Connect(props: IProps) {
     const [isConnecting, setConnecting] = useState(false);
     const [error, setError] = useState("");
     const [username, setUsername] = useState("");
-    const history = useHistory();
+    const history = useNavigate();
     const [connectUser] = useConnect();
     const handleConnect = async (e: any) => {
         e.preventDefault();

@@ -36,6 +36,9 @@ const isServiceWorkerEnabled = process.env.SERVICE_WORKER === "true";
 
 console.table(envs);
 
+/**
+ * @type {import('webpack').Configuration}
+ */
 export const common = {
     cache: {
         type: "filesystem",

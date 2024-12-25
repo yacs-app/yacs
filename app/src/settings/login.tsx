@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useRef, useEffect } from "react";
 import scriptLoader from "../../libs/script-loader";
 import { google as config } from "../config";

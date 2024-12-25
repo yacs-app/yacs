@@ -1,19 +1,19 @@
 import Axios from "axios";
 import { Messages } from "dto/lib/message";
-import { IMessage, MessageEventPayload } from "./message.interface";
+import type { IMessage, MessageEventPayload } from "./message.interface";
 import { dateToJson } from "libs/date";
-import { IMessageReadPayload, MessageEvent } from "dto/events";
-import { IUser } from "../user/types";
+import { type IMessageReadPayload, MessageEvent } from "dto/events";
+import type { IUser } from "../user/types";
 import * as messageAction from "./message.action";
 import * as conversationAction from "../conversation/conversation.action";
-import store, { AppState } from "../store";
+import store, { type AppState } from "../store";
 import { MessageStatus, Types } from "./types";
 import * as device from "./../device";
 import { getSocket } from "../socket";
 import { notificationBell } from "../notification/notification.service";
 import * as notificationAction from "../notification/notification.action";
 import * as notify from "libs/notification";
-import { IConversation } from "../conversation/types";
+import { type IConversation } from "../conversation/types";
 import shortid from "shortid";
 import _ from "lodash";
 
@@ -69,7 +69,7 @@ export async function onMessage(message: IMessage, user?: IUser) {
     const isRead = state.conversation.active === message.conversationId;
     store.dispatch(messageAction.add({ ...message, key: message._id! }));
     store.dispatch(
-        conversationAction.updateAndSort({ _id: message.conversationId, typing: false, messages: [message] }, !isRead)
+        conversationAction.updateAndSort({ _id: message.conversationId, typing: false, messages: [message] }, !isRead),
     );
     if (user) {
         store.dispatch(conversationAction.update({ _id: message.conversationId, user }));
@@ -153,7 +153,7 @@ export const onMessageRead = (payload: IMessageReadPayload) => {
                 _id: id,
                 key: id,
                 status: MessageStatus.SEEN,
-            })
+            }),
         );
     }
 };

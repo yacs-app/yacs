@@ -1,8 +1,8 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import Axios from "axios";
 import { Alert, Divider, AlertTitle, Button, CircularProgress as Progress } from "ui";
 import * as authentication from "../auth/authentication";
-import { IProfile } from "../profile/types";
+import type { IProfile } from "../profile/types";
 import { Login } from "./login";
 
 interface IProps {
@@ -76,7 +76,7 @@ export function Account(props: IProps) {
                 alert(err.response?.data ?? err.message);
             }
         },
-        []
+        [],
     );
     return (
         <div>

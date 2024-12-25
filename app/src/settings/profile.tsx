@@ -2,9 +2,9 @@ import React, { useState, useEffect } from "react";
 import * as authAction from "../auth/auth.action";
 import { useDispatch } from "react-redux";
 import { Button, TextField, Snackbar } from "ui";
-import { IUser } from "../user/types";
+import type { IUser } from "../user/types";
 import Avatar from "./avatar";
-import { Tags, TagsProps } from "ui/lib/tags";
+import { Tags, type TagsProps } from "ui/lib/tags";
 import axios from "axios";
 
 export function Profile(props: { user: IUser }) {

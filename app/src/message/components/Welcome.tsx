@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { IConversation } from "../../conversation/types";
+import { useState } from "react";
+import type { IConversation } from "../../conversation/types";
 import Axios from "axios";
 
 import {

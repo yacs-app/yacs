@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { sleep } from "../../../libs/timer";
-import { IMessage } from "../message.interface";
+import type { IMessage } from "../message.interface";
 import { Reply as ReplyIcon } from "ui/icons";
 import type { TooltipProps } from "ui";
 
@@ -76,7 +76,7 @@ export const useComposerHint = () => {
             localStorage.setItem(FILE_HINT, "1");
             hasFiletHint = true;
         },
-        []
+        [],
     );
 
     useEffect(() => {

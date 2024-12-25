@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import ConversationContainer from "../../conversation/components/conversation.container";
 import ChatContainer from "src/message/components/chat.container";
-import { Route, Switch, useLocation } from "react-router-dom";
+import { Route, Switch, useLocation } from "react-router";
 import { Settings } from "../../settings";
 import "../styles/main.scss";
 import { TransitionGroup, CSSTransition } from "react-transition-group";

@@ -1,11 +1,11 @@
-import { IConversation, UPDATE } from "../conversation/types";
-import { AppState, Dispatch } from "../store";
+import { type IConversation, UPDATE } from "../conversation/types";
+import type { AppState, Dispatch } from "../store";
 import { sleep } from "../../libs/timer";
 import Photo from "../../libs/Photo";
 import Axios from "axios";
 import scrollTo from "animated-scroll-to";
 import { MessageEvent } from "dto/events";
-import { IAddMessage, IMessage, IRemoveAll, IRemoveMessage, IUpdateMessage, MessageActions } from "./message.interface";
+import type { IAddMessage, IMessage, IRemoveAll, IRemoveMessage, IUpdateMessage, MessageActions } from "./message.interface";
 import { MessageStatus, Types } from "./types";
 import { truncate } from "libs/string";
 import * as messageService from "./message.service";

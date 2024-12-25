@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Axios from "axios";
 
 const fetchDevices = async () => {
@@ -7,7 +7,7 @@ const fetchDevices = async () => {
 };
 
 export default function Devices() {
-    const [devices, setDevices] = useState<any[]>([]);
+    const [, setDevices] = useState<any[]>([]);
     useEffect(() => {
         fetchDevices().then(setDevices);
     }, []);

@@ -1,9 +1,8 @@
-import React from "react";
-import { render } from "react-dom";
+import { createRoot } from "react-dom/client";
 import type AppContainer from "./app/components/AppContainer";
 import { setConfig } from "react-hot-loader";
 import { Provider } from "react-redux";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter } from "react-router";
 
 import "../libs/notification";
 import store from "./store";
@@ -24,8 +23,9 @@ const queryClient = new QueryClient({
     },
 });
 
-export function renderApp(App: typeof AppContainer, root: HTMLDivElement) {
-    render(
+export function renderApp(App: typeof AppContainer, el: HTMLDivElement) {
+    const root = createRoot(el);
+    root.render(
         <ErrorBoundary>
             <QueryClientProvider client={queryClient}>
                 <Provider store={store}>
@@ -39,6 +39,5 @@ export function renderApp(App: typeof AppContainer, root: HTMLDivElement) {
                 </Provider>
             </QueryClientProvider>
         </ErrorBoundary>,
-        root
     );
 }

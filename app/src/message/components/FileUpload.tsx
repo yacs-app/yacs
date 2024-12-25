@@ -1,8 +1,6 @@
-/* eslint-disable react/jsx-props-no-spreading */
-import React from "react";
 import { useDispatch } from "react-redux";
 import * as messageAction from "../message.action";
-import { IConversation } from "../../conversation/types";
+import type { IConversation } from "../../conversation/types";
 import { useComposerHint } from "./hint";
 import { sendFile } from "../../fileshare/fileshare.service";
 import { Tooltip, IconButton, Box } from "ui";

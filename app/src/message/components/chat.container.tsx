@@ -1,11 +1,10 @@
 import React from "react";
 import { connect } from "react-redux";
-import { RouteComponentProps } from "react-router-dom";
+import { RouteComponentProps } from "react-router";
 import Chat from "./Chat";
 import { sendMessage } from "../message.service";
-import { History } from "history";
-import { IConversation } from "../../conversation/types";
-import { AppState } from "../../store";
+import type { IConversation } from "../../conversation/types";
+import type { AppState } from "../../store";
 import * as conversationAction from "../../conversation/conversation.action";
 import * as notificationAction from "../../notification/notification.action";
 import App from "../../layouts/App";
@@ -15,7 +14,7 @@ import { Close as CloseIcon, Delete as DeleteIcon, FileCopy as CopyIcon, SelectA
 import { sleep } from "../../../libs/timer";
 import * as call from "../../call/call.action";
 import * as messageAction from "../message.action";
-import { IMessage } from "../message.interface";
+import type { IMessage } from "../message.interface";
 import { useConfirm } from "components/dialog";
 import { useDispatch } from "src/store/hooks";
 
@@ -103,7 +102,6 @@ function Heading({ selected, onClearSelection, onCopySelection, onSelectAll, onD
 interface IProps extends RouteComponentProps<{ conversation: string }> {
     dispatch?: any;
     isConversationReady: boolean;
-    history: History;
     conversation?: IConversation;
     messages: IMessage[];
 }

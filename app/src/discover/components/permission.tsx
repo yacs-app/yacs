@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { allowDiscoverable, getLocation, hasPermission } from "../discover.api";
 import { useProfile } from "../../profile/profile.hooks";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Dialog, Alert, Button, CircularProgress, FormLabel, Switch } from "ui";
 import styled from "styled-components";
 
@@ -20,7 +20,7 @@ export function DiscoverPermission(props: IProps) {
     const [locationPermission, setLocationPermission] = useState(false);
     const [isDiscoverable, setDiscoverable] = useState(() => profile.discover.enabled);
     const [error, setError] = useState<string>();
-    const router = useHistory();
+    const router = useNavigate();
     useEffect(() => {
         hasPermission().then(setLocationPermission);
     }, []);
