@@ -75,7 +75,6 @@ export async function onMessage(message: IMessage, user?: IUser) {
         store.dispatch(conversationAction.update({ _id: message.conversationId, user }));
     }
     handleNotification(message, state);
-    messageAction.scrollToBottom();
 }
 
 function handleNotification(message: IMessage, state: AppState) {
@@ -131,7 +130,6 @@ export async function sendMessage(conversation: IConversation, data: AtLeast<IMe
         ...data,
     };
     store.dispatch(messageAction.add(payload));
-    await messageAction.scrollToBottom();
     const message = await sendRequest(socket, payload);
     store.dispatch({
         type: Types.UPDATE_KEY,

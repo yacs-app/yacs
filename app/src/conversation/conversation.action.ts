@@ -1,16 +1,5 @@
 /* eslint-disable no-unused-expressions */
-import {
-    type IConversation,
-    ADD,
-    FETCH,
-    FETCH_ALL,
-    UPDATE,
-    type IUpdate,
-    type IUpdateUser,
-    Types,
-    type IConversationState,
-    type INewMessage,
-} from "./types";
+import { type IConversation, type IUpdate, type IUpdateUser, Types, type IConversationState, type INewMessage } from "./types";
 import type { Dispatch } from "redux";
 import Axios from "axios";
 import * as notification from "../../libs/notification";
@@ -36,22 +25,22 @@ export const setActive = (id: string) => {
 
 export const add = () => async (dispatch: Dispatch) => {
     const { data } = await Axios.post("/api/conversations");
-    dispatch({ type: ADD, payload: data });
+    dispatch({ type: Types.ADD, payload: data });
     return data;
 };
 
 export const fetchAll = () => async (dispatch: Dispatch) => {
     const data = await conversationService.fetchAll({});
     dispatch(updateState({ isLoading: true }));
-    dispatch({ type: FETCH_ALL, payload: data });
+    dispatch({ type: Types.FETCH_ALL, payload: data });
     dispatch(updateState({ isLoading: false }));
     return data;
 };
 
 export const fetch = (conversationId: string) => async (dispatch: Dispatch) => {
-    dispatch({ type: UPDATE, payload: { _id: conversationId, isFetching: true } });
+    dispatch({ type: Types.UPDATE, payload: { _id: conversationId, isFetching: true } });
     const data = await conversationService.fetch(conversationId);
-    dispatch({ type: FETCH, payload: { ...data, isFetching: false } });
+    dispatch({ type: Types.FETCH, payload: { ...data, isFetching: false } });
     dispatch(messageAction.set(conversationId, data.messages) as any);
     return data;
 };
@@ -62,7 +51,7 @@ export const remove = (conversation: IConversation) => async (dispatch: Dispatch
 };
 
 export const updateUser = (payload: any): IUpdateUser => ({ type: Types.UPDATE_USER, payload });
-export const update = (payload: Partial<IConversation>): IUpdate => ({ type: UPDATE, payload });
+export const update = (payload: Partial<IConversation>): IUpdate => ({ type: Types.UPDATE, payload });
 export const updateAndSort = (payload: AtLeast<IConversation, "_id" | "messages">, isUnread?: boolean): INewMessage => ({
     type: Types.NEW_MESSAGE,
     payload,

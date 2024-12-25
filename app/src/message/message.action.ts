@@ -1,9 +1,7 @@
-import { type IConversation, UPDATE } from "../conversation/types";
+import { type IConversation, Types as ConversationTypes } from "../conversation/types";
 import type { AppState, Dispatch } from "../store";
-import { sleep } from "../../libs/timer";
 import Photo from "../../libs/Photo";
 import Axios from "axios";
-import scrollTo from "animated-scroll-to";
 import { MessageEvent } from "dto/events";
 import type { IAddMessage, IMessage, IRemoveAll, IRemoveMessage, IUpdateMessage, MessageActions } from "./message.interface";
 import { MessageStatus, Types } from "./types";
@@ -32,18 +30,6 @@ export function removeAll(conversationId: string, payload: string[]): IRemoveAll
     return { type: Types.REMOVE_ALL, conversationId, payload };
 }
 
-export const scrollToBottom = async () => {
-    const objDiv = document.querySelector(".chat")!;
-    if (!objDiv) {
-        return;
-    }
-    await sleep(10);
-    scrollTo(objDiv.scrollHeight, {
-        elementToScroll: objDiv,
-        cancelOnUserAction: true,
-    });
-};
-
 export const sendImage = (conversation: IConversation, file: File) => async (dispatch: Dispatch) => {
     const photo = await Photo.createFromFile(file);
     const formData = new FormData();
@@ -65,9 +51,8 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
         payload,
     });
     if (conversation.reply) {
-        dispatch({ type: UPDATE, payload: { _id: conversation._id, reply: undefined } });
+        dispatch({ type: ConversationTypes.UPDATE, payload: { _id: conversation._id, reply: undefined } });
     }
-    await scrollToBottom();
     try {
         const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
         dispatch(conversationAction.updateAndSort({ _id: conversation._id, messages: [message] }));
@@ -91,13 +76,13 @@ export const updateSeen = (conversation: IConversation) => (dispatch: Dispatch) 
         messages: conversation.unreads,
     });
     dispatch({
-        type: UPDATE,
+        type: ConversationTypes.UPDATE,
         payload: { _id: conversation._id, unreads: [] },
     });
 };
 
 export const addReply = (message: IMessage) => ({
-    type: UPDATE,
+    type: ConversationTypes.UPDATE,
     payload: {
         _id: message.conversationId,
         reply: {

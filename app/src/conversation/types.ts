@@ -1,14 +1,11 @@
 import type { IMessage, IParentMessage } from "../message/message.interface";
 import type { IUser } from "../user/types";
 
-export const ADD = "@@conversation/add";
-export const FETCH_ALL = "@@conversation/fetch/all";
-export const FETCH = "@@conversation/fetch";
-export const UPDATE = "@@conversation/update" as const;
-
-export const ONLINE_STATUS = "@@conversation/user/online-status";
-
 export enum Types {
+    FETCH_ALL = "@@conversation/fetch/all",
+    FETCH = "@@conversation/fetch",
+    ONLINE_STATUS = "@@conversation/user/online-status",
+    ADD = "@@conversation/add",
     UPDATE_STATE = "@@conversation/state/update",
     SET_ACTIVE = "@@conversation/active",
     UPDATE_USER = "@@conversation/user/update",
@@ -20,7 +17,7 @@ export enum Types {
     ADD_OR_UPDATE = "@@conversation/add-or-update",
 }
 interface IAdd {
-    type: typeof ADD;
+    type: Types.ADD;
     payload: IConversation;
 }
 
@@ -29,17 +26,17 @@ interface IAddOrUpdate {
     payload: IConversation;
 }
 export interface IFetchAll {
-    type: typeof FETCH_ALL;
+    type: Types.FETCH_ALL;
     payload: IConversation[];
 }
 
 export interface IFetch {
-    type: typeof FETCH;
+    type: Types.FETCH;
     payload: IConversation;
 }
 
 export interface IRemove {
-    type: typeof Types.REMOVE;
+    type: Types.REMOVE;
     payload: IConversation;
 }
 export interface IUpdateState {
@@ -48,7 +45,7 @@ export interface IUpdateState {
 }
 
 export interface IUpdate {
-    type: typeof UPDATE;
+    type: Types.UPDATE;
     payload: Partial<IConversation>;
 }
 export interface INewMessage {

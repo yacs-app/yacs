@@ -1,10 +1,15 @@
-import React, { HTMLProps, useRef } from "react";
+import React, { HTMLProps, forwardRef, useImperativeHandle, useRef } from "react";
 
 interface ILoaderProps extends HTMLProps<HTMLDivElement> {
     onNext(): Promise<void> | void;
     threshold?: number;
 }
-export function InfiniteLoader({ onNext, threshold = 100, children, ...props }: ILoaderProps) {
+export const InfiniteLoader = forwardRef<HTMLDivElement, ILoaderProps>(function InfiniteLoader(
+    { onNext, threshold = 100, children, ...props },
+    ref,
+) {
+    useImperativeHandle(ref, () => element.current);
+
     const element = useRef<HTMLDivElement>(null);
     const state = useRef({ active: true, loading: false });
     const handleScroll = async () => {
@@ -28,4 +33,4 @@ export function InfiniteLoader({ onNext, threshold = 100, children, ...props }: 
             {children}
         </div>
     );
-}
+});

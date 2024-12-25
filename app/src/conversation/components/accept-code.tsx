@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { ADD as ADD_CONVERSATION } from "../types";
+import { Types } from "../types";
 import { Alert, Button, TextField } from "ui";
 import { useNavigate } from "react-router";
 import { useDispatch } from "react-redux";
 import { type Dispatch } from "../../store";
 import { acceptCode } from "../conversation.service";
+
+const ADD_CONVERSATION = Types.ADD;
 
 interface IProps {
     onClose(): void;

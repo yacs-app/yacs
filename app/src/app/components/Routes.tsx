@@ -26,12 +26,13 @@ const Routes = () => {
             <Switch>
                 <Route path="/" element={withRouter(ConversationContainer)} />
                 <Route
+                    path="*"
                     element={
                         <TransitionGroup className="app">
                             <CSSTransition timeout={200} key={key} classNames="tr-route">
                                 <Switch location={location}>
-                                    <Route path="/@:user" element={<UserPage />} />
-                                    <Route path="/~:token" element={<Connect />} />
+                                    <Route path="/@/:user" element={<UserPage />} />
+                                    <Route path="/~/:token" element={<Connect />} />
                                     <Route path="/share" element={<Share />} />
                                     <Route path="/setting" element={<Settings />} />
                                     <Route path="/discover" element={<DiscoverPage />} />

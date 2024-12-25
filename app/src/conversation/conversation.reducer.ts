@@ -1,13 +1,4 @@
-import {
-    type IConversationState,
-    type ConversationActionTypes,
-    ADD,
-    FETCH_ALL,
-    type IConversation,
-    FETCH,
-    UPDATE,
-    Types,
-} from "./types";
+import { type IConversationState, type ConversationActionTypes, type IConversation, Types } from "./types";
 import { arrayMoveImmutable as arrayMove } from "array-move";
 import type { IUser } from "src/user/types";
 
@@ -23,12 +14,12 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
             return { ...state, ...action.payload };
         case Types.SET_ACTIVE:
             return { ...state, active: action.payload };
-        case FETCH_ALL:
+        case Types.FETCH_ALL:
             return { ...state, data: action.payload, isFetched: true };
-        case FETCH: {
+        case Types.FETCH: {
             return load(state, action.payload);
         }
-        case ADD: {
+        case Types.ADD: {
             return add(state, action.payload);
         }
         case Types.ADD_OR_UPDATE: {
@@ -36,7 +27,7 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
         }
         case Types.REMOVE:
             return { ...state, data: state.data.filter((c) => c._id !== action.payload._id) };
-        case UPDATE: {
+        case Types.UPDATE: {
             return update(state, action.payload);
         }
         case Types.NEW_MESSAGE: {
@@ -53,13 +44,10 @@ export default (state = defaultState, action: ConversationActionTypes): IConvers
 };
 
 function load(state: IConversationState, conversation: IConversation) {
-    const index = state.data.findIndex((x) => x._id === conversation._id);
-    if (index === -1) {
-        return { ...state, data: [conversation].concat(state.data) };
-    }
-    const c = state.data[index];
-    state.data[index] = { ...c, ...conversation };
-    return state;
+    return {
+        ...state,
+        data: state.data.map((x) => (x._id === conversation._id ? { ...x, ...conversation } : x)),
+    };
 }
 
 function add(state: IConversationState, conversation: IConversation) {
@@ -92,13 +80,7 @@ function addOrUpdate(state: IConversationState, conversation: IConversation) {
 }
 
 function update(state: IConversationState, conversation: Partial<IConversation>) {
-    const index = state.data.findIndex((x) => x._id === conversation._id);
-    if (index === -1) {
-        return state;
-    }
-    const c = state.data[index];
-    state.data[index] = { ...c, ...conversation };
-    return { ...state };
+    return { ...state, data: state.data.map((x) => (x._id === conversation._id ? { ...x, ...conversation } : x)) };
 }
 
 function addMessage(state: IConversationState, conversation: AtLeast<IConversation, "_id" | "messages">, isUnread?: boolean) {
@@ -109,16 +91,17 @@ function addMessage(state: IConversationState, conversation: AtLeast<IConversati
             data: [{ ...conversation, unreads: conversation.messages!.map((x) => x._id!) } as IConversation, ...state.data],
         };
     }
+    const data = [...state.data];
     const c = state.data[index];
     const newConversation = { ...c, ...conversation };
     if (isUnread) {
         newConversation.unreads = [...newConversation.unreads, ...conversation.messages!.map((x) => x._id!)];
     }
-    state.data[index] = newConversation;
+    data[index] = newConversation;
     if (index !== 0) {
         return {
             ...state,
-            data: arrayMove(state.data, index, 0),
+            data: arrayMove(data, index, 0),
         };
     }
     return state;
@@ -129,9 +112,10 @@ function updateUser(state: IConversationState, user: AtLeast<IUser, "_id">) {
     if (index === -1) {
         return state;
     }
-    const c = state.data[index];
+    const data = [...state.data];
+    const c = { ...data[index] };
     c.user = { ...c.user, ...user } as any;
-    return { ...state };
+    return { ...state, data };
 }
 
 function prepend(list: IConversation[], upcoming: IConversation[]) {

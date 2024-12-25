@@ -8,7 +8,7 @@ import { Dialog, Grid, Time } from "ui";
 import avatar from "../../user/assets/avatar-male.webp";
 import { Chip } from "@mui/material";
 import { useDispatch } from "src/store/hooks";
-import { ADD } from "src/conversation/types";
+import { Types as ConversationTypes } from "src/conversation/types";
 
 interface IProfileProps {
     user: IUser;
@@ -55,7 +55,7 @@ export function DiscoverProfileDialog() {
         try {
             const conversation = await connect(user.value!._id);
             console.log({ conversation });
-            dispatch({ type: ADD, payload: conversation });
+            dispatch({ type: ConversationTypes.ADD, payload: conversation });
             router(`/${conversation._id}`);
         } catch (err: any) {
             setError(err.message);

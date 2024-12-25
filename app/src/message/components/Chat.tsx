@@ -7,6 +7,8 @@ import styled from "styled-components";
 import "./message-swipeable.scss";
 import { useSelector } from "../../store/hooks";
 import { CircularProgress, InfiniteLoader } from "ui";
+import { useEffect, useRef } from "react";
+import scrollTo from "animated-scroll-to";
 
 interface IProps {
     onSend: (message: string) => void;
@@ -26,6 +28,24 @@ const LoadingNext = styled.div`
     flex-shrink: 0;
 `;
 
+function useScrollToBottom() {
+    const ref = useRef<HTMLDivElement>(null);
+    const timer = useRef<any>(null);
+    function scroll() {
+        if (timer.current) {
+            clearTimeout(timer.current);
+        }
+        timer.current = setTimeout(() => {
+            if (!ref.current) return;
+            scrollTo(ref.current.scrollHeight, {
+                elementToScroll: ref.current,
+                cancelOnUserAction: true,
+            });
+        }, 100);
+    }
+    return [ref, scroll] as const;
+}
+
 export default function Chat({ onSend, conversation, ...props }: IProps) {
     const messages = useSelector(
         (state) => state.message[conversation._id] || [],
@@ -33,9 +53,14 @@ export default function Chat({ onSend, conversation, ...props }: IProps) {
             return a === b;
         },
     );
+    const [ref, scroll] = useScrollToBottom();
+    useEffect(() => {
+        scroll();
+    }, [messages]);
+
     return (
         <>
-            <InfiniteLoader threshold={30} onNext={props.onNext} className="chat chat-messages">
+            <InfiniteLoader ref={ref} threshold={30} onNext={props.onNext} className="chat chat-messages">
                 {messages.map((message) => (
                     <Message key={message.key} onSelect={props.onSelect} selected={props.selected} message={message} />
                 ))}

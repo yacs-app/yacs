@@ -1,5 +1,5 @@
 import io, { Socket } from "socket.io-client";
-import { UPDATE, Types as ConversationTypes, type IConversation, ADD } from "./conversation/types";
+import { Types as ConversationTypes, type IConversation } from "./conversation/types";
 import { store } from "./store";
 import * as notify from "../libs/notification";
 import * as refresh from "./conversation/refresh";
@@ -12,6 +12,9 @@ import type { IMessage } from "./message/message.interface";
 import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead } from "./message/message.service";
 import { onConversationUpdate, onUpdateUser } from "./conversation/conversation.service";
 import * as device from "./device";
+
+const UPDATE = ConversationTypes.UPDATE;
+const ADD = ConversationTypes.ADD;
 
 declare global {
     interface Window {

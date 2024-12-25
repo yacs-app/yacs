@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { useDispatch, useSelector } from "../store/hooks";
 import { acceptCode, connect as connectUser } from "./conversation.service";
-import { ADD, Types } from "./types";
+import { Types } from "./types";
 
 export function useConversation() {
     function update() {}
@@ -21,7 +21,7 @@ export function useAcceptCode() {
     async function accept(code: string) {
         setLoading(true);
         const conversation = await acceptCode(code);
-        dispatch({ type: ADD, payload: conversation });
+        dispatch({ type: Types.ADD, payload: conversation });
         setLoading(false);
         return conversation;
     }

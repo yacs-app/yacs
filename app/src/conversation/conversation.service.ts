@@ -1,6 +1,6 @@
 import Axios from "axios";
 import { Conversation, Conversations } from "dto/lib/conversation";
-import { type IConversation, UPDATE } from "./types";
+import { type IConversation, Types } from "./types";
 import { dateToJson } from "../../libs/date";
 import { conversationSchemaToConversation } from "./schema-converter";
 import * as conversationAction from "./conversation.action";
@@ -58,7 +58,7 @@ export function onUpdateUser(payload: Partial<IUser>) {
 
 export function onConversationUpdate(payload: Partial<IConversation>) {
     store.dispatch({
-        type: UPDATE,
+        type: Types.UPDATE,
         payload,
     });
 }
