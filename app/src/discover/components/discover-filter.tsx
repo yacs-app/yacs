@@ -3,7 +3,7 @@ import { Box, Button, Checkbox, Dialog, Fab, FormControlLabel, FormGroup, Slider
 import { FilterList as Filter } from "ui/icons";
 import { useState } from "react";
 import { useAsync } from "react-use";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import { fetchLabels } from "../../profile/profile.api";
 import type { IFilter } from "../discover.interfaces";
 

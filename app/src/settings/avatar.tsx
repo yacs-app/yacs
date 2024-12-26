@@ -6,7 +6,7 @@ import { Drawer as Dialog, Button, IconButton, CircularProgress } from "ui";
 import { Close as CloseIcon } from "ui/icons";
 import Cropper from "react-cropper";
 import fileReader from "../../libs/file-reader";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import "cropperjs/dist/cropper.css";
 import Axios from "axios";
 import avatarPlaceholder from "../../src/user/assets/dummy-profile.png";

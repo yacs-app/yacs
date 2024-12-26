@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import classnames from "classnames";
 import { useDispatch } from "react-redux";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import { focusInput } from "./Composer";
 import { useNavigate } from "react-router";
 import ShareFile from "../../fileshare/components/ShareFile";

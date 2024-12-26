@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import LogoIcon from "../../../assets/logo.svg";
 import ShareFileIcon from "../../../assets/files-and-folders.svg";
 import ChatIcon from "../assets/chat-icon.svg";

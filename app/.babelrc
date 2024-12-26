@@ -5,5 +5,5 @@
         "@babel/preset-typescript",
         ["@babel/preset-react", { "runtime": "automatic", "importSource": "@emotion/react" }]
     ],
-    "plugins": ["@emotion", "@babel/plugin-transform-runtime", "@babel/plugin-proposal-class-properties"]
+    "plugins": ["@emotion", "@babel/plugin-transform-runtime", "@babel/plugin-proposal-class-properties", "react-refresh/babel"]
 }

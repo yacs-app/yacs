@@ -1,5 +1,4 @@
-/* eslint-disable react/jsx-props-no-spreading */
-import React, { useState } from "react";
+import { useState } from "react";
 import { Chip, CircularProgress, IconButton, TextField, Autocomplete, createFilterOptions } from "@mui/material";
 import { Add } from "@mui/icons-material";
 import styled from "@emotion/styled";
@@ -73,7 +72,6 @@ export function Tags(props: TagsProps) {
                         clearOnBlur
                         options={props.options}
                         onChange={handleAdd}
-                        placeholder=""
                         loading={props.loading}
                         renderInput={(params) => (
                             <TextField

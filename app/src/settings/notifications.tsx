@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import * as authAction from "../auth/auth.action";
 import { Alert, AlertTitle, Button, Switch, CircularProgress as Progress } from "ui";
 import * as serviceWorker from "../service-worker-register";

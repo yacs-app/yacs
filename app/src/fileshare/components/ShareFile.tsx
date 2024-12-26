@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import SheetIcon from "../assets/microsoft-excel.svg";
 
 import ExeIcon from "../assets/exe.svg";

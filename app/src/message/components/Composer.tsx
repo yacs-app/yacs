@@ -2,13 +2,13 @@ import * as React from "react";
 import "./composer.scss";
 import { isMobile } from "../../device";
 import type { IConversation } from "../../conversation/types";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../../conversation/conversation.action";
-import CSSTransition from "react-transition-group/CSSTransition";
 import FileUpload from "./FileUpload";
 import { TextareaAutosize, IconButton } from "ui";
 import { Close as CloseIcon, Send as SendIcon } from "ui/icons";
+import { CSSTransition } from "react-transition-group";
 
 interface IState {
     message: string;

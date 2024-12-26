@@ -7,7 +7,7 @@ import type { IConversation } from "../types";
 
 import type { IUser } from "../../user/types";
 import Group from "./Group";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import { Text } from "ui/lib/text";
 import { avatarMale as defaultAvatar } from "../../user/assets";
 import { Time, Dialog, IconButton, Divider, Card, Alert, CardContent, useMediaQuery, useTheme } from "ui";

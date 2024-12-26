@@ -81,7 +81,7 @@ const ShareCode = () => {
         setCopied(true);
     };
     const conversation = useActiveConversation();
-    const url = new URL(`/~${conversation?.code}`, location.href);
+    const url = new URL(`/~/${conversation?.code}`, location.href);
 
     return (
         <Center style={{ maxWidth: "100%" }}>

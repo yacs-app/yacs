@@ -3,7 +3,7 @@ import { allowDiscoverable, getLocation, hasPermission } from "../discover.api";
 import { useProfile } from "../../profile/profile.hooks";
 import { useNavigate } from "react-router";
 import { Dialog, Alert, Button, CircularProgress, FormLabel, Switch } from "ui";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 
 const FormGroup = styled.div`
     display: flex;

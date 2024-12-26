@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import { documentCopy } from "./document-copy";
 import { IconButton } from "ui";
 import { makeStyles } from "@mui/styles";
@@ -60,7 +60,7 @@ export default function SharableText(props: IProps) {
             url: props.url,
         };
         if (navigator.share) {
-            await navigator.share(shareData);
+            await navigator.share(shareData).catch((_) => {});
         }
     };
 

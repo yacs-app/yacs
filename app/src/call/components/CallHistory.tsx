@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import { timeConverter } from "../../../libs/timer-converter";
 import { type IMessage } from "../../message/message.interface";
 import { MessageStatus } from "../../message/types";

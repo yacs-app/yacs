@@ -1,5 +1,5 @@
 import { type HTMLAttributes, type ImgHTMLAttributes, useState } from "react";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 
 interface IImageProps extends ImgHTMLAttributes<HTMLImageElement> {
     imageId: string;

@@ -8,7 +8,7 @@ import {
     GroupAdd as GroupIcon,
     InsertInvitation as InvitationIcon,
 } from "ui/icons";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import { AddGroup } from "./groups";
 import { AcceptCode } from "./accept-code";
 import { Connect } from "./Connect";

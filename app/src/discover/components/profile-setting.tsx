@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { IProfile } from "../../profile/types";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import { Button, Alert, Switch, FormLabel } from "ui";
 import { useProfile } from "../../profile/profile.hooks";
 import { allowDiscoverable, disallowDiscoverable, getLocation } from "../discover.api";

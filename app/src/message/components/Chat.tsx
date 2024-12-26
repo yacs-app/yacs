@@ -3,7 +3,7 @@ import "./chat.scss";
 import type { IConversation } from "../../conversation/types";
 import Welcome from "./Welcome";
 import Message from "./Message";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import "./message-swipeable.scss";
 import { useSelector } from "../../store/hooks";
 import { CircularProgress, InfiniteLoader } from "ui";

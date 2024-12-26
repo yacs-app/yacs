@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import { type IConversation } from "../../conversation/types";
 import { Wait } from "ui";
 import { connect } from "react-redux";

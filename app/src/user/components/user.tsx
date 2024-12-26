@@ -5,7 +5,7 @@ import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent 
 import type { User } from "dto/user";
 import axios from "axios";
 import { useConnect } from "src/conversation/conversation.hooks";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import { avatarMale as defaultAvatar } from "../assets";
 
 async function fetchUser(id: string) {

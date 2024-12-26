@@ -1,9 +1,9 @@
-import React from "react";
+import React, { HTMLProps } from "react";
 
 type Timeout = ReturnType<typeof setTimeout>;
 
 export interface LongPressProps {
-    children: React.ReactElement;
+    children: React.ReactElement<HTMLProps<HTMLElement>>;
     onLongPress: (e: React.MouseEvent<HTMLElement>) => void;
     onClick?: (e: React.MouseEvent<HTMLElement>) => void;
 }
@@ -36,7 +36,7 @@ export class LongPress extends React.Component<LongPressProps> {
     render() {
         return React.cloneElement(this.props.children, {
             onClick: this.handleClick,
-            onTouchStart: this.handleButtonPress,
+            onTouchStart: this.handleButtonPress as any,
             onTouchEnd: this.handleButtonRelease,
             onMouseDown: this.handleButtonPress,
             onMouseUp: this.handleButtonRelease,
