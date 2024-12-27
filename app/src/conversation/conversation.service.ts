@@ -1,12 +1,11 @@
 import Axios from "axios";
-import { Conversation, Conversations } from "@yacs/dto/lib/conversation";
+import { Conversation, Conversations } from "@yacs/dto/conversation";
 import { type IConversation, Types } from "./types";
 import { dateToJson } from "../../libs/date";
 import { conversationSchemaToConversation } from "./schema-converter";
 import * as conversationAction from "./conversation.action";
 import { store } from "../store";
 import type { IUser } from "../user/types";
-import axios from "axios";
 
 export async function acceptCode(code: string) {
   try {
@@ -65,7 +64,7 @@ export function onConversationUpdate(payload: Partial<IConversation>) {
 
 export async function connect(id: string) {
   try {
-    const { data } = await axios.post<IConversation>(`/api/connect/${id}`);
+    const { data } = await Axios.post<IConversation>(`/api/connect/${id}`);
     return data;
   } catch (err: any) {
     throw new Error(err.response?.data ?? err.message);

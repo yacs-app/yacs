@@ -1,5 +1,5 @@
 import Axios from "axios";
-import { Messages } from "@yacs/dto/lib/message";
+import { Messages } from "@yacs/dto/message";
 import type { IMessage, MessageEventPayload } from "./message.interface";
 import { dateToJson } from "libs/date";
 import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
