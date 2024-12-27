@@ -1,18 +1,4 @@
 @use "../../../components/variables.scss";
-.tr-reply-enter {
-    max-height: 0px;
-}
-.tr-reply-enter-active {
-    max-height: 100px;
-    transition: all 0.3s;
-}
-.tr-reply-exit {
-    max-height: 100px;
-}
-.tr-reply-exit-active {
-    max-height: 0px;
-    transition: all 0.3s;
-}
 
 .composer {
     position: relative;

@@ -8,7 +8,7 @@ import * as conversationAction from "../../conversation/conversation.action";
 import FileUpload from "./FileUpload";
 import { TextareaAutosize, IconButton } from "ui";
 import { Close as CloseIcon, Send as SendIcon } from "ui/icons";
-import { CSSTransition } from "react-transition-group";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface IState {
     message: string;
@@ -44,6 +44,7 @@ const ReplyMessage = (props: any) => {
     React.useEffect(() => {
         setOpen(Boolean(c.reply));
     }, [c.reply]);
+
     const removeReply = () => {
         dispatch(conversationAction.update({ _id: props.conversation._id, reply: undefined }) as any);
     };
@@ -52,16 +53,20 @@ const ReplyMessage = (props: any) => {
         setOpen(false);
     };
     return (
-        <CSSTransition timeout={300} onExited={removeReply} unmountOnExit classNames="tr-reply" in={isOpen}>
-            <div style={{ overflow: "hidden" }}>
-                <MessageBox>
-                    <CloseButton onClick={handleClose}>
-                        <CloseIcon />
-                    </CloseButton>
-                    {c.reply?.text}
-                </MessageBox>
-            </div>
-        </CSSTransition>
+        <AnimatePresence onExitComplete={removeReply}>
+            {isOpen && c.reply && (
+                <motion.div initial={{ maxHeight: 0 }} exit={{ maxHeight: 0 }} animate={{ maxHeight: 100 }}>
+                    <div style={{ overflow: "hidden" }}>
+                        <MessageBox>
+                            <CloseButton onClick={handleClose}>
+                                <CloseIcon />
+                            </CloseButton>
+                            {c.reply.text}
+                        </MessageBox>
+                    </div>
+                </motion.div>
+            )}
+        </AnimatePresence>
     );
 };
 
@@ -102,7 +107,6 @@ class Composer extends React.Component<IProps, IState> {
         this.focus();
     };
 
-    // eslint-disable-next-line class-methods-use-this
     focus() {
         focusInput();
     }
