@@ -5878,6 +5878,61 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@yacs/dto@workspace:^, @yacs/dto@workspace:packages/dto":
+  version: 0.0.0-use.local
+  resolution: "@yacs/dto@workspace:packages/dto"
+  dependencies:
+    protobufjs: "npm:^7.4.0"
+    typescript: "npm:^5.7.2"
+  languageName: unknown
+  linkType: soft
+
+"@yacs/hooks@workspace:^, @yacs/hooks@workspace:packages/hooks":
+  version: 0.0.0-use.local
+  resolution: "@yacs/hooks@workspace:packages/hooks"
+  dependencies:
+    "@types/react": "npm:^19.0.2"
+    axios: "npm:^1.7.9"
+    qs: "npm:^6.13.1"
+    react: "npm:^19.0.0"
+    typescript: "npm:^5.7.2"
+  peerDependencies:
+    react: ">=17.0.0"
+  languageName: unknown
+  linkType: soft
+
+"@yacs/ui@workspace:^, @yacs/ui@workspace:packages/ui":
+  version: 0.0.0-use.local
+  resolution: "@yacs/ui@workspace:packages/ui"
+  dependencies:
+    "@emotion/react": "npm:^11.14.0"
+    "@emotion/styled": "npm:^11.14.0"
+    "@mui/icons-material": "npm:^6.3.0"
+    "@mui/material": "npm:^6.3.0"
+    "@mui/styles": "npm:^6.3.0"
+    "@types/react": "npm:^19.0.2"
+    "@yacs/hooks": "workspace:^"
+    material-ui-react-form: "npm:^0.0.6"
+    moment: "npm:^2.30.1"
+  peerDependencies:
+    react: ">=19.0.0"
+    react-dom: ">=19.0.0"
+  languageName: unknown
+  linkType: soft
+
+"@yacs/webshare@workspace:^, @yacs/webshare@workspace:packages/webshare":
+  version: 0.0.0-use.local
+  resolution: "@yacs/webshare@workspace:packages/webshare"
+  dependencies:
+    "@types/lodash": "npm:^4.17.13"
+    "@types/node": "npm:^22.10.2"
+    babel-regenerator-runtime: "npm:^6.5.0"
+    lodash: "npm:^4.17.21"
+    peer: "npm:^1.0.2"
+    peerjs: "npm:^1.5.4"
+  languageName: unknown
+  linkType: soft
+
 "abbrev@npm:^1.0.0":
   version: 1.1.1
   resolution: "abbrev@npm:1.1.1"
@@ -6123,11 +6178,11 @@ __metadata:
     "@types/ua-parser-js": "npm:^0.7.39"
     "@types/uuid": "npm:^10.0.0"
     "@types/web-push": "npm:^3.6.4"
+    "@yacs/dto": "workspace:^"
     bufferutil: "npm:^4.0.8"
     debug: "npm:^4.4.0"
     dotenv: "npm:^16.4.7"
-    dto: "npm:*"
-    ebx: "npm:^0.1.4"
+    ebx: "npm:^0.1.5"
     gapi: "npm:^0.0.3"
     google-auth-library: "npm:^9.15.0"
     ioredis: "npm:^5.4.2"
@@ -6187,12 +6242,15 @@ __metadata:
     "@types/react-dom": "npm:^19.0.2"
     "@types/react-redux": "npm:^7.1.34"
     "@types/react-refresh": "npm:^0"
-    "@types/react-transition-group": "npm:^4.4.12"
     "@types/react-virtualized": "npm:^9.22.0"
     "@types/react-virtualized-auto-sizer": "npm:^1.0.4"
     "@types/react-window": "npm:^1.8.8"
     "@types/shortid": "npm:^2.2.0"
     "@types/webappsec-credential-management": "npm:^0.6.9"
+    "@yacs/dto": "workspace:^"
+    "@yacs/hooks": "workspace:^"
+    "@yacs/ui": "workspace:^"
+    "@yacs/webshare": "workspace:^"
     animated-scroll-to: "npm:^2.3.0"
     array-move: "npm:^4.0.0"
     axios: "npm:^1.7.9"
@@ -6203,12 +6261,10 @@ __metadata:
     css-loader: "npm:^7.1.2"
     debug: "npm:^4.4.0"
     dotenv: "npm:^16.4.7"
-    dto: "npm:*"
     file-loader: "npm:^6.2.0"
     fork-ts-checker-webpack-plugin: "npm:^9.0.2"
     framer-motion: "npm:^11.15.0"
     generate-password: "npm:^1.7.1"
-    hooks: "npm:*"
     html-webpack-plugin: "npm:^5.6.3"
     ip: "npm:^2.0.1"
     linkify-react: "npm:^4.2.0"
@@ -6230,7 +6286,6 @@ __metadata:
     react-redux: "npm:^9.2.0"
     react-refresh: "npm:^0.16.0"
     react-router: "npm:^7.1.1"
-    react-transition-group: "npm:^4.4.5"
     react-use: "npm:^17.6.0"
     react-virtualized-auto-sizer: "npm:^1.0.25"
     react-window: "npm:^1.8.11"
@@ -6243,13 +6298,11 @@ __metadata:
     style-loader: "npm:^4.0.0"
     swr: "npm:^2.3.0"
     typescript: "npm:^5.7.2"
-    ui: "npm:*"
     webpack: "npm:^5.97.1"
     webpack-cli: "npm:^6.0.1"
     webpack-dev-server: "npm:^5.2.0"
     webpack-manifest-plugin: "npm:^5.0.0"
     webpack-pwa-manifest: "npm:^4.3.0"
-    webshare: "npm:*"
     workbox-cacheable-response: "npm:^7.3.0"
     workbox-core: "npm:^7.3.0"
     workbox-precaching: "npm:^7.3.0"
@@ -8367,15 +8420,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dto@npm:*, dto@workspace:packages/dto":
-  version: 0.0.0-use.local
-  resolution: "dto@workspace:packages/dto"
-  dependencies:
-    protobufjs: "npm:^7.4.0"
-    typescript: "npm:^5.7.2"
-  languageName: unknown
-  linkType: soft
-
 "dunder-proto@npm:^1.0.0, dunder-proto@npm:^1.0.1":
   version: 1.0.1
   resolution: "dunder-proto@npm:1.0.1"
@@ -8394,15 +8438,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ebx@npm:^0.1.4":
-  version: 0.1.4
-  resolution: "ebx@npm:0.1.4"
+"ebx@npm:^0.1.5":
+  version: 0.1.5
+  resolution: "ebx@npm:0.1.5"
   dependencies:
-    esbuild: "npm:^0.24.0"
-    typescript: "npm:^5.6.3"
+    esbuild: "npm:^0.24.2"
+    typescript: "npm:^5.7.2"
   bin:
     ebx: cli.js
-  checksum: 10/4f4d1c9c148ab2d41517aeb2bef147ecee74d9d2897db71284794f2ae56e35915bcce12529b821774202c37e2c0362a280a41b5e5abeab8f8062b50b9d4da3fe
+  checksum: 10/86a8b20ab3f3d55eeeb37b098e2de5b3d1aaa5279dc810b0612fed8840b74b287b43b287011289e87e4dbeb5ed07e9eb3e26c8e92106d5eade7302d83c87f721
   languageName: node
   linkType: hard
 
@@ -8891,7 +8935,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"esbuild@npm:^0.24.0":
+"esbuild@npm:^0.24.2":
   version: 0.24.2
   resolution: "esbuild@npm:0.24.2"
   dependencies:
@@ -10355,20 +10399,6 @@ __metadata:
   checksum: 10/1acbe85f33e5a39f90c822ad4d28b24daeb60f71c545279431dc98c312cd28a54f8d64788e477fe21dc502b0e3cf58589ebe5c1ad22af27245370391c2d24ea6
   languageName: node
   linkType: hard
-
-"hooks@npm:*, hooks@workspace:packages/hooks":
-  version: 0.0.0-use.local
-  resolution: "hooks@workspace:packages/hooks"
-  dependencies:
-    "@types/react": "npm:^19.0.2"
-    axios: "npm:^1.7.9"
-    qs: "npm:^6.13.1"
-    react: "npm:^19.0.0"
-    typescript: "npm:^5.7.2"
-  peerDependencies:
-    react: ">=17.0.0"
-  languageName: unknown
-  linkType: soft
 
 "hpack.js@npm:^2.1.6":
   version: 2.1.6
@@ -16531,25 +16561,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ui@npm:*, ui@workspace:packages/ui":
-  version: 0.0.0-use.local
-  resolution: "ui@workspace:packages/ui"
-  dependencies:
-    "@emotion/react": "npm:^11.14.0"
-    "@emotion/styled": "npm:^11.14.0"
-    "@mui/icons-material": "npm:^6.3.0"
-    "@mui/material": "npm:^6.3.0"
-    "@mui/styles": "npm:^6.3.0"
-    "@types/react": "npm:^19.0.2"
-    hooks: "npm:*"
-    material-ui-react-form: "npm:^0.0.6"
-    moment: "npm:^2.30.1"
-  peerDependencies:
-    react: ">=17.0.0"
-    react-dom: ">=17.0.2"
-  languageName: unknown
-  linkType: soft
-
 "unbox-primitive@npm:^1.0.2":
   version: 1.0.2
   resolution: "unbox-primitive@npm:1.0.2"
@@ -17080,19 +17091,6 @@ __metadata:
   checksum: 10/5e73ddb6fb807e28fc4bb727bdee2717a697bcf24cfbe1e401c5a3c57d61627fa000b6185470ec3c9fcc1dca42093b67776742c7fde7002fbc14da272a020cbf
   languageName: node
   linkType: hard
-
-"webshare@npm:*, webshare@workspace:packages/webshare":
-  version: 0.0.0-use.local
-  resolution: "webshare@workspace:packages/webshare"
-  dependencies:
-    "@types/lodash": "npm:^4.17.13"
-    "@types/node": "npm:^22.10.2"
-    babel-regenerator-runtime: "npm:^6.5.0"
-    lodash: "npm:^4.17.21"
-    peer: "npm:^1.0.2"
-    peerjs: "npm:^1.5.4"
-  languageName: unknown
-  linkType: soft
 
 "websocket-driver@npm:>=0.5.1, websocket-driver@npm:^0.7.4":
   version: 0.7.4

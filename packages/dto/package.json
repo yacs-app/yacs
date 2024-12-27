@@ -1,26 +1,26 @@
 {
-    "name": "dto",
-    "version": "1.0.0",
-    "type": "module",
-    "main": "lib/index.js",
-    "exports": {
-        ".": "./lib/index.js",
-        "./events": "./lib/events/index.js",
-        "./message": "./lib/message.js",
-        "./conversation": "./lib/conversation.js",
-        "./user": "./lib/user.js",
-        "./photo": "./lib/photo.js",
-        "./lib/message": "./lib/message.js",
-        "./lib/conversation": "./lib/conversation.js"
-    },
-    "scripts": {
-        "build": "tsc",
-        "dev": "tsc -w"
-    },
-    "dependencies": {
-        "protobufjs": "^7.4.0"
-    },
-    "devDependencies": {
-        "typescript": "^5.7.2"
-    }
+  "name": "@yacs/dto",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./events": "./lib/events/index.js",
+    "./message": "./lib/message.js",
+    "./conversation": "./lib/conversation.js",
+    "./user": "./lib/user.js",
+    "./photo": "./lib/photo.js",
+    "./lib/message": "./lib/message.js",
+    "./lib/conversation": "./lib/conversation.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc -w"
+  },
+  "dependencies": {
+    "protobufjs": "^7.4.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
 }

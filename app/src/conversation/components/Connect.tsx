@@ -1,57 +1,57 @@
 import { useState } from "react";
-import { Alert, TextField, Button, CircularProgress } from "ui";
+import { Alert, TextField, Button, CircularProgress } from "@yacs/ui";
 import { useNavigate } from "react-router";
 import { useConnect } from "../conversation.hooks";
 
 interface IProps {
-    onClose(): void;
+  onClose(): void;
 }
 export function Connect(props: IProps) {
-    const [isConnecting, setConnecting] = useState(false);
-    const [error, setError] = useState("");
-    const [username, setUsername] = useState("");
-    const history = useNavigate();
-    const [connectUser] = useConnect();
-    const handleConnect = async (e: any) => {
-        e.preventDefault();
-        setConnecting(true);
-        try {
-            const conv = await connectUser(username);
-            console.log({ conv });
-            setConnecting(false);
-            props.onClose();
-            history(`/${conv._id}`);
-        } catch (err: any) {
-            setError(err.response?.data ?? err.message);
-            setConnecting(false);
-        }
-    };
+  const [isConnecting, setConnecting] = useState(false);
+  const [error, setError] = useState("");
+  const [username, setUsername] = useState("");
+  const history = useNavigate();
+  const [connectUser] = useConnect();
+  const handleConnect = async (e: any) => {
+    e.preventDefault();
+    setConnecting(true);
+    try {
+      const conv = await connectUser(username);
+      console.log({ conv });
+      setConnecting(false);
+      props.onClose();
+      history(`/${conv._id}`);
+    } catch (err: any) {
+      setError(err.response?.data ?? err.message);
+      setConnecting(false);
+    }
+  };
 
-    return (
-        <form onSubmit={handleConnect} autoComplete="off">
-            <TextField
-                fullWidth
-                autoComplete="off"
-                value={username}
-                onChange={(e) => setUsername(e.target.value?.toLowerCase()!)}
-                autoFocus
-                placeholder="username"
-                label="Enter username here"
-            />
-            {error && (
-                <Alert style={{ marginTop: 10 }} severity="error">
-                    {error}
-                </Alert>
-            )}
-            <div className="text-right" style={{ marginTop: "1rem" }}>
-                <Button onClick={props.onClose} color="secondary">
-                    Cancel
-                </Button>
-                <Button type="submit" disabled={!username} color="primary">
-                    Connect
-                    {isConnecting && <CircularProgress size={14} />}
-                </Button>
-            </div>
-        </form>
-    );
+  return (
+    <form onSubmit={handleConnect} autoComplete="off">
+      <TextField
+        fullWidth
+        autoComplete="off"
+        value={username}
+        onChange={(e) => setUsername(e.target.value?.toLowerCase()!)}
+        autoFocus
+        placeholder="username"
+        label="Enter username here"
+      />
+      {error && (
+        <Alert style={{ marginTop: 10 }} severity="error">
+          {error}
+        </Alert>
+      )}
+      <div className="text-right" style={{ marginTop: "1rem" }}>
+        <Button onClick={props.onClose} color="secondary">
+          Cancel
+        </Button>
+        <Button type="submit" disabled={!username} color="primary">
+          Connect
+          {isConnecting && <CircularProgress size={14} />}
+        </Button>
+      </div>
+    </form>
+  );
 }

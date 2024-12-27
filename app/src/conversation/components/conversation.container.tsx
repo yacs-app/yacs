@@ -1,63 +1,55 @@
 import React from "react";
 import { connect } from "react-redux";
-import Conversation from "./Conversation";
+import { ConversationList as Conversation } from "./Conversation";
 import type { AppState } from "../../store";
 import type { IConversationState, IConversation } from "../types";
 import * as conversation from "../conversation.action";
-import App from "src/layouts/App";
 import type { RouteProps } from "src/router";
 
 interface IProps extends RouteProps {
-    conversation: IConversationState;
-    dispatch: any;
-    location: Location;
+  conversation: IConversationState;
+  dispatch: any;
+  location: Location;
+  query?: string;
 }
-interface IState {
-    query: string;
-}
+interface IState {}
 
 class ConversationContainer extends React.Component<IProps, IState> {
-    state: IState = {
-        query: "",
-    };
+  public handleSelectConversation = (c: IConversation) => {
+    this.props.navigate(`/${c._id}`);
+  };
 
-    public handleSelectConversation = (c: IConversation) => {
-        this.props.navigate(`/${c._id}`);
-    };
+  private handleAddConversation = async () => {
+    const c: IConversation = await this.props.dispatch(conversation.add());
+    this.props.navigate(`/${c._id}`);
+  };
 
-    private handleAddConversation = async () => {
-        const c: IConversation = await this.props.dispatch(conversation.add());
-        this.props.navigate(`/${c._id}`);
-    };
+  handleSearch = (query: string) => {
+    this.setState({ query });
+  };
 
-    handleSearch = (query: string) => {
-        this.setState({ query });
-    };
-
-    public render() {
-        console.log("conversation", this.props);
-        let conversations = this.props.conversation.data;
-        if (this.state.query) {
-            conversations = this.props.conversation.data.filter((conv) => {
-                const q = new RegExp(`${this.state.query}`, "i");
-                return q.test(conv.user?.name ?? "") || q.test(conv.name || "");
-            });
-        }
-        return (
-            <App title="YACS" root onSearch={this.handleSearch}>
-                <Conversation
-                    length={this.props.conversation.data.length}
-                    onAdd={this.handleAddConversation}
-                    onSelect={this.handleSelectConversation}
-                    conversations={conversations}
-                />
-            </App>
-        );
+  public render() {
+    let conversations = this.props.conversation.data;
+    if (this.props.query) {
+      conversations = this.props.conversation.data.filter((conv) => {
+        const q = new RegExp(`${this.props.query}`, "i");
+        return q.test(conv.user?.name ?? "") || q.test(conv.name || "");
+      });
     }
+
+    return (
+      <Conversation
+        length={this.props.conversation.data.length}
+        onAdd={this.handleAddConversation}
+        onSelect={this.handleSelectConversation}
+        conversations={conversations}
+      />
+    );
+  }
 }
 
 const mapState = (state: AppState) => ({
-    conversation: state.conversation,
+  conversation: state.conversation,
 });
 
 const mapDispatch = (dispatch: any) => ({ dispatch });

@@ -8,8 +8,8 @@ import styled from "@emotion/styled";
 import { focusInput } from "./Composer";
 import { useNavigate } from "react-router";
 import ShareFile from "../../fileshare/components/ShareFile";
-import { Wait, Tooltip, ButtonBase, Box, Time } from "ui";
-import { ErrorOutline as ErrorIcon, Reply as ReplyIcon } from "ui/icons";
+import { Wait, Tooltip, ButtonBase, Box, Time } from "@yacs/ui";
+import { ErrorOutline as ErrorIcon, Reply as ReplyIcon } from "@yacs/ui/icons";
 import { useHint } from "./hint";
 import Linkify from "linkify-react";
 import type { IUser } from "../../user/types";
@@ -21,235 +21,231 @@ import { MessageStatus } from "../types";
 import { Image } from "../../db/components/image";
 
 const MessageFooter = styled.div`
-    font-size: 0.8em;
-    color: rgba(0, 0, 0, 0.5);
-    font-weight: bold;
-    margin-top: 2px;
+  font-size: 0.8em;
+  color: rgba(0, 0, 0, 0.5);
+  font-weight: bold;
+  margin-top: 2px;
 `;
 
 const ParentMessage = styled.div`
-    padding: 10px;
-    border-radius: 5px;
-    border-left: 2px solid teal;
-    background: #2b151512;
-    margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 5px;
+  border-left: 2px solid teal;
+  background: #2b151512;
+  margin-bottom: 10px;
 `;
 function AlertError({ children }: { children: any }) {
-    const message = useMemo(() => {
-        if (typeof children === "string") {
-            return children;
-        }
-        if (children instanceof Error) {
-            return children.message;
-        }
-        return <pre>{JSON.stringify(children, null, 2)}</pre>;
-    }, [children]);
+  const message = useMemo(() => {
+    if (typeof children === "string") {
+      return children;
+    }
+    if (children instanceof Error) {
+      return children.message;
+    }
+    return <pre>{JSON.stringify(children, null, 2)}</pre>;
+  }, [children]);
 
-    return (
-        <span style={{ color: "#f44336" }}>
-            <ErrorIcon
-                style={{
-                    fontSize: "0.8rem",
-                    display: "inline-block",
-                    verticalAlign: "middle",
-                }}
-            />
-            &nbsp;
-            <span>{message}</span>
-        </span>
-    );
+  return (
+    <span style={{ color: "#f44336" }}>
+      <ErrorIcon
+        style={{
+          fontSize: "0.8rem",
+          display: "inline-block",
+          verticalAlign: "middle",
+        }}
+      />
+      &nbsp;
+      <span>{message}</span>
+    </span>
+  );
 }
 export const renderMessageStatus = (message: IMessage) => {
-    if (message._error) {
-        return <AlertError>{message._error}</AlertError>;
-    }
+  if (message._error) {
+    return <AlertError>{message._error}</AlertError>;
+  }
 
-    if (message.type === "call") {
-        return null;
-    }
-
-    if (message.status === MessageStatus.COMPLETED) {
-        return message.isAuthor ? "file sent" : "downloaded";
-    }
-
-    if (message.status === MessageStatus.ACCEPTED) {
-        return "accepted";
-    }
-    if (message.status === MessageStatus.CANCELLED) {
-        return "cancelled";
-    }
-    if (!message.isAuthor) {
-        return null;
-    }
-    if (message.type === "file") {
-        switch (message.status) {
-            case MessageStatus.SENDING:
-                return "requesting...";
-            case MessageStatus.SENT:
-                return "request sent";
-            case MessageStatus.DELIVERED:
-                return "request delivered";
-            case MessageStatus.SEEN:
-                return "not accepted yet.";
-        }
-    }
-
-    switch (message.status) {
-        case MessageStatus.SENDING:
-            return <Wait>sending</Wait>;
-        case MessageStatus.SENT:
-            return "sent";
-        case MessageStatus.DELIVERED:
-            return "delivered";
-        case MessageStatus.SEEN:
-            return "seen";
-    }
+  if (message.type === "call") {
     return null;
+  }
+
+  if (message.status === MessageStatus.COMPLETED) {
+    return message.isAuthor ? "file sent" : "downloaded";
+  }
+
+  if (message.status === MessageStatus.ACCEPTED) {
+    return "accepted";
+  }
+  if (message.status === MessageStatus.CANCELLED) {
+    return "cancelled";
+  }
+  if (!message.isAuthor) {
+    return null;
+  }
+  if (message.type === "file") {
+    switch (message.status) {
+      case MessageStatus.SENDING:
+        return "requesting...";
+      case MessageStatus.SENT:
+        return "request sent";
+      case MessageStatus.DELIVERED:
+        return "request delivered";
+      case MessageStatus.SEEN:
+        return "not accepted yet.";
+    }
+  }
+
+  switch (message.status) {
+    case MessageStatus.SENDING:
+      return <Wait>sending</Wait>;
+    case MessageStatus.SENT:
+      return "sent";
+    case MessageStatus.DELIVERED:
+      return "delivered";
+    case MessageStatus.SEEN:
+      return "seen";
+  }
+  return null;
 };
 
 const handleFocusMessage = (id?: string) => {
-    const el = document.getElementById(id!);
-    if (!el) {
-        return;
-    }
-    el.scrollIntoView({
-        behavior: "smooth",
-    });
-    el.classList.add("highlight");
-    setTimeout(() => {
-        el.classList.remove("highlight");
-    }, 1000);
+  const el = document.getElementById(id!);
+  if (!el) {
+    return;
+  }
+  el.scrollIntoView({
+    behavior: "smooth",
+  });
+  el.classList.add("highlight");
+  setTimeout(() => {
+    el.classList.remove("highlight");
+  }, 1000);
 };
 
 const MessageContent = ({ message }: { message: IMessage }) => {
-    const history = useNavigate();
-    const handleOpen = () => {
-        if (message.status === MessageStatus.SENDING) {
-            return;
-        }
-        history(`/${message.conversationId}/photos/${message._id}?path=${message.file}`);
-    };
-    if (message.type === "image") {
-        return (
-            <Image onClick={handleOpen} alt={message.text} src={message.thumb} imageId={message._id!} style={{ maxWidth: 350 }} />
-        );
+  const history = useNavigate();
+  const handleOpen = () => {
+    if (message.status === MessageStatus.SENDING) {
+      return;
     }
+    history(`/${message.conversationId}/photos/${message._id}?path=${message.file}`);
+  };
+  if (message.type === "image") {
+    return <Image onClick={handleOpen} alt={message.text} src={message.thumb} imageId={message._id!} style={{ maxWidth: 350 }} />;
+  }
 
-    if (message.type === "call") {
-        return <CallHistory message={message} />;
-    }
-    return <Linkify options={{ target: "_blank" }}>{message.text}</Linkify>;
+  if (message.type === "call") {
+    return <CallHistory message={message} />;
+  }
+  return <Linkify options={{ target: "_blank" }}>{message.text}</Linkify>;
 };
 
 interface IMessageUserProps {
-    user: IUser;
+  user: IUser;
 }
 
 function MessageUser(props: IMessageUserProps) {
-    const user = props.user;
-    const color = useMemo(() => getUserColor(user._id), []);
-    return (
-        <div style={{ color }}>
-            <ButtonBase
-                style={{
-                    padding: 3,
-                    marginLeft: -3,
-                    marginRight: -3,
-                    borderRadius: 3,
-                }}
-            >
-                {props.user.name}
-            </ButtonBase>
-        </div>
-    );
+  const user = props.user;
+  const color = useMemo(() => getUserColor(user._id), []);
+  return (
+    <div style={{ color }}>
+      <ButtonBase
+        style={{
+          padding: 3,
+          marginLeft: -3,
+          marginRight: -3,
+          borderRadius: 3,
+        }}
+      >
+        {props.user.name}
+      </ButtonBase>
+    </div>
+  );
 }
 
 const useSelectable = (message: IMessage) =>
-    useMemo(() => {
-        if (message.type === "info") {
-            return false;
-        }
-        if (message.status === MessageStatus.SENDING) {
-            return false;
-        }
-        if ((message.type === "file" && message.status === MessageStatus.ACCEPTED) || message.status === MessageStatus.PROGRESS) {
-            return false;
-        }
-        return true;
-    }, [message.status]);
+  useMemo(() => {
+    if (message.type === "info") {
+      return false;
+    }
+    if (message.status === MessageStatus.SENDING) {
+      return false;
+    }
+    if ((message.type === "file" && message.status === MessageStatus.ACCEPTED) || message.status === MessageStatus.PROGRESS) {
+      return false;
+    }
+    return true;
+  }, [message.status]);
 
 interface IMessageProps {
-    message: IMessage;
-    selected: Set<string>;
-    onSelect: (id: string, is: boolean) => void;
+  message: IMessage;
+  selected: Set<string>;
+  onSelect: (id: string, is: boolean) => void;
 }
 
 const Message = ({ message, selected, onSelect }: IMessageProps) => {
-    const dispatch = useDispatch();
-    const hasSelection = Boolean(selected.size);
-    const isSelected = message._id && selected.has(message._id);
-    const label = useMemo(() => renderMessageStatus(message), [message.label, message.status, message._error]);
-    const isSelectable = useSelectable(message);
-    const hint = useHint(message);
-    const handleReply = () => {
-        dispatch(messageAction.addReply(message));
-        hint?.close();
-        focusInput();
-    };
+  const dispatch = useDispatch();
+  const hasSelection = Boolean(selected.size);
+  const isSelected = message._id && selected.has(message._id);
+  const label = useMemo(() => renderMessageStatus(message), [message.label, message.status, message._error]);
+  const isSelectable = useSelectable(message);
+  const hint = useHint(message);
+  const handleReply = () => {
+    dispatch(messageAction.addReply(message));
+    hint?.close();
+    focusInput();
+  };
 
-    const className = classnames(message.type || "text", "chat-message-item", {
-        "is-author": message.isAuthor,
-        selected: isSelected,
-    });
+  const className = classnames(message.type || "text", "chat-message-item", {
+    "is-author": message.isAuthor,
+    selected: isSelected,
+  });
 
-    const handleSelect = () => {
-        if (!isSelectable) {
-            return;
-        }
-        onSelect(message._id!, !isSelected);
-        hint?.close();
-    };
+  const handleSelect = () => {
+    if (!isSelectable) {
+      return;
+    }
+    onSelect(message._id!, !isSelected);
+    hint?.close();
+  };
 
-    return (
-        <SwipeableListItem
-            blockSwipe={!isSelectable}
-            threshold={0.1}
-            scrollStartThreshold={100}
-            swipeRight={{
-                content: (
-                    <div>
-                        Reply <ReplyIcon />
-                    </div>
-                ),
-                action: handleReply,
-            }}
-        >
-            <div
-                style={{ userSelect: "none" }}
-                id={message._id ?? message.key}
-                onDoubleClick={handleSelect}
-                onClick={hasSelection ? handleSelect : undefined}
-                className={className}
-            >
-                <Tooltip arrow title={hint.title} open={hint.open} placement={hint.placement as any}>
-                    <Box className="chat-message-text">
-                        {message.user && <MessageUser user={message.user} />}
-                        {message.parent && (
-                            <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>
-                                {message.parent.text}
-                            </ParentMessage>
-                        )}
-                        {message.type === "file" ? <ShareFile message={message} /> : <MessageContent message={message} />}
-                    </Box>
-                </Tooltip>
-                <MessageFooter>
-                    <Time value={message.createdAt} />
-                    {label && message.type !== "info" && <span> {label}</span>}
-                    {message.label && <div>{message.label}</div>}
-                </MessageFooter>
-            </div>
-        </SwipeableListItem>
-    );
+  return (
+    <SwipeableListItem
+      blockSwipe={!isSelectable}
+      threshold={0.1}
+      scrollStartThreshold={100}
+      swipeRight={{
+        content: (
+          <div>
+            Reply <ReplyIcon />
+          </div>
+        ),
+        action: handleReply,
+      }}
+    >
+      <div
+        style={{ userSelect: "none" }}
+        id={message._id ?? message.key}
+        onDoubleClick={handleSelect}
+        onClick={hasSelection ? handleSelect : undefined}
+        className={className}
+      >
+        <Tooltip arrow title={hint.title} open={hint.open} placement={hint.placement as any}>
+          <Box className="chat-message-text">
+            {message.user && <MessageUser user={message.user} />}
+            {message.parent && (
+              <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>
+            )}
+            {message.type === "file" ? <ShareFile message={message} /> : <MessageContent message={message} />}
+          </Box>
+        </Tooltip>
+        <MessageFooter>
+          <Time value={message.createdAt} />
+          {label && message.type !== "info" && <span> {label}</span>}
+          {message.label && <div>{message.label}</div>}
+        </MessageFooter>
+      </div>
+    </SwipeableListItem>
+  );
 };
 
 export default React.memo(Message);

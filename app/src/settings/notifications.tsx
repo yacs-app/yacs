@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import styled from "@emotion/styled";
 import * as authAction from "../auth/auth.action";
-import { Alert, AlertTitle, Button, Switch, CircularProgress as Progress } from "ui";
+import { Alert, AlertTitle, Button, Switch, CircularProgress as Progress } from "@yacs/ui";
 import * as serviceWorker from "../service-worker-register";
 import imgAllowHint from "../../src/notification/assets/allow-notification-hint.png";
 import { Types, UPDATE_USER } from "../auth/types";
@@ -10,152 +10,150 @@ import type { AppState, Dispatch } from "../store";
 import type { IDevice, IProfile } from "../profile/types";
 
 const Row = styled.div`
-    display: flex;
-    justify-content: space-between;
-    border-bottom: 1px solid #ccc;
-    padding: 15px 0;
-    small {
-        color: #666;
-    }
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #ccc;
+  padding: 15px 0;
+  small {
+    color: #666;
+  }
 `;
 
 const getDefaultPermission = (): NotificationPermission => {
-    if (typeof Notification === "undefined") {
-        return "denied";
-    }
-    return Notification.permission;
+  if (typeof Notification === "undefined") {
+    return "denied";
+  }
+  return Notification.permission;
 };
 
 interface IProps {
-    user: IProfile;
+  user: IProfile;
 }
 
 const Notifications = ({ user }: IProps) => {
-    const dispatch = useDispatch<Dispatch>();
-    const [permission, setPermission] = useState(getDefaultPermission());
-    const [isEnabling, setIsEnable] = useState(false);
+  const dispatch = useDispatch<Dispatch>();
+  const [permission, setPermission] = useState(getDefaultPermission());
+  const [isEnabling, setIsEnable] = useState(false);
 
-    if (!user) {
-        return null;
+  if (!user) {
+    return null;
+  }
+  const device = useSelector<AppState, IDevice>((state) => state.auth.device!);
+
+  if (typeof Notification === "undefined") {
+    return <Alert severity="error">Notification is not supported in your browser.</Alert>;
+  }
+
+  const handleReload = () => {
+    location.reload();
+  };
+  const handleRequestPermission = async () => {
+    if (isEnabling) {
+      return;
     }
-    const device = useSelector<AppState, IDevice>((state) => state.auth.device!);
-
-    if (typeof Notification === "undefined") {
-        return <Alert severity="error">Notification is not supported in your browser.</Alert>;
+    const p = await Notification.requestPermission();
+    if (p === "granted") {
+      setIsEnable(true);
+      const notificationSetting = await serviceWorker.subscribe(false);
+      if (notificationSetting) {
+        dispatch({
+          type: UPDATE_USER,
+          payload: { notificationSetting },
+        });
+        dispatch({ type: Types.updateDevice, payload: { notification: true } });
+      }
     }
+    setPermission(p);
+  };
 
-    const handleReload = () => {
-        location.reload();
-    };
-    const handleRequestPermission = async () => {
-        if (isEnabling) {
-            return;
-        }
-        const p = await Notification.requestPermission();
-        if (p === "granted") {
-            setIsEnable(true);
-            const notificationSetting = await serviceWorker.subscribe(false);
-            if (notificationSetting) {
-                dispatch({
-                    type: UPDATE_USER,
-                    payload: { notificationSetting },
-                });
-                dispatch({ type: Types.updateDevice, payload: { notification: true } });
-            }
-        }
-        setPermission(p);
-    };
-
-    if (permission === "default") {
-        return (
-            <div>
-                <Alert
-                    severity="info"
-                    action={
-                        <Button color="inherit" onClick={handleRequestPermission}>
-                            ENABLE
-                            {isEnabling && <Progress size={14} />}
-                        </Button>
-                    }
-                >
-                    Notification is not enabled, enable now
-                </Alert>
-                <blockquote>
-                    Don&apos;t worry, you will get only notification what you need and can be disabled anytime.
-                </blockquote>
-            </div>
-        );
-    }
-
-    if (permission === "denied") {
-        return (
-            <div>
-                <h4>Allow notification</h4>
-                <Alert severity="error">Notification permission is denied, you need allow in your browser setting</Alert>
-                <br />
-                <div>
-                    <b>How to allow: </b>
-                </div>
-                <img src={imgAllowHint} alt="Allow notification hint" />
-            </div>
-        );
-    }
-    const nSetting = user?.notificationSetting;
-    if (!device?.notification) {
-        return (
-            <Alert
-                severity="warning"
-                action={
-                    <Button onClick={handleReload} color="inherit">
-                        Reload
-                    </Button>
-                }
-            >
-                <AlertTitle>Something wrong.</AlertTitle>
-                It seems you have not been subscribed to notifications service, try to
-            </Alert>
-        );
-    }
-
-    const handleUpdate = async (setting: any) => {
-        dispatch(
-            authAction.updateNotificationSetting(setting, {
-                ...nSetting,
-                ...setting,
-            }) as any,
-        );
-    };
+  if (permission === "default") {
     return (
-        <div>
-            <Row>
-                <div>
-                    <strong>Message</strong>
-                    <div>
-                        <small>When new message received</small>
-                    </div>
-                </div>
-                <Switch checked={nSetting?.message} onChange={() => handleUpdate({ message: !nSetting?.message })} />
-            </Row>
-            <Row>
-                <div>
-                    <strong>Accept</strong>
-                    <div>
-                        <small>When your conversation request has been accepted</small>
-                    </div>
-                </div>
-                <Switch checked={nSetting?.accept} onChange={() => handleUpdate({ accept: !nSetting?.accept })} />
-            </Row>
-            <Row>
-                <div>
-                    <strong>Online</strong>
-                    <div>
-                        <small>When connection is online</small>
-                    </div>
-                </div>
-                <Switch checked={nSetting?.online} onChange={() => handleUpdate({ online: !nSetting?.online })} />
-            </Row>
-        </div>
+      <div>
+        <Alert
+          severity="info"
+          action={
+            <Button color="inherit" onClick={handleRequestPermission}>
+              ENABLE
+              {isEnabling && <Progress size={14} />}
+            </Button>
+          }
+        >
+          Notification is not enabled, enable now
+        </Alert>
+        <blockquote>Don&apos;t worry, you will get only notification what you need and can be disabled anytime.</blockquote>
+      </div>
     );
+  }
+
+  if (permission === "denied") {
+    return (
+      <div>
+        <h4>Allow notification</h4>
+        <Alert severity="error">Notification permission is denied, you need allow in your browser setting</Alert>
+        <br />
+        <div>
+          <b>How to allow: </b>
+        </div>
+        <img src={imgAllowHint} alt="Allow notification hint" />
+      </div>
+    );
+  }
+  const nSetting = user?.notificationSetting;
+  if (!device?.notification) {
+    return (
+      <Alert
+        severity="warning"
+        action={
+          <Button onClick={handleReload} color="inherit">
+            Reload
+          </Button>
+        }
+      >
+        <AlertTitle>Something wrong.</AlertTitle>
+        It seems you have not been subscribed to notifications service, try to
+      </Alert>
+    );
+  }
+
+  const handleUpdate = async (setting: any) => {
+    dispatch(
+      authAction.updateNotificationSetting(setting, {
+        ...nSetting,
+        ...setting,
+      }) as any,
+    );
+  };
+  return (
+    <div>
+      <Row>
+        <div>
+          <strong>Message</strong>
+          <div>
+            <small>When new message received</small>
+          </div>
+        </div>
+        <Switch checked={nSetting?.message} onChange={() => handleUpdate({ message: !nSetting?.message })} />
+      </Row>
+      <Row>
+        <div>
+          <strong>Accept</strong>
+          <div>
+            <small>When your conversation request has been accepted</small>
+          </div>
+        </div>
+        <Switch checked={nSetting?.accept} onChange={() => handleUpdate({ accept: !nSetting?.accept })} />
+      </Row>
+      <Row>
+        <div>
+          <strong>Online</strong>
+          <div>
+            <small>When connection is online</small>
+          </div>
+        </div>
+        <Switch checked={nSetting?.online} onChange={() => handleUpdate({ online: !nSetting?.online })} />
+      </Row>
+    </div>
+  );
 };
 
 export default Notifications;

@@ -6,7 +6,7 @@ import { paths } from "../config";
 import { Conversation } from "../conversation/conversation.model";
 import { Message, type IMessage, MessageStatus } from "./message.model";
 import { io } from "../server";
-import { type IMessageReadPayload, MessageEvent } from "dto/events";
+import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
 import type { File } from "koa-multer";
 import type { User } from "../user/user.model";
 import { onUpdateOnlineStatus } from "../user/user.controller";
@@ -16,268 +16,268 @@ import { ResponseError } from "../error";
 import type { IConversation } from "../conversation/conversation.schema";
 
 function toPlainObject(data: any) {
-    return JSON.parse(JSON.stringify(data));
+  return JSON.parse(JSON.stringify(data));
 }
 
 const debug = Debug("app:controllers:conversation");
 
 async function saveMedia(file: File) {
-    try {
-        const ext = file.originalname.split(".").pop();
-        const name = `${uuid()}.${ext}`;
-        const type = file.mimetype.split("/").shift() as any;
-        await fs.promises.writeFile(`${paths.media}/${name}`, file.buffer);
-        await sharp(file.buffer).resize(250, 200).toFile(`${paths.media}/thumb/${name}`);
-        return {
-            type,
-            file: `/media/${name}`,
-            thumb: `/media/thumb/${name}`,
-        };
-    } catch (err) {
-        console.error(err);
-        return {
-            type: "",
-            file: "",
-            thumb: "",
-        };
-    }
+  try {
+    const ext = file.originalname.split(".").pop();
+    const name = `${uuid()}.${ext}`;
+    const type = file.mimetype.split("/").shift() as any;
+    await fs.promises.writeFile(`${paths.media}/${name}`, file.buffer);
+    await sharp(file.buffer).resize(250, 200).toFile(`${paths.media}/thumb/${name}`);
+    return {
+      type,
+      file: `/media/${name}`,
+      thumb: `/media/thumb/${name}`,
+    };
+  } catch (err) {
+    console.error(err);
+    return {
+      type: "",
+      file: "",
+      thumb: "",
+    };
+  }
 }
 
 export const sendFile = async (ctx: Context) => {
-    const user = ctx.state.user;
-    const conversation = await Conversation.findOne({
-        usersId: ctx.state.user._id,
-        _id: ctx.params.conversation,
-    });
-    if (!conversation) {
-        ctx.throw(422, "Invalid conversation");
-    }
-    const file: File = (ctx.req as any).file;
-    if (!(await isValidImage(file?.buffer))) {
-        ctx.throw(422, "Image file is not valid");
-    }
-    const media = await saveMedia(file);
-    const message = await conversation.addMessage({
-        userId: user._id,
-        conversationId: conversation._id,
-        text: "Photo",
-        ...media,
-        mime: file.mimetype,
-        status: MessageStatus.SENT,
-    });
-    for await (const recipient of conversation.getUsers(user)) {
-        io.to(recipient.id).emit(MessageEvent.CREATE, toPlainObject(message));
-        sendNotification(user, recipient, message);
-    }
-    ctx.body = message;
+  const user = ctx.state.user;
+  const conversation = await Conversation.findOne({
+    usersId: ctx.state.user._id,
+    _id: ctx.params.conversation,
+  });
+  if (!conversation) {
+    ctx.throw(422, "Invalid conversation");
+  }
+  const file: File = (ctx.req as any).file;
+  if (!(await isValidImage(file?.buffer))) {
+    ctx.throw(422, "Image file is not valid");
+  }
+  const media = await saveMedia(file);
+  const message = await conversation.addMessage({
+    userId: user._id,
+    conversationId: conversation._id,
+    text: "Photo",
+    ...media,
+    mime: file.mimetype,
+    status: MessageStatus.SENT,
+  });
+  for await (const recipient of conversation.getUsers(user)) {
+    io.to(recipient.id).emit(MessageEvent.CREATE, toPlainObject(message));
+    sendNotification(user, recipient, message);
+  }
+  ctx.body = message;
 };
 
 export const removeMessages = async (ctx: Context): Promise<void> => {
-    const currentUser = ctx.state.user;
-    const conversation = await Conversation.findById(ctx.params.conversation);
-    if (!conversation) {
-        return ctx.throw(422, "Invalid conversation");
+  const currentUser = ctx.state.user;
+  const conversation = await Conversation.findById(ctx.params.conversation);
+  if (!conversation) {
+    return ctx.throw(422, "Invalid conversation");
+  }
+  const messagesWithFile = Message.find({
+    userId: currentUser._id,
+    conversationId: conversation._id,
+    _id: { $in: ctx.request.body },
+    type: "image",
+  });
+  for await (const message of messagesWithFile) {
+    try {
+      await message.delete();
+    } catch (err: any) {
+      debug("Error %s", err.message);
     }
-    const messagesWithFile = Message.find({
-        userId: currentUser._id,
-        conversationId: conversation._id,
-        _id: { $in: ctx.request.body },
-        type: "image",
+  }
+  await Message.model.deleteMany({
+    conversationId: conversation._id,
+    userId: currentUser._id,
+    _id: { $in: ctx.request.body },
+  });
+  const user = await conversation.getUser(ctx.state.user);
+  if (user) {
+    io.to(user.id).emit(MessageEvent.DELETE_ALL, {
+      conversationId: conversation.id,
+      messages: ctx.request.body,
     });
-    for await (const message of messagesWithFile) {
-        try {
-            await message.delete();
-        } catch (err: any) {
-            debug("Error %s", err.message);
-        }
-    }
-    await Message.model.deleteMany({
-        conversationId: conversation._id,
-        userId: currentUser._id,
-        _id: { $in: ctx.request.body },
-    });
-    const user = await conversation.getUser(ctx.state.user);
-    if (user) {
-        io.to(user.id).emit(MessageEvent.DELETE_ALL, {
-            conversationId: conversation.id,
-            messages: ctx.request.body,
-        });
-    }
-    conversation.attributes.messages = await getLatestConversationMessage(conversation);
-    await conversation.save();
-    ctx.body = {
-        status: "ok",
-    };
+  }
+  conversation.attributes.messages = await getLatestConversationMessage(conversation);
+  await conversation.save();
+  ctx.body = {
+    status: "ok",
+  };
 };
 
 async function getLatestConversationMessage(conversation: Conversation): Promise<IConversation["messages"]> {
-    const messages = await conversation.getMessages(undefined, {}, 1);
-    return messages.map((x) => ({ text: x.text, _id: x.id, createdAt: x.attributes.createdAt }));
+  const messages = await conversation.getMessages(undefined, {}, 1);
+  return messages.map((x) => ({ text: x.text, _id: x.id, createdAt: x.attributes.createdAt }));
 }
 
 const isValidImage = async (file: Buffer) => {
-    if (!file) {
-        return false;
+  if (!file) {
+    return false;
+  }
+  try {
+    const meta = await sharp(file).metadata();
+    if (!meta.size) {
+      return false;
     }
-    try {
-        const meta = await sharp(file).metadata();
-        if (!meta.size) {
-            return false;
-        }
-        if (meta.size > 1024 * 1024 * 1.5) {
-            debug("File size too large");
-            return false;
-        }
-    } catch (err) {
-        return false;
+    if (meta.size > 1024 * 1024 * 1.5) {
+      debug("File size too large");
+      return false;
     }
-    return true;
+  } catch (err) {
+    return false;
+  }
+  return true;
 };
 
 export const update = async (ctx: Context) => {
-    const message = await Message.findById(ctx.params.message);
-    if (!message) {
-        ctx.throw(422);
-    }
-    const currentUser = ctx.state.user;
-    const conversation = await message.getConversation();
-    if (!conversation || !conversation.hasUser(currentUser)) {
-        ctx.throw(422);
-    }
-    const user = conversation.getUserId(currentUser);
-    if (!user) {
-        return;
-    }
-    const updatedMessage = await message.update(ctx.request.body);
-    if (updatedMessage) {
-        io.to(String(user)).emit(MessageEvent.UPDATE, updatedMessage);
-    }
-    ctx.body = { status: "ok" };
+  const message = await Message.findById(ctx.params.message);
+  if (!message) {
+    ctx.throw(422);
+  }
+  const currentUser = ctx.state.user;
+  const conversation = await message.getConversation();
+  if (!conversation || !conversation.hasUser(currentUser)) {
+    ctx.throw(422);
+  }
+  const user = conversation.getUserId(currentUser);
+  if (!user) {
+    return;
+  }
+  const updatedMessage = await message.update(ctx.request.body);
+  if (updatedMessage) {
+    io.to(String(user)).emit(MessageEvent.UPDATE, updatedMessage);
+  }
+  ctx.body = { status: "ok" };
 };
 
 export async function onMessage({ socket, user: currentUser, data: payload }: SocketContext<any>) {
-    const conversation = await Conversation.findOne({
-        _id: payload.conversationId || payload.conversation_id,
-        usersId: currentUser._id,
-    });
-    if (!conversation) {
-        throw new Error("Invalid conversation");
-    }
-    // if (!conversation.isGroup) {
-    //     const recipient = await conversation.getUser(currentUser);
-    //     if (recipient) {
-    //         await currentUser.can.sendMessage(conversation, recipient);
-    //     }
-    // }
-    const message = await conversation.addMessage({
-        ...payload,
-        userId: currentUser._id,
-        status: MessageStatus.SENT,
-    });
-    await conversation.save();
-    const messagePayload = message.toJSON() as any;
-    if (conversation.attributes.isGroup) {
-        messagePayload.user = { _id: currentUser.id, name: currentUser.name };
-    }
-    const selfMessage = { ...message.toObject(), isAuthor: true };
-    socket.broadcast.to(currentUser.id).emit(MessageEvent.CREATE, selfMessage);
-    for await (const user of conversation.getUsers(currentUser)) {
-        io.to(user.id).emit(MessageEvent.CREATE, messagePayload);
-        sendNotification(currentUser, user, message);
-    }
-    return selfMessage;
+  const conversation = await Conversation.findOne({
+    _id: payload.conversationId || payload.conversation_id,
+    usersId: currentUser._id,
+  });
+  if (!conversation) {
+    throw new Error("Invalid conversation");
+  }
+  // if (!conversation.isGroup) {
+  //     const recipient = await conversation.getUser(currentUser);
+  //     if (recipient) {
+  //         await currentUser.can.sendMessage(conversation, recipient);
+  //     }
+  // }
+  const message = await conversation.addMessage({
+    ...payload,
+    userId: currentUser._id,
+    status: MessageStatus.SENT,
+  });
+  await conversation.save();
+  const messagePayload = message.toJSON() as any;
+  if (conversation.attributes.isGroup) {
+    messagePayload.user = { _id: currentUser.id, name: currentUser.name };
+  }
+  const selfMessage = { ...message.toObject(), isAuthor: true };
+  socket.broadcast.to(currentUser.id).emit(MessageEvent.CREATE, selfMessage);
+  for await (const user of conversation.getUsers(currentUser)) {
+    io.to(user.id).emit(MessageEvent.CREATE, messagePayload);
+    sendNotification(currentUser, user, message);
+  }
+  return selfMessage;
 }
 
 function sendNotification(sender: User, user: User, message: IMessage) {
-    if (user.isConnected) {
-        return;
-    }
-    if (!user.notification.setting.message) {
-        return;
-    }
-    user.notification
-        .send({
-            title: `${sender.name}`,
-            body: message.text,
-            data: { uri: `/${message.conversationId}`, messageId: message.id },
-        })
-        .catch((err) => {
-            debug("Push Notification error %o", err);
-        });
-    debug("Notification sent to %s", user?.name);
+  if (user.isConnected) {
+    return;
+  }
+  if (!user.notification.setting.message) {
+    return;
+  }
+  user.notification
+    .send({
+      title: `${sender.name}`,
+      body: message.text,
+      data: { uri: `/${message.conversationId}`, messageId: message.id },
+    })
+    .catch((err) => {
+      debug("Push Notification error %o", err);
+    });
+  debug("Notification sent to %s", user?.name);
 }
 
 export const onDeleteMessage = async ({ user, data: payload }: SocketContext<any>) => {
-    const message = await Message.findById(payload._id);
-    const conversation = await Conversation.findOne({
-        _id: message!.attributes.conversationId,
-        usersId: user._id,
+  const message = await Message.findById(payload._id);
+  const conversation = await Conversation.findOne({
+    _id: message!.attributes.conversationId,
+    usersId: user._id,
+  });
+  if (!conversation) {
+    return;
+  }
+  await message!.delete();
+  for await (const other of conversation.getUsers(user)) {
+    other.emit(MessageEvent.DELETE_ALL, {
+      messages: [payload._id],
+      conversationId: conversation.id,
     });
-    if (!conversation) {
-        return;
-    }
-    await message!.delete();
-    for await (const other of conversation.getUsers(user)) {
-        other.emit(MessageEvent.DELETE_ALL, {
-            messages: [payload._id],
-            conversationId: conversation.id,
-        });
-    }
+  }
 };
 
 export const onUpdateMessage = async ({ device, data: payload, user }: SocketContext<any>) => {
-    const { _id, noPersist, ...data } = payload;
-    console.log("updating", data);
-    const message = await Message.findById(_id);
-    if (!message) {
-        throw new ResponseError("Invalid message");
-    }
-    const updated = noPersist ? { _id, conversationId: message.attributes.conversationId, ...data } : await message.update(data);
-    if (!updated) {
-        return updated;
-    }
-    let userId = String(message.userId);
-    if (userId === user.id) {
-        const conversation = await message.getConversation();
-        userId = String(conversation?.getUserId(user)!);
-    }
-    if (userId) {
-        io.to(userId).emit(MessageEvent.UPDATE, updated);
-    }
-    if (!user.isOnline) {
-        await user.online(device);
-        onUpdateOnlineStatus(user, true, false);
-    }
+  const { _id, noPersist, ...data } = payload;
+  console.log("updating", data);
+  const message = await Message.findById(_id);
+  if (!message) {
+    throw new ResponseError("Invalid message");
+  }
+  const updated = noPersist ? { _id, conversationId: message.attributes.conversationId, ...data } : await message.update(data);
+  if (!updated) {
     return updated;
+  }
+  let userId = String(message.userId);
+  if (userId === user.id) {
+    const conversation = await message.getConversation();
+    userId = String(conversation?.getUserId(user)!);
+  }
+  if (userId) {
+    io.to(userId).emit(MessageEvent.UPDATE, updated);
+  }
+  if (!user.isOnline) {
+    await user.online(device);
+    onUpdateOnlineStatus(user, true, false);
+  }
+  return updated;
 };
 
 export const onTyping = async ({ user, data: payload }: SocketContext<any>) => {
-    const conversation = await Conversation.findById(payload.conversationId);
-    if (!conversation) {
-        return;
+  const conversation = await Conversation.findById(payload.conversationId);
+  if (!conversation) {
+    return;
+  }
+  for (const userId of conversation?.attributes.usersId) {
+    const uId = String(userId);
+    if (uId === user.id) {
+      continue;
     }
-    for (const userId of conversation?.attributes.usersId) {
-        const uId = String(userId);
-        if (uId === user.id) {
-            continue;
-        }
-        if (conversation.isGroup) {
-            payload.typing = payload.typing ? user.name! : false;
-        }
-        io.to(uId).emit(MessageEvent.TYPING, payload);
+    if (conversation.isGroup) {
+      payload.typing = payload.typing ? user.name! : false;
     }
+    io.to(uId).emit(MessageEvent.TYPING, payload);
+  }
 };
 
 export async function onMessageRead({ data, user }: SocketContext<IMessageReadPayload>) {
-    const conversation = await Conversation.findById(data.conversation);
-    if (!conversation) {
-        return;
-    }
-    if (!conversation.hasUser(user)) {
-        return;
-    }
-    await Message.read(data);
-    for await (const other of conversation.getUsers(user, {}, "_id")) {
-        io.to(other.id).emit(MessageEvent.READ, data);
-    }
+  const conversation = await Conversation.findById(data.conversation);
+  if (!conversation) {
+    return;
+  }
+  if (!conversation.hasUser(user)) {
+    return;
+  }
+  await Message.read(data);
+  for await (const other of conversation.getUsers(user, {}, "_id")) {
+    io.to(other.id).emit(MessageEvent.READ, data);
+  }
 }

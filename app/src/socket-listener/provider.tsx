@@ -1,15 +1,15 @@
 import { createContext, type ReactNode } from "react";
 import { Socket } from "socket.io-client";
-import { useVisibility } from "hooks";
-import { UserEvent } from "dto/events";
+import { useVisibility } from "@yacs/hooks";
+import { UserEvent } from "@yacs/dto/events";
 import { getSocket } from "../socket";
 export const SocketContext = createContext<Socket>({} as any);
 interface ISocketProviderProps {
-    children: ReactNode;
+  children: ReactNode;
 }
 export function SocketProvider({ children }: ISocketProviderProps) {
-    useVisibility((active) => {
-        getSocket()?.emit(UserEvent.STATUS, { active });
-    });
-    return <SocketContext.Provider value={getSocket()}>{children}</SocketContext.Provider>;
+  useVisibility((active) => {
+    getSocket()?.emit(UserEvent.STATUS, { active });
+  });
+  return <SocketContext.Provider value={getSocket()}>{children}</SocketContext.Provider>;
 }

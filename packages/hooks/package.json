@@ -1,24 +1,24 @@
 {
-    "name": "hooks",
-    "main": "./lib/index.js",
-    "exports": {
-        ".": "./lib/index.js",
-        "./async": "./lib/async.js"
-    },
-    "type": "module",
-    "version": "1.0.0",
-    "scripts": {
-        "build": "tsc --build",
-        "dev": "tsc -w"
-    },
-    "peerDependencies": {
-        "react": ">=17.0.0"
-    },
-    "devDependencies": {
-        "@types/react": "^19.0.2",
-        "axios": "^1.7.9",
-        "qs": "^6.13.1",
-        "react": "^19.0.0",
-        "typescript": "^5.7.2"
-    }
+  "name": "@yacs/hooks",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./async": "./lib/async.js"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc --build",
+    "dev": "tsc -w"
+  },
+  "peerDependencies": {
+    "react": ">=17.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.2",
+    "axios": "^1.7.9",
+    "qs": "^6.13.1",
+    "react": "^19.0.0",
+    "typescript": "^5.7.2"
+  }
 }

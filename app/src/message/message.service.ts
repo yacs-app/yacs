@@ -1,8 +1,8 @@
 import Axios from "axios";
-import { Messages } from "dto/lib/message";
+import { Messages } from "@yacs/dto/lib/message";
 import type { IMessage, MessageEventPayload } from "./message.interface";
 import { dateToJson } from "libs/date";
-import { type IMessageReadPayload, MessageEvent } from "dto/events";
+import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
 import type { IUser } from "../user/types";
 import * as messageAction from "./message.action";
 import * as conversationAction from "../conversation/conversation.action";
@@ -22,136 +22,134 @@ const { omit } = _;
 import { Socket } from "socket.io-client";
 
 export const fetchAll = async (conversation: string, query: any = {}): Promise<IMessage[]> => {
-    dateToJson(query);
-    const { data } = await Axios.get(`/api/conversations/${conversation}/messages`, {
-        params: query,
-        responseType: "arraybuffer",
-    });
-    try {
-        const messages = Messages.decode(Buffer.from(data));
-        if (!messages.data) {
-            return [];
-        }
-        return messages.data.map((message) => ({
-            ...message,
-            user: message.user ? { ...message.user, lastSeen: new Date(message.user?.lastSeen) } : undefined,
-            key: message._id,
-            createdAt: new Date(message.createdAt),
-        }));
-    } catch (err) {
-        return [];
+  dateToJson(query);
+  const { data } = await Axios.get(`/api/conversations/${conversation}/messages`, {
+    params: query,
+    responseType: "arraybuffer",
+  });
+  try {
+    const messages = Messages.decode(Buffer.from(data));
+    if (!messages.data) {
+      return [];
     }
+    return messages.data.map((message) => ({
+      ...message,
+      user: message.user ? { ...message.user, lastSeen: new Date(message.user?.lastSeen) } : undefined,
+      key: message._id,
+      createdAt: new Date(message.createdAt),
+    }));
+  } catch (err) {
+    return [];
+  }
 };
 
 export function sendRequest(socket: Socket, payload: IMessage) {
-    return new Promise<IMessage>((resolve) => {
-        socket.emit(MessageEvent.CREATE, omit(payload, "key", "status", "createdAt", "isAuthor"), (data: MessageEventPayload) => {
-            resolve({ ...data, key: payload.key });
-        });
+  return new Promise<IMessage>((resolve) => {
+    socket.emit(MessageEvent.CREATE, omit(payload, "key", "status", "createdAt", "isAuthor"), (data: MessageEventPayload) => {
+      resolve({ ...data, key: payload.key });
     });
+  });
 }
 
 export function updateRequest(socket: Socket, payload: Partial<IMessage>) {
-    socket.emit(MessageEvent.UPDATE, payload);
+  socket.emit(MessageEvent.UPDATE, payload);
 }
 
 export function update(message: Partial<IMessage>) {
-    getSocket().emit(MessageEvent.UPDATE, message);
+  getSocket().emit(MessageEvent.UPDATE, message);
 }
 
 export function add(message: IMessage) {
-    store.dispatch(messageAction.add({ ...message, key: message._id! }));
-    store.dispatch(conversationAction.updateAndSort({ _id: message.conversationId, messages: [message] }));
+  store.dispatch(messageAction.add({ ...message, key: message._id! }));
+  store.dispatch(conversationAction.updateAndSort({ _id: message.conversationId, messages: [message] }));
 }
 
 export async function onMessage(message: IMessage, user?: IUser) {
-    const state = store.getState();
-    const isRead = state.conversation.active === message.conversationId;
-    store.dispatch(messageAction.add({ ...message, key: message._id! }));
-    store.dispatch(
-        conversationAction.updateAndSort({ _id: message.conversationId, typing: false, messages: [message] }, !isRead),
-    );
-    if (user) {
-        store.dispatch(conversationAction.update({ _id: message.conversationId, user }));
-    }
-    handleNotification(message, state);
+  const state = store.getState();
+  const isRead = state.conversation.active === message.conversationId;
+  store.dispatch(messageAction.add({ ...message, key: message._id! }));
+  store.dispatch(conversationAction.updateAndSort({ _id: message.conversationId, typing: false, messages: [message] }, !isRead));
+  if (user) {
+    store.dispatch(conversationAction.update({ _id: message.conversationId, user }));
+  }
+  handleNotification(message, state);
 }
 
 function handleNotification(message: IMessage, state: AppState) {
-    const socket = getSocket();
-    const setting = state.auth.user?.notificationSetting;
-    const isActive = state.conversation.active === message.conversationId;
-    if (isActive && device.isVisible()) {
-        update({ _id: message._id, status: MessageStatus.SEEN });
-        return;
-    }
-    notificationBell();
-    socket.emit(MessageEvent.UPDATE, { _id: message._id, status: MessageStatus.DELIVERED });
-    const conversation = state.conversation.data.find((c) => c._id === message.conversationId);
-    const notifyPayload = notificationAction.add({
-        ref: message.conversationId,
-        title: conversation?.user?.name ?? "User",
-        body: message.text,
-        uri: `/${message.conversationId}`,
+  const socket = getSocket();
+  const setting = state.auth.user?.notificationSetting;
+  const isActive = state.conversation.active === message.conversationId;
+  if (isActive && device.isVisible()) {
+    update({ _id: message._id, status: MessageStatus.SEEN });
+    return;
+  }
+  notificationBell();
+  socket.emit(MessageEvent.UPDATE, { _id: message._id, status: MessageStatus.DELIVERED });
+  const conversation = state.conversation.data.find((c) => c._id === message.conversationId);
+  const notifyPayload = notificationAction.add({
+    ref: message.conversationId,
+    title: conversation?.user?.name ?? "User",
+    body: message.text,
+    uri: `/${message.conversationId}`,
+  });
+  store.dispatch(notifyPayload);
+  if (!device.isVisible() && setting?.accept && message.type === "info") {
+    notify.send({
+      title: conversation?.user?.name ?? "User",
+      body: message.text,
+      uri: `/${conversation?.user}`,
     });
-    store.dispatch(notifyPayload);
-    if (!device.isVisible() && setting?.accept && message.type === "info") {
-        notify.send({
-            title: conversation?.user?.name ?? "User",
-            body: message.text,
-            uri: `/${conversation?.user}`,
-        });
-        return;
-    }
-    if (!device.isVisible() && setting?.message) {
-        notify.send({
-            title: conversation?.user?.name ?? "User",
-            body: message.text,
-            uri: `/${message.conversationId}`,
-        });
-    }
+    return;
+  }
+  if (!device.isVisible() && setting?.message) {
+    notify.send({
+      title: conversation?.user?.name ?? "User",
+      body: message.text,
+      uri: `/${message.conversationId}`,
+    });
+  }
 }
 
 export function onMessageUpdate(message: IMessage) {
-    store.dispatch(messageAction.update(message));
+  store.dispatch(messageAction.update(message));
 }
 
 export async function sendMessage(conversation: IConversation, data: AtLeast<IMessage, "text">) {
-    const socket = getSocket();
-    const key = shortid();
-    const payload: IMessage = {
-        key,
-        type: "message",
-        isAuthor: true,
-        conversationId: conversation._id,
-        createdAt: new Date(),
-        parent: conversation.reply,
-        status: MessageStatus.SENDING,
-        ...data,
-    };
-    store.dispatch(messageAction.add(payload));
-    const message = await sendRequest(socket, payload);
-    store.dispatch({
-        type: Types.UPDATE_KEY,
-        payload: { ...message, key, status: MessageStatus.SENT },
-    });
-    store.dispatch(conversationAction.updateAndSort({ _id: conversation._id, reply: undefined, messages: [message] }));
-    return message;
+  const socket = getSocket();
+  const key = shortid();
+  const payload: IMessage = {
+    key,
+    type: "message",
+    isAuthor: true,
+    conversationId: conversation._id,
+    createdAt: new Date(),
+    parent: conversation.reply,
+    status: MessageStatus.SENDING,
+    ...data,
+  };
+  store.dispatch(messageAction.add(payload));
+  const message = await sendRequest(socket, payload);
+  store.dispatch({
+    type: Types.UPDATE_KEY,
+    payload: { ...message, key, status: MessageStatus.SENT },
+  });
+  store.dispatch(conversationAction.updateAndSort({ _id: conversation._id, reply: undefined, messages: [message] }));
+  return message;
 }
 
 export const onRemoveMessages = async (data: { conversationId: string; messages: string[] }) => {
-    store.dispatch(messageAction.removeAll(data.conversationId, data.messages));
+  store.dispatch(messageAction.removeAll(data.conversationId, data.messages));
 };
 
 export const onMessageRead = (payload: IMessageReadPayload) => {
-    for (const id of payload.messages) {
-        store.dispatch(
-            messageAction.update({
-                conversationId: payload.conversation,
-                _id: id,
-                key: id,
-                status: MessageStatus.SEEN,
-            }),
-        );
-    }
+  for (const id of payload.messages) {
+    store.dispatch(
+      messageAction.update({
+        conversationId: payload.conversation,
+        _id: id,
+        key: id,
+        status: MessageStatus.SEEN,
+      }),
+    );
+  }
 };

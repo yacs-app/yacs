@@ -2,33 +2,33 @@ import styled from "@emotion/styled";
 import { timeConverter } from "../../../libs/timer-converter";
 import { type IMessage } from "../../message/message.interface";
 import { MessageStatus } from "../../message/types";
-import { Call as CallIcon } from "ui/icons";
+import { Call as CallIcon } from "@yacs/ui/icons";
 
 interface ICallHistoryProps {
-    message: IMessage;
+  message: IMessage;
 }
 
 const Missed = styled.span`
-    color: red;
+  color: red;
 `;
 
 const renderStatus = (message: IMessage) => {
-    switch (message.status) {
-        case MessageStatus.SENT:
-            return <Missed>Missed</Missed>;
-        case MessageStatus.ACCEPTED:
-            return <div>{timeConverter(message.size)}</div>;
-        default:
-            return null;
-    }
+  switch (message.status) {
+    case MessageStatus.SENT:
+      return <Missed>Missed</Missed>;
+    case MessageStatus.ACCEPTED:
+      return <div>{timeConverter(message.size)}</div>;
+    default:
+      return null;
+  }
 };
 
 export default function CallHistory(props: ICallHistoryProps) {
-    const { message } = props;
-    return (
-        <div>
-            <CallIcon />
-            <div>{renderStatus(message)}</div>
-        </div>
-    );
+  const { message } = props;
+  return (
+    <div>
+      <CallIcon />
+      <div>{renderStatus(message)}</div>
+    </div>
+  );
 }

@@ -8,142 +8,142 @@ import { Profile } from "./profile";
 import { Account } from "./account";
 import PublicProfile from "./public-profile";
 import {
-    Loading,
-    Typography,
-    Accordion as ExpansionPanel,
-    Button,
-    CircularProgress,
-    AccordionDetails as ExpansionPanelDetails,
-    AccordionSummary as ExpansionPanelSummary,
-} from "ui";
+  Loading,
+  Typography,
+  Accordion as ExpansionPanel,
+  Button,
+  CircularProgress,
+  AccordionDetails as ExpansionPanelDetails,
+  AccordionSummary as ExpansionPanelSummary,
+} from "@yacs/ui";
 import type { IProfile } from "../profile/types";
 import { DiscoverProfileSetting } from "../discover/components/profile-setting";
 import { Devices } from "../device/components/device";
 import {
-    DeviceHub as DeviceIcon,
-    Public as PublicIcon,
-    AccountCircle as AccountIcon,
-    Person as UserIcon,
-    NotificationsActive as NotificationIcon,
-    ExpandMore as ExpandMoreIcon,
-} from "ui/icons";
+  DeviceHub as DeviceIcon,
+  Public as PublicIcon,
+  AccountCircle as AccountIcon,
+  Person as UserIcon,
+  NotificationsActive as NotificationIcon,
+  ExpandMore as ExpandMoreIcon,
+} from "@yacs/ui/icons";
 import type { AppState } from "../store";
 
 interface IProps {
-    user?: IProfile;
+  user?: IProfile;
 }
 
 const Setting = (props: IProps) => {
-    if (!props.user) {
-        return <Loading />;
-    }
-    return (
-        <>
-            <AppInstall />
-            <ExpansionPanel defaultExpanded>
-                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
-                    <UserIcon />
-                    &nbsp;&nbsp;
-                    <Typography>Profile</Typography>
-                </ExpansionPanelSummary>
-                <ExpansionPanelDetails style={{ flexDirection: "column" }}>
-                    <Profile user={props.user} />
-                </ExpansionPanelDetails>
-            </ExpansionPanel>
-            <ExpansionPanel>
-                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
-                    <PublicIcon />
-                    &nbsp;&nbsp;
-                    <Typography>Public Profile</Typography>
-                </ExpansionPanelSummary>
-                <ExpansionPanelDetails style={{ flexDirection: "column" }}>
-                    <PublicProfile user={props.user} />
-                </ExpansionPanelDetails>
-            </ExpansionPanel>
-            <ExpansionPanel>
-                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
-                    <PublicIcon />
-                    &nbsp;&nbsp;
-                    <Typography>Find near you</Typography>
-                </ExpansionPanelSummary>
-                <ExpansionPanelDetails style={{ flexDirection: "column" }}>
-                    <DiscoverProfileSetting user={props.user} />
-                </ExpansionPanelDetails>
-            </ExpansionPanel>
-            <ExpansionPanel>
-                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
-                    <NotificationIcon />
-                    &nbsp;&nbsp;
-                    <Typography>Notifications</Typography>
-                </ExpansionPanelSummary>
-                <ExpansionPanelDetails style={{ flexDirection: "column" }}>
-                    <Notifications user={props.user} />
-                </ExpansionPanelDetails>
-            </ExpansionPanel>
-            <ExpansionPanel>
-                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
-                    <DeviceIcon />
-                    &nbsp;&nbsp;
-                    <Typography>Devices</Typography>
-                </ExpansionPanelSummary>
-                <ExpansionPanelDetails style={{ flexDirection: "column" }}>
-                    <Devices />
-                </ExpansionPanelDetails>
-            </ExpansionPanel>
-            <ExpansionPanel>
-                <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
-                    <AccountIcon />
-                    &nbsp;&nbsp;
-                    <Typography>Account</Typography>
-                </ExpansionPanelSummary>
-                <ExpansionPanelDetails style={{ flexDirection: "column" }}>
-                    <Account user={props.user} />
-                </ExpansionPanelDetails>
-            </ExpansionPanel>
-        </>
-    );
+  if (!props.user) {
+    return <Loading />;
+  }
+  return (
+    <>
+      <AppInstall />
+      <ExpansionPanel defaultExpanded>
+        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+          <UserIcon />
+          &nbsp;&nbsp;
+          <Typography>Profile</Typography>
+        </ExpansionPanelSummary>
+        <ExpansionPanelDetails style={{ flexDirection: "column" }}>
+          <Profile user={props.user} />
+        </ExpansionPanelDetails>
+      </ExpansionPanel>
+      <ExpansionPanel>
+        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+          <PublicIcon />
+          &nbsp;&nbsp;
+          <Typography>Public Profile</Typography>
+        </ExpansionPanelSummary>
+        <ExpansionPanelDetails style={{ flexDirection: "column" }}>
+          <PublicProfile user={props.user} />
+        </ExpansionPanelDetails>
+      </ExpansionPanel>
+      <ExpansionPanel>
+        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+          <PublicIcon />
+          &nbsp;&nbsp;
+          <Typography>Find near you</Typography>
+        </ExpansionPanelSummary>
+        <ExpansionPanelDetails style={{ flexDirection: "column" }}>
+          <DiscoverProfileSetting user={props.user} />
+        </ExpansionPanelDetails>
+      </ExpansionPanel>
+      <ExpansionPanel>
+        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+          <NotificationIcon />
+          &nbsp;&nbsp;
+          <Typography>Notifications</Typography>
+        </ExpansionPanelSummary>
+        <ExpansionPanelDetails style={{ flexDirection: "column" }}>
+          <Notifications user={props.user} />
+        </ExpansionPanelDetails>
+      </ExpansionPanel>
+      <ExpansionPanel>
+        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+          <DeviceIcon />
+          &nbsp;&nbsp;
+          <Typography>Devices</Typography>
+        </ExpansionPanelSummary>
+        <ExpansionPanelDetails style={{ flexDirection: "column" }}>
+          <Devices />
+        </ExpansionPanelDetails>
+      </ExpansionPanel>
+      <ExpansionPanel>
+        <ExpansionPanelSummary expandIcon={<ExpandMoreIcon />}>
+          <AccountIcon />
+          &nbsp;&nbsp;
+          <Typography>Account</Typography>
+        </ExpansionPanelSummary>
+        <ExpansionPanelDetails style={{ flexDirection: "column" }}>
+          <Account user={props.user} />
+        </ExpansionPanelDetails>
+      </ExpansionPanel>
+    </>
+  );
 };
 
 export const SettingScreen = connect((state: AppState) => ({
-    user: state.auth.user,
+  user: state.auth.user,
 }))(Setting);
 
 export function SettingsPage() {
-    const [updating, setUpdating] = useState(false);
-    const handleUpdate = async () => {
-        if (updating) {
-            return;
-        }
-        setUpdating(true);
-        const r = await navigator.serviceWorker.getRegistration();
-        await r?.update();
-        location.reload();
-    };
-    return (
-        <App title="Settings">
-            <div
-                style={{
-                    flex: "1 1 auto",
-                    overflow: "auto",
-                    padding: "15px 0",
-                }}
-            >
-                <SettingScreen />
-                <br />
-                <div style={{ padding: 15 }}>
-                    No one is perfect, neither us. Please let us know what&nbsp;
-                    <a href="https://github.com/yacslive/yacs/issues" target="yacs-issues">
-                        issues
-                    </a>
-                    &nbsp; you have?.
-                </div>
-                <div style={{ textAlign: "right", padding: 15 }}>
-                    <Button color="primary" variant="contained" onClick={handleUpdate}>
-                        Update App &nbsp;
-                        {updating && <CircularProgress color="inherit" size={14} />}
-                    </Button>
-                </div>
-            </div>
-        </App>
-    );
+  const [updating, setUpdating] = useState(false);
+  const handleUpdate = async () => {
+    if (updating) {
+      return;
+    }
+    setUpdating(true);
+    const r = await navigator.serviceWorker.getRegistration();
+    await r?.update();
+    location.reload();
+  };
+  return (
+    <App title="Settings">
+      <div
+        style={{
+          flex: "1 1 auto",
+          overflow: "auto",
+          padding: "15px 0",
+        }}
+      >
+        <SettingScreen />
+        <br />
+        <div style={{ padding: 15 }}>
+          No one is perfect, neither us. Please let us know what&nbsp;
+          <a href="https://github.com/yacslive/yacs/issues" target="yacs-issues">
+            issues
+          </a>
+          &nbsp; you have?.
+        </div>
+        <div style={{ textAlign: "right", padding: 15 }}>
+          <Button color="primary" variant="contained" onClick={handleUpdate}>
+            Update App &nbsp;
+            {updating && <CircularProgress color="inherit" size={14} />}
+          </Button>
+        </div>
+      </div>
+    </App>
+  );
 }
