@@ -6,5 +6,5 @@ export const isMobile = () => _isMobile;
 export const isVisible = () => document.visibilityState === "visible";
 
 export function onFocus(callback: () => void) {
-    window.addEventListener("focus", callback);
+  window.addEventListener("focus", callback);
 }

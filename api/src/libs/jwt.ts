@@ -3,9 +3,9 @@ import { app } from "../config";
 
 const key = app.privateKey;
 interface IPayload {
-    sub: string;
-    iat: number;
-    auth?: boolean;
+  sub: string;
+  iat: number;
+  auth?: boolean;
 }
 
 export const sign = (data: IPayload) => jwt.sign(data, key);

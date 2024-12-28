@@ -11,13 +11,13 @@ import { database as dbConfig } from "./config";
 const debug = Debug("app:server");
 
 async function initializeDatabase() {
-    const connection = await mongoose.set("strictQuery", true).connect(dbConfig.mongo);
-    return connection;
+  const connection = await mongoose.set("strictQuery", true).connect(dbConfig.mongo);
+  return connection;
 }
 
-debug('connecting to database')
+debug("connecting to database");
 await initializeDatabase();
-debug('database connected successfully!')
+debug("database connected successfully!");
 io.use(authSocket());
 app.use(rateLimiter());
 socket();
@@ -26,5 +26,5 @@ app.use(appRoutes.allowedMethods());
 debug("Reset user online status");
 await User.resetStatus();
 server.listen(config.app.port, () => {
-    debug("Server is listening on %s", config.app.port);
+  debug("Server is listening on %s", config.app.port);
 });

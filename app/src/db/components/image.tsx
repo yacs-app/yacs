@@ -2,53 +2,53 @@ import { type HTMLAttributes, type ImgHTMLAttributes, useState } from "react";
 import styled from "@emotion/styled";
 
 interface IImageProps extends ImgHTMLAttributes<HTMLImageElement> {
-    imageId: string;
-    onLoaded?(path: string): void;
-    container?: HTMLAttributes<HTMLDivElement>;
+  imageId: string;
+  onLoaded?(path: string): void;
+  container?: HTMLAttributes<HTMLDivElement>;
 }
 
 export function Image({ imageId, container, onLoaded, ...props }: IImageProps) {
-    const [err, setError] = useState<string>();
-    if (err) {
-        return (
-            <div {...container}>
-                <Error message={err} />
-            </div>
-        );
-    }
+  const [err, setError] = useState<string>();
+  if (err) {
     return (
-        <div {...container}>
-            <img
-                {...props}
-                onError={() => {
-                    setError("Image not found");
-                }}
-            />
-        </div>
+      <div {...container}>
+        <Error message={err} />
+      </div>
     );
+  }
+  return (
+    <div {...container}>
+      <img
+        {...props}
+        onError={() => {
+          setError("Image not found");
+        }}
+      />
+    </div>
+  );
 }
 
 const Container = styled.div`
-    height: 250px;
-    width: 250px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  height: 250px;
+  width: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 const ErrorContainer = styled.div`
-    color: #b00020;
+  color: #b00020;
 `;
 
 function Error({ message }: { message: string }) {
-    return (
-        <Container>
-            <div className="text-center">
-                <ErrorContainer>{message}</ErrorContainer>
-                <div>
-                    <small> This image might have been deleted or not synced with this device</small>
-                </div>
-            </div>
-        </Container>
-    );
+  return (
+    <Container>
+      <div className="text-center">
+        <ErrorContainer>{message}</ErrorContainer>
+        <div>
+          <small> This image might have been deleted or not synced with this device</small>
+        </div>
+      </div>
+    </Container>
+  );
 }

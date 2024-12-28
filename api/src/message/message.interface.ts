@@ -1,3 +1,3 @@
 export interface RequestPayload {
-    text: string;
+  text: string;
 }

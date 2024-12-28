@@ -9,12 +9,12 @@ import download from "../download/reducer";
 import message from "../message/message.reducer";
 
 const rootReducer = combineReducers({
-    conversation,
-    auth,
-    message,
-    notifications,
-    call,
-    download,
+  conversation,
+  auth,
+  message,
+  notifications,
+  call,
+  download,
 });
 const store = configureStore({ reducer: rootReducer });
 export type AppState = ReturnType<typeof rootReducer>;

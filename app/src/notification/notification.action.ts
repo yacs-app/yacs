@@ -5,17 +5,17 @@ import * as device from "../device";
 
 const tone = new Audio(toneFile);
 export const add = (payload: Omit<INotification, "id" | "createdAt">): IAdd => {
-    if (device.isMobile() && !document.hidden) {
-        tone.play();
-    }
-    return {
-        type: Types.ADD,
-        payload: {
-            ...payload,
-            id: new Date().getTime().toString(),
-            createdAt: moment(),
-        },
-    };
+  if (device.isMobile() && !document.hidden) {
+    tone.play();
+  }
+  return {
+    type: Types.ADD,
+    payload: {
+      ...payload,
+      id: new Date().getTime().toString(),
+      createdAt: moment(),
+    },
+  };
 };
 
 export const remove = (payload: INotification) => ({ type: Types.REMOVE, payload });

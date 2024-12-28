@@ -5,14 +5,14 @@ import type { IProfile } from "./types";
 import type { IDevice } from "../device/device.api";
 
 export function useProfile() {
-    const dispatch = useDispatch<Dispatch>();
-    const profile = useSelector<AppState, IProfile>((state) => state.auth.user!);
-    return [profile, (payload: Partial<IProfile>) => dispatch({ type: UPDATE_USER, payload })] as const;
+  const dispatch = useDispatch<Dispatch>();
+  const profile = useSelector<AppState, IProfile>((state) => state.auth.user!);
+  return [profile, (payload: Partial<IProfile>) => dispatch({ type: UPDATE_USER, payload })] as const;
 }
 
 export function useDevice() {
-    const device = useSelector<AppState, IDevice>((state) => state.auth.device! as any);
-    return [device] as const;
+  const device = useSelector<AppState, IDevice>((state) => state.auth.device! as any);
+  return [device] as const;
 }
 
 // const _useWakeUp = () => {

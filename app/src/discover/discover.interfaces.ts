@@ -1,4 +1,4 @@
 export interface IFilter {
-    distance: number;
-    label: string[];
+  distance: number;
+  label: string[];
 }

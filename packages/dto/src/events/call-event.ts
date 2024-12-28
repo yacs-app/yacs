@@ -1,6 +1,6 @@
 export enum CallEvent {
-    MAKE = "cm",
-    DISCONNECT = "cd",
-    CONNECT = "cc",
-    ANSWER = "ca",
+  MAKE = "cm",
+  DISCONNECT = "cd",
+  CONNECT = "cc",
+  ANSWER = "ca",
 }

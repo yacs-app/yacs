@@ -19,7 +19,7 @@ import { userRoutes } from "./user/user.router";
 const upload = multer();
 
 const app = new Router({
-    prefix: "/api",
+  prefix: "/api",
 });
 
 app.use(bodyParser());

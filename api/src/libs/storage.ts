@@ -1,15 +1,15 @@
 class Storage {
-    put() {
-        return this;
-    }
+  put() {
+    return this;
+  }
 
-    exists() {}
+  exists() {}
 
-    delete() {
-        return this;
-    }
+  delete() {
+    return this;
+  }
 }
 
 export default function storage() {
-    return new Storage();
+  return new Storage();
 }

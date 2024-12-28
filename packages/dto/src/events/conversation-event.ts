@@ -1,5 +1,5 @@
 export enum ConversationEvent {
-    UPDATE = "vu",
-    DELETE = "vd",
-    CREATE = "vc",
+  UPDATE = "vu",
+  DELETE = "vd",
+  CREATE = "vc",
 }

@@ -1,5 +1,5 @@
 export enum ConnectionEvent {
-    Disconnect = "disconnect",
-    Connect = "connect",
-    Error = "error",
+  Disconnect = "disconnect",
+  Connect = "connect",
+  Error = "error",
 }

@@ -1,4 +1,4 @@
 export enum UserEvent {
-    UPDATE = "uu",
-    STATUS = "us",
+  UPDATE = "uu",
+  STATUS = "us",
 }
