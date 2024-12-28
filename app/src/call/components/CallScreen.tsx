@@ -6,7 +6,7 @@ import { connect } from "react-redux";
 import type { AppState } from "../../store";
 import * as callAction from "../call.action";
 import { type ICallState, CallStatus } from "../types";
-import { timeConverter } from "../../../libs/timer-converter";
+import { timeConverter } from "../../helpers/timer-converter";
 import { avatarMale as defaultAvatar } from "../../user/assets";
 import { Alert, Button, Divider, Modal } from "@yacs/ui";
 

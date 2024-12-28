@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useRef, useEffect } from "react";
-import scriptLoader from "../../libs/script-loader";
+import scriptLoader from "../helpers/script-loader";
 import { google as config } from "../config";
 import { LinearProgress } from "@yacs/ui";
 import { Alert } from "@yacs/ui";

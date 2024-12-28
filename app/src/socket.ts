@@ -1,7 +1,7 @@
 import io, { Socket } from "socket.io-client";
 import { Types as ConversationTypes, type IConversation } from "./conversation/types";
 import { store } from "./store";
-import * as notify from "../libs/notification";
+import * as notify from "./helpers/notification";
 import * as refresh from "./conversation/refresh";
 import * as messageAction from "./message/message.action";
 import * as conversationAction from "./conversation/conversation.action";

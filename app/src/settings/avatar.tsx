@@ -5,12 +5,12 @@ import type { Dispatch } from "../store";
 import { Drawer as Dialog, Button, IconButton, CircularProgress } from "@yacs/ui";
 import { Close as CloseIcon } from "@yacs/ui/icons";
 import Cropper from "react-cropper";
-import fileReader from "../../libs/file-reader";
+import fileReader from "../helpers/file-reader";
 import styled from "@emotion/styled";
 import "cropperjs/dist/cropper.css";
 import Axios from "axios";
 import avatarPlaceholder from "../../src/user/assets/dummy-profile.png";
-import { useConfirm } from "../../components/dialog";
+import { useConfirm } from "../components/dialog";
 
 const Actions = styled.div`
   position: fixed;

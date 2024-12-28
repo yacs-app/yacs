@@ -3,7 +3,7 @@ import type { App as AppContainer } from "./app/components/AppContainer";
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router";
 
-import "../libs/notification";
+import "./helpers/notification";
 import { store } from "./store";
 
 import "./conversation/refresh";
@@ -14,32 +14,32 @@ import { ErrorBoundary } from "./error-boundary";
 import type { ReactElement } from "react";
 
 const queryClient = new QueryClient({
-    defaultOptions: {
-        queries: { retry: 0 },
-    },
+  defaultOptions: {
+    queries: { retry: 0 },
+  },
 });
 
 function Providers({ children }: { children: ReactElement }) {
-    return (
-        <ErrorBoundary>
-            <QueryClientProvider client={queryClient}>
-                <Provider store={store}>
-                    <SocketProvider>
-                        <BrowserRouter>
-                            <Initialize>{children}</Initialize>
-                        </BrowserRouter>
-                    </SocketProvider>
-                </Provider>
-            </QueryClientProvider>
-        </ErrorBoundary>
-    );
+  return (
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <Provider store={store}>
+          <SocketProvider>
+            <BrowserRouter>
+              <Initialize>{children}</Initialize>
+            </BrowserRouter>
+          </SocketProvider>
+        </Provider>
+      </QueryClientProvider>
+    </ErrorBoundary>
+  );
 }
 
 export function renderApp(App: typeof AppContainer, el: HTMLDivElement) {
-    const root = createRoot(el);
-    root.render(
-        <Providers>
-            <App />
-        </Providers>,
-    );
+  const root = createRoot(el);
+  root.render(
+    <Providers>
+      <App />
+    </Providers>,
+  );
 }

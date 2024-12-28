@@ -1,6 +1,6 @@
 import CallScreen from "../../call/components/CallScreen";
 import { ThemeProvider as UITheme, createTheme as createUItheme } from "@yacs/ui";
-import { DialogProvider } from "components/dialog";
+import { DialogProvider } from "src/components/dialog";
 import { useMessageListener } from "../hooks/service-worker";
 import { useProfile } from "src/profile/profile.hooks";
 import { UpdateLocation } from "src/discover/components/update-location";

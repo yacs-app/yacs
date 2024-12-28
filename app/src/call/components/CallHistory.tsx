@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { timeConverter } from "../../../libs/timer-converter";
+import { timeConverter } from "../../helpers/timer-converter";
 import { type IMessage } from "../../message/message.interface";
 import { MessageStatus } from "../../message/types";
 import { Call as CallIcon } from "@yacs/ui/icons";

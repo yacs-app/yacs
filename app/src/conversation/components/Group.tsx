@@ -5,7 +5,7 @@ import type { IConversation } from "../types";
 
 import type { IUser } from "../../user/types";
 import Axios from "axios";
-import SharableText from "../../../libs/SharableText";
+import SharableText from "../../helpers/SharableText";
 import GroupUsers from "./GroupUsers";
 import { AssignCode } from "../../message/components/Welcome";
 import {

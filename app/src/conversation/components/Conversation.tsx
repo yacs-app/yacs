@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from "react";
 import { type IConversation } from "../types";
-import { toThumb, getUserColor } from "../../../libs/name";
+import { toThumb, getUserColor } from "../../helpers/name";
 import { useDispatch } from "react-redux";
 import * as conversationAction from "../conversation.action";
-import componentLoader from "../../../components/component-loader";
+import componentLoader from "../../components/component-loader";
 import {
   Wait,
   Badge,
@@ -23,7 +23,7 @@ import { FixedSizeList } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
 import "../styles/conversation.scss";
 import type { IMessage } from "../../message/message.interface";
-import { useConfirm } from "../../../components/dialog";
+import { useConfirm } from "../../components/dialog";
 import { css } from "@emotion/react";
 
 const HomePage = componentLoader(() => import("./Home"));

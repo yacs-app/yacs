@@ -1,7 +1,7 @@
 import Axios from "axios";
 import { Conversation, Conversations } from "@yacs/dto/conversation";
 import { type IConversation, Types } from "./types";
-import { dateToJson } from "../../libs/date";
+import { dateToJson } from "../helpers/date";
 import { conversationSchemaToConversation } from "./schema-converter";
 import * as conversationAction from "./conversation.action";
 import { store } from "../store";

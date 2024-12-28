@@ -1,7 +1,7 @@
 import Axios from "axios";
 import { Messages } from "@yacs/dto/message";
 import type { IMessage, MessageEventPayload } from "./message.interface";
-import { dateToJson } from "libs/date";
+import { dateToJson } from "src/helpers/date";
 import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
 import type { IUser } from "../user/types";
 import * as messageAction from "./message.action";
@@ -12,7 +12,7 @@ import * as device from "./../device";
 import { getSocket } from "../socket";
 import { notificationBell } from "../notification/notification.service";
 import * as notificationAction from "../notification/notification.action";
-import * as notify from "libs/notification";
+import * as notify from "src/helpers/notification";
 import { type IConversation } from "../conversation/types";
 import shortid from "shortid";
 import _ from "lodash";

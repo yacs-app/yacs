@@ -13,7 +13,7 @@ import { ErrorOutline as ErrorIcon, Reply as ReplyIcon } from "@yacs/ui/icons";
 import { useHint } from "./hint";
 import Linkify from "linkify-react";
 import type { IUser } from "../../user/types";
-import { getUserColor } from "../../../libs/name";
+import { getUserColor } from "../../helpers/name";
 import CallHistory from "../../call/components/CallHistory";
 import * as messageAction from "../message.action";
 import type { IMessage } from "../message.interface";

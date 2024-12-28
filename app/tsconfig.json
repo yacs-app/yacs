@@ -1,24 +1,24 @@
 {
-    "include": ["./**/*"],
-    "compilerOptions": {
-        "incremental": true,
-        "target": "ESNext",
-        "module": "ESNext",
-        "allowJs": false,
-        "jsx": "react-jsx",
-        "jsxImportSource": "@emotion/react",
-        "strict": true,
-        "noImplicitReturns": true,
-        "esModuleInterop": true,
-        "experimentalDecorators": true,
-        "emitDecoratorMetadata": true,
-        "allowSyntheticDefaultImports": true,
-        "moduleResolution": "Bundler",
-        "skipLibCheck": true,
-        "skipDefaultLibCheck": true,
-        "verbatimModuleSyntax": true,
-        "noUnusedLocals": true,
-        "noUnusedParameters": true,
-        "baseUrl": "."
-    }
+  "include": ["./**/*"],
+  "compilerOptions": {
+    "incremental": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "allowJs": false,
+    "jsx": "react-jsx",
+    "jsxImportSource": "@emotion/react",
+    "strict": true,
+    "noImplicitReturns": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "allowSyntheticDefaultImports": true,
+    "moduleResolution": "Bundler",
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "verbatimModuleSyntax": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "baseUrl": "."
+  }
 }

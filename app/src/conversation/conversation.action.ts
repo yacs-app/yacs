@@ -2,7 +2,7 @@
 import { type IConversation, type IUpdate, type IUpdateUser, Types, type IConversationState, type INewMessage } from "./types";
 import type { Dispatch } from "redux";
 import Axios from "axios";
-import * as notification from "../../libs/notification";
+import * as notification from "../helpers/notification";
 import * as conversationService from "./conversation.service";
 import * as messageAction from "../message/message.action";
 import { MessageEvent } from "@yacs/dto/events";

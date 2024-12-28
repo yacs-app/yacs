@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 
-import { toThumb, getUserColor } from "../../../libs/name";
+import { toThumb, getUserColor } from "../../helpers/name";
 import { ListItemButton, Loading } from "@yacs/ui";
 import type { IConversation } from "../types";
 import type { IUser } from "../../user/types";

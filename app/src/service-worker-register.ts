@@ -4,50 +4,50 @@ import { publicKey, serviceWorkerEnabled } from "./config";
 import type { INotificationSetting } from "./profile/types";
 
 function isSupported() {
-    return serviceWorkerEnabled && "serviceWorker" in navigator;
+  return serviceWorkerEnabled && "serviceWorker" in navigator;
 }
 
 const urlBase64ToUint8Array = (base64String: string) => {
-    // eslint-disable-next-line no-mixed-operators
-    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-    const rawData = window.atob(base64);
-    const outputArray = new Uint8Array(rawData.length);
-    for (let i = 0; i < rawData.length; ++i) {
-        outputArray[i] = rawData.charCodeAt(i);
-    }
-    return outputArray;
+  // eslint-disable-next-line no-mixed-operators
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
 };
 
 export const register = async () => {
-    if (!isSupported()) {
-        return;
-    }
-    await navigator.serviceWorker.register("/service-worker.js");
+  if (!isSupported()) {
+    return;
+  }
+  await navigator.serviceWorker.register("/service-worker.js");
 };
 
 export const subscribe = async (isSubscribed: boolean) => {
-    if (isSubscribed) {
-        return;
-    }
-    if (!("serviceWorker" in navigator)) {
-        return;
-    }
-    if (Notification.permission !== "granted") {
-        return;
-    }
-    const serviceWorker = navigator.serviceWorker;
-    // eslint-disable-next-line max-len
-    if (!publicKey) {
-        return;
-    }
-    const registration = await serviceWorker.ready;
-    const applicationServerKey = urlBase64ToUint8Array(publicKey);
-    const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
-    if (!subscription) {
-        return;
-    }
-    const { data } = await Axios.post<INotificationSetting>("/api/notification/subscribe", { subscription });
-    return data;
+  if (isSubscribed) {
+    return;
+  }
+  if (!("serviceWorker" in navigator)) {
+    return;
+  }
+  if (Notification.permission !== "granted") {
+    return;
+  }
+  const serviceWorker = navigator.serviceWorker;
+  // eslint-disable-next-line max-len
+  if (!publicKey) {
+    return;
+  }
+  const registration = await serviceWorker.ready;
+  const applicationServerKey = urlBase64ToUint8Array(publicKey);
+  const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+  if (!subscription) {
+    return;
+  }
+  const { data } = await Axios.post<INotificationSetting>("/api/notification/subscribe", { subscription });
+  return data;
 };
 register().catch((err) => console.log("Unable to register service worker", err.message));

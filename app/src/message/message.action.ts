@@ -1,11 +1,11 @@
 import { type IConversation, Types as ConversationTypes } from "../conversation/types";
 import type { AppState, Dispatch } from "../store";
-import Photo from "../../libs/Photo";
+import Photo from "../helpers/Photo";
 import Axios from "axios";
 import { MessageEvent } from "@yacs/dto/events";
 import type { IAddMessage, IMessage, IRemoveAll, IRemoveMessage, IUpdateMessage, MessageActions } from "./message.interface";
 import { MessageStatus, Types } from "./types";
-import { truncate } from "libs/string";
+import { truncate } from "src/helpers/string";
 import * as messageService from "./message.service";
 import * as conversationAction from "../conversation/conversation.action";
 import { getSocket } from "../socket";

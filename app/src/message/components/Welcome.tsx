@@ -16,7 +16,7 @@ import {
 
 import { ExpandMore as ExpandMoreIcon } from "@yacs/ui/icons";
 
-import SharableText from "../../../libs/SharableText";
+import SharableText from "../../helpers/SharableText";
 import { useActiveConversation } from "src/conversation/conversation.hooks";
 /* eslint-disable react/no-unused-prop-types */
 interface IProps {

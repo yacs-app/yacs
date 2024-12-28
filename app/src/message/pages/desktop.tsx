@@ -9,11 +9,11 @@ import * as notificationAction from "../../notification/notification.action";
 import { Wait, Center, IconButton, Alert, AlertTitle, ButtonBase, Time } from "@yacs/ui";
 import { Close as CloseIcon, Delete as DeleteIcon, FileCopy as CopyIcon, SelectAll as SelectAllIcon } from "@yacs/ui/icons";
 
-import { sleep } from "../../../libs/timer";
+import { sleep } from "../../helpers/timer";
 import * as call from "../../call/call.action";
 import * as messageAction from "../message.action";
 import type { IMessage } from "../message.interface";
-import { useConfirm } from "components/dialog";
+import { useConfirm } from "src/components/dialog";
 import { useDispatch } from "src/store/hooks";
 import type { RouteProps } from "src/router";
 

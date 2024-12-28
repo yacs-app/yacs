@@ -5,7 +5,7 @@ import { UPDATE_USER } from "../auth/types";
 import { Alert, TextField, CircularProgress, Button, Switch } from "@yacs/ui";
 import Axios from "axios";
 import type { Dispatch } from "../store";
-import SharableText from "../../libs/SharableText";
+import SharableText from "../helpers/SharableText";
 import type { IProfile } from "../profile/types";
 
 interface IProps {
