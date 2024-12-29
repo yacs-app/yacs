@@ -60,7 +60,7 @@ const Notifications = ({ user }: IProps) => {
           type: UPDATE_USER,
           payload: { notificationSetting },
         });
-        dispatch({ type: Types.updateDevice, payload: { notification: true } });
+        dispatch({ type: Types.UPDATE_DEVICE, payload: { notification: true } });
       }
     }
     setPermission(p);

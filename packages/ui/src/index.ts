@@ -71,5 +71,5 @@ export * from "./long-press";
 export { useForm } from "material-ui-react-form";
 
 (TextField as any).defaultProps = {
-  variant: "standard",
+  // variant: "standard",
 };

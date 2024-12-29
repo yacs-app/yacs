@@ -6,6 +6,7 @@ import { conversationSchemaToConversation } from "./schema-converter";
 import * as conversationAction from "./conversation.action";
 import { store } from "../store";
 import type { IUser } from "../user/types";
+import { request } from "src/helpers/request";
 
 export async function acceptCode(code: string) {
   try {
@@ -18,16 +19,9 @@ export async function acceptCode(code: string) {
 
 export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
   dateToJson(query);
-  const { data } = await Axios.get<Uint8Array>(`/api/conversations`, {
+  const [conversations] = await request.get<Conversations>("/api/conversations", Conversations, {
     params: query,
-    responseType: "arraybuffer",
   });
-  let conversations: Conversations;
-  try {
-    conversations = Conversations.decode(Buffer.from(data));
-  } catch (err) {
-    return [];
-  }
   if (!conversations.data) {
     return [];
   }
@@ -36,10 +30,7 @@ export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
 
 export const fetch = async (id: string) => {
   try {
-    const { data } = await Axios.get<Uint8Array>(`/api/conversations/${id}`, {
-      responseType: "arraybuffer",
-    });
-    const conversation = Conversation.decode(Buffer.from(data));
+    const [conversation] = await request.get<Conversation>(`/api/conversations/${id}`, Conversation);
     return conversationSchemaToConversation(conversation);
   } catch (err: any) {
     throw err.response ? new Error(bufferToString(err.response.data)) : err;

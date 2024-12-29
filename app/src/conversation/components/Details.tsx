@@ -1,7 +1,6 @@
 /* eslint-disable max-len */
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import App from "../../layouts/App";
 import type { AppState } from "../../store";
 import type { IConversation } from "../types";
 
@@ -13,6 +12,7 @@ import { avatarMale as defaultAvatar } from "../../user/assets";
 import { Time, Dialog, IconButton, Divider, Card, Alert, CardContent, useMediaQuery, useTheme } from "@yacs/ui";
 import { Close as IconClose } from "@yacs/ui/icons";
 import { useSelector } from "react-redux";
+import { ResponsiveApp } from "src/layouts/responsive-app";
 
 const Photo = styled.img`
   align-self: center;
@@ -86,19 +86,24 @@ export default function Details() {
   const user = useSelector<AppState, IUser>((state) => state.auth.user as IUser);
   if (!conversation) {
     return (
-      <App title="Conversation" onBack={handleBack}>
+      <ResponsiveApp title="Conversation" onBack={handleBack}>
         <Alert severity="error">Invalid conversation</Alert>
-      </App>
+      </ResponsiveApp>
     );
   }
 
   return (
-    <App title={conversation.isGroup ? conversation.name : (conversation.user?.name ?? "No Name")} onBack={handleBack}>
-      {conversation.isGroup ? (
-        <Group user={user} conversations={conversations} conversation={conversation} />
-      ) : (
-        <Chat conversation={conversation} />
-      )}
-    </App>
+    <>
+      <ResponsiveApp
+        title={conversation.isGroup ? conversation.name : (conversation.user?.name ?? "No Name")}
+        onBack={handleBack}
+      >
+        {conversation.isGroup ? (
+          <Group user={user} conversations={conversations} conversation={conversation} />
+        ) : (
+          <Chat conversation={conversation} />
+        )}
+      </ResponsiveApp>
+    </>
   );
 }

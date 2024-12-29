@@ -8,7 +8,7 @@ import { signInWithGoogleUser } from "../auth/authentication";
 
 type CredentialResponse = google.accounts.id.CredentialResponse;
 
-function useScript(callback: (res: CredentialResponse) => void) {
+function useGoogleScript(callback: (res: CredentialResponse) => void) {
   const [isLoaded, setLoaded] = useState(false);
   function initialize() {
     google.accounts.id.initialize({
@@ -28,7 +28,7 @@ function useScript(callback: (res: CredentialResponse) => void) {
 export function Login() {
   const [isSigning, setSigning] = useState(false);
   const [error, setError] = useState("");
-  const isLoaded = useScript(async (res) => {
+  const isLoaded = useGoogleScript(async (res) => {
     setError("");
     setSigning(true);
     try {

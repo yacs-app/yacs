@@ -18,7 +18,7 @@ export default function authReducer(state: IAuthState = defaultState, action: IA
         ...state,
         user: { ...state.user!, ...action.payload },
       };
-    case Types.updateDevice:
+    case Types.UPDATE_DEVICE:
       return {
         ...state,
         device: { ...state.device!, ...action.payload },

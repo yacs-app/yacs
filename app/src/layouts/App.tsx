@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from "react";
 import makeStyles from "@mui/styles/makeStyles";
-import { connect } from "react-redux";
-import type { AppState } from "../store";
+import type { AppState, Dispatch } from "../store";
 import type { INotification } from "../notification/types";
 import * as notificationAction from "../notification/notification.action";
 import { useNavigate } from "react-router";
@@ -30,6 +29,8 @@ import {
 } from "@yacs/ui";
 
 import "./app.scss";
+import { useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 
 interface ISearchProps {
   active: boolean;
@@ -64,11 +65,9 @@ const useStyles = makeStyles((theme: any) => ({
   },
 }));
 
-interface IProps {
+export interface AppProps {
   children: React.ReactNode;
   title?: string;
-  notifications: INotification[];
-  dispatch: any;
   header?: React.ReactNode;
   noControls?: boolean;
   root?: boolean;
@@ -85,9 +84,11 @@ const handleNotification = (history: any, n: INotification) => {
   history.replace(n.uri);
 };
 
-function App(props: IProps) {
+function App(props: AppProps) {
   const [notifyEl, setNotifyEl] = useState<any>(null);
   const [isSearchActive, setSearchActive] = useState(false);
+  const dispatch = useDispatch<Dispatch>();
+  const notifications = useSelector<AppState, AppState["notifications"]>((x) => x.notifications);
   const history = useNavigate();
   const classes = useStyles();
 
@@ -151,9 +152,9 @@ function App(props: IProps) {
               {isSearchActive ? <CloseIcon /> : <SearchIcon />}
             </IconButton>
           )}
-          {!props.root && props.notifications.length > 0 && (
+          {!props.root && notifications.length > 0 && (
             <IconButton onClick={(e) => setNotifyEl(e.target)} color="inherit">
-              <Badge badgeContent={props.notifications.length} color="secondary">
+              <Badge badgeContent={notifications.length} color="secondary">
                 <NotificationsIcon />
               </Badge>
             </IconButton>
@@ -164,7 +165,7 @@ function App(props: IProps) {
             </IconButton>
           )}
         </Toolbar>
-        {props.notifications.length > 0 && (
+        {notifications.length > 0 && (
           <Menu
             transformOrigin={{
               vertical: "bottom",
@@ -176,12 +177,12 @@ function App(props: IProps) {
             open={Boolean(notifyEl)}
             onClose={() => setNotifyEl(null)}
           >
-            {props.notifications.map((n) => (
+            {notifications.map((n) => (
               <div key={n.id}>
                 <ListItemButton component="button" onClick={() => handleNotification(history, n)}>
                   <ListItemText primary={n.title} secondary={renderNotificationContent(n)} />
                   <ListItemSecondaryAction>
-                    <IconButton onClick={() => props.dispatch(notificationAction.remove(n))} edge="end" aria-label="Close">
+                    <IconButton onClick={() => dispatch(notificationAction.remove(n))} edge="end" aria-label="Close">
                       <CloseIcon />
                     </IconButton>
                   </ListItemSecondaryAction>
@@ -189,7 +190,7 @@ function App(props: IProps) {
                 <Divider />
               </div>
             ))}
-            <MenuItem onClick={() => props.dispatch(notificationAction.clear())}>Clear</MenuItem>
+            <MenuItem onClick={() => dispatch(notificationAction.clear())}>Clear</MenuItem>
           </Menu>
         )}
       </AppBar>
@@ -215,4 +216,4 @@ const renderNotificationContent = (n: INotification) => (
     </span>
   </span>
 );
-export default connect(({ notifications }: AppState) => ({ notifications }))(React.memo(App));
+export default React.memo(App);

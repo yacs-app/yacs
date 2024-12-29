@@ -4998,7 +4998,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/gapi@npm:^0.0.47":
+"@types/gapi.auth2@npm:^0.0.61":
+  version: 0.0.61
+  resolution: "@types/gapi.auth2@npm:0.0.61"
+  dependencies:
+    "@types/gapi": "npm:*"
+  checksum: 10/fda285829048965ea835ba386e5cbb1106f55f109595e0eb9e9c3cf8d50abb4cc824bcc8d02c34ae12e6fcb51090f439a619ebf308b334dfa4ed07df0217af2b
+  languageName: node
+  linkType: hard
+
+"@types/gapi@npm:*, @types/gapi@npm:^0.0.47":
   version: 0.0.47
   resolution: "@types/gapi@npm:0.0.47"
   checksum: 10/b8104688ef132190cb661b461b912a3f6f07ce589eb90ab4bff4acdfaa9bbb8a6321be1119e865db89bf46dfc00cab2141764839535518cf63a8e2caa19f475e
@@ -6232,6 +6241,7 @@ __metadata:
     "@sandstreamdev/react-swipeable-list": "npm:^1.0.2"
     "@svgr/webpack": "npm:^8.1.0"
     "@types/debug": "npm:^4.1.12"
+    "@types/gapi.auth2": "npm:^0.0.61"
     "@types/google.accounts": "npm:^0.0.15"
     "@types/history": "npm:^5.0.0"
     "@types/lodash": "npm:^4.17.13"

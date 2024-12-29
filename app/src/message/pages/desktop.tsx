@@ -254,7 +254,7 @@ class ChatContainer extends React.Component<IProps, IState> {
     }
 
     return (
-      <div>
+      <div css={{ height: "100%", display: "flex", flexDirection: "column" }}>
         <Heading
           onClearSelection={this.handleClearSelection}
           onDetail={this.handleDetail}

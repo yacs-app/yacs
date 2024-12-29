@@ -1,9 +1,7 @@
 import * as config from "../config";
-import Axios from "axios";
+import Axios, { AxiosError } from "axios";
 import type { IDevice, IProfile } from "../profile/types";
 import moment from "moment";
-
-declare let gapi: any;
 
 const GUEST_TOKEN_KEY = "auth:token";
 
@@ -55,17 +53,17 @@ export const authenticate = async (): Promise<IAuthResponse> => {
   try {
     const { data } = await Axios.get<IAuthResponse>("/api/me");
     return transformAuth(data);
-  } catch (err: any) {
-    if (err.response?.status !== 401) {
-      throw err;
+  } catch (err) {
+    if (err instanceof AxiosError && err.response?.status === 401) {
+      return transformAuth(await guestInitialize());
     }
+    throw err;
   }
 
   // const saved = await tryWithSavedCredential();
   // if (saved) {
   //     return saved;
   // }
-  return transformAuth(await guestInitialize());
 };
 
 const saveCredential = async ({ id, name }: { name: string; id: string }) => {
@@ -94,8 +92,8 @@ export const tryWithSavedCredential = async () => {
     if (!cred) {
       return false;
     }
-    const gapi_ = await initialize();
-    const auth2 = gapi_.auth2.getAuthInstance();
+    await initialize();
+    const auth2 = gapi.auth2.getAuthInstance();
     if (!auth2.isSignedIn.get()) {
       return false;
     }
@@ -112,14 +110,14 @@ export const tryWithSavedCredential = async () => {
   }
 };
 
-export const signInWithGoogleUser = async (token: string) => {
+export const signInWithGoogleUser = async (token: gapi.auth2.GoogleUser | string) => {
   const { data } = await Axios.post<IAuthResponse>("/api/login/google", { token });
   return data;
 };
 
 export async function signin(user: IProfile) {
-  const gapi_ = await initialize();
-  const googleAuth = gapi_.auth2.getAuthInstance();
+  await initialize();
+  const googleAuth = gapi.auth2.getAuthInstance();
   const googleUser = await googleAuth.signIn();
   const data = await signInWithGoogleUser(googleUser);
   await saveCredential({ id: data.user.email!, name: data.user.name });

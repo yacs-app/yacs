@@ -2,7 +2,7 @@ import type { IDevice, IProfile } from "../profile/types";
 import type { Action } from "redux";
 
 export enum Types {
-  updateDevice = "@@auth/device/update",
+  UPDATE_DEVICE = "@@auth/device/update",
 }
 
 export const LOGIN = "@@auth/login";
@@ -31,7 +31,7 @@ interface IUpdateUser {
   payload: Partial<IProfile>;
 }
 interface IUpdateDevice {
-  type: Types.updateDevice;
+  type: Types.UPDATE_DEVICE;
   payload: Partial<IDevice>;
 }
 
