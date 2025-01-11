@@ -1,4 +1,5 @@
 /// <reference lib="WebWorker" />
+
 declare const self: ServiceWorkerGlobalScope;
 import { precacheAndRoute } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";

@@ -1,4 +1,4 @@
-import Peer, { MediaConnection } from "peerjs";
+import Peer, { type MediaConnection } from "peerjs";
 
 export enum CallStatus {
   CONNECTING = "connecting",

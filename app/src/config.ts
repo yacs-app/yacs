@@ -1,15 +1,16 @@
-const isDev = process.env.NODE_ENV === "development";
+const isDev = !import.meta.env.PROD;
+
 export const app = {
   name: "YACS",
   url: "https://yacs.live",
 };
 
-export const publicKey = process.env.WEBPUSH_PUBLIC_KEY;
+export const publicKey = import.meta.env.VITE_WEBPUSH_PUBLIC_KEY;
 
-export const serviceWorkerEnabled = process.env.SERVICE_WORKER === "true";
+export const serviceWorkerEnabled = import.meta.env.VITE_SERVICE_WORKER === "true";
 
 export const google = {
-  clientId: process.env.GOOGLE_AUTH_CLIENT!,
+  clientId: import.meta.env.VITE_GOOGLE_AUTH_CLIENT!,
 } as const;
 
 export const peerConfig = isDev

@@ -1,6 +1,6 @@
 import { store } from "../store/index";
 import { Types, CallStatus, type ICallState } from "./types";
-import Peer, { MediaConnection } from "peerjs";
+import Peer, { type MediaConnection } from "peerjs";
 import { peerConfig } from "../config";
 import Axios from "axios";
 import * as timer from "../helpers/timer";
