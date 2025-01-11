@@ -4,6 +4,7 @@ import { ChatPageDesktop } from "src/message/pages/desktop";
 import { withRouter } from "src/router";
 import PhotoComponent from "../../message/components/Photo";
 import Details from "../../conversation/components/Details";
+import { border } from "src/styles/css";
 
 function ChatPage() {
   return (
@@ -19,7 +20,7 @@ function ChatPage() {
 export function HomePage() {
   return (
     <div css={{ display: "flex", height: "100%", overflow: "hidden" }}>
-      <div css={{ flexBasis: 400 }}>
+      <div css={[{ flexBasis: 400 }, border.right(1)]}>
         <ConversationPageDesktop />
       </div>
       <Routes>

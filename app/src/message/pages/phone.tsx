@@ -141,24 +141,14 @@ class ChatContainer extends React.Component<IProps, IState> {
     if (!this.props.conversation) {
       return;
     }
-    if (!this.props.conversation.isFetched) {
-      this.loadConversation();
-    }
+
     if (this.props.conversation.unreads?.length) {
       this.updateSeen(this.props.conversation);
     }
+
     sleep(500).then(() => {
       this.setActiveConversation(this.props.conversation!._id);
     });
-  }
-
-  public async loadConversation() {
-    const id = this.props.params.conversation;
-    try {
-      return await this.props.dispatch(conversationAction.fetch(id));
-    } catch (err: any) {
-      this.setState({ error: err.message });
-    }
   }
 
   public updateSeen(conversation: IConversation) {

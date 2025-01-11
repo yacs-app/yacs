@@ -1,45 +1,21 @@
 import { type ReactElement, useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
 import { Center, Loading, Button, Alert } from "@yacs/ui";
-import type { Dispatch } from "../../store";
-import { fetchInitialResources } from "../app.service";
 
 interface IProps {
   children: ReactElement;
 }
 
 export function Initialize(props: IProps) {
-  const [loading, setLoading] = useState(true);
+  const [loading] = useState(false);
   const [error, setError] = useState<string>();
-  const dispatch = useDispatch<Dispatch>();
   const init = async () => {
     setError(undefined);
-    const [auth, notificationSetting, conversations] = await fetchInitialResources();
-    dispatch({
-      type: "@@auth/login",
-      payload: {
-        user: auth.user,
-        device: auth.device,
-      },
-    });
-    if (notificationSetting) {
-      dispatch({
-        type: "@@auth/user/update",
-        payload: {
-          notificationSetting,
-        },
-      });
-    }
-    dispatch({
-      type: "@@conversation/fetch/all",
-      payload: conversations,
-    });
-    setLoading(false);
+    // setLoading(false);
   };
   useEffect(() => {
     init().catch((err: Error) => {
       setError(err.message);
-      setLoading(false);
+      // setLoading(false);
     });
   }, []);
 

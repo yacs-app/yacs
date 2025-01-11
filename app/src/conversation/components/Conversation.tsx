@@ -25,6 +25,7 @@ import "../styles/conversation.scss";
 import type { IMessage } from "../../message/message.interface";
 import { useConfirm } from "../../components/dialog";
 import { css } from "@emotion/react";
+import { conversationsClass } from "../styles/conversation.style";
 
 const HomePage = componentLoader(() => import("./Home"));
 
@@ -175,10 +176,13 @@ export function ConversationList({ conversations, length, onAdd, onSelect }: IPr
   return (
     <div
       className="conversations"
-      css={css`
-        padding-top: 8px;
-        height: 100vh;
-      `}
+      css={[
+        conversationsClass,
+        css`
+          padding-top: 8px;
+          height: 100vh;
+        `,
+      ]}
     >
       <AutoSizer>
         {({ width, height }) => (

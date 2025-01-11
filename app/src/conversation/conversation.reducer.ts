@@ -1,11 +1,12 @@
 import { type IConversationState, type ConversationActionTypes, type IConversation, Types } from "./types";
 import { arrayMoveImmutable as arrayMove } from "array-move";
 import type { IUser } from "src/user/types";
+import { conversations } from "src/app/app.service";
 
 const defaultState: IConversationState = {
   isLoading: true,
   isFetched: false,
-  data: [],
+  data: conversations,
 };
 
 export default (state = defaultState, action: ConversationActionTypes): IConversationState => {

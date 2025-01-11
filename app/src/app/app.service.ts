@@ -1,16 +1,11 @@
-import { authenticate } from "../auth/authentication";
-import { subscribe } from "../service-worker-register";
-import { connect } from "../socket";
-import { fetchAll } from "../conversation/conversation.service";
 import axios from "axios";
+import { authenticate } from "src/auth/authentication";
+import { subscribe } from "../service-worker-register";
+import { fetchAll } from "src/conversation/conversation.service";
 
-export async function fetchInitialResources() {
-  const auth = await authenticate();
-  const notificationSetting = await subscribe(auth.device.notification).catch(() => null);
-  const conversations = await fetchAll({});
-  connect(auth.token);
-  return [auth, notificationSetting, conversations] as const;
-}
+export const auth = await authenticate();
+export const notificationSetting = await subscribe(auth.device.notification).catch(() => undefined);
+export const conversations = await fetchAll({});
 
 export async function addConnection(id: string) {
   const { data } = await axios.post(`/api/connect/${id}`);
