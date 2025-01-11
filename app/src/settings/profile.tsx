@@ -4,7 +4,7 @@ import { useDispatch } from "react-redux";
 import { Button, TextField, Snackbar } from "@yacs/ui";
 import type { IUser } from "../user/types";
 import Avatar from "./avatar";
-import { Tags, type TagsProps } from "@yacs/ui/lib/tags";
+import { Tags, type TagsProps } from "@yacs/ui";
 import axios from "axios";
 
 export function Profile(props: { user: IUser }) {
@@ -38,7 +38,6 @@ export function Profile(props: { user: IUser }) {
       </div>
       <div>
         <TextField
-          variant="standard"
           label="Your name"
           fullWidth
           type="text"
@@ -49,7 +48,6 @@ export function Profile(props: { user: IUser }) {
         <TextField
           label="About your self"
           fullWidth
-          variant="standard"
           style={{ marginTop: "0.25rem" }}
           placeholder="Write something about yourself"
           value={about}

@@ -3,19 +3,21 @@ import type { PropsWithChildren } from "react";
 import { Chat as ChatIcon, Tune as SettingsIcon } from "@yacs/ui/icons";
 import { Link } from "react-router";
 
-import { active, background, flex, margin, padding, radius, screen, shadow, spacing } from "../styles/css";
+import { active, background, flex, margin, padding, radius, screen, shadow, spacing, text } from "../styles/css";
 import { ButtonBase } from "@mui/material";
 
 const styles = {
   main: css(
+    { height: "100%" },
     flex(),
-    screen("xl", radius(), background.white, shadow(), margin.x("auto"), margin.y(4), {
-      maxWidth: 1280,
+    background.white,
+    screen("2xl", radius(), shadow(), margin.x("auto"), margin.y(4), {
+      maxWidth: 1536,
       height: `calc(100% - ${spacing(8)})`,
       overflow: "hidden",
     }),
   ),
-  aside: css(flex("column", "justify-between"), background("gray-light")),
+  aside: css(flex("column", "justify-between"), background("primary"), text.white),
   link: css(padding(), active({ color: "inherit" }), { display: "inline-block", textDecoration: "none", color: "inherit" }),
 };
 

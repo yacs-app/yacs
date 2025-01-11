@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, forwardRef } from "react";
 import makeStyles from "@mui/styles/makeStyles";
 import { useNavigate } from "react-router";
 import {
@@ -59,7 +59,7 @@ export interface AppProps {
   onCall?: () => void;
 }
 
-function App(props: AppProps) {
+const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
   const [isSearchActive, setSearchActive] = useState(false);
   const history = useNavigate();
   const classes = useStyles();
@@ -75,7 +75,7 @@ function App(props: AppProps) {
     if (props.root) {
       return (
         <IconButton
-          onClick={() => history("/setting")}
+          onClick={() => history("/settings")}
           edge="start"
           className={classes.menuButton}
           color="inherit"
@@ -106,7 +106,7 @@ function App(props: AppProps) {
     setSearchActive(!isSearchActive);
   };
   return (
-    <section css={main} className={props.className}>
+    <section css={main} className={props.className} ref={ref}>
       <AppBar position="static">
         <Toolbar>
           {btnAction}
@@ -135,6 +135,6 @@ function App(props: AppProps) {
       {props.children}
     </section>
   );
-}
+});
 
 export default React.memo(App);

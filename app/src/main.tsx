@@ -11,7 +11,7 @@ import { Initialize } from "./app/components/Initialize";
 import { SocketProvider } from "./socket-listener";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { ErrorBoundary } from "./error-boundary";
-import type { ReactElement } from "react";
+import { StrictMode, type ReactElement } from "react";
 import { Global } from "./styles/global";
 
 const queryClient = new QueryClient({
@@ -40,8 +40,10 @@ function Providers({ children }: { children: ReactElement }) {
 export function renderApp(App: typeof AppContainer, el: HTMLDivElement) {
   const root = createRoot(el);
   root.render(
-    <Providers>
-      <App />
-    </Providers>,
+    <StrictMode>
+      <Providers>
+        <App />
+      </Providers>
+    </StrictMode>,
   );
 }

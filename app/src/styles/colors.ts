@@ -7,7 +7,7 @@ export const pallets = {
 
   primary: {
     light: "#C9E2F8",
-    main: "#005DAC",
+    main: "#34495E",
     dark: "#002747",
   },
   secondary: {

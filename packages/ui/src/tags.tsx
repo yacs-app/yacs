@@ -82,7 +82,6 @@ export function Tags(props: TagsProps) {
                 size="small"
                 onKeyDown={handleKeyDown}
                 placeholder={props.placeholder}
-                variant="standard"
                 onBlur={() => setAdding(false)}
                 slotProps={{
                   input: {
