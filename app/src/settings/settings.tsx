@@ -1,7 +1,6 @@
 /* eslint-disable react/require-default-props */
-import { useState } from "react";
+import { useState, type HTMLProps } from "react";
 import { connect } from "react-redux";
-import App from "../layouts/App";
 import AppInstall from "../app/components/install";
 import Notifications from "./notifications";
 import { Profile } from "./profile";
@@ -12,7 +11,6 @@ import {
   Typography,
   Accordion as ExpansionPanel,
   Button,
-  CircularProgress,
   AccordionDetails as ExpansionPanelDetails,
   AccordionSummary as ExpansionPanelSummary,
 } from "@yacs/ui";
@@ -108,7 +106,7 @@ export const SettingScreen = connect((state: AppState) => ({
   user: state.auth.user,
 }))(Setting);
 
-export function SettingsPage() {
+export function SettingsPage(props: HTMLProps<HTMLDivElement>) {
   const [updating, setUpdating] = useState(false);
   const handleUpdate = async () => {
     if (updating) {
@@ -120,30 +118,21 @@ export function SettingsPage() {
     location.reload();
   };
   return (
-    <App title="Settings">
-      <div
-        style={{
-          flex: "1 1 auto",
-          overflow: "auto",
-          padding: "15px 0",
-        }}
-      >
-        <SettingScreen />
-        <br />
-        <div style={{ padding: 15 }}>
-          No one is perfect, neither us. Please let us know what&nbsp;
-          <a href="https://github.com/yacslive/yacs/issues" target="yacs-issues">
-            issues
-          </a>
-          &nbsp; you have?.
-        </div>
-        <div style={{ textAlign: "right", padding: 15 }}>
-          <Button color="primary" variant="contained" onClick={handleUpdate}>
-            Update App &nbsp;
-            {updating && <CircularProgress color="inherit" size={14} />}
-          </Button>
-        </div>
+    <div {...props}>
+      <SettingScreen />
+      <br />
+      <div style={{ padding: 15 }}>
+        No one is perfect, neither us. Please let us know what&nbsp;
+        <a href="https://github.com/yacslive/yacs/issues" target="yacs-issues">
+          issues
+        </a>
+        &nbsp; you have?.
       </div>
-    </App>
+      <div style={{ textAlign: "right", padding: 15 }}>
+        <Button loading={updating} color="primary" variant="contained" onClick={handleUpdate}>
+          Update App
+        </Button>
+      </div>
+    </div>
   );
 }

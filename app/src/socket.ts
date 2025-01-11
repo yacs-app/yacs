@@ -7,6 +7,7 @@ import * as messageAction from "./message/message.action";
 import * as conversationAction from "./conversation/conversation.action";
 import * as notificationAction from "./notification/notification.action";
 import * as callAction from "./call/call.action";
+import { handleAnswer } from "./call/call.action";
 import { ConnectionEvent, ConversationEvent, CallEvent, MessageEvent, UserEvent } from "@yacs/dto/events";
 import type { IMessage } from "./message/message.interface";
 import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead } from "./message/message.service";
@@ -43,7 +44,9 @@ export const connect = (token: string) => {
   socket.on(ConversationEvent.DELETE, handleRemoveConversation);
   socket.on(ConversationEvent.UPDATE, onConversationUpdate);
   socket.on(CallEvent.DISCONNECT, handleCallDisconnect);
-  socket.on(CallEvent.ANSWER, callAction.handleAnswer);
+  socket.on(CallEvent.ANSWER, () => {
+    handleAnswer();
+  });
   socket.on(MessageEvent.READ, onMessageRead);
 };
 

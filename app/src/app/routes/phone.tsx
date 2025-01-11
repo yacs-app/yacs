@@ -32,7 +32,7 @@ export function PhoneRoutes() {
                 <Route path="/@/:user" element={<UserPage />} />
                 <Route path="/~/:token" element={<Connect />} />
                 <Route path="/share" element={<Share />} />
-                <Route path="/setting" element={<Settings />} />
+                <Route path="/settings" element={<Settings />} />
                 <Route path="/discover" element={<DiscoverPage />} />
                 <Route path="/connect/:user" element={<Connect />} />
                 <Route path="/:conversation" element={withRouter(ChatPagePhone)} />

@@ -4,7 +4,7 @@ import { useDispatch } from "react-redux";
 import { Button, TextField, Snackbar } from "@yacs/ui";
 import type { IUser } from "../user/types";
 import Avatar from "./avatar";
-import { Tags, type TagsProps } from "@yacs/ui/lib/tags";
+import { Tags, type TagsProps } from "@yacs/ui";
 import axios from "axios";
 
 export function Profile(props: { user: IUser }) {

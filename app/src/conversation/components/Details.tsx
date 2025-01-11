@@ -7,7 +7,7 @@ import type { IConversation } from "../types";
 import type { IUser } from "../../user/types";
 import Group from "./Group";
 import styled from "@emotion/styled";
-import { Text } from "@yacs/ui/lib/text";
+import { Text } from "@yacs/ui";
 import { avatarMale as defaultAvatar } from "../../user/assets";
 import { Time, Dialog, IconButton, Divider, Card, Alert, CardContent, useMediaQuery, useTheme } from "@yacs/ui";
 import { Close as IconClose } from "@yacs/ui/icons";

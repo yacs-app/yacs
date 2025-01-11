@@ -1,5 +1,5 @@
 import CallScreen from "../../call/components/CallScreen";
-import { ThemeProvider as UITheme, createTheme as createUItheme } from "@yacs/ui";
+import { ThemeProvider, createTheme } from "@yacs/ui";
 import { DialogProvider } from "src/components/dialog";
 import { useMessageListener } from "../hooks/service-worker";
 import { useProfile } from "src/profile/profile.hooks";
@@ -14,18 +14,18 @@ const themeProps = {
   },
 };
 
-const theme = createUItheme(themeProps);
+const theme = createTheme(themeProps);
 
 export function App() {
   useMessageListener();
   const [profile] = useProfile();
   return (
-    <UITheme theme={theme}>
+    <ThemeProvider theme={theme}>
       <DialogProvider>
         <AppRoutes />
         <CallScreen />
         {profile.discover.enabled && <UpdateLocation interval={1800} />}
       </DialogProvider>
-    </UITheme>
+    </ThemeProvider>
   );
 }

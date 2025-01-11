@@ -1,36 +1,18 @@
 import React, { useState, useMemo } from "react";
 import makeStyles from "@mui/styles/makeStyles";
-import type { AppState, Dispatch } from "../store";
-import type { INotification } from "../notification/types";
-import * as notificationAction from "../notification/notification.action";
 import { useNavigate } from "react-router";
 import {
-  Notifications as NotificationsIcon,
   Close as CloseIcon,
   Call as CallIcon,
   Search as SearchIcon,
   ArrowBack as BackIcon,
   Menu as MenuIcon,
 } from "@yacs/ui/icons";
-import {
-  MenuItem,
-  IconButton,
-  Badge,
-  Menu,
-  AppBar,
-  Divider,
-  InputBase,
-  ListItemText,
-  ListItemSecondaryAction,
-  Typography,
-  Toolbar,
-  Time,
-  ListItemButton,
-} from "@yacs/ui";
+import { IconButton, AppBar, InputBase, Typography, Toolbar } from "@yacs/ui";
 
 import "./app.scss";
-import { useDispatch } from "react-redux";
-import { useSelector } from "react-redux";
+import { main } from "./app.css";
+import { Notification } from "src/notification/components/notification";
 
 interface ISearchProps {
   active: boolean;
@@ -77,18 +59,8 @@ export interface AppProps {
   onCall?: () => void;
 }
 
-const handleNotification = (history: any, n: INotification) => {
-  if (!n.uri) {
-    return;
-  }
-  history.replace(n.uri);
-};
-
 function App(props: AppProps) {
-  const [notifyEl, setNotifyEl] = useState<any>(null);
   const [isSearchActive, setSearchActive] = useState(false);
-  const dispatch = useDispatch<Dispatch>();
-  const notifications = useSelector<AppState, AppState["notifications"]>((x) => x.notifications);
   const history = useNavigate();
   const classes = useStyles();
 
@@ -134,7 +106,7 @@ function App(props: AppProps) {
     setSearchActive(!isSearchActive);
   };
   return (
-    <section className={`main ${props.className || ""}`}>
+    <section css={main} className={props.className}>
       <AppBar position="static">
         <Toolbar>
           {btnAction}
@@ -152,68 +124,17 @@ function App(props: AppProps) {
               {isSearchActive ? <CloseIcon /> : <SearchIcon />}
             </IconButton>
           )}
-          {!props.root && notifications.length > 0 && (
-            <IconButton onClick={(e) => setNotifyEl(e.target)} color="inherit">
-              <Badge badgeContent={notifications.length} color="secondary">
-                <NotificationsIcon />
-              </Badge>
-            </IconButton>
-          )}
           {props.onCall && (
             <IconButton onClick={props.onCall} color="inherit">
               <CallIcon />
             </IconButton>
           )}
+          <Notification />
         </Toolbar>
-        {notifications.length > 0 && (
-          <Menu
-            transformOrigin={{
-              vertical: "bottom",
-              horizontal: "right",
-            }}
-            anchorEl={notifyEl}
-            keepMounted
-            className="notification-menu"
-            open={Boolean(notifyEl)}
-            onClose={() => setNotifyEl(null)}
-          >
-            {notifications.map((n) => (
-              <div key={n.id}>
-                <ListItemButton component="button" onClick={() => handleNotification(history, n)}>
-                  <ListItemText primary={n.title} secondary={renderNotificationContent(n)} />
-                  <ListItemSecondaryAction>
-                    <IconButton onClick={() => dispatch(notificationAction.remove(n))} edge="end" aria-label="Close">
-                      <CloseIcon />
-                    </IconButton>
-                  </ListItemSecondaryAction>
-                </ListItemButton>
-                <Divider />
-              </div>
-            ))}
-            <MenuItem onClick={() => dispatch(notificationAction.clear())}>Clear</MenuItem>
-          </Menu>
-        )}
       </AppBar>
       {props.children}
     </section>
   );
 }
 
-const renderNotificationContent = (n: INotification) => (
-  <span>
-    <span>{n.body}</span>
-    <span
-      style={{
-        display: "block",
-        textAlign: "right",
-        fontWeight: "bold",
-        color: "#666",
-      }}
-    >
-      <small>
-        <Time value={n.createdAt} />
-      </small>
-    </span>
-  </span>
-);
 export default React.memo(App);
