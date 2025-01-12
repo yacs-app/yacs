@@ -1,13 +1,7 @@
 import React, { useState, useMemo, forwardRef } from "react";
 import makeStyles from "@mui/styles/makeStyles";
 import { useNavigate } from "react-router";
-import {
-  Close as CloseIcon,
-  Call as CallIcon,
-  Search as SearchIcon,
-  ArrowBack as BackIcon,
-  Menu as MenuIcon,
-} from "@yacs/ui/icons";
+import { Close as CloseIcon, Search as SearchIcon, ArrowBack as BackIcon, Menu as MenuIcon } from "@yacs/ui/icons";
 import { IconButton, AppBar, InputBase, Typography, Toolbar } from "@yacs/ui";
 
 import "./app.scss";
@@ -56,7 +50,6 @@ export interface AppProps {
   className?: string;
   onSearch?: (query: string) => void;
   onBack?: () => void;
-  onCall?: () => void;
 }
 
 const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
@@ -122,11 +115,6 @@ const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
           {props.onSearch && (
             <IconButton onClick={handleSearchState} color="inherit">
               {isSearchActive ? <CloseIcon /> : <SearchIcon />}
-            </IconButton>
-          )}
-          {props.onCall && (
-            <IconButton onClick={props.onCall} color="inherit">
-              <CallIcon />
             </IconButton>
           )}
           <Notification />

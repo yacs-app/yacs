@@ -9,6 +9,7 @@ import workbox from "workbox-webpack-plugin";
 import NodePolyfillPlugin from "node-polyfill-webpack-plugin";
 
 export const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const isProd = process.env.NODE_ENV === "production";
 
 import manifest from "./manifest.js";
 
@@ -22,6 +23,7 @@ const tsLoader = {
   use: {
     loader: "babel-loader",
     options: {
+      plugins: [!isProd && "react-refresh/babel"].filter(Boolean),
       cacheDirectory: path.resolve(__dirname, "../node_modules/.cache/app/babel"),
     },
   },

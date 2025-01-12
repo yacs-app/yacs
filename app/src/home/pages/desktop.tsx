@@ -22,7 +22,7 @@ function ChatPage() {
 export function HomePage() {
   return (
     <div css={{ display: "flex", height: "100%", overflow: "hidden" }}>
-      <div css={[{ flexBasis: 400, flexShrink: 0 }, border.right(1)]}>
+      <div css={[{ flexBasis: 400, minWidth: 280 }, border.right(1)]}>
         <ConversationPageDesktop />
       </div>
       <Routes>

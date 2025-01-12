@@ -4,8 +4,8 @@ import { precacheAndRoute } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";
 import { CacheFirst, NetworkFirst } from "workbox-strategies";
 import { CacheableResponsePlugin } from "workbox-cacheable-response";
-import icon from "./assets/logo-512.png";
-import badge from "./assets/logo-128.png";
+import icon from "./src/assets/logo-512.png";
+import badge from "./src/assets/logo-128.png";
 
 interface NotificationPayload {
   title: string;

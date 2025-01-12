@@ -11,12 +11,20 @@ import { useEffect, useState } from "react";
 import * as conversationAction from "../../conversation/conversation.action";
 import * as messageAction from "../message.action";
 import * as notificationAction from "../../notification/notification.action";
-import { Close as CloseIcon, Delete as DeleteIcon, FileCopy as CopyIcon, SelectAll as SelectAllIcon } from "@yacs/ui/icons";
+import {
+  Close as CloseIcon,
+  Delete as DeleteIcon,
+  FileCopy as CopyIcon,
+  SelectAll as SelectAllIcon,
+  Call as CallIcon,
+} from "@yacs/ui/icons";
 
 import { useConfirm } from "src/components/dialog";
 import { useNavigate } from "react-router";
 import { sendMessage } from "../message.service";
 import { useOnMessage, useScrollToBottom } from "../message.hooks";
+import * as call from "../../call/call.action";
+import { flex } from "src/styles/css";
 
 interface HeadingProps {
   selected: Set<string>;
@@ -57,6 +65,10 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
       onClearSelection();
     });
   };
+
+  function handleCall() {
+    call.make(conversation?._id!);
+  }
 
   if (selected.size) {
     return (
@@ -100,23 +112,30 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
     return null;
   }
   return (
-    <ButtonBase style={{ display: "block", padding: 8, borderRadius: 3 }} component="div" onClick={handleDetail}>
-      <div>
-        <strong>{user.name}</strong>
-      </div>
-      <div style={{ fontSize: "0.9em" }}>
-        {conversation.typing ? (
-          <Wait>{conversation.typing}</Wait>
-        ) : user.isOnline ? (
-          "online"
-        ) : (
-          <span>
-            Last seen&nbsp;
-            <Time value={user.lastSeen} />
-          </span>
-        )}
-      </div>
-    </ButtonBase>
+    <div css={[flex()]}>
+      <ButtonBase style={{ display: "block", padding: 8, borderRadius: 3, flex: 1 }} component="div" onClick={handleDetail}>
+        <div>
+          <strong>{user.name}</strong>
+        </div>
+        <div style={{ fontSize: "0.9em" }}>
+          {conversation.typing ? (
+            <Wait>{conversation.typing}</Wait>
+          ) : user.isOnline ? (
+            "online"
+          ) : (
+            <span>
+              Last seen&nbsp;
+              <Time value={user.lastSeen} />
+            </span>
+          )}
+        </div>
+      </ButtonBase>
+      {!conversation.isGroup && (
+        <IconButton onClick={handleCall} color="inherit">
+          <CallIcon />
+        </IconButton>
+      )}
+    </div>
   );
 }
 

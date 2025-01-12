@@ -17,7 +17,7 @@ const styles = {
       overflow: "hidden",
     }),
   ),
-  aside: css(flex("column", "justify-between"), background("primary"), text.white),
+  aside: css(flex("column"), background("primary"), text.white),
   link: css(padding(), active({ color: "inherit" }), { display: "inline-block", textDecoration: "none", color: "inherit" }),
 };
 
@@ -25,20 +25,16 @@ export function DesktopApp(props: PropsWithChildren) {
   return (
     <main css={styles.main}>
       <aside css={styles.aside}>
-        <div>
-          <ButtonBase LinkComponent="div">
-            <Link to="/" css={styles.link}>
-              <ChatIcon />
-            </Link>
-          </ButtonBase>
-        </div>
-        <div>
-          <ButtonBase LinkComponent="div">
-            <Link to="/settings" css={styles.link}>
-              <SettingsIcon />
-            </Link>
-          </ButtonBase>
-        </div>
+        <ButtonBase LinkComponent="div">
+          <Link to="/" css={styles.link}>
+            <ChatIcon />
+          </Link>
+        </ButtonBase>
+        <ButtonBase LinkComponent="div">
+          <Link to="/settings" css={styles.link}>
+            <SettingsIcon />
+          </Link>
+        </ButtonBase>
       </aside>
       <div css={flex.flex(1)}>{props.children}</div>
     </main>

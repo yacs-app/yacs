@@ -10,9 +10,9 @@ export function ChatPageDesktop() {
   const [selected, setSelected] = useState(new Set<string>());
   const params = useParams<{ conversation: string }>();
 
-  const conversation = useSelector((state) => state.conversation.data.find((x) => x._id === params.conversation))!;
+  const conversation = useSelector((state) => state.conversation.data.find((x) => x._id === params.conversation));
 
-  const messages = useSelector((state) => state.message[conversation._id] ?? []);
+  const messages = useSelector((state) => (conversation ? (state.message[conversation._id] ?? []) : []));
 
   function handleClearSelection() {
     setSelected(new Set());

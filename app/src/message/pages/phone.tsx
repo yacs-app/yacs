@@ -3,7 +3,6 @@ import Chat, { Heading } from "../components/Chat";
 import App from "../../layouts/App";
 import { Center, Alert, AlertTitle } from "@yacs/ui";
 
-import * as call from "../../call/call.action";
 import { useSelector } from "src/store/hooks";
 import { useParams } from "react-router";
 
@@ -11,9 +10,9 @@ export const ChatPagePhone = forwardRef<HTMLElement>(function ChatPagePhone({}, 
   const [selected, setSelected] = useState(new Set<string>());
   const params = useParams<{ conversation: string }>();
 
-  const conversation = useSelector((state) => state.conversation.data.find((x) => x._id === params.conversation))!;
+  const conversation = useSelector((state) => state.conversation.data.find((x) => x._id === params.conversation));
 
-  const messages = useSelector((state) => state.message[conversation._id] ?? []);
+  const messages = useSelector((state) => conversation && state.message[conversation._id]) ?? [];
 
   function handleClearSelection() {
     setSelected(new Set());
@@ -42,10 +41,6 @@ export const ChatPagePhone = forwardRef<HTMLElement>(function ChatPagePhone({}, 
     }
   }
 
-  function handleCall() {
-    call.make(conversation?._id!);
-  }
-
   if (!conversation) {
     return (
       <App ref={ref}>
@@ -70,7 +65,6 @@ export const ChatPagePhone = forwardRef<HTMLElement>(function ChatPagePhone({}, 
           selected={selected}
         />
       }
-      onCall={conversation.isGroup ? undefined : handleCall}
     >
       <Chat selected={selected} onSelect={handleSelect} conversation={conversation} />
     </App>

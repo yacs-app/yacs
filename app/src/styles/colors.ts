@@ -4,7 +4,6 @@ export const pallets = {
     light: "#dfdfdf",
     dark: "",
   },
-
   primary: {
     light: "#C9E2F8",
     main: "#34495E",
