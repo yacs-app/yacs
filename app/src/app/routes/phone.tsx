@@ -1,16 +1,39 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { ChatPagePhone } from "src/message/pages/phone";
 import { Route, Routes as Switch, useLocation } from "react-router";
-import { Settings } from "../../settings";
 import "../styles/main.scss";
 import PhotoComponent from "../../message/components/Photo";
 import Connect from "../components/Connect";
-import Details from "../../conversation/components/Details";
+import { DetailsPage } from "../../conversation/components/Details";
 import Share from "../../conversation/components/Share";
 import DiscoverPage from "../../discover/components/discover.page";
 import { UserPage } from "src/user/components/user";
-import { withRouter } from "src/router";
 import { ConversationPagePhone } from "src/conversation/pages/phone";
+import { SettingsPagePhone } from "src/settings/pages/phone";
+import { motion, type AnimationProps, AnimatePresence } from "framer-motion";
+import { shadow } from "src/styles/css";
+
+const User = motion.create(UserPage);
+const Settings = motion.create(SettingsPagePhone);
+const Chats = motion.create(ChatPagePhone);
+const Details = motion.create(DetailsPage);
+
+const animation: AnimationProps = {
+  transition: {
+    ease: "easeOut",
+  },
+  initial: {
+    transform: "translateX(100%)",
+  },
+
+  exit: {
+    transform: "translateX(100%)",
+  },
+
+  animate: {
+    transform: "translateX(0)",
+  },
+};
 
 export interface IHeader {
   back?: string;
@@ -19,32 +42,32 @@ export interface IHeader {
 
 export function PhoneRoutes() {
   const location = useLocation();
-  // const key = useMemo(() => location.pathname.split("/")[1], [location.pathname]);
+  const key = useMemo(() => location.pathname.split("/")[1], [location.pathname]);
   return (
     <>
-      <Switch>
-        <Route path="/" element={<ConversationPagePhone />} />
-        <Route
-          path="*"
-          element={
-            <>
-              <Switch location={location}>
-                <Route path="/@/:user" element={<UserPage />} />
-                <Route path="/~/:token" element={<Connect />} />
-                <Route path="/share" element={<Share />} />
-                <Route path="/setting" element={<Settings />} />
-                <Route path="/discover" element={<DiscoverPage />} />
-                <Route path="/connect/:user" element={<Connect />} />
-                <Route path="/:conversation" element={withRouter(ChatPagePhone)} />
-              </Switch>
-              <Switch location={location}>
-                <Route path="/:conversation/photos/:photo" element={<PhotoComponent />} />
-                <Route path="/:conversation/details" element={<Details />} />
-              </Switch>
-            </>
-          }
-        />
-      </Switch>
+      <ConversationPagePhone />
+      <AnimatePresence>
+        <Switch key={key} location={location}>
+          <Route path="/@/:user" element={<User />} />
+          <Route path="/~/:token" element={<Connect />} />
+          <Route path="/share" element={<Share />} />
+          <Route path="/settings" element={<Settings css={shadow()} key={location.pathname} {...animation} />} />
+          <Route path="/discover" element={<DiscoverPage />} />
+          <Route path="/connect/:user" element={<Connect />} />
+          <Route
+            path="/:conversation/*"
+            element={
+              <>
+                <Chats key={key} {...animation} />
+                <Switch key={location.pathname}>
+                  <Route path="/photos/:photo" element={<PhotoComponent />} />
+                  <Route path="/details" element={<Details key={location.pathname} />} />
+                </Switch>
+              </>
+            }
+          />
+        </Switch>
+      </AnimatePresence>
     </>
   );
 }

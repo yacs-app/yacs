@@ -15,10 +15,6 @@ interface IProps extends RouteProps {
 interface IState {}
 
 class ConversationContainer extends React.Component<IProps, IState> {
-  public handleSelectConversation = (c: IConversation) => {
-    this.props.navigate(`/${c._id}`);
-  };
-
   private handleAddConversation = async () => {
     const c: IConversation = await this.props.dispatch(conversation.add());
     this.props.navigate(`/${c._id}`);
@@ -41,7 +37,6 @@ class ConversationContainer extends React.Component<IProps, IState> {
       <Conversation
         length={this.props.conversation.data.length}
         onAdd={this.handleAddConversation}
-        onSelect={this.handleSelectConversation}
         conversations={conversations}
       />
     );

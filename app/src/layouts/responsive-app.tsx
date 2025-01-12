@@ -1,6 +1,6 @@
 import { useScreen } from "@yacs/hooks";
 import { Dialog } from "@yacs/ui";
-import type { ReactNode } from "react";
+import { forwardRef, type ReactNode } from "react";
 import type { AppProps } from "./App";
 import App from "./App";
 
@@ -16,10 +16,11 @@ interface DesktopAppProps {
   onCall?: () => void;
 }
 type ResponsiveAppProps = DesktopAppProps | Omit<AppProps, "notifications">;
-export function ResponsiveApp(props: ResponsiveAppProps) {
+
+export const ResponsiveApp = forwardRef<HTMLElement, ResponsiveAppProps>(function ResponsiveApp(props, ref) {
   const isPhone = useScreen("mobile");
   if (isPhone) {
-    return <App {...props} />;
+    return <App {...props} ref={ref} />;
   }
   const { children, onBack, title } = props;
   return (
@@ -27,4 +28,4 @@ export function ResponsiveApp(props: ResponsiveAppProps) {
       <>{children}</>
     </Dialog>
   );
-}
+});

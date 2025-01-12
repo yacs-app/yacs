@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from "react";
 import { type IConversation } from "../types";
 import { toThumb, getUserColor } from "../../helpers/name";
-import { useDispatch } from "react-redux";
+import { useDispatch } from "src/store/hooks";
+import { useScreen } from "@yacs/hooks";
 import * as conversationAction from "../conversation.action";
 import componentLoader from "../../components/component-loader";
 import {
@@ -25,6 +26,10 @@ import "../styles/conversation.scss";
 import type { IMessage } from "../../message/message.interface";
 import { useConfirm } from "../../components/dialog";
 import { css } from "@emotion/react";
+import { conversationsClass } from "../styles/conversation.style";
+import { useActiveConversationId } from "../hooks";
+import { background } from "src/styles/css";
+import { useNavigate } from "react-router";
 
 const HomePage = componentLoader(() => import("./Home"));
 
@@ -87,7 +92,6 @@ const ConversationAction = ({ conversation }: { conversation: IConversation }) =
 };
 
 interface IConversationProps {
-  onSelect: (conversation: IConversation) => void;
   style?: React.CSSProperties;
   index: number;
   conversation: IConversation;
@@ -106,9 +110,11 @@ function getUser(conversation: IConversation) {
   };
 }
 
-const Conversation = ({ conversation, onSelect, style }: IConversationProps) => {
+const Conversation = ({ conversation, style }: IConversationProps) => {
   const user = getUser(conversation);
   const color = getUserColor(user._id);
+  const activeId = useActiveConversationId();
+  const navigate = useNavigate();
   const message = useMemo(() => renderMessage(conversation.messages, conversation.typing), [conversation]);
   const thumb = useMemo(() => toThumb(user), [user.name]);
   const primary = (
@@ -125,9 +131,13 @@ const Conversation = ({ conversation, onSelect, style }: IConversationProps) => 
     </span>
   );
 
+  const handleSelect = () => {
+    navigate(`/${conversation._id}`);
+  };
+
   return (
     <div style={style}>
-      <ListItemButton onClick={() => onSelect(conversation)}>
+      <ListItemButton css={[activeId === conversation._id && background("gray", "50%")]} onClick={handleSelect}>
         <ListItemAvatar>
           {user.isOnline ? (
             <Badge
@@ -159,15 +169,15 @@ const Conversation = ({ conversation, onSelect, style }: IConversationProps) => 
 interface IProps {
   conversations: IConversation[];
   onAdd: () => any;
-  onSelect: (c: IConversation) => void;
   length: number;
 }
 
-export function ConversationList({ conversations, length, onAdd, onSelect }: IProps) {
+export function ConversationList({ conversations, length, onAdd }: IProps) {
+  const isPhone = useScreen("mobile");
   if (length === 0) {
     return (
       <>
-        <HomePage />
+        {isPhone && <HomePage />}
         <Launcher onNewChat={onAdd} />
       </>
     );
@@ -175,10 +185,13 @@ export function ConversationList({ conversations, length, onAdd, onSelect }: IPr
   return (
     <div
       className="conversations"
-      css={css`
-        padding-top: 8px;
-        height: 100vh;
-      `}
+      css={[
+        conversationsClass,
+        css`
+          padding-top: 8px;
+          height: 100vh;
+        `,
+      ]}
     >
       <AutoSizer>
         {({ width, height }) => (
@@ -186,7 +199,7 @@ export function ConversationList({ conversations, length, onAdd, onSelect }: IPr
             <FixedSizeList height={height! - 84} width={width!} itemCount={conversations.length} itemSize={84}>
               {({ index, style }) => {
                 const c = conversations[index];
-                return <Conversation index={index} onSelect={onSelect} conversation={c} key={c._id} style={style} />;
+                return <Conversation index={index} conversation={c} key={c._id} style={style} />;
               }}
             </FixedSizeList>
           </List>

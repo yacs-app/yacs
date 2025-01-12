@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { useRef, useEffect } from "react";
-import scriptLoader from "../helpers/script-loader";
+import { scriptLoader } from "../helpers/script-loader";
 import { google as config } from "../config";
 import { LinearProgress } from "@yacs/ui";
 import { Alert } from "@yacs/ui";
 import { signInWithGoogleUser } from "../auth/authentication";
-
 type CredentialResponse = google.accounts.id.CredentialResponse;
 
 function useGoogleScript(callback: (res: CredentialResponse) => void) {
@@ -16,6 +15,7 @@ function useGoogleScript(callback: (res: CredentialResponse) => void) {
       callback,
     });
   }
+
   useEffect(() => {
     scriptLoader("https://accounts.google.com/gsi/client").then(() => {
       initialize();
@@ -28,6 +28,7 @@ function useGoogleScript(callback: (res: CredentialResponse) => void) {
 export function Login() {
   const [isSigning, setSigning] = useState(false);
   const [error, setError] = useState("");
+  const btnContainer = useRef<HTMLDivElement>(null);
   const isLoaded = useGoogleScript(async (res) => {
     setError("");
     setSigning(true);
@@ -39,11 +40,12 @@ export function Login() {
       setSigning(false);
     }
   });
-  const btnContainer = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!isLoaded) {
+    console.log("is loaded", isLoaded);
+    if (!isLoaded || typeof google === "undefined") {
       return;
     }
+    console.log({ google });
     google.accounts.id.renderButton(btnContainer.current!, { type: "standard", shape: "pill" });
   }, [isLoaded]);
 

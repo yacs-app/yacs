@@ -6,7 +6,7 @@ import conversationContainer from "../components/conversation.container";
 export function ConversationPagePhone() {
   const [query, setQuery] = useState<string>();
   return (
-    <App title="YACS" onSearch={setQuery}>
+    <App title="YACS" root onSearch={setQuery}>
       {withRouter(conversationContainer, { query })}
     </App>
   );

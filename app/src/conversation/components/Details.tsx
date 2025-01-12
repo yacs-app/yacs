@@ -1,5 +1,5 @@
 /* eslint-disable max-len */
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import type { AppState } from "../../store";
 import type { IConversation } from "../types";
@@ -7,12 +7,13 @@ import type { IConversation } from "../types";
 import type { IUser } from "../../user/types";
 import Group from "./Group";
 import styled from "@emotion/styled";
-import { Text } from "@yacs/ui/lib/text";
+import { Text } from "@yacs/ui";
 import { avatarMale as defaultAvatar } from "../../user/assets";
 import { Time, Dialog, IconButton, Divider, Card, Alert, CardContent, useMediaQuery, useTheme } from "@yacs/ui";
 import { Close as IconClose } from "@yacs/ui/icons";
 import { useSelector } from "react-redux";
 import { ResponsiveApp } from "src/layouts/responsive-app";
+import { useScreen } from "@yacs/hooks";
 
 const Photo = styled.img`
   align-self: center;
@@ -35,25 +36,26 @@ function Chat(props: IChatProps) {
   return (
     <div>
       <br />
-      <Card>
-        <CardContent>
-          <div className="text-center">
-            <Photo onClick={() => setFullscreen(true)} alt={user?.name} src={conversation.user?.photo?.large ?? defaultAvatar} />
-          </div>
-          <div>
-            <strong>{conversation.user?.name}</strong>
-          </div>
+      <div className="text-center">
+        <Photo onClick={() => setFullscreen(true)} alt={user?.name} src={conversation.user?.photo?.large ?? defaultAvatar} />
+      </div>
+      <div>
+        <strong>{conversation.user?.name}</strong>
+      </div>
+      {conversation.user?.about && (
+        <>
           <Divider style={{ margin: "10px 0" }} />
           <div>
-            <Text>{conversation.user?.about!}</Text>
+            <Text>{conversation.user.about}</Text>
           </div>
-          <Divider style={{ margin: "10px 0" }} />
-          <div>
-            Created at&nbsp;
-            <Time value={conversation.createdAt} />
-          </div>
-        </CardContent>
-      </Card>
+        </>
+      )}
+      <Divider style={{ margin: "10px 0" }} />
+      <div>
+        Created at&nbsp;
+        <Time value={conversation.createdAt} />
+      </div>
+
       {conversation.user?.photo?.large && (
         <Dialog
           fullScreen={fs}
@@ -73,7 +75,8 @@ function Chat(props: IChatProps) {
   );
 }
 
-export default function Details() {
+export const DetailsPage = forwardRef<HTMLElement>(function Details({}, ref) {
+  const isPhone = useScreen("mobile");
   const params = useParams<{ conversation: string }>();
   const navigate = useNavigate();
   const handleBack = () => {
@@ -95,15 +98,22 @@ export default function Details() {
   return (
     <>
       <ResponsiveApp
+        ref={ref}
         title={conversation.isGroup ? conversation.name : (conversation.user?.name ?? "No Name")}
         onBack={handleBack}
       >
         {conversation.isGroup ? (
           <Group user={user} conversations={conversations} conversation={conversation} />
+        ) : isPhone ? (
+          <Card>
+            <CardContent>
+              <Chat conversation={conversation} />
+            </CardContent>
+          </Card>
         ) : (
           <Chat conversation={conversation} />
         )}
       </ResponsiveApp>
     </>
   );
-}
+});
