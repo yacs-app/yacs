@@ -64,6 +64,7 @@ export * from "./badge";
 export * from "./loading";
 export * from "./wait";
 export * from "./text";
+export * from "./tags";
 export * from "./dialog";
 export * from "./time";
 export * from "./tags";
