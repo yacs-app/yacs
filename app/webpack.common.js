@@ -2,7 +2,6 @@ import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
 import webpack from "webpack";
-import WebpackPwaManifest from "webpack-pwa-manifest";
 import MomentLocalesPlugin from "moment-locales-webpack-plugin";
 import HTMLWebpackPlugin from "html-webpack-plugin";
 import workbox from "workbox-webpack-plugin";
@@ -10,8 +9,6 @@ import NodePolyfillPlugin from "node-polyfill-webpack-plugin";
 
 export const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isProd = process.env.NODE_ENV === "production";
-
-import manifest from "./manifest.js";
 
 dotenv.config({
   path: path.resolve(__dirname, "../.env"),
@@ -35,8 +32,6 @@ const envs = envExpose.reduce((data, env) => {
 }, {});
 
 const isServiceWorkerEnabled = process.env.SERVICE_WORKER === "true";
-
-console.table(envs);
 
 /**
  * @type {import('webpack').Configuration}
@@ -77,6 +72,5 @@ export const common = {
       new workbox.InjectManifest({
         swSrc: path.resolve(__dirname, "service-worker.ts"),
       }),
-    isServiceWorkerEnabled && new WebpackPwaManifest(manifest),
   ].filter(Boolean),
 };

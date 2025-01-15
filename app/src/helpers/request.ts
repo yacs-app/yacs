@@ -4,13 +4,15 @@ function bufferToString(buff: ArrayBuffer) {
   const decoder = new TextDecoder();
   return decoder.decode(buff);
 }
-
+function isJSON(response: AxiosResponse<unknown, any>) {
+  return String(response.headers["content-type"]).includes("applications/json");
+}
 function formatAxiosError(error: AxiosError) {
   const response = error.response;
   let message = error.message;
   if (response?.data && response.data instanceof ArrayBuffer) {
     message = bufferToString(response.data);
-    if (response.headers["Content-Type"]?.toString().includes("application/json")) {
+    if (isJSON(response)) {
       message = JSON.parse(message);
     }
     response.data = message;
