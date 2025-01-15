@@ -1,7 +1,7 @@
 const isDev = process.env.NODE_ENV === "development";
 export const app = {
   name: "YACS",
-  url: "https://yacs.live",
+  url: "https://yacs.in",
 };
 
 export const publicKey = process.env.WEBPUSH_PUBLIC_KEY;
