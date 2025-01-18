@@ -1,18 +1,11 @@
-import { useMemo, useState } from "react";
-import { useParams } from "react-router";
-import { useDispatch, useSelector } from "../store/hooks";
+import { useState } from "react";
+import { useDispatch } from "../store/hooks";
 import { acceptCode, connect as connectUser } from "./conversation.service";
 import { Types } from "./types";
 
 export function useConversation() {
   function update() {}
   return { update };
-}
-
-export function useActiveConversation() {
-  const matched = useParams<{ conversation: string }>();
-  const conversations = useSelector((state) => state.conversation.data);
-  return useMemo(() => conversations.find((x) => x._id === matched.conversation), [conversations]);
 }
 
 export function useAcceptCode() {

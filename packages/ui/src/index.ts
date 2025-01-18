@@ -67,6 +67,7 @@ export * from "./text";
 export * from "./tags";
 export * from "./dialog";
 export * from "./time";
+export * from "./tags";
 export * from "./infinite";
 export * from "./long-press";
 export { useForm } from "material-ui-react-form";

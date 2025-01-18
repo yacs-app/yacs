@@ -1,13 +1,7 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, forwardRef } from "react";
 import makeStyles from "@mui/styles/makeStyles";
 import { useNavigate } from "react-router";
-import {
-  Close as CloseIcon,
-  Call as CallIcon,
-  Search as SearchIcon,
-  ArrowBack as BackIcon,
-  Menu as MenuIcon,
-} from "@yacs/ui/icons";
+import { Close as CloseIcon, Search as SearchIcon, ArrowBack as BackIcon, Menu as MenuIcon } from "@yacs/ui/icons";
 import { IconButton, AppBar, InputBase, Typography, Toolbar } from "@yacs/ui";
 
 import "./app.scss";
@@ -56,10 +50,9 @@ export interface AppProps {
   className?: string;
   onSearch?: (query: string) => void;
   onBack?: () => void;
-  onCall?: () => void;
 }
 
-function App(props: AppProps) {
+const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
   const [isSearchActive, setSearchActive] = useState(false);
   const history = useNavigate();
   const classes = useStyles();
@@ -75,7 +68,7 @@ function App(props: AppProps) {
     if (props.root) {
       return (
         <IconButton
-          onClick={() => history("/setting")}
+          onClick={() => history("/settings")}
           edge="start"
           className={classes.menuButton}
           color="inherit"
@@ -106,7 +99,7 @@ function App(props: AppProps) {
     setSearchActive(!isSearchActive);
   };
   return (
-    <section css={main} className={props.className}>
+    <section css={main} className={props.className} ref={ref}>
       <AppBar position="static">
         <Toolbar>
           {btnAction}
@@ -124,17 +117,12 @@ function App(props: AppProps) {
               {isSearchActive ? <CloseIcon /> : <SearchIcon />}
             </IconButton>
           )}
-          {props.onCall && (
-            <IconButton onClick={props.onCall} color="inherit">
-              <CallIcon />
-            </IconButton>
-          )}
           <Notification />
         </Toolbar>
       </AppBar>
       {props.children}
     </section>
   );
-}
+});
 
 export default React.memo(App);

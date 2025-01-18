@@ -18,7 +18,7 @@ import {
 import { LocationOn } from "@yacs/ui/icons";
 import { fetchUsers, getLocation, updateLocation } from "../discover.api";
 import { useAsync } from "react-use";
-import { Route, useNavigate } from "react-router";
+import { Route, Routes, useNavigate } from "react-router";
 import { DiscoverProfileDialog } from "./discover.profile";
 import { DiscoverFilter } from "./discover-filter";
 import { type IFilter } from "../discover.interfaces";
@@ -38,7 +38,9 @@ export default function DiscoverPage() {
       <div style={{ flex: "1 1 auto", overflow: "auto" }}>
         <Discover filters={filters} refresh={refresh} />
       </div>
-      <Route path="/discover/:profileUser" element={<DiscoverProfileDialog />} />
+      <Routes>
+        <Route path="/:profileUser" element={<DiscoverProfileDialog />} />
+      </Routes>
       <DiscoverFilter filters={filters} onChange={setFilters} />
     </App>
   );

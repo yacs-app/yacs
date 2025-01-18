@@ -1,18 +1,18 @@
 import { createRoot } from "react-dom/client";
-import type { App as AppContainer } from "./app/components/AppContainer";
+import type { App as AppType } from "./app/components/app";
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router";
 
-import "./helpers/notification";
 import { store } from "./store";
 
-import "./conversation/refresh";
 import { Initialize } from "./app/components/Initialize";
 import { SocketProvider } from "./socket-listener";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { ErrorBoundary } from "./error-boundary";
-import type { ReactElement } from "react";
+import { StrictMode, type ReactElement } from "react";
 import { Global } from "./styles/global";
+import { listenEvents } from "./socket-events";
+import { getSocket } from "./socket";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,11 +37,14 @@ function Providers({ children }: { children: ReactElement }) {
   );
 }
 
-export function renderApp(App: typeof AppContainer, el: HTMLDivElement) {
+export function renderApp(App: typeof AppType, el: HTMLDivElement) {
+  listenEvents(getSocket());
   const root = createRoot(el);
   root.render(
-    <Providers>
-      <App />
-    </Providers>,
+    <StrictMode>
+      <Providers>
+        <App />
+      </Providers>
+    </StrictMode>,
   );
 }

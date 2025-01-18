@@ -17,7 +17,7 @@ import {
 import { ExpandMore as ExpandMoreIcon } from "@yacs/ui/icons";
 
 import SharableText from "../../helpers/SharableText";
-import { useActiveConversation } from "src/conversation/conversation.hooks";
+import { useActiveConversation } from "src/conversation/hooks";
 /* eslint-disable react/no-unused-prop-types */
 interface IProps {
   conversation: IConversation;
@@ -80,7 +80,7 @@ const ShareCode = () => {
   const handleCopy = () => {
     setCopied(true);
   };
-  const conversation = useActiveConversation();
+  const [conversation] = useActiveConversation();
   const url = new URL(`/~/${conversation?.code}`, location.href);
 
   return (

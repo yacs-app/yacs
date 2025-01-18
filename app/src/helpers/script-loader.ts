@@ -1,10 +1,12 @@
-const scripts = new Map<string, boolean>();
-export default function scriptLoader(path: string): Promise<void> {
-  if (scripts.has(path)) {
+const scripts = new Map<string, boolean | Promise<void>>();
+let promise: Promise<void> | null = null;
+export async function scriptLoader(path: string): Promise<void> {
+  const awaited = scripts.get(path);
+  if (awaited) {
+    if (awaited instanceof Promise) return awaited;
     return Promise.resolve();
   }
-  scripts.set(path, true);
-  return new Promise((resolve, reject) => {
+  promise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.type = "text/javascript";
     script.async = true;
@@ -13,4 +15,9 @@ export default function scriptLoader(path: string): Promise<void> {
     script.onerror = reject;
     document.head.appendChild(script);
   });
+
+  scripts.set(path, promise);
+  await promise;
+  scripts.set(path, true);
+  return promise;
 }

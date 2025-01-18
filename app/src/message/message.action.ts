@@ -1,13 +1,11 @@
-import { type IConversation, Types as ConversationTypes } from "../conversation/types";
-import type { AppState, Dispatch } from "../store";
+import { type IConversation, Types as ConversationTypes, type INewMessage } from "../conversation/types";
+import type { Dispatch } from "../store";
 import Photo from "../helpers/Photo";
 import Axios from "axios";
 import { MessageEvent } from "@yacs/dto/events";
 import type { IAddMessage, IMessage, IRemoveAll, IRemoveMessage, IUpdateMessage, MessageActions } from "./message.interface";
 import { MessageStatus, Types } from "./types";
 import { truncate } from "src/helpers/string";
-import * as messageService from "./message.service";
-import * as conversationAction from "../conversation/conversation.action";
 import { getSocket } from "../socket";
 
 export function add(payload: IMessage): IAddMessage {
@@ -30,6 +28,11 @@ export function removeAll(conversationId: string, payload: string[]): IRemoveAll
   return { type: Types.REMOVE_ALL, conversationId, payload };
 }
 
+export const updateAndSort = (payload: AtLeast<IConversation, "_id" | "messages">, isUnread?: boolean): INewMessage => ({
+  type: ConversationTypes.NEW_MESSAGE,
+  payload,
+  isUnread,
+});
 export const sendImage = (conversation: IConversation, file: File) => async (dispatch: Dispatch) => {
   const photo = await Photo.createFromFile(file);
   const formData = new FormData();
@@ -55,7 +58,7 @@ export const sendImage = (conversation: IConversation, file: File) => async (dis
   }
   try {
     const { data: message } = await Axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
-    dispatch(conversationAction.updateAndSort({ _id: conversation._id, messages: [message] }));
+    dispatch(updateAndSort({ _id: conversation._id, messages: [message] }));
     dispatch({
       type: Types.UPDATE_KEY,
       payload: { ...message, key },
@@ -100,23 +103,4 @@ export const removeMessages = (conversationId: string, id: Set<string>) => async
     payload: ids,
   });
   await Axios.post(`/api/conversations/${conversationId}/messages/remove`, ids);
-};
-
-export const fetchNextMessages = (conversation: IConversation) => async (dispatch: Dispatch, getState: () => AppState) => {
-  const { message: allMessage } = getState();
-  const messages = allMessage[conversation._id] ?? [];
-  const message = messages[messages.length - 1];
-  if (!message) {
-    return [];
-  }
-  const data = await messageService.fetchAll(conversation._id, { before: message.createdAt });
-  if (!data.length) {
-    return;
-  }
-  dispatch({
-    type: Types.PREPEND,
-    conversationId: conversation._id,
-    payload: data,
-  });
-  return data;
 };

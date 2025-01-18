@@ -38,7 +38,6 @@ export function Profile(props: { user: IUser }) {
       </div>
       <div>
         <TextField
-          variant="standard"
           label="Your name"
           fullWidth
           type="text"
@@ -49,7 +48,6 @@ export function Profile(props: { user: IUser }) {
         <TextField
           label="About your self"
           fullWidth
-          variant="standard"
           style={{ marginTop: "0.25rem" }}
           placeholder="Write something about yourself"
           value={about}

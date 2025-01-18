@@ -3,15 +3,17 @@ import { ConversationPageDesktop } from "src/conversation/pages/desktop";
 import { ChatPageDesktop } from "src/message/pages/desktop";
 import { withRouter } from "src/router";
 import PhotoComponent from "../../message/components/Photo";
-import Details from "../../conversation/components/Details";
+import { DetailsPage } from "../../conversation/components/Details";
 import { border } from "src/styles/css";
+import componentLoader from "src/components/component-loader";
+const Home = componentLoader(() => import("src/conversation/components/Home"));
 
 function ChatPage() {
   return (
     <>
       <div css={{ flex: 1 }}>{withRouter(ChatPageDesktop)}</div>
       <Routes>
-        <Route path="/details" element={<Details />} />
+        <Route path="/details" element={<DetailsPage />} />
       </Routes>
     </>
   );
@@ -20,13 +22,13 @@ function ChatPage() {
 export function HomePage() {
   return (
     <div css={{ display: "flex", height: "100%", overflow: "hidden" }}>
-      <div css={[{ flexBasis: 400 }, border.right(1)]}>
+      <div css={[{ flexBasis: 400, minWidth: 280 }, border.right(1)]}>
         <ConversationPageDesktop />
       </div>
       <Routes>
         <Route path="/:conversation/*" element={<ChatPage />} />
         <Route path="/:conversation/photos/:photo" element={<PhotoComponent />} />
-        <Route path="*" element={<div>Nothing exists</div>} />
+        <Route path="*" element={<Home />} />
       </Routes>
     </div>
   );

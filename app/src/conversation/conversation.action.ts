@@ -51,7 +51,9 @@ export const remove = (conversation: IConversation) => async (dispatch: Dispatch
 };
 
 export const updateUser = (payload: any): IUpdateUser => ({ type: Types.UPDATE_USER, payload });
+
 export const update = (payload: Partial<IConversation>): IUpdate => ({ type: Types.UPDATE, payload });
+
 export const updateAndSort = (payload: AtLeast<IConversation, "_id" | "messages">, isUnread?: boolean): INewMessage => ({
   type: Types.NEW_MESSAGE,
   payload,

@@ -1,9 +1,8 @@
 import Axios from "axios";
 import { Conversation, Conversations } from "@yacs/dto/conversation";
-import { type IConversation, Types } from "./types";
+import { type IConversation, Types, type IUpdateUser } from "./types";
 import { dateToJson } from "../helpers/date";
 import { conversationSchemaToConversation } from "./schema-converter";
-import * as conversationAction from "./conversation.action";
 import { store } from "../store";
 import type { IUser } from "../user/types";
 import { request } from "src/helpers/request";
@@ -42,8 +41,10 @@ function bufferToString(buff: ArrayBuffer) {
   return decoder.decode(buff);
 }
 
+export const updateUser = (payload: any): IUpdateUser => ({ type: Types.UPDATE_USER, payload });
+
 export function onUpdateUser(payload: Partial<IUser>) {
-  store.dispatch(conversationAction.updateUser(payload));
+  store.dispatch(updateUser(payload));
 }
 
 export function onConversationUpdate(payload: Partial<IConversation>) {

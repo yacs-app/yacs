@@ -1,8 +1,5 @@
 import { type IAuthState, type IAuthAction, LOGIN, UPDATE_USER, Types } from "./types";
-import { connect } from "../socket";
 import { auth, notificationSetting } from "src/app/app.service";
-
-connect(auth.token);
 
 const defaultState: IAuthState = {
   isLoggedIn: false,
