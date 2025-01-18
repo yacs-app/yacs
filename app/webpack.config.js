@@ -2,6 +2,7 @@ import path from "node:path";
 import { common, __dirname } from "./webpack.common.js";
 import ForkTsCheckerWebpackPlugin from "fork-ts-checker-webpack-plugin";
 import ReactRefresh from "@pmmmwh/react-refresh-webpack-plugin";
+import CircularDependencyPlugin from "circular-dependency-plugin";
 import ipAddress from "ip";
 const ip = ipAddress.address();
 /**
@@ -40,6 +41,13 @@ export default {
       { test: /\.css$/, use: ["style-loader", "css-loader"] },
     ],
   },
-  plugins: [new ForkTsCheckerWebpackPlugin(), ...common.plugins, new ReactRefresh()],
+  plugins: [
+    new ForkTsCheckerWebpackPlugin(),
+    ...common.plugins,
+    new ReactRefresh(),
+    new CircularDependencyPlugin({
+      exclude: /node_modules/,
+    }),
+  ],
   devServer,
 };

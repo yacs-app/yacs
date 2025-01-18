@@ -6,7 +6,7 @@ import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
 import type { IUser } from "../user/types";
 import * as messageAction from "./message.action";
 import * as conversationAction from "../conversation/conversation.action";
-import { type AppState, store } from "../store";
+import { type AppState, store, type Dispatch } from "../store";
 import { MessageStatus, Types } from "./types";
 import * as device from "./../device";
 import { getSocket } from "../socket";
@@ -152,4 +152,23 @@ export const onMessageRead = (payload: IMessageReadPayload) => {
       }),
     );
   }
+};
+
+export const fetchNextMessages = (conversation: IConversation) => async (dispatch: Dispatch, getState: () => AppState) => {
+  const { message: allMessage } = getState();
+  const messages = allMessage[conversation._id] ?? [];
+  const message = messages[messages.length - 1];
+  if (!message) {
+    return [];
+  }
+  const data = await fetchAll(conversation._id, { before: message.createdAt });
+  if (!data.length) {
+    return;
+  }
+  dispatch({
+    type: Types.PREPEND,
+    conversationId: conversation._id,
+    payload: data,
+  });
+  return data;
 };

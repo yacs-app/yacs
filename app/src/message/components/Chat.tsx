@@ -21,7 +21,7 @@ import {
 
 import { useConfirm } from "src/components/dialog";
 import { useNavigate } from "react-router";
-import { sendMessage } from "../message.service";
+import { fetchNextMessages, sendMessage } from "../message.service";
 import { useOnMessage, useScrollToBottom } from "../message.hooks";
 import * as call from "../../call/call.action";
 import { flex } from "src/styles/css";
@@ -170,7 +170,7 @@ export default function Chat({ conversation, ...props }: IProps) {
 
   async function handleNext() {
     setPaging(true);
-    await dispatch(messageAction.fetchNextMessages(conversation!));
+    await dispatch(fetchNextMessages(conversation!));
     setPaging(false);
   }
 

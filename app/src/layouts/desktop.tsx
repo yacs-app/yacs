@@ -36,7 +36,7 @@ export function DesktopApp(props: PropsWithChildren) {
           </Link>
         </ButtonBase>
       </aside>
-      <div css={flex.flex(1)}>{props.children}</div>
+      <div css={[flex.flex(1), { height: "100%", overflowY: "auto" }]}>{props.children}</div>
     </main>
   );
 }
