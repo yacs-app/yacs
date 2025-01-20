@@ -1,11 +1,11 @@
 /* eslint-disable no-shadow */
 import { EventEmitter } from "events";
-import Peer, { DataConnection, PeerJSOption } from "peerjs";
-import { EventTypes, FileEvent, ReceiverEvent } from "./types";
-import { sleep } from "./timer";
-import _chunk from "lodash/chunk";
+import { DataConnection, PeerJSOption, Peer } from "peerjs";
+import { EventTypes, FileEvent, ReceiverEvent } from "./types.js";
+import { sleep } from "./timer.js";
+import { chunk as _chunk } from "lodash-es";
 // eslint-disable-next-line object-curly-newline
-import { getBlock, getBytesPerSecond, getTotal, slice } from "./chunks";
+import { getBlock, getBytesPerSecond, getTotal, slice } from "./chunks.js";
 
 interface Sender {
   on(event: "open", listener: (id: string) => void): this;
@@ -19,6 +19,8 @@ interface Sender {
   on(event: "completed", listener: (file: File) => void): this;
   on(event: "cancelled", listener: () => void): this;
 }
+
+export { Sender };
 
 class Sender extends EventEmitter {
   peer: Peer;

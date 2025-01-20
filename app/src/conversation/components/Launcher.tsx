@@ -12,7 +12,7 @@ import styled from "@emotion/styled";
 import { AddGroup } from "./groups";
 import { AcceptCode } from "./accept-code";
 import { Connect } from "./Connect";
-import WhatsAppIcon from "../assets/whatsapp.svg";
+import WhatsAppIcon from "../assets/whatsapp.svg?react";
 import classnames from "classnames";
 import WhatsApp from "./whatsapp";
 import { DiscoverPermission } from "../../discover/components/permission";

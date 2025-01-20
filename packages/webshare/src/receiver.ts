@@ -1,10 +1,10 @@
 /* eslint-disable class-methods-use-this */
-import Peer, { DataConnection, PeerJSOption } from "peerjs";
+import { DataConnection, PeerJSOption, Peer } from "peerjs";
 import { EventEmitter } from "events";
-import { EventTypes, FileEvent, IFileMeta } from "./types";
-import { sleep } from "./timer";
-import log from "./log";
-import { getBytesPerSecond, getTotal, isLastInBlock } from "./chunks";
+import { EventTypes, FileEvent, IFileMeta } from "./types.js";
+import { sleep } from "./timer.js";
+import log from "./log.js";
+import { getBytesPerSecond, getTotal, isLastInBlock } from "./chunks.js";
 
 interface Receiver {
   on(event: "open", listener: (id: string) => void): this;
@@ -19,7 +19,7 @@ interface Receiver {
   on(event: "completed", listener: (file: File) => void): this;
   on(event: "cancelled", listener: (file: IFileMeta) => void): this;
 }
-
+export { Receiver };
 class Receiver extends EventEmitter {
   public peer?: Peer;
 
@@ -200,5 +200,3 @@ class Receiver extends EventEmitter {
     a.remove();
   }
 }
-
-export default Receiver;

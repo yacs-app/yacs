@@ -1,3 +1,3 @@
-export { default as Sender } from "./sender";
-export { default as Receiver } from "./receiver";
-export { humanFileSize } from "./util";
+export { Sender } from "./sender.js";
+export { Receiver } from "./receiver.js";
+export { humanFileSize } from "./util.js";

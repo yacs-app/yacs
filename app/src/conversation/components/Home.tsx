@@ -1,8 +1,8 @@
 import styled from "@emotion/styled";
-import LogoIcon from "../../assets/logo.svg";
-import ShareFileIcon from "../../assets/files-and-folders.svg";
-import ChatIcon from "../assets/chat-icon.svg";
-import ConnectIcon from "../../assets/link.svg";
+import LogoIcon from "../../assets/logo.svg?react";
+import ShareFileIcon from "../../assets/files-and-folders.svg?react";
+import ChatIcon from "../assets/chat-icon.svg?react";
+import ConnectIcon from "../../assets/link.svg?react";
 
 const Container = styled.div`
   color: #444;

@@ -1,8 +1,7 @@
 /* eslint-disable */
 
-import "babel-regenerator-runtime";
-import { Sender, Receiver } from ".";
-import { humanFileSize } from "./util";
+import { Sender, Receiver } from "./index.js";
+import { humanFileSize } from "./util.js";
 
 const labelInfo = document.getElementById("label:info")!;
 const labelError = document.getElementById("label:error")!;

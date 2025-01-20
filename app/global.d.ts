@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+/// <reference types="vite-plugin-svgr/client" />
+
 declare module "*.mp3" {
   const value: string;
   export = value;
@@ -18,11 +20,6 @@ declare module "*.jpeg" {
 declare module "*.webp" {
   const value: string;
   export = value;
-}
-
-declare module "*.svg" {
-  const value: React.FC<React.SVGProps<SVGSVGElement>>;
-  export default value;
 }
 
 type Optional<T, K extends keyof T> = Partial<T> & Omit<T, K>;

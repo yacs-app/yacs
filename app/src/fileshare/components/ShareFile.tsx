@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
 import styled from "@emotion/styled";
-import SheetIcon from "../assets/microsoft-excel.svg";
-
-import ExeIcon from "../assets/exe.svg";
+import SheetIcon from "../assets/microsoft-excel.svg?react";
+import ExeIcon from "../assets/exe.svg?react";
 
 import { EventEmitter } from "events";
 import { acceptFile, cancelFile, humanFileSize } from "../fileshare.service";
