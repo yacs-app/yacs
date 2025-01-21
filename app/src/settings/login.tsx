@@ -41,11 +41,9 @@ export function Login() {
     }
   });
   useEffect(() => {
-    console.log("is loaded", isLoaded);
     if (!isLoaded || typeof google === "undefined") {
       return;
     }
-    console.log({ google });
     google.accounts.id.renderButton(btnContainer.current!, { type: "standard", shape: "pill" });
   }, [isLoaded]);
 

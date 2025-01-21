@@ -7,8 +7,7 @@ import svgo from "@svgr/plugin-svgo";
 import svgJSX from "@svgr/plugin-jsx";
 const server = "http://localhost:3000";
 import { VitePWA } from "vite-plugin-pwa";
-
-const isDev = process.env.NODE_ENV === "development";
+import { manifest } from "./src/manifest";
 
 export default defineConfig({
   build: {
@@ -35,13 +34,17 @@ export default defineConfig({
     react(),
     nodePolyfills({
       globals: {
+        Buffer: "dev",
         process: false,
-        Buffer: false,
         global: false,
       },
     }),
     VitePWA({
       injectRegister: false,
+      manifest,
+      devOptions: {
+        enabled: true,
+      },
       injectManifest: {
         swSrc: "./service-worker.ts",
       },
