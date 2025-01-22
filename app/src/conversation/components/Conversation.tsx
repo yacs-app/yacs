@@ -182,6 +182,7 @@ export function ConversationList({ conversations, length, onAdd }: IProps) {
       </>
     );
   }
+
   return (
     <div
       className="conversations"
@@ -189,7 +190,7 @@ export function ConversationList({ conversations, length, onAdd }: IProps) {
         conversationsClass,
         css`
           padding-top: 8px;
-          height: 100vh;
+          height: 100%;
         `,
       ]}
     >

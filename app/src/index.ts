@@ -7,4 +7,4 @@ const root = document.createElement("div");
 document.body.appendChild(root);
 root.id = "app";
 
-renderApp(App as any, root);
+renderApp(App, root);

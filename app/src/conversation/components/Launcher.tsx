@@ -35,6 +35,7 @@ export function getPlatform() {
 
 const Container = styled.div`
   position: absolute;
+  z-index: 100;
   bottom: 30px;
   right: 30px;
   .launcher-btn {

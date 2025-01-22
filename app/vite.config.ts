@@ -5,10 +5,10 @@ import { nodePolyfills } from "vite-plugin-node-polyfills";
 import svg from "vite-plugin-svgr";
 import svgo from "@svgr/plugin-svgo";
 import svgJSX from "@svgr/plugin-jsx";
-const server = "http://localhost:3000";
 import { VitePWA } from "vite-plugin-pwa";
 import { manifest } from "./src/manifest";
 
+const server = "http://localhost:3000";
 export default defineConfig({
   build: {
     target: "es2022",
@@ -34,7 +34,7 @@ export default defineConfig({
     react(),
     nodePolyfills({
       globals: {
-        Buffer: "dev",
+        Buffer: false,
         process: false,
         global: false,
       },

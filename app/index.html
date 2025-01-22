@@ -63,6 +63,12 @@
     <div id="page-loader">
       <span>Please wait...<br />Getting stuff ready for you.</span>
     </div>
+    <script type="module">
+      import { Buffer } from "buffer";
+      if (typeof window !== "undefined") {
+        window.Buffer = Buffer;
+      }
+    </script>
     <script type="module" src="./src/index"></script>
   </body>
 </html>

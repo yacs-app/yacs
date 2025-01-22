@@ -16,7 +16,10 @@ const rootReducer = combineReducers({
   call,
   download,
 });
-const store = configureStore({ reducer: rootReducer });
+const store = configureStore({
+  reducer: rootReducer,
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware({ serializableCheck: false }),
+});
 export type AppState = ReturnType<typeof rootReducer>;
 export type Dispatch = typeof store.dispatch;
 export type AsyncDispatch<ReturnType = void> = ThunkAction<ReturnType, AppState, unknown, Action<string>>;
