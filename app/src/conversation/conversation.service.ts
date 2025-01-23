@@ -44,7 +44,7 @@ function bufferToString(buff: ArrayBuffer) {
 export const updateUser = (payload: any): IUpdateUser => ({ type: Types.UPDATE_USER, payload });
 
 export function onUpdateUser(payload: Partial<IUser>) {
-  store.dispatch(updateUser(payload));
+  store.dispatch(updateUser(payload) as any);
 }
 
 export function onConversationUpdate(payload: Partial<IConversation>) {

@@ -31,6 +31,7 @@ export interface IMessage {
   sender?: Sender;
   receiver?: Receiver;
   transferrate?: number;
+  isRead?: boolean;
 }
 
 export interface IAddMessage {

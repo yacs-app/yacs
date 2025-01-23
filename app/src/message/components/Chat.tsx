@@ -25,6 +25,9 @@ import { fetchNextMessages, sendMessage } from "../message.service";
 import { useOnMessage, useScrollToBottom } from "../message.hooks";
 import * as call from "../../call/call.action";
 import { flex } from "src/styles/css";
+import { messageActions } from "../redux/slice";
+import { conversationActions } from "src/conversation/redux/slice";
+import { fetchConversationThunk } from "src/conversation/redux/thunk";
 
 interface HeadingProps {
   selected: Set<string>;
@@ -170,12 +173,13 @@ export default function Chat({ conversation, ...props }: IProps) {
 
   async function handleNext() {
     setPaging(true);
-    await dispatch(fetchNextMessages(conversation!));
+    const nextMessages = await fetchNextMessages(conversation, messages);
+    dispatch(messageActions.append({ conversationId: conversation._id, messages: nextMessages }));
     setPaging(false);
   }
 
   function setActiveConversation() {
-    dispatch(conversationAction.setActive(conversation._id));
+    dispatch(conversationActions.set({ active: conversation._id }));
     dispatch(notificationAction.clearByRef(conversation._id));
   }
   function updateSeen() {
@@ -194,7 +198,7 @@ export default function Chat({ conversation, ...props }: IProps) {
   });
 
   useEffect(() => {
-    dispatch(conversationAction.fetch(conversation._id));
+    dispatch(fetchConversationThunk(conversation._id));
     setActiveConversation();
     updateSeen();
     return () => {

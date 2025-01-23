@@ -1,5 +1,4 @@
-import { withRouter } from "src/router";
-import ConversationContainer from "../components/conversation.container";
+import { ConversationContainer } from "../components/conversation.container";
 import { useState } from "react";
 import { TextField } from "@yacs/ui";
 import { flex, padding } from "src/styles/css";
@@ -11,7 +10,9 @@ export function ConversationPageDesktop() {
       <div css={[padding()]}>
         <TextField placeholder="Search here..." fullWidth value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
-      <div css={flex.flex(1)}>{withRouter(ConversationContainer, { query })}</div>
+      <div css={flex.flex(1)}>
+        <ConversationContainer query={query} />
+      </div>
     </div>
   );
 }

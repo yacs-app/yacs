@@ -1,51 +1,31 @@
-import React from "react";
-import { connect } from "react-redux";
+import { useMemo } from "react";
 import { ConversationList as Conversation } from "./Conversation";
-import type { AppState } from "../../store";
-import type { IConversationState, IConversation } from "../types";
-import * as conversation from "../conversation.action";
-import type { RouteProps } from "src/router";
+import { useDispatch, useSelector } from "src/store/hooks";
+import { useNavigate } from "react-router";
+import { conversationActions } from "../redux/slice";
+import { createConversation } from "../conversation.service";
 
-interface IProps extends RouteProps {
-  conversation: IConversationState;
-  dispatch: any;
-  location: Location;
+interface IProps {
   query?: string;
 }
-interface IState {}
 
-class ConversationContainer extends React.Component<IProps, IState> {
-  private handleAddConversation = async () => {
-    const c: IConversation = await this.props.dispatch(conversation.add());
-    this.props.navigate(`/${c._id}`);
+export function ConversationContainer({ query }: IProps) {
+  const navigate = useNavigate();
+  const conversations = useSelector((state) => state.conversation.data);
+  const dispatch = useDispatch();
+
+  const filteredConversations = useMemo(() => {
+    return conversations.filter((conv) => {
+      const q = new RegExp(`${query}`, "i");
+      return q.test(conv.user?.name ?? "") || q.test(conv.name || "");
+    });
+  }, [conversations, query]);
+
+  const handleAddConversation = async () => {
+    const conversation = await createConversation({});
+    dispatch(conversationActions.add(conversation));
+    navigate(`/${conversation._id}`);
   };
 
-  handleSearch = (query: string) => {
-    this.setState({ query });
-  };
-
-  public render() {
-    let conversations = this.props.conversation.data;
-    if (this.props.query) {
-      conversations = this.props.conversation.data.filter((conv) => {
-        const q = new RegExp(`${this.props.query}`, "i");
-        return q.test(conv.user?.name ?? "") || q.test(conv.name || "");
-      });
-    }
-
-    return (
-      <Conversation
-        length={this.props.conversation.data.length}
-        onAdd={this.handleAddConversation}
-        conversations={conversations}
-      />
-    );
-  }
+  return <Conversation length={conversations.length} onAdd={handleAddConversation} conversations={filteredConversations} />;
 }
-
-const mapState = (state: AppState) => ({
-  conversation: state.conversation,
-});
-
-const mapDispatch = (dispatch: any) => ({ dispatch });
-export default connect(mapState, mapDispatch)(ConversationContainer);
