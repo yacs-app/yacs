@@ -1,12 +1,26 @@
 import axios from "axios";
 import { authenticate } from "src/auth/authentication";
 import { subscribe } from "../service-worker-register";
+import { dateToJson } from "src/helpers/date";
+import type { IConversation } from "src/conversation/types";
+import { Conversations } from "@yacs/dto/conversation";
+import { request } from "src/helpers/request";
+import { conversationSchemaToConversation } from "src/conversation/schema-converter";
 
-import { fetchAll } from "src/conversation/conversation.service";
+export const fetchConversations = async (query: any = {}): Promise<IConversation[]> => {
+  dateToJson(query);
+  const [conversations] = await request.get<Conversations>("/api/conversations", Conversations, {
+    params: query,
+  });
+  if (!conversations.data) {
+    return [];
+  }
+  return conversations.data.map<IConversation>(conversationSchemaToConversation);
+};
 
 export const auth = await authenticate();
 export const notificationSetting = await subscribe(auth.device.notification).catch(() => undefined);
-export const conversations = await fetchAll({});
+export const conversations = await fetchConversations({});
 export async function addConnection(id: string) {
   const { data } = await axios.post(`/api/connect/${id}`);
   return data;

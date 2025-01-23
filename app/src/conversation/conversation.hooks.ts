@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDispatch } from "../store/hooks";
 import { acceptCode, connect as connectUser } from "./conversation.service";
-import { Types } from "./types";
+import { conversationActions } from "./redux/conversation-slice";
 
 export function useConversation() {
   function update() {}
@@ -14,7 +14,7 @@ export function useAcceptCode() {
   async function accept(code: string) {
     setLoading(true);
     const conversation = await acceptCode(code);
-    dispatch({ type: Types.ADD, payload: conversation });
+    dispatch(conversationActions.add(conversation));
     setLoading(false);
     return conversation;
   }
@@ -29,7 +29,7 @@ export function useConnect() {
     const conversation = await connectUser(user).finally(() => {
       setLoading(false);
     });
-    dispatch({ type: Types.ADD_OR_UPDATE, payload: conversation });
+    dispatch(conversationActions.add(conversation));
     return conversation;
   }
   return [connect, isLoading] as const;

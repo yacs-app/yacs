@@ -1,11 +1,18 @@
 import Axios from "axios";
-import { Conversation, Conversations } from "@yacs/dto/conversation";
-import { type IConversation, Types, type IUpdateUser } from "./types";
-import { dateToJson } from "../helpers/date";
+import { Conversation } from "@yacs/dto/conversation";
+import { type IConversation } from "./types";
 import { conversationSchemaToConversation } from "./schema-converter";
 import { store } from "../store";
 import type { IUser } from "../user/types";
 import { request } from "src/helpers/request";
+import { conversationActions } from "./redux/conversation-slice";
+import { getSocket } from "src/socket";
+import { MessageEvent } from "@yacs/dto/events";
+import { fetchConversations } from "src/app/app.service";
+
+export const fetchAll = fetchConversations;
+
+export const typingTimeout = 5;
 
 export async function acceptCode(code: string) {
   try {
@@ -15,17 +22,6 @@ export async function acceptCode(code: string) {
     throw new Error(err.response?.data ?? err.message);
   }
 }
-
-export const fetchAll = async (query: any = {}): Promise<IConversation[]> => {
-  dateToJson(query);
-  const [conversations] = await request.get<Conversations>("/api/conversations", Conversations, {
-    params: query,
-  });
-  if (!conversations.data) {
-    return [];
-  }
-  return conversations.data.map<IConversation>(conversationSchemaToConversation);
-};
 
 export const fetch = async (id: string) => {
   try {
@@ -41,17 +37,12 @@ function bufferToString(buff: ArrayBuffer) {
   return decoder.decode(buff);
 }
 
-export const updateUser = (payload: any): IUpdateUser => ({ type: Types.UPDATE_USER, payload });
-
 export function onUpdateUser(payload: Partial<IUser>) {
-  store.dispatch(updateUser(payload) as any);
+  store.dispatch(conversationActions.updateUser(payload));
 }
 
 export function onConversationUpdate(payload: Partial<IConversation>) {
-  store.dispatch({
-    type: Types.UPDATE,
-    payload,
-  });
+  store.dispatch(conversationActions.update(payload));
 }
 
 export async function connect(id: string) {
@@ -67,3 +58,29 @@ export async function createConversation(props: Partial<IConversation>) {
   const { data } = await Axios.post<IConversation>("/api/conversations", props);
   return data;
 }
+
+const conversationTyping: Map<string, { timer?: any; status: boolean }> = new Map();
+export const sendTyping = (conversationId: string, status: boolean) => {
+  if (conversationTyping.has(conversationId)) {
+    if (conversationTyping.get(conversationId)?.status === status) {
+      return;
+    }
+  }
+  getSocket().emit(MessageEvent.TYPING, { conversationId, typing: status });
+  conversationTyping.set(conversationId, { status });
+  clearTyping(conversationId);
+};
+
+const clearTyping = (id: string) => {
+  if (conversationTyping.get(id)?.timer) {
+    clearTimeout(conversationTyping.get(id)?.timer);
+  }
+  conversationTyping.get(id)!.timer = setTimeout(() => {
+    conversationTyping.delete(id);
+  }, typingTimeout * 1000);
+};
+
+export const removeConversation = async (conversation: IConversation) => {
+  store.dispatch(conversationActions.remove(conversation));
+  await Axios.delete(`/api/conversations/${conversation._id}`);
+};

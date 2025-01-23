@@ -4,11 +4,12 @@ import { isMobile } from "../../device";
 import type { IConversation } from "../../conversation/types";
 import styled from "@emotion/styled";
 import { useDispatch } from "react-redux";
-import * as conversationAction from "../../conversation/conversation.action";
 import FileUpload from "./FileUpload";
 import { TextareaAutosize, IconButton } from "@yacs/ui";
 import { Close as CloseIcon, Send as SendIcon } from "@yacs/ui/icons";
 import { motion, AnimatePresence } from "framer-motion";
+import { conversationActions } from "src/conversation/redux/conversation-slice";
+import { sendTyping } from "src/conversation/conversation.service";
 
 interface IState {
   message: string;
@@ -46,7 +47,7 @@ const ReplyMessage = (props: any) => {
   }, [c.reply]);
 
   const removeReply = () => {
-    dispatch(conversationAction.update({ _id: props.conversation._id, reply: undefined }) as any);
+    dispatch(conversationActions.update({ _id: props.conversation._id, reply: undefined }) as any);
   };
   const handleClose = () => {
     focusInput();
@@ -83,7 +84,7 @@ class Composer extends React.Component<IProps, IState> {
     e.preventDefault();
     e.stopPropagation();
     this.setState({ message: e.target.value });
-    conversationAction.sendTyping(this.props.conversation._id, Boolean(e.target.value));
+    sendTyping(this.props.conversation._id, Boolean(e.target.value));
   };
 
   public handleKeyDown = (e: any) => {

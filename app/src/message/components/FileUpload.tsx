@@ -1,10 +1,10 @@
 import { useDispatch } from "react-redux";
-import * as messageAction from "../message.action";
 import type { IConversation } from "../../conversation/types";
 import { useComposerHint } from "./hint";
 import { sendFile } from "../../fileshare/fileshare.service";
 import { Tooltip, IconButton, Box } from "@yacs/ui";
 import { AttachFile as FileIcon, Image as ImageIcon } from "@yacs/ui/icons";
+import { sendImage } from "../message.service";
 
 interface IProps {
   conversation: IConversation;
@@ -14,7 +14,7 @@ export default function FileUpload(props: IProps) {
   const hint = useComposerHint();
   const handleFileUpload = async (e: any) => {
     for (const file of e.target.files) {
-      dispatch(messageAction.sendImage(props.conversation, file) as any);
+      await sendImage(props.conversation, file);
     }
   };
   const handleSendFile = async (e: any) => {

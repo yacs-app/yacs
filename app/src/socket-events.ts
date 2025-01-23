@@ -1,20 +1,17 @@
 import { Socket } from "socket.io-client";
-import { Types as ConversationTypes, type IConversation } from "./conversation/types";
+import { type IConversation } from "./conversation/types";
 import { store } from "./store";
 import * as notify from "./helpers/notification";
 import * as refresh from "./conversation/refresh";
-import * as messageAction from "./message/message.action";
-import * as conversationAction from "./conversation/conversation.action";
 import * as notificationAction from "./notification/notification.action";
 import * as callAction from "./call/call.action";
 import { ConnectionEvent, ConversationEvent, CallEvent, MessageEvent, UserEvent } from "@yacs/dto/events";
 import type { IMessage } from "./message/message.interface";
-import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead } from "./message/message.service";
-import { onConversationUpdate, onUpdateUser } from "./conversation/conversation.service";
+import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead, updateSeen } from "./message/message.service";
+import { onConversationUpdate, onUpdateUser, typingTimeout } from "./conversation/conversation.service";
 import * as device from "./device";
-
-const UPDATE = ConversationTypes.UPDATE;
-const ADD = ConversationTypes.ADD;
+import { messageActions } from "./message/redux/message-slice";
+import { conversationActions } from "./conversation/redux/conversation-slice";
 
 declare global {
   interface Window {
@@ -50,15 +47,12 @@ const handleCallDisconnect = () => {
 };
 
 const handleCall = (message: IMessage) => {
-  store.dispatch(messageAction.add({ ...message, key: message._id! }));
+  store.dispatch(messageActions.add({ ...message, key: message._id! }));
   callAction.incoming(message);
 };
 
 const handleConversation = (payload: IConversation) => {
-  store.dispatch({
-    type: ADD,
-    payload,
-  });
+  store.dispatch(conversationActions.add(payload));
   notify.send({
     title: payload.user?.name ?? "User",
     body: "New conversation",
@@ -67,10 +61,7 @@ const handleConversation = (payload: IConversation) => {
 };
 
 const handleRemoveConversation = (payload: any) => {
-  store.dispatch({
-    type: ConversationTypes.REMOVE,
-    payload,
-  });
+  store.dispatch(conversationActions.remove(payload));
 };
 
 let isDisconnected = false;
@@ -92,13 +83,12 @@ type Timeout = ReturnType<typeof setTimeout>;
 const conversationTimers: Map<string, Timeout> = new Map();
 
 const handleTyping = (payload: ITyping) => {
-  store.dispatch({
-    type: UPDATE,
-    payload: {
+  store.dispatch(
+    conversationActions.update({
       _id: payload.conversationId,
       typing: payload.typing === true ? "typing" : payload.typing ? `${payload.typing} is typing` : false,
-    },
-  });
+    }),
+  );
   if (payload.typing) {
     if (conversationTimers.has(payload.conversationId)) {
       clearTimeout(conversationTimers.get(payload.conversationId)!);
@@ -106,14 +96,13 @@ const handleTyping = (payload: ITyping) => {
     conversationTimers.set(
       payload.conversationId,
       setTimeout(() => {
-        store.dispatch({
-          type: UPDATE,
-          payload: {
+        store.dispatch(
+          conversationActions.update({
             _id: payload.conversationId,
             typing: false,
-          },
-        });
-      }, conversationAction.typingTimeout * 1000),
+          }),
+        );
+      }, typingTimeout * 1000),
     );
   }
 };
@@ -134,5 +123,5 @@ const handleWakeUp = () => {
     return;
   }
   store.dispatch(notificationAction.clearByRef(conversation._id) as any);
-  store.dispatch(messageAction.updateSeen(conversation) as any);
+  updateSeen(conversation);
 };

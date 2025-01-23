@@ -8,8 +8,6 @@ import "./message-swipeable.scss";
 import { useDispatch, useSelector } from "../../store/hooks";
 import { CircularProgress, InfiniteLoader, Wait, IconButton, ButtonBase, Time } from "@yacs/ui";
 import { useEffect, useState } from "react";
-import * as conversationAction from "../../conversation/conversation.action";
-import * as messageAction from "../message.action";
 import * as notificationAction from "../../notification/notification.action";
 import {
   Close as CloseIcon,
@@ -21,13 +19,14 @@ import {
 
 import { useConfirm } from "src/components/dialog";
 import { useNavigate } from "react-router";
-import { fetchNextMessages, sendMessage } from "../message.service";
+import { fetchNextMessages, sendMessage, updateSeen } from "../message.service";
 import { useOnMessage, useScrollToBottom } from "../message.hooks";
 import * as call from "../../call/call.action";
 import { flex } from "src/styles/css";
-import { messageActions } from "../redux/slice";
-import { conversationActions } from "src/conversation/redux/slice";
+import { messageActions } from "../redux/message-slice";
+import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { fetchConversationThunk } from "src/conversation/redux/thunk";
+import { removeMessages } from "../redux/message-thunk";
 
 interface HeadingProps {
   selected: Set<string>;
@@ -64,7 +63,7 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
 
   const handleDeleteSelected = async () => {
     confirm("Only your messages will be deleted, sure to continue?", async () => {
-      await dispatch(messageAction.removeMessages(conversation._id, selected) as any);
+      await dispatch(removeMessages({ conversationId: conversation._id, id: selected }));
       onClearSelection();
     });
   };
@@ -163,6 +162,7 @@ interface IProps {
 export default function Chat({ conversation, ...props }: IProps) {
   const dispatch = useDispatch();
   const [isPaging, setPaging] = useState(false);
+  console.log({ conversation });
   const messages = useSelector(
     (state) => state.message[conversation._id] || [],
     (a, b) => {
@@ -182,9 +182,6 @@ export default function Chat({ conversation, ...props }: IProps) {
     dispatch(conversationActions.set({ active: conversation._id }));
     dispatch(notificationAction.clearByRef(conversation._id));
   }
-  function updateSeen() {
-    dispatch(messageAction.updateSeen(conversation));
-  }
 
   function handleSend(message: string) {
     sendMessage(conversation, { text: message });
@@ -200,9 +197,9 @@ export default function Chat({ conversation, ...props }: IProps) {
   useEffect(() => {
     dispatch(fetchConversationThunk(conversation._id));
     setActiveConversation();
-    updateSeen();
+    updateSeen(conversation);
     return () => {
-      dispatch(conversationAction.setActive(undefined as any));
+      dispatch(conversationActions.set({ active: undefined }));
     };
   }, [conversation._id]);
 

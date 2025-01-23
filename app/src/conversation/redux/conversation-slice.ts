@@ -1,9 +1,11 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { conversations } from "src/app/app.service";
 import type { IConversation, IConversationState } from "../types";
-import { add } from "src/message/redux/slice";
-import { arrayMoveImmutable } from "array-move";
+import { messageActions } from "src/message/redux/message-slice";
+import { arrayMoveMutable } from "array-move";
 import { fetchConversationThunk } from "./thunk";
+import type { IMessage } from "src/message/message.interface";
+import { truncate } from "src/helpers/string";
 
 const initialState: IConversationState = {
   isLoading: true,
@@ -18,16 +20,43 @@ export const conversationSlice = createSlice({
     set(state, action: PayloadAction<Partial<IConversationState>>) {
       Object.assign(state, action);
     },
+    append(state, action: PayloadAction<IConversation[]>) {
+      state.data = [...action.payload, ...state.data];
+    },
+
     add(state, action: PayloadAction<IConversation>) {
       state.data.unshift(action.payload);
     },
+
+    remove(state, action: PayloadAction<AtLeast<IConversation, "_id">>) {
+      state.data = state.data.filter((x) => x._id !== action.payload._id);
+    },
+
     update(state, action: PayloadAction<Partial<IConversation>>) {
       const conversation = state.data.find((x) => action.payload._id === x._id);
       Object.assign(conversation!, action.payload);
     },
+
+    updateUser(state, action: PayloadAction<Partial<IConversation["user"]>>) {
+      state.data.forEach((conversation) => {
+        if (conversation.user && conversation.user._id === action.payload!._id) {
+          Object.assign(conversation.user!, action.payload);
+        }
+      });
+    },
+
+    addReply(state, action: PayloadAction<IMessage>) {
+      const message = action.payload;
+      const conversation = state.data.find((x) => x._id === message.conversationId!)!;
+      conversation.reply = {
+        _id: message._id!,
+        text: truncate(message.text, 180),
+      };
+    },
   },
+
   extraReducers(builder) {
-    builder.addCase(add, (state, action) => {
+    builder.addCase(messageActions.add, (state, action) => {
       const isUnread = action.payload.isRead === false;
       const { conversationId } = action.payload;
       const index = state.data.findIndex((x) => x._id === conversationId);
@@ -41,7 +70,7 @@ export const conversationSlice = createSlice({
       conversation.messages = [action.payload];
       conversation.typing = false;
       if (index !== 0) {
-        state.data = arrayMoveImmutable(state.data, index, 0);
+        arrayMoveMutable(state.data, index, 0);
       }
     });
 

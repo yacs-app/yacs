@@ -3,7 +3,6 @@ import { type IConversation } from "../types";
 import { toThumb, getUserColor } from "../../helpers/name";
 import { useDispatch } from "src/store/hooks";
 import { useScreen } from "@yacs/hooks";
-import * as conversationAction from "../conversation.action";
 import componentLoader from "../../components/component-loader";
 import {
   Wait,
@@ -30,6 +29,7 @@ import { conversationsClass } from "../styles/conversation.style";
 import { useActiveConversationId } from "../hooks";
 import { background } from "src/styles/css";
 import { useNavigate } from "react-router";
+import { conversationActions } from "../redux/conversation-slice";
 
 const HomePage = componentLoader(() => import("./Home"));
 
@@ -75,7 +75,7 @@ const ConversationAction = ({ conversation }: { conversation: IConversation }) =
       ? "Are you sure to leave the conversation?"
       : "Conversation will be deleted along with messages from both ends, are you sure ?";
     confirm(message, async () => {
-      await dispatch(conversationAction.remove(conversation) as any);
+      await dispatch(conversationActions.remove(conversation));
     });
   };
 

@@ -2,9 +2,9 @@ import { MessageEvent } from "@yacs/dto/events";
 import { useSocket, useSocketEvent } from "../socket-listener";
 import type { IMessage } from "./message.interface";
 import { useDispatch } from "src/store/hooks";
-import { Types } from "./types";
 import { useRef } from "react";
 import scrollTo from "animated-scroll-to";
+import { messageActions } from "./redux/message-slice";
 
 export function useScrollToBottom() {
   const ref = useRef<HTMLDivElement>(null);
@@ -32,7 +32,7 @@ export function useMessage(conversationId: string) {
   }
   async function removeAll(id: string[]) {
     await socket.send(MessageEvent.DELETE_ALL, id);
-    dispatch({ type: Types.REMOVE_ALL, conversationId, payload: id });
+    dispatch(messageActions.remove({ conversationId, messages: new Set(id) }));
   }
   return { send, removeAll };
 }

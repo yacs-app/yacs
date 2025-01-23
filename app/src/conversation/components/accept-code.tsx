@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { Types } from "../types";
 import { Alert, Button, TextField } from "@yacs/ui";
 import { useNavigate } from "react-router";
 import { useDispatch } from "react-redux";
 import { type Dispatch } from "../../store";
 import { acceptCode } from "../conversation.service";
-
-const ADD_CONVERSATION = Types.ADD;
+import { conversationActions } from "../redux/conversation-slice";
 
 interface IProps {
   onClose(): void;
@@ -25,10 +23,7 @@ export function AcceptCode(props: IProps) {
     setLoading(true);
     try {
       const conversation = await acceptCode(code);
-      dispatch({
-        type: ADD_CONVERSATION,
-        payload: conversation,
-      });
+      dispatch(conversationActions.add(conversation));
       props.onClose();
       history(`/${conversation._id}`);
     } catch (err: any) {

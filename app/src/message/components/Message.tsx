@@ -15,10 +15,10 @@ import Linkify from "linkify-react";
 import type { IUser } from "../../user/types";
 import { getUserColor } from "../../helpers/name";
 import CallHistory from "../../call/components/CallHistory";
-import * as messageAction from "../message.action";
 import type { IMessage } from "../message.interface";
 import { MessageStatus } from "../types";
 import { Image } from "../../db/components/image";
+import { conversationActions } from "src/conversation/redux/conversation-slice";
 
 const MessageFooter = styled.div`
   font-size: 0.8em;
@@ -190,7 +190,7 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
   const isSelectable = useSelectable(message);
   const hint = useHint(message);
   const handleReply = () => {
-    dispatch(messageAction.addReply(message));
+    dispatch(conversationActions.addReply(message));
     hint?.close();
     focusInput();
   };

@@ -2,6 +2,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { IMessage, IMessageState } from "../message.interface";
 import { fetchConversationThunk } from "src/conversation/redux/thunk";
 import type { IConversation } from "src/conversation/types";
+import { removeMessages } from "./message-thunk";
 
 const initialState: IMessageState = {};
 export const messageSlice = createSlice({
@@ -21,23 +22,34 @@ export const messageSlice = createSlice({
       state[conversation].push(...action.payload.messages);
     },
 
-    update(state, action: PayloadAction<Partial<IMessage>>) {
-      const message = state[action.payload.conversationId!].find((x) => x._id === action.payload._id);
+    prepend(state, action: PayloadAction<{ conversationId: string; messages: IMessage[] }>) {
+      const conversation = action.payload.conversationId;
+      state[conversation].unshift(...action.payload.messages);
+    },
+
+    update(state, action: PayloadAction<AtLeast<IMessage, "_id" | "conversationId">>) {
+      const message = state[action.payload.conversationId].find((x) => x._id === action.payload._id);
       Object.assign(message!, action.payload);
     },
-    updateByKey(state, action: PayloadAction<Partial<IMessage>>) {
+
+    updateByKey(state, action: PayloadAction<AtLeast<IMessage, "key">>) {
       const message = state[action.payload.conversationId!].find((x) => x.key === action.payload.key);
       Object.assign(message!, action.payload);
     },
 
-    remove(state, action: PayloadAction<{ conversationId: string; messages: string[] }>) {
+    remove(state, action: PayloadAction<{ conversationId: string; messages: Set<string> }>) {
       const { conversationId, messages } = action.payload;
-      state[conversationId] = state[conversationId].filter((x) => !messages.includes(x.key));
+      state[conversationId] = state[conversationId].filter((x) => !messages.has(x.key));
     },
   },
   extraReducers(builder) {
     builder.addCase(fetchConversationThunk.fulfilled, (state, action: PayloadAction<IConversation>) => {
       state[action.payload._id] = action.payload.messages;
+    });
+
+    builder.addCase(removeMessages.fulfilled, (state, action) => {
+      const { conversationId, id } = action.meta.arg;
+      state[conversationId] = state[conversationId].filter((x) => !id.has(x._id!));
     });
   },
 });

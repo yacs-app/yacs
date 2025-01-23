@@ -1,8 +1,9 @@
 import { store } from "../store";
-import { type IConversation, Types } from "./types";
+import { type IConversation } from "./types";
 import * as conversationService from "./conversation.service";
 import * as messageService from "../message/message.service";
-import { Types as MessageTypes } from "../message/types";
+import { conversationActions } from "./redux/conversation-slice";
+import { messageActions } from "src/message/redux/message-slice";
 
 export async function updateConversation() {
   const { conversation } = store.getState();
@@ -15,10 +16,7 @@ export async function updateConversation() {
   if (conversations.length === 0) {
     return;
   }
-  store.dispatch({
-    type: Types.PREPEND,
-    payload: conversations,
-  });
+  store.dispatch(conversationActions.append(conversations));
 }
 
 export async function updateMessages(conversation: IConversation) {
@@ -31,20 +29,20 @@ export async function updateMessages(conversation: IConversation) {
   if (!data.length) {
     return;
   }
-  store.dispatch({
-    type: MessageTypes.PREPEND,
-    conversationId: conversation._id,
-    payload: data.map((message) => ({ ...message, key: message._id! })),
-  });
+  store.dispatch(
+    messageActions.prepend({
+      conversationId: conversation._id,
+      messages: data.map((message) => ({ ...message, key: message._id! })),
+    }),
+  );
 
-  store.dispatch({
-    type: Types.UPDATE,
-    payload: {
+  store.dispatch(
+    conversationActions.update({
       _id: conversation._id,
       messages: [data[data.length - 1]],
       unreads: data.map((x) => x._id!),
-    },
-  });
+    }),
+  );
 }
 
 function getDateJson(date: Date | string) {

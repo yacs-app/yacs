@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { ConversationList as Conversation } from "./Conversation";
 import { useDispatch, useSelector } from "src/store/hooks";
 import { useNavigate } from "react-router";
-import { conversationActions } from "../redux/slice";
+import { conversationActions } from "../redux/conversation-slice";
 import { createConversation } from "../conversation.service";
 
 interface IProps {

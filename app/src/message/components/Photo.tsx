@@ -5,10 +5,10 @@ import { IconButton } from "@yacs/ui";
 import "./photo.scss";
 import type { Dispatch } from "../../store";
 import { MessageEvent } from "@yacs/dto/events";
-import * as messageAction from "../message.action";
 import { getSocket } from "../../socket";
 import { Image } from "../../db/components/image";
 import { useNavigate, useParams, useSearchParams } from "react-router";
+import { messageActions } from "../redux/message-slice";
 
 const urlFilename = (url: string) => url.split("/").pop()!;
 
@@ -66,7 +66,7 @@ function Photo() {
     getSocket().emit(MessageEvent.DELETE, {
       _id: params.photo,
     });
-    dispatch(messageAction.removeAll(params.conversation!, [params.photo!]));
+    dispatch(messageActions.remove({ conversationId: params.conversation!, messages: new Set([params.photo!]) }));
     navigate(-1);
   };
 

@@ -4304,6 +4304,7 @@ __metadata:
   resolution: "app@workspace:app"
   dependencies:
     "@emotion/react": "npm:^11.14.0"
+    "@emotion/serialize": "npm:^1.3.3"
     "@emotion/styled": "npm:^11.14.0"
     "@mui/material": "npm:^6.3.0"
     "@mui/styles": "npm:^6.3.0"
@@ -4336,14 +4337,12 @@ __metadata:
     animated-scroll-to: "npm:^2.3.0"
     array-move: "npm:^4.0.0"
     axios: "npm:^1.7.9"
-    buffer: "npm:^6.0.3"
     classnames: "npm:^2.5.1"
     cropperjs: "npm:^1.6.2"
     debug: "npm:^4.4.0"
     dotenv: "npm:^16.4.7"
     framer-motion: "npm:^11.15.0"
     generate-password: "npm:^1.7.1"
-    ip: "npm:^2.0.1"
     linkify-react: "npm:^4.2.0"
     linkifyjs: "npm:^4.2.0"
     localforage: "npm:^1.10.0"
@@ -4374,6 +4373,7 @@ __metadata:
     vite-plugin-pwa: "npm:^0.21.1"
     vite-plugin-sass: "npm:^0.1.0"
     vite-plugin-svgr: "npm:^4.3.0"
+    workbox-cacheable-response: "npm:^7.3.0"
     workbox-core: "npm:^7.3.0"
     workbox-precaching: "npm:^7.3.0"
     workbox-routing: "npm:^7.3.0"
@@ -4991,16 +4991,6 @@ __metadata:
     base64-js: "npm:^1.3.1"
     ieee754: "npm:^1.1.13"
   checksum: 10/997434d3c6e3b39e0be479a80288875f71cd1c07d75a3855e6f08ef848a3c966023f79534e22e415ff3a5112708ce06127277ab20e527146d55c84566405c7c6
-  languageName: node
-  linkType: hard
-
-"buffer@npm:^6.0.3":
-  version: 6.0.3
-  resolution: "buffer@npm:6.0.3"
-  dependencies:
-    base64-js: "npm:^1.3.1"
-    ieee754: "npm:^1.2.1"
-  checksum: 10/b6bc68237ebf29bdacae48ce60e5e28fc53ae886301f2ad9496618efac49427ed79096750033e7eab1897a4f26ae374ace49106a5758f38fb70c78c9fda2c3b1
   languageName: node
   linkType: hard
 
@@ -7934,7 +7924,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ieee754@npm:^1.1.13, ieee754@npm:^1.2.1":
+"ieee754@npm:^1.1.13":
   version: 1.2.1
   resolution: "ieee754@npm:1.2.1"
   checksum: 10/d9f2557a59036f16c282aaeb107832dc957a93d73397d89bbad4eb1130560560eb695060145e8e6b3b498b15ab95510226649a0b8f52ae06583575419fe10fc4
@@ -8083,13 +8073,6 @@ __metadata:
   version: 2.0.0
   resolution: "ip@npm:2.0.0"
   checksum: 10/1270b11e534a466fb4cf4426cbcc3a907c429389f7f4e4e3b288b42823562e88d6a509ceda8141a507de147ca506141f745005c0aa144569d94cf24a54eb52bc
-  languageName: node
-  linkType: hard
-
-"ip@npm:^2.0.1":
-  version: 2.0.1
-  resolution: "ip@npm:2.0.1"
-  checksum: 10/d6dd154e1bc5e8725adfdd6fb92218635b9cbe6d873d051bd63b178f009777f751a5eea4c67021723a7056325fc3052f8b6599af0a2d56f042c93e684b4a0349
   languageName: node
   linkType: hard
 
@@ -13430,7 +13413,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"workbox-cacheable-response@npm:7.3.0":
+"workbox-cacheable-response@npm:7.3.0, workbox-cacheable-response@npm:^7.3.0":
   version: 7.3.0
   resolution: "workbox-cacheable-response@npm:7.3.0"
   dependencies:

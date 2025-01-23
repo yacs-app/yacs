@@ -5,8 +5,8 @@ import auth from "../auth/auth.reducer";
 import notifications from "../notification/notification.reducer";
 import call from "../call/call.reducer";
 import download from "../download/reducer";
-import { conversationReducer } from "src/conversation/redux/slice";
-import { messageSlice } from "src/message/redux/slice";
+import { conversationReducer } from "src/conversation/redux/conversation-slice";
+import { messageSlice } from "src/message/redux/message-slice";
 
 const rootReducer = combineReducers({
   conversation: conversationReducer,

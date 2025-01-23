@@ -24,8 +24,8 @@ import {
 } from "@yacs/ui";
 import { Add as AddIcon, Close as CloseIcon } from "@yacs/ui/icons";
 import Axios from "axios";
-import * as messageAction from "../../message/message.action";
 import { type IMessage } from "../../message/message.interface";
+import { messageActions } from "src/message/redux/message-slice";
 
 interface IUserSelectionProps {
   conversations: IConversation[];
@@ -125,7 +125,7 @@ export default function GroupUsers(props: IProps) {
       return;
     }
     Axios.delete<IMessage>(`/api/conversations/${props.conversation._id}/users/${user._id}`).then(({ data }) => {
-      dispatch(messageAction.add(data));
+      dispatch(messageActions.add(data));
     });
     setUsers(users.filter((u) => user._id !== u._id));
   };
@@ -142,7 +142,7 @@ export default function GroupUsers(props: IProps) {
   const handleAdd = async (allUsers: string[]) => {
     const { data } = await Axios.post<IMessage[]>(`/api/conversations/${props.conversation._id}/users`, allUsers);
     data.forEach((message) => {
-      dispatch(messageAction.add(message));
+      dispatch(messageActions.add(message));
     });
     fetchUsers();
   };

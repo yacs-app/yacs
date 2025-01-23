@@ -17,7 +17,6 @@ import {
 import { ExpandMore as ExpandMoreIcon } from "@yacs/ui/icons";
 
 import SharableText from "../../helpers/SharableText";
-import { useActiveConversation } from "src/conversation/hooks";
 /* eslint-disable react/no-unused-prop-types */
 interface IProps {
   conversation: IConversation;
@@ -75,12 +74,11 @@ export const AssignCode = ({ conversation }: IProps) => {
   );
 };
 
-const ShareCode = () => {
+const ShareCode = ({ conversation }: IProps) => {
   const [copied, setCopied] = useState(false);
   const handleCopy = () => {
     setCopied(true);
   };
-  const [conversation] = useActiveConversation();
   const url = new URL(`/~/${conversation?.code}`, location.href);
 
   return (
@@ -112,7 +110,7 @@ export default function Welcome(props: IProps) {
           </ExpansionPanelSummary>
           <ExpansionPanelDetails>
             {/* eslint-disable react/jsx-props-no-spreading */}
-            <ShareCode />
+            <ShareCode conversation={props.conversation} />
           </ExpansionPanelDetails>
         </ExpansionPanel>
         <ExpansionPanel expanded={mode === "code"} onChange={() => setMode("code")}>

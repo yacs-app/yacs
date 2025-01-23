@@ -9,14 +9,3 @@ export enum MessageStatus {
   COMPLETED = 8,
   DECLINED = 9,
 }
-
-export enum Types {
-  ADD = "m/a",
-  SET = "m/s",
-  REMOVE = "m/r",
-  UPDATE = "m/u",
-  UPDATE_KEY = "m/uk",
-  PREPEND = "m/p",
-  UPDATE_OR_APPEND = "m/ap",
-  REMOVE_ALL = "m/ra",
-}

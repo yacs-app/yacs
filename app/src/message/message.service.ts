@@ -18,8 +18,10 @@ import _ from "lodash";
 const { omit } = _;
 
 import { Socket } from "socket.io-client";
-import { messageActions } from "./redux/slice";
-import { conversationActions } from "src/conversation/redux/slice";
+import { messageActions } from "./redux/message-slice";
+import { conversationActions } from "src/conversation/redux/conversation-slice";
+import Photo from "src/helpers/Photo";
+import axios from "axios";
 
 export const fetchAll = async (conversation: string, query: any = {}): Promise<IMessage[]> => {
   dateToJson(query);
@@ -132,7 +134,47 @@ export async function sendMessage(conversation: IConversation, data: AtLeast<IMe
 }
 
 export const onRemoveMessages = async (data: { conversationId: string; messages: string[] }) => {
-  store.dispatch(messageActions.remove(data));
+  store.dispatch(messageActions.remove({ conversationId: data.conversationId, messages: new Set(data.messages) }));
+};
+
+export async function sendImage(conversation: IConversation, file: File) {
+  const photo = await Photo.createFromFile(file);
+  const formData = new FormData();
+  const blob = (await photo?.compress(1024).blob(80))!;
+  formData.append("file", blob, photo?.name);
+  const key = new Date().getTime().toString();
+  const payload: IMessage = {
+    key,
+    text: photo!.name!,
+    type: "image",
+    isAuthor: true,
+    conversationId: conversation._id,
+    createdAt: new Date(),
+    parent: conversation.reply,
+    status: MessageStatus.SENDING,
+  };
+  store.dispatch(messageActions.add(payload));
+  if (conversation.reply) {
+    store.dispatch(conversationActions.update({ _id: conversation._id, reply: undefined }));
+  }
+  try {
+    const { data: message } = await axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
+    store.dispatch(messageActions.updateByKey({ ...message, key }));
+    return message;
+  } catch (err: any) {
+    store.dispatch(
+      messageActions.updateByKey({ key, conversationId: conversation._id, _error: err.response?.data ?? err.message }),
+    );
+  }
+}
+
+export const updateSeen = (conversation: IConversation) => {
+  const socket = getSocket();
+  socket.emit(MessageEvent.READ, {
+    conversation: conversation._id,
+    messages: conversation.unreads,
+  });
+  store.dispatch(conversationActions.update({ _id: conversation._id, unreads: [] }));
 };
 
 export const onMessageRead = (payload: IMessageReadPayload) => {

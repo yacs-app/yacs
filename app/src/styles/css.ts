@@ -869,17 +869,10 @@ const flexVariations = {
 export type FlexModifier = keyof typeof flexVariations;
 
 export function flex(...modifiers: FlexModifier[]) {
-  return css(
-    { display: "flex" },
-    modifiers.map((x) => flexVariations[x]),
-  );
+  return css({ display: "flex" }, modifiers.map((x) => flexVariations[x]) as any);
 }
 
-flex.inline = (...modifiers: FlexModifier[]) =>
-  css(
-    { display: "inline-flex" },
-    modifiers.map((x) => flexVariations[x]),
-  );
+flex.inline = (...modifiers: FlexModifier[]) => css({ display: "inline-flex" }, modifiers.map((x) => flexVariations[x]) as any);
 
 flex.flex = (f: number) => css({ flex: f });
 

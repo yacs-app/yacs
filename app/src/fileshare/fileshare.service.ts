@@ -1,11 +1,11 @@
 import { MessageEvent } from "@yacs/dto/events";
 import { type IConversation } from "../conversation/types";
-import { update } from "../message/message.action";
 import { type IMessage } from "../message/message.interface";
 import { sendMessage } from "../message/message.service";
 import { MessageStatus } from "../message/types";
 import { getSocket } from "../socket";
 import { type Dispatch, store } from "../store";
+import { messageActions } from "src/message/redux/message-slice";
 
 export function humanFileSize(bytes: number) {
   const thresh = 1024;
@@ -33,26 +33,26 @@ export async function sendFile(conversation: IConversation, file: File) {
   const fileshare = await import("../fileshare");
   const sender = fileshare.send(message._id!, file);
   sender.on("open", () => {
-    store.dispatch(update({ ...minload, label: "connection open" }));
+    store.dispatch(messageActions.update({ ...minload, label: "connection open" }));
   });
 
   sender.on("close", () => {
-    store.dispatch(update({ ...minload, label: "connection closed" }));
+    store.dispatch(messageActions.update({ ...minload, label: "connection closed" }));
   });
 
   sender.on("connected", () => {
-    store.dispatch(update({ ...minload, label: "connected", _error: "" }));
+    store.dispatch(messageActions.update({ ...minload, label: "connected", _error: "" }));
   });
 
   sender.on("cancelled", () => {
-    store.dispatch(update({ ...minload, status: MessageStatus.CANCELLED }));
+    store.dispatch(messageActions.update({ ...minload, status: MessageStatus.CANCELLED }));
     getSocket().emit(MessageEvent.UPDATE, {
       _id: message._id,
       status: MessageStatus.CANCELLED,
     });
   });
   sender.on("error", (err) => {
-    store.dispatch(update({ ...minload, _error: err.message, label: "waiting for retry..." }));
+    store.dispatch(messageActions.update({ ...minload, _error: err.message, label: "waiting for retry..." }));
   });
 }
 
@@ -71,18 +71,18 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
     });
     const fileshare = await import("../fileshare");
     const receiver = fileshare.receive(message._id!);
-    dispatch(update({ ...updatedPayload, receiver, label: "opening connection..." }));
+    dispatch(messageActions.update({ ...updatedPayload, receiver, label: "opening connection..." }));
     receiver.on("open", () => {
-      dispatch(update({ ...minload, label: "connection open, connecting..." }));
+      dispatch(messageActions.update({ ...minload, label: "connection open, connecting..." }));
     });
     receiver.on("disconnected", () => {
-      dispatch(update({ ...minload, label: "disconnected" }));
+      dispatch(messageActions.update({ ...minload, label: "disconnected" }));
     });
 
     receiver.on("error", (err) => {
       socket.emit(MessageEvent.UPDATE, { _id: message._id, error: err });
       dispatch(
-        update({
+        messageActions.update({
           _id: message._id,
           conversationId: message.conversationId,
           _error: err.message,
@@ -98,11 +98,11 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
         status: MessageStatus.COMPLETED,
         label: "",
       });
-      dispatch(update({ ...minload, status: MessageStatus.COMPLETED }));
+      dispatch(messageActions.update({ ...minload, status: MessageStatus.COMPLETED }));
     });
 
     receiver.on("cancelled", () => {
-      dispatch(update({ ...message, status: MessageStatus.CANCELLED, label: "" }));
+      dispatch(messageActions.update({ ...message, status: MessageStatus.CANCELLED, label: "" }));
       socket.emit(MessageEvent.UPDATE, {
         _id: message._id,
         status: MessageStatus.CANCELLED,
@@ -115,22 +115,22 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
     });
 
     receiver.on("connected", () => {
-      dispatch(update({ ...minload, label: "connected", _error: "" }));
+      dispatch(messageActions.update({ ...minload, label: "connected", _error: "" }));
     });
 
     receiver.on("incoming", () => {
-      dispatch(update({ ...minload, label: "incoming data", _error: "" }));
+      dispatch(messageActions.update({ ...minload, label: "incoming data", _error: "" }));
     });
 
     receiver.on("reconnect", () => {
-      dispatch(update({ ...minload, label: "reconnecting..." }));
+      dispatch(messageActions.update({ ...minload, label: "reconnecting..." }));
       socket.emit(MessageEvent.UPDATE, {
         _id: message._id!,
         label: "reconnecting...",
       });
     });
   } catch (err: any) {
-    dispatch(update({ ...message, _error: err.message }));
+    dispatch(messageActions.update({ ...message, _error: err.message }));
   }
 };
 
@@ -147,7 +147,7 @@ export const cancelFile = (message: IMessage) => async (dispatch: Dispatch) => {
     status: MessageStatus.CANCELLED,
   });
   dispatch(
-    update({
+    messageActions.update({
       ...minload,
       status: MessageStatus.CANCELLED,
       label: "",

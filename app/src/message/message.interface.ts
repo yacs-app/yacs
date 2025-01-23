@@ -1,6 +1,6 @@
 import type { Receiver, Sender } from "@yacs/webshare";
 import type { IUser } from "../user/types";
-import { MessageStatus, Types } from "./types";
+import { MessageStatus } from "./types";
 
 export type MessageTypes = "message" | "info" | "image" | "file" | "call";
 export interface IParentMessage {
@@ -34,45 +34,6 @@ export interface IMessage {
   isRead?: boolean;
 }
 
-export interface IAddMessage {
-  type: typeof Types.ADD;
-  payload: IMessage;
-}
-
-export interface IRemoveMessage {
-  type: typeof Types.REMOVE;
-  payload: IMessage;
-}
-
-export interface IUpdateMessage {
-  type: Types.UPDATE;
-  payload: Partial<IMessage>;
-}
-
-export interface IUpdateMessageKey {
-  type: Types.UPDATE_KEY;
-  payload: Partial<IMessage>;
-}
-
-export interface IRemoveAll {
-  type: Types.REMOVE_ALL;
-  conversationId: string;
-  payload: string[];
-}
-
-export interface IPrepend {
-  type: Types.PREPEND;
-  conversationId: string;
-  payload: IMessage[];
-}
-export interface ISet {
-  type: Types.SET;
-  conversationId: string;
-  payload: IMessage[];
-}
-
 export interface IMessageState {
   [conversationId: string]: IMessage[];
 }
-
-export type MessageActions = ISet | IUpdateMessageKey | IUpdateMessage | IAddMessage | IRemoveMessage | IRemoveAll | IPrepend;
