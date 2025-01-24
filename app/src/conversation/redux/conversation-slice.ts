@@ -32,9 +32,11 @@ export const conversationSlice = createSlice({
       state.data = state.data.filter((x) => x._id !== action.payload._id);
     },
 
-    update(state, action: PayloadAction<Partial<IConversation>>) {
-      const conversation = state.data.find((x) => action.payload._id === x._id);
-      Object.assign(conversation!, action.payload);
+    update(state, action: PayloadAction<Partial<IConversation & { index: number }>>) {
+      const { payload } = action;
+      const { index = state.data.findIndex((x) => x._id === payload._id) } = payload;
+      if (index === -1) throw RangeError("Invalid Conversation");
+      Object.assign(state.data[index]!, action.payload);
     },
 
     updateUser(state, action: PayloadAction<Partial<IConversation["user"]>>) {

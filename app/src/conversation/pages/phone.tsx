@@ -1,11 +1,57 @@
 import { useState } from "react";
 import App from "src/layouts/App";
 import { ConversationContainer } from "../components/conversation.container";
+import { IconButton, InputBase } from "@yacs/ui";
+import { Menu as MenuIcon, Close as CloseIcon, Search as SearchIcon } from "@yacs/ui/icons";
+import { useNavigate } from "react-router";
+import { padding } from "src/styles/css";
+
+interface ISearchProps {
+  active: boolean;
+  onSearch: (text: string) => void;
+}
+
+const styles = {
+  search: {
+    backgroundColor: "rgba(255,255,255, 0.3)",
+    borderRadius: 3,
+    flex: 1,
+    color: "#fff",
+    padding: "2px 15px",
+  },
+};
+function Search(props: ISearchProps) {
+  if (!props.active) {
+    return null;
+  }
+  return <InputBase autoFocus onChange={(e) => props.onSearch(e.target.value)} style={styles.search} placeholder="Search" />;
+}
 
 export function ConversationPagePhone() {
+  const navigate = useNavigate();
+  const [isSearchActive, setSearchActive] = useState(false);
   const [query, setQuery] = useState<string>();
+  const handleSearchState = () => {
+    if (isSearchActive) {
+      setQuery("");
+    }
+    setSearchActive(!isSearchActive);
+  };
+  const header = (
+    <>
+      <Search active={isSearchActive} onSearch={setQuery} />
+      <IconButton onClick={handleSearchState} color="inherit">
+        {isSearchActive ? <CloseIcon /> : <SearchIcon />}
+      </IconButton>
+    </>
+  );
+  const action = (
+    <IconButton onClick={() => navigate("/settings")} edge="start" css={padding.left(2)} color="inherit" aria-label="menu">
+      <MenuIcon />
+    </IconButton>
+  );
   return (
-    <App title="YACS" root onSearch={setQuery}>
+    <App title="YACS" action={action} header={header}>
       <ConversationContainer query={query} />
     </App>
   );

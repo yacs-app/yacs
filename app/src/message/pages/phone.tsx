@@ -56,7 +56,7 @@ export const ChatPagePhone = forwardRef<HTMLElement>(function ChatPagePhone({}, 
   return (
     <App
       ref={ref}
-      noControls={Boolean(selected.size)}
+      action={selected.size ? false : undefined}
       header={
         <Heading
           onClearSelection={handleClearSelection}
