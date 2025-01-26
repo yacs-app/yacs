@@ -19,8 +19,14 @@ export const fetchConversations = async (query: any = {}): Promise<IConversation
 };
 
 export const auth = await authenticate();
-export const notificationSetting = await subscribe(auth.device.notification).catch(() => undefined);
+
+const notificationSetting = await subscribe(auth.device.notification).catch(() => undefined);
+if (notificationSetting) {
+  auth.user.notificationSetting = notificationSetting;
+}
+
 export const conversations = await fetchConversations({});
+
 export async function addConnection(id: string) {
   const { data } = await axios.post(`/api/connect/${id}`);
   return data;

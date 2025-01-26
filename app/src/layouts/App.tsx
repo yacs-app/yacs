@@ -4,9 +4,9 @@ import { useNavigate } from "react-router";
 import { ArrowBack as BackIcon } from "@yacs/ui/icons";
 import { IconButton, AppBar, Typography, Toolbar } from "@yacs/ui";
 
-import "./app.scss";
 import { main } from "./app.css";
 import { Notification } from "src/notification/components/notification";
+import { LoadingBarContainer } from "react-top-loading-bar";
 
 const useStyles = makeStyles((theme: any) => ({
   root: {
@@ -30,10 +30,14 @@ export interface AppProps {
 }
 
 const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
-  const history = useNavigate();
+  const navigate = useNavigate();
   const classes = useStyles();
   const handleBack = () => {
-    history(-1);
+    if (window.history.length > 2) {
+      navigate(-1);
+    } else {
+      navigate("/", { replace: true });
+    }
   };
   const {
     action = (
@@ -50,22 +54,24 @@ const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
   } = props;
 
   return (
-    <section css={main} className={props.className} ref={ref}>
-      <AppBar position="static">
-        <Toolbar>
-          {action}
-          {props.header ? (
-            <div css={{ flexGrow: 1 }}>{props.header}</div>
-          ) : (
-            <Typography variant="h6" className={classes.title}>
-              {props.title}
-            </Typography>
-          )}
-          <Notification />
-        </Toolbar>
-      </AppBar>
-      {props.children}
-    </section>
+    <LoadingBarContainer props={{ color: "white", height: 2 }}>
+      <section css={[{ label: "app" }, main]} className={props.className} ref={ref}>
+        <AppBar position="static">
+          <Toolbar>
+            {action}
+            {props.header ? (
+              <div css={{ flexGrow: 1 }}>{props.header}</div>
+            ) : (
+              <Typography variant="h6" className={classes.title}>
+                {props.title}
+              </Typography>
+            )}
+            <Notification />
+          </Toolbar>
+        </AppBar>
+        {props.children}
+      </section>
+    </LoadingBarContainer>
   );
 });
 

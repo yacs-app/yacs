@@ -1,4 +1,5 @@
-const isDev = !import.meta.env.PROD;
+export const isProduction = import.meta.env.PROD;
+const isDev = !isProduction;
 
 export const app = {
   name: "YACS",
@@ -12,6 +13,8 @@ export const serviceWorkerEnabled = import.meta.env.VITE_SERVICE_WORKER === "tru
 export const google = {
   clientId: import.meta.env.VITE_GOOGLE_AUTH_CLIENT!,
 } as const;
+
+// console.table({ publicKey, serviceWorkerEnabled, ...google });
 
 export const peerConfig = isDev
   ? {

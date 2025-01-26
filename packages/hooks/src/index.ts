@@ -1,2 +1,2 @@
 export * from "./screen.js";
-export * from "./device.js";
+export * from "./viewport.js";

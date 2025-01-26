@@ -18,7 +18,7 @@ export const conversationSlice = createSlice({
   initialState,
   reducers: {
     set(state, action: PayloadAction<Partial<IConversationState>>) {
-      Object.assign(state, action);
+      Object.assign(state, action.payload);
     },
     append(state, action: PayloadAction<IConversation[]>) {
       state.data = [...action.payload, ...state.data];

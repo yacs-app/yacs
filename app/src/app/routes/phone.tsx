@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, type PropsWithChildren } from "react";
 import { ChatPagePhone } from "src/message/pages/phone";
 import { Route, Routes as Switch, useLocation } from "react-router";
 import "../styles/main.scss";
@@ -12,6 +12,7 @@ import { ConversationPagePhone } from "src/conversation/pages/phone";
 import { SettingsPagePhone } from "src/settings/pages/phone";
 import { motion, type AnimationProps, AnimatePresence } from "framer-motion";
 import { shadow } from "src/styles/css";
+import { isIOS } from "src/device";
 
 const User = motion.create(UserPage);
 const Settings = motion.create(SettingsPagePhone);
@@ -24,14 +25,19 @@ const animation: AnimationProps = {
   },
   initial: {
     transform: "translateX(100%)",
+    opacity: 0,
   },
 
-  exit: {
-    transform: "translateX(100%)",
-  },
+  exit: isIOS
+    ? undefined
+    : {
+        transform: "translateX(100%)",
+        opacity: 0,
+      },
 
   animate: {
     transform: "translateX(0)",
+    opacity: 1,
   },
 };
 
@@ -40,13 +46,20 @@ export interface IHeader {
   content: React.ReactNode;
 }
 
+function Animated({ children }: PropsWithChildren) {
+  if (isIOS) {
+    return children;
+  }
+  return <AnimatePresence>{children}</AnimatePresence>;
+}
+
 export function PhoneRoutes() {
   const location = useLocation();
   const key = useMemo(() => location.pathname.split("/")[1], [location.pathname]);
   return (
     <>
       <ConversationPagePhone />
-      <AnimatePresence>
+      <Animated>
         <Switch key={key} location={location}>
           <Route path="/@/:user" element={<User />} />
           <Route path="/~/:token" element={<Connect />} />
@@ -67,7 +80,7 @@ export function PhoneRoutes() {
             }
           />
         </Switch>
-      </AnimatePresence>
+      </Animated>
     </>
   );
 }

@@ -2,6 +2,7 @@ import { css } from "@emotion/react";
 import { Component, type ReactNode } from "react";
 import { Accordion, AccordionDetails, AccordionSummary, Button, Card, CardContent, Center, Typography } from "@yacs/ui";
 import { ExpandMore } from "@yacs/ui/icons";
+import { isProduction } from "./config";
 interface IState {
   hasError: boolean;
   error?: Error;
@@ -20,7 +21,7 @@ export class ErrorBoundary extends Component<IProps, IState> {
 
   componentDidCatch(error: Error, errorInfo: any) {
     console.error({ error, errorInfo });
-    if (process.env.NODE_ENV !== "production") {
+    if (!isProduction) {
       throw error;
     }
     // You can also log the error to an error reporting service

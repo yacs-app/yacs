@@ -28,7 +28,9 @@ export const messageSlice = createSlice({
     },
 
     update(state, action: PayloadAction<AtLeast<IMessage, "_id" | "conversationId">>) {
-      const message = state[action.payload.conversationId].find((x) => x._id === action.payload._id);
+      const message = state[action.payload.conversationId].find((x) => {
+        return x._id === action.payload._id;
+      });
       Object.assign(message!, action.payload);
     },
 
@@ -42,6 +44,7 @@ export const messageSlice = createSlice({
       state[conversationId] = state[conversationId].filter((x) => !messages.has(x.key));
     },
   },
+
   extraReducers(builder) {
     builder.addCase(fetchConversationThunk.fulfilled, (state, action: PayloadAction<IConversation>) => {
       state[action.payload._id] = action.payload.messages;

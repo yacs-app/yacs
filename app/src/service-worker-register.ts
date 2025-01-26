@@ -23,16 +23,17 @@ export const register = async () => {
   if (!isSupported()) {
     return;
   }
-  await navigator.serviceWorker.register("/service-worker.js");
+  await navigator.serviceWorker.register("/sw.js");
 };
 
 export const subscribe = async (isSubscribed: boolean) => {
   if (isSubscribed) {
     return;
   }
-  if (!("serviceWorker" in navigator)) {
+  if (!isSupported()) {
     return;
   }
+
   if (Notification.permission !== "granted") {
     return;
   }
@@ -50,4 +51,5 @@ export const subscribe = async (isSubscribed: boolean) => {
   const { data } = await Axios.post<INotificationSetting>("/api/notification/subscribe", { subscription });
   return data;
 };
+
 register().catch((err) => console.log("Unable to register service worker", err.message));

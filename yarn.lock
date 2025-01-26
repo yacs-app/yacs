@@ -4358,6 +4358,7 @@ __metadata:
     react-query: "npm:^3.39.3"
     react-redux: "npm:^9.2.0"
     react-router: "npm:^7.1.1"
+    react-top-loading-bar: "npm:^3.0.2"
     react-use: "npm:^17.6.0"
     react-virtualized-auto-sizer: "npm:^1.0.25"
     react-window: "npm:^1.8.11"
@@ -10753,6 +10754,15 @@ __metadata:
     react-dom:
       optional: true
   checksum: 10/f12e229d79bd6de561e697b64556959361365610450c12bfd89116fccca8428728d7c372a096eff570a917ef02473ef4f5145beb6a2881d6935f69fe25bebcfd
+  languageName: node
+  linkType: hard
+
+"react-top-loading-bar@npm:^3.0.2":
+  version: 3.0.2
+  resolution: "react-top-loading-bar@npm:3.0.2"
+  peerDependencies:
+    react: ^16 || ^17 || ^18 || ^19
+  checksum: 10/3270e8ddbe00606bf7667edd0e692a0dd7177751cbfe3b027fd379243ec70abd4616078efa371a322f64578d4fc9928f7eaca05f3aa46643014e05fb4b1ff1e5
   languageName: node
   linkType: hard
 

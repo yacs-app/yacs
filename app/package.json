@@ -4,7 +4,7 @@
   "type": "module",
   "license": "UNLICENSED",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host=0.0.0.0",
     "build": "vite build",
     "typecheck": "tsc --noEmit"
   },
@@ -44,6 +44,7 @@
     "react-query": "^3.39.3",
     "react-redux": "^9.2.0",
     "react-router": "^7.1.1",
+    "react-top-loading-bar": "^3.0.2",
     "react-use": "^17.6.0",
     "react-virtualized-auto-sizer": "^1.0.25",
     "react-window": "^1.8.11",

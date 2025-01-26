@@ -1,9 +1,9 @@
 import { type IAuthState, type IAuthAction, LOGIN, UPDATE_USER, Types } from "./types";
-import { auth, notificationSetting } from "src/app/app.service";
+import { auth } from "src/app/app.service";
 
 const defaultState: IAuthState = {
   isLoggedIn: false,
-  user: { ...auth.user, notificationSetting },
+  user: auth.user,
   device: auth.device,
 };
 

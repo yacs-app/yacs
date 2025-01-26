@@ -15,8 +15,9 @@ export function ConversationContainer({ query }: IProps) {
   const dispatch = useDispatch();
 
   const filteredConversations = useMemo(() => {
+    if (!query) return conversations;
+    const q = new RegExp(`${query}`, "i");
     return conversations.filter((conv) => {
-      const q = new RegExp(`${query}`, "i");
       return q.test(conv.user?.name ?? "") || q.test(conv.name || "");
     });
   }, [conversations, query]);

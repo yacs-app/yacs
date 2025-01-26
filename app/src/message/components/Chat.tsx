@@ -3,11 +3,12 @@ import "./chat.scss";
 import type { IConversation } from "../../conversation/types";
 import Welcome from "./Welcome";
 import Message from "./Message";
-import styled from "@emotion/styled";
 import "./message-swipeable.scss";
 import { useDispatch, useSelector } from "../../store/hooks";
-import { CircularProgress, InfiniteLoader, Wait, IconButton, ButtonBase, Time } from "@yacs/ui";
-import { useEffect, useState } from "react";
+import { InfiniteLoader, Wait, IconButton, ButtonBase, Time } from "@yacs/ui";
+import { useLoadingBar } from "react-top-loading-bar";
+
+import { useEffect } from "react";
 import * as notificationAction from "../../notification/notification.action";
 import {
   Close as CloseIcon,
@@ -141,19 +142,6 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
   );
 }
 
-const LoadingNext = styled.div`
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 48px;
-  display: flex;
-  overflow: hidden;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-`;
-
 interface IProps {
   conversation: IConversation;
   onSelect: (id: string, selected: boolean) => void;
@@ -161,8 +149,7 @@ interface IProps {
 }
 export default function Chat({ conversation, ...props }: IProps) {
   const dispatch = useDispatch();
-  const [isPaging, setPaging] = useState(false);
-  console.log({ conversation });
+  const loader = useLoadingBar();
   const messages = useSelector(
     (state) => state.message[conversation._id] || [],
     (a, b) => {
@@ -172,10 +159,10 @@ export default function Chat({ conversation, ...props }: IProps) {
   const [ref, scroll] = useScrollToBottom();
 
   async function handleNext() {
-    setPaging(true);
+    loader.start();
     const nextMessages = await fetchNextMessages(conversation, messages);
     dispatch(messageActions.append({ conversationId: conversation._id, messages: nextMessages }));
-    setPaging(false);
+    loader.complete();
   }
 
   function setActiveConversation() {
@@ -205,18 +192,12 @@ export default function Chat({ conversation, ...props }: IProps) {
 
   return (
     <>
-      <InfiniteLoader ref={ref} threshold={30} onNext={handleNext} className="chat chat-messages">
-        {isPaging && (
-          <LoadingNext>
-            <CircularProgress size={16} thickness={5} />
-          </LoadingNext>
-        )}
+      <InfiniteLoader ref={ref} threshold={30} onNext={handleNext} css={flex.flex(1)} className="chat chat-messages">
         {messages.map((message) => (
           <Message key={message.key} onSelect={props.onSelect} selected={props.selected} message={message} />
         ))}
         {!conversation.isGroup && !conversation.user && <Welcome conversation={conversation} />}
       </InfiniteLoader>
-
       <div style={{ flex: "none" }} className="chat-footer">
         <Composer conversation={conversation} onSend={handleSend} />
       </div>

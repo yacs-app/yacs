@@ -8,5 +8,9 @@ const styles = css`
 `;
 
 export function Global() {
-  return <GlobalCSS styles={styles} />;
+  return (
+    <>
+      <GlobalCSS styles={styles} />
+    </>
+  );
 }

@@ -19,7 +19,6 @@ export default function Connect() {
   const history = useNavigate();
   const params = useParams<{ token: string }>();
   useEffect(() => {
-    console.log(params.token);
     accept(params.token!)
       .then((x) => history(`/${x._id}`))
       .catch((x) => setError(x.message));

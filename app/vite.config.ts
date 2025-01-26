@@ -9,6 +9,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import { manifest } from "./src/manifest";
 
 const server = "http://localhost:3000";
+
 export default defineConfig({
   build: {
     target: "es2022",
@@ -42,9 +43,6 @@ export default defineConfig({
     VitePWA({
       injectRegister: false,
       manifest,
-      devOptions: {
-        enabled: true,
-      },
       injectManifest: {
         swSrc: "./service-worker.ts",
       },

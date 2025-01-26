@@ -22,7 +22,7 @@ export function useScreen(type: Breakpoint) {
   return screen;
 }
 
-export function useVisibility(callback: (is: boolean) => void) {
+export function useVisibilityFn(callback: (is: boolean) => void) {
   useEffect(() => {
     const handleVisibility = () => {
       callback(document.visibilityState === "visible");
@@ -30,4 +30,16 @@ export function useVisibility(callback: (is: boolean) => void) {
     window.addEventListener("visibilitychange", handleVisibility);
     return () => window.removeEventListener("visibilitychange", handleVisibility);
   }, []);
+}
+
+export function useVisibility() {
+  const [visible, setVisible] = useState(() => document.visibilityState === "visible");
+  useEffect(() => {
+    function handleVisibilityChange() {
+      setVisible(document.visibilityState === "visible");
+    }
+    window.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => window.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, []);
+  return visible;
 }

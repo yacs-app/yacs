@@ -80,7 +80,7 @@ class Receiver extends EventEmitter {
   private connect() {
     const connection = this.peer!.connect(this.id, {
       reliable: true,
-      serialization: "none",
+      serialization: "binary",
     });
     this.connection = connection;
     log("connecting...");

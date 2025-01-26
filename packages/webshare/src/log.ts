@@ -2,6 +2,7 @@ const logContainer = document.getElementById("container:log");
 
 export default function log(...messages: Array<string | Error>) {
   if (!logContainer) {
+    console.log(...messages);
     return;
   }
   const item = document.createElement("div");

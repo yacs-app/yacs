@@ -15,7 +15,7 @@ RUN yarn
 
 COPY app app
 COPY packages packages
-COPY .env.production .env
+COPY .env.production app/.env
 
 RUN yarn build
 
