@@ -109,7 +109,7 @@ class Receiver extends EventEmitter {
   }
 
   get isActive() {
-    return !this.isCompleted && !this.isCompleted;
+    return !this.isCompleted && !this.isCancelled;
   }
 
   private handleData = (data: ArrayBuffer | string) => {

@@ -29,37 +29,37 @@ export async function sendFile(conversation: IConversation, file: File) {
     mime: file.type,
     size: file.size,
   });
-  const minload = { _id: message._id!, conversationId: message.conversationId };
+  const messageFilter = { _id: message._id!, conversationId: message.conversationId };
   const fileshare = await import("../fileshare");
   const sender = fileshare.send(message._id!, file);
   sender.on("open", () => {
-    store.dispatch(messageActions.update({ ...minload, label: "connection open" }));
+    store.dispatch(messageActions.update({ ...messageFilter, label: "connection open" }));
   });
 
   sender.on("close", () => {
-    store.dispatch(messageActions.update({ ...minload, label: "connection closed" }));
+    store.dispatch(messageActions.update({ ...messageFilter, label: "connection closed" }));
   });
 
   sender.on("connected", () => {
-    store.dispatch(messageActions.update({ ...minload, label: "connected", _error: "" }));
+    store.dispatch(messageActions.update({ ...messageFilter, label: "connected", _error: "" }));
   });
 
   sender.on("cancelled", () => {
-    store.dispatch(messageActions.update({ ...minload, status: MessageStatus.CANCELLED }));
+    store.dispatch(messageActions.update({ ...messageFilter, status: MessageStatus.CANCELLED }));
     getSocket().emit(MessageEvent.UPDATE, {
       _id: message._id,
       status: MessageStatus.CANCELLED,
     });
   });
   sender.on("error", (err) => {
-    store.dispatch(messageActions.update({ ...minload, _error: err.message, label: "waiting for retry..." }));
+    store.dispatch(messageActions.update({ ...messageFilter, _error: err.message, label: "waiting for retry..." }));
   });
 }
 
 export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
   const socket = getSocket();
   try {
-    const minload = { _id: message._id!, conversationId: message.conversationId };
+    const messageFilter = { _id: message._id!, conversationId: message.conversationId };
     const updatedPayload = await new Promise<IMessage>((resolve, reject) => {
       socket.emit(MessageEvent.UPDATE, { _id: message._id, status: MessageStatus.ACCEPTED }, (data?: any) => {
         if (!data || data.error) {
@@ -73,18 +73,17 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
     const receiver = fileshare.receive(message._id!);
     dispatch(messageActions.update({ ...updatedPayload, receiver, label: "opening connection..." }));
     receiver.on("open", () => {
-      dispatch(messageActions.update({ ...minload, label: "connection open, connecting..." }));
+      dispatch(messageActions.update({ ...messageFilter, label: "connection open, connecting..." }));
     });
     receiver.on("disconnected", () => {
-      dispatch(messageActions.update({ ...minload, label: "disconnected" }));
+      dispatch(messageActions.update({ ...messageFilter, label: "disconnected" }));
     });
 
     receiver.on("error", (err) => {
       socket.emit(MessageEvent.UPDATE, { _id: message._id, error: err });
       dispatch(
         messageActions.update({
-          _id: message._id,
-          conversationId: message.conversationId,
+          ...messageFilter,
           _error: err.message,
           label: "",
         }),
@@ -98,7 +97,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
         status: MessageStatus.COMPLETED,
         label: "",
       });
-      dispatch(messageActions.update({ ...minload, status: MessageStatus.COMPLETED }));
+      dispatch(messageActions.update({ ...messageFilter, status: MessageStatus.COMPLETED }));
     });
 
     receiver.on("cancelled", () => {
@@ -115,15 +114,15 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
     });
 
     receiver.on("connected", () => {
-      dispatch(messageActions.update({ ...minload, label: "connected", _error: "" }));
+      dispatch(messageActions.update({ ...messageFilter, label: "connected", _error: "" }));
     });
 
     receiver.on("incoming", () => {
-      dispatch(messageActions.update({ ...minload, label: "incoming data", _error: "" }));
+      dispatch(messageActions.update({ ...messageFilter, label: "incoming data", _error: "" }));
     });
 
     receiver.on("reconnect", () => {
-      dispatch(messageActions.update({ ...minload, label: "reconnecting..." }));
+      dispatch(messageActions.update({ ...messageFilter, label: "reconnecting..." }));
       socket.emit(MessageEvent.UPDATE, {
         _id: message._id!,
         label: "reconnecting...",
@@ -135,7 +134,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
 };
 
 export const cancelFile = (message: IMessage) => async (dispatch: Dispatch) => {
-  const minload = { _id: message._id, conversationId: message.conversationId };
+  const messageFilter = { _id: message._id, conversationId: message.conversationId };
   if (message.isAuthor && message.sender) {
     message.sender.cancel();
   }
@@ -148,7 +147,7 @@ export const cancelFile = (message: IMessage) => async (dispatch: Dispatch) => {
   });
   dispatch(
     messageActions.update({
-      ...minload,
+      ...messageFilter,
       status: MessageStatus.CANCELLED,
       label: "",
       _error: "",
