@@ -29,6 +29,7 @@ export const send = async (notify: INotification): Promise<void> => {
   }
   const registration = await navigator.serviceWorker.ready;
   await registration.showNotification(notify.title, {
+    tag: notify.uri,
     icon,
     badge,
     body: notify.body,

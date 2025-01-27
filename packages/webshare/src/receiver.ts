@@ -100,10 +100,10 @@ class Receiver extends EventEmitter {
     });
     connection.on("close", () => {
       log("connection closed");
-      this.emit("disconnected");
       if (this.isActive) {
-        this.isCancelled = true;
         this.emit("cancelled");
+      } else {
+        this.emit("close");
       }
     });
   }
@@ -138,14 +138,13 @@ class Receiver extends EventEmitter {
     if (response.type === EventTypes.START) {
       this.emit("incoming", response.meta);
       this.meta = response.meta;
-      console.log("meta response received, sending back", this.connection);
       this.chunks = getTotal(response.meta.size);
       this.connection?.send(this.currentIndex);
     }
 
     if (response.type === EventTypes.CANCEL) {
       this.isCancelled = true;
-      this.emit("cancel");
+      this.emit("cancelled");
       this.close();
     }
   };
@@ -188,7 +187,6 @@ class Receiver extends EventEmitter {
     sleep(1000).then(() => {
       this.peer!.destroy();
     });
-    log("connection closed");
   }
 
   download(file: File) {

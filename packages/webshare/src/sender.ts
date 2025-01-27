@@ -91,10 +91,6 @@ class Sender extends EventEmitter {
     connection.on("close", () => {
       this.isConnected = false;
       this.emit("disconnected");
-      if (this.isActive) {
-        this.isCancelled = true;
-        this.emit("cancelled");
-      }
       sleep(1000).then(() => {
         this.peer.destroy();
       });
@@ -188,6 +184,7 @@ class Sender extends EventEmitter {
     } else {
       this.close();
     }
+    this.emit("cancelled");
     return this;
   }
 
