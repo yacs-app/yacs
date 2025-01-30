@@ -4,7 +4,7 @@ import App from "src/layouts/App";
 import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent } from "@yacs/ui";
 import type { User } from "@yacs/dto/user";
 import axios from "axios";
-import { useConnect } from "src/conversation/conversation.hooks";
+import { useConnect } from "src/conversation/conversation-hooks";
 import styled from "@emotion/styled";
 import { avatarMale as defaultAvatar } from "../assets";
 

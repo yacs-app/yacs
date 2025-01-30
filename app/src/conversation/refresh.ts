@@ -1,6 +1,6 @@
 import { store } from "../store";
 import { type IConversation } from "./types";
-import * as conversationService from "./conversation.service";
+import * as conversationService from "./conversation-service";
 import * as messageService from "../message/message.service";
 import { conversationActions } from "./redux/conversation-slice";
 import { messageActions } from "src/message/redux/message-slice";

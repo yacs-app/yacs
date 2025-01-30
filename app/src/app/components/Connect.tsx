@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Center, Loading, Alert, AlertTitle } from "@yacs/ui";
 import { useNavigate, useParams } from "react-router";
 import App from "../../layouts/App";
-import { useAcceptCode } from "src/conversation/conversation.hooks";
+import { useAcceptCode } from "src/conversation/conversation-hooks";
 
 const renderError = (message: string) => (
   <Center>
@@ -14,14 +14,13 @@ const renderError = (message: string) => (
 );
 
 export default function Connect() {
-  const [error, setError] = useState("");
-  const [accept] = useAcceptCode();
+  const [accept, , error] = useAcceptCode();
   const history = useNavigate();
   const params = useParams<{ token: string }>();
   useEffect(() => {
-    accept(params.token!)
-      .then((x) => history(`/${x._id}`))
-      .catch((x) => setError(x.message));
+    accept(params.token!).then((x) => {
+      x && history(`/${x._id}`);
+    });
   }, [params.token]);
   return <App title="Let's connect">{error ? renderError(error) : <Loading />}</App>;
 }

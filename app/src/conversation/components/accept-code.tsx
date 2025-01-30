@@ -1,35 +1,26 @@
 import { useState } from "react";
 import { Alert, Button, TextField } from "@yacs/ui";
 import { useNavigate } from "react-router";
-import { useDispatch } from "react-redux";
-import { type Dispatch } from "../../store";
-import { acceptCode } from "../conversation.service";
-import { conversationActions } from "../redux/conversation-slice";
+import { useAcceptCode } from "../conversation-hooks";
 
 interface IProps {
   onClose(): void;
 }
 export function AcceptCode(props: IProps) {
   const [code, setCode] = useState("");
-  const [isLoading, setLoading] = useState(false);
-  const [error, setError] = useState<string>();
+  const [accept, isLoading, error] = useAcceptCode();
   const history = useNavigate();
-  const dispatch = useDispatch<Dispatch>();
+
   const handleAccept = async (e: any) => {
     e.preventDefault();
     if (isLoading) {
       return;
     }
-    setLoading(true);
-    try {
-      const conversation = await acceptCode(code);
-      dispatch(conversationActions.add(conversation));
-      props.onClose();
+    const conversation = await accept(code);
+    if (conversation) {
       history(`/${conversation._id}`);
-    } catch (err: any) {
-      setError(err.message);
+      props.onClose();
     }
-    setLoading(false);
   };
 
   return (
@@ -47,7 +38,7 @@ export function AcceptCode(props: IProps) {
         Type <strong>Help</strong> to talk to the developer.
       </div>
       {error && (
-        <Alert style={{ marginTop: 10 }} onClose={() => setError("")} severity="error">
+        <Alert style={{ marginTop: 10 }} severity="error">
           {error}
         </Alert>
       )}

@@ -26,7 +26,7 @@ import type { IMessage } from "../../message/message.interface";
 import { useConfirm } from "../../components/dialog";
 import { css } from "@emotion/react";
 import { conversationsClass } from "../styles/conversation.style";
-import { useActiveConversationId } from "../hooks";
+import { useActiveConversationId } from "../conversation-hooks";
 import { background } from "src/styles/css";
 import { useNavigate } from "react-router";
 import { conversationActions } from "../redux/conversation-slice";

@@ -8,7 +8,7 @@ import * as callAction from "./call/call.action";
 import { ConnectionEvent, ConversationEvent, CallEvent, MessageEvent, UserEvent } from "@yacs/dto/events";
 import type { IMessage } from "./message/message.interface";
 import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead, updateSeen } from "./message/message.service";
-import { onConversationUpdate, onUpdateUser, typingTimeout } from "./conversation/conversation.service";
+import { onConversationUpdate, onUpdateUser, typingTimeout } from "./conversation/conversation-service";
 import * as device from "./device";
 import { messageActions } from "./message/redux/message-slice";
 import { conversationActions } from "./conversation/redux/conversation-slice";

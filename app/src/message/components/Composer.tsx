@@ -9,7 +9,7 @@ import { TextareaAutosize, IconButton } from "@yacs/ui";
 import { Close as CloseIcon, Send as SendIcon } from "@yacs/ui/icons";
 import { motion, AnimatePresence } from "framer-motion";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
-import { sendTyping } from "src/conversation/conversation.service";
+import { sendTyping } from "src/conversation/conversation-service";
 
 interface IState {
   message: string;

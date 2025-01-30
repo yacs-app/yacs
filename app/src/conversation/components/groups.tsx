@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, TextField, Switch, CircularProgress as Progress } from "@yacs/ui";
 import { useNavigate } from "react-router";
-import { createConversation } from "../conversation.service";
+import { createConversation } from "../conversation-service";
 
 interface IProps {
   onClose(): void;
