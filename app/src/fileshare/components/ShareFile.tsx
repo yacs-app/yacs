@@ -142,7 +142,7 @@ export default function ShareFile({ message }: IProps) {
           </Button>
         )}
         {isCancellable && (
-          <Button size="small" color="secondary" onClick={() => dispatch(cancelFile(message) as any)}>
+          <Button size="small" color="secondary" onClick={() => cancelFile(message)}>
             Cancel
           </Button>
         )}

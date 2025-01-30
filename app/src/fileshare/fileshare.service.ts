@@ -33,7 +33,7 @@ export async function sendFile(conversation: IConversation, file: File) {
   const fileshare = await import("../fileshare");
   const sender = fileshare.send(message._id!, file);
   sender.on("open", () => {
-    store.dispatch(messageActions.update({ ...messageFilter, label: "connection open" }));
+    store.dispatch(messageActions.update({ ...messageFilter, sender, label: "connection open" }));
   });
 
   sender.on("close", () => {
@@ -97,7 +97,7 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
         status: MessageStatus.COMPLETED,
         label: "",
       });
-      dispatch(messageActions.update({ ...messageFilter, status: MessageStatus.COMPLETED }));
+      dispatch(messageActions.update({ ...messageFilter, status: MessageStatus.COMPLETED, label: "" }));
     });
 
     receiver.on("cancelled", () => {
@@ -133,19 +133,15 @@ export const acceptFile = (message: IMessage) => async (dispatch: Dispatch) => {
   }
 };
 
-export const cancelFile = (message: IMessage) => async (dispatch: Dispatch) => {
+export const cancelFile = (message: IMessage) => {
   const messageFilter = { _id: message._id, conversationId: message.conversationId };
-  if (message.isAuthor && message.sender) {
+  if (message.sender) {
     message.sender.cancel();
   }
   if (message.receiver) {
     message.receiver.cancel();
   }
-  getSocket().emit(MessageEvent.UPDATE, {
-    _id: message._id,
-    status: MessageStatus.CANCELLED,
-  });
-  dispatch(
+  store.dispatch(
     messageActions.update({
       ...messageFilter,
       status: MessageStatus.CANCELLED,
