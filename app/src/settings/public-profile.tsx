@@ -108,7 +108,7 @@ export default function PublicProfile(props: IProps) {
               title="Profile"
               text="Let's connect"
               onCopy={() => setSuccess("Link has been copied")}
-              url={`${location.origin}/@${props.user.username}`}
+              url={`${location.origin}/@/${props.user.username}`}
             />
           )}
         </div>

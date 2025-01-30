@@ -20,12 +20,22 @@ export const conversationSlice = createSlice({
     set(state, action: PayloadAction<Partial<IConversationState>>) {
       Object.assign(state, action.payload);
     },
-    append(state, action: PayloadAction<IConversation[]>) {
+
+    prepend(state, action: PayloadAction<IConversation[]>) {
       state.data = [...action.payload, ...state.data];
     },
 
     add(state, action: PayloadAction<IConversation>) {
       state.data.unshift(action.payload);
+    },
+
+    addOrUpdate(state, action: PayloadAction<AtLeast<IConversation, "_id">>) {
+      const conversation = state.data.find((x) => x._id === action.payload._id);
+      if (conversation) {
+        Object.assign(conversation, action.payload);
+      } else {
+        state.data.unshift(action.payload as IConversation);
+      }
     },
 
     remove(state, action: PayloadAction<AtLeast<IConversation, "_id">>) {

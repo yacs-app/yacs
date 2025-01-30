@@ -16,7 +16,7 @@ export async function updateConversation() {
   if (conversations.length === 0) {
     return;
   }
-  store.dispatch(conversationActions.append(conversations));
+  store.dispatch(conversationActions.prepend(conversations));
 }
 
 export async function updateMessages(conversation: IConversation) {

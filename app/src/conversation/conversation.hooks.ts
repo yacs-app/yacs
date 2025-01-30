@@ -29,7 +29,7 @@ export function useConnect() {
     const conversation = await connectUser(user).finally(() => {
       setLoading(false);
     });
-    dispatch(conversationActions.add(conversation));
+    dispatch(conversationActions.addOrUpdate(conversation));
     return conversation;
   }
   return [connect, isLoading] as const;
