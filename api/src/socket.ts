@@ -1,7 +1,6 @@
 import type { Socket } from "socket.io";
 import { SocketListener } from "./libs/socket";
 import { io } from "./server";
-import _ from "lodash";
 import { CallEvent, ConnectionEvent, MessageEvent, UserEvent } from "@yacs/dto/events";
 import { onDeleteMessage, onMessage, onMessageRead, onTyping, onUpdateMessage } from "./message/message.controller";
 import { onDisconnect, onStatus, onUpdateOnlineStatus } from "./user/user.controller";

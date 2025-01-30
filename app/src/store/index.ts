@@ -1,9 +1,9 @@
 import { combineReducers, type Action } from "redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { type ThunkAction } from "redux-thunk";
-import auth from "../auth/auth.reducer";
+import auth from "../auth/auth-reducer";
 import notifications from "../notification/notification.reducer";
-import call from "../call/call.reducer";
+import call from "../call/call-reducer";
 import download from "../download/reducer";
 import { conversationReducer } from "src/conversation/redux/conversation-slice";
 import { messageSlice } from "src/message/redux/message-slice";

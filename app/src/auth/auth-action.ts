@@ -3,7 +3,7 @@ import Axios from "axios";
 import { LOGIN, AUTHENTICATING, UPDATE_USER } from "./types";
 import type { IProfile, INotificationSetting } from "../profile/types";
 import * as serviceWorker from "../service-worker-register";
-import * as authentication from "./authentication";
+import * as authentication from "./auth-service";
 
 export const login = () => async (dispatch: Dispatch) => {
   dispatch({ type: AUTHENTICATING });

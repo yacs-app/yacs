@@ -24,7 +24,7 @@ import {
 } from "@yacs/ui";
 import { Add as AddIcon, Close as CloseIcon } from "@yacs/ui/icons";
 import Axios from "axios";
-import { type IMessage } from "../../message/message.interface";
+import { type IMessage } from "../../message/message-types";
 import { messageActions } from "src/message/redux/message-slice";
 
 interface IUserSelectionProps {

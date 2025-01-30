@@ -6,8 +6,8 @@ import Axios from "axios";
 import * as timer from "../helpers/timer";
 import * as ringtone from "../helpers/ringtone";
 import { CallEvent } from "@yacs/dto/events";
-import { type IMessage } from "../message/message.interface";
-import { MessageStatus } from "../message/types";
+import { type IMessage } from "../message/message-types";
+import { MessageStatus } from "../message/message-types";
 import { getSocket } from "../socket";
 import { messageActions } from "src/message/redux/message-slice";
 

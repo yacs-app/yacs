@@ -4,7 +4,7 @@ import { useComposerHint } from "./hint";
 import { sendFile } from "../../fileshare/fileshare.service";
 import { Tooltip, IconButton, Box } from "@yacs/ui";
 import { AttachFile as FileIcon, Image as ImageIcon } from "@yacs/ui/icons";
-import { sendImage } from "../message.service";
+import { sendImage } from "../message-service";
 
 interface IProps {
   conversation: IConversation;

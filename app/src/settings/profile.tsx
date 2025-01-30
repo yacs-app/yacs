@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import * as authAction from "../auth/auth.action";
+import * as authAction from "../auth/auth-action";
 import { useDispatch } from "react-redux";
 import { Button, TextField, Snackbar } from "@yacs/ui";
 import type { IUser } from "../user/types";

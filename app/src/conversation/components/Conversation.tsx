@@ -22,7 +22,7 @@ import Launcher from "./Launcher";
 import { FixedSizeList } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
 import "../styles/conversation.scss";
-import type { IMessage } from "../../message/message.interface";
+import type { IMessage } from "../../message/message-types";
 import { useConfirm } from "../../components/dialog";
 import { css } from "@emotion/react";
 import { conversationsClass } from "../styles/conversation.style";

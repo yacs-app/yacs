@@ -1,21 +1,19 @@
 import Axios from "axios";
 import { Messages } from "@yacs/dto/message";
-import type { IMessage, MessageEventPayload } from "./message.interface";
+import type { IMessage, MessageEventPayload } from "./message-types";
 import { dateToJson } from "src/helpers/date";
 import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
 import type { IUser } from "../user/types";
 import { type AppState, store } from "../store";
-import { MessageStatus } from "./types";
-import * as device from "./../device";
+import { MessageStatus } from "./message-types";
+import * as device from "../device";
 import { getSocket } from "../socket";
 import { notificationBell } from "../notification/notification.service";
 import * as notificationAction from "../notification/notification.action";
 import * as notify from "src/helpers/notification";
 import { type IConversation } from "../conversation/types";
 import shortid from "shortid";
-import _ from "lodash";
-
-const { omit } = _;
+import { omit } from "lodash-es";
 
 import { Socket } from "socket.io-client";
 import { messageActions } from "./redux/message-slice";

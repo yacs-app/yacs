@@ -4,7 +4,7 @@ import type { IConversation, IConversationState } from "../types";
 import { messageActions } from "src/message/redux/message-slice";
 import { arrayMoveMutable } from "array-move";
 import { fetchConversationThunk } from "./thunk";
-import type { IMessage } from "src/message/message.interface";
+import type { IMessage } from "src/message/message-types";
 import { truncate } from "src/helpers/string";
 
 const initialState: IConversationState = {

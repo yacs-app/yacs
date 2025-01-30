@@ -1,4 +1,4 @@
-import _ from "lodash";
+import { debounce } from "lodash-es";
 
 const timers: Map<string, Timer> = new Map();
 
@@ -20,7 +20,7 @@ export class Timer {
   debounce(callback: DebounceCallback, wait: number) {
     if (!this.lDebounce) {
       this.debounceCallback = callback;
-      this.lDebounce = _.debounce(this.debounceExecute, wait);
+      this.lDebounce = debounce(this.debounceExecute, wait);
     }
     return this.lDebounce;
   }

@@ -4,7 +4,7 @@ import { type IConversation } from "../../conversation/types";
 import { Wait } from "@yacs/ui";
 import { connect } from "react-redux";
 import type { AppState } from "../../store";
-import * as callAction from "../call.action";
+import * as callAction from "../call-action";
 import { type ICallState, CallStatus } from "../types";
 import { timeConverter } from "../../helpers/timer-converter";
 import { avatarMale as defaultAvatar } from "../../user/assets";

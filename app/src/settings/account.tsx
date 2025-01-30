@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import Axios from "axios";
 import { Alert, Divider, AlertTitle, Button, CircularProgress as Progress } from "@yacs/ui";
-import * as authentication from "../auth/authentication";
+import * as authentication from "../auth/auth-service";
 import type { IProfile } from "../profile/types";
 import { Login } from "./login";
 

@@ -20,9 +20,9 @@ import {
 
 import { useConfirm } from "src/components/dialog";
 import { useNavigate } from "react-router";
-import { fetchNextMessages, sendMessage, updateSeen } from "../message.service";
-import { useOnMessage, useScrollToBottom } from "../message.hooks";
-import * as call from "../../call/call.action";
+import { fetchNextMessages, sendMessage, updateSeen } from "../message-service";
+import { useOnMessage, useScrollToBottom } from "../message-hooks";
+import * as call from "../../call/call-action";
 import { flex } from "src/styles/css";
 import { messageActions } from "../redux/message-slice";
 import { conversationActions } from "src/conversation/redux/conversation-slice";

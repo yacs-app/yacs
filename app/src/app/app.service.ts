@@ -1,5 +1,5 @@
 import axios from "axios";
-import { authenticate } from "src/auth/authentication";
+import { authenticate } from "src/auth/auth-service";
 import { subscribe } from "../service-worker-register";
 import { dateToJson } from "src/helpers/date";
 import type { IConversation } from "src/conversation/types";

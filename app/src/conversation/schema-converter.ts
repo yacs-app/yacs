@@ -3,7 +3,7 @@ import { Message } from "@yacs/dto/message";
 import { User } from "@yacs/dto/user";
 import type { IConversation } from "./types";
 import type { IUser } from "../user/types";
-import type { IMessage } from "../message/message.interface";
+import type { IMessage } from "../message/message-types";
 
 export const messageSchemaToMessage = (message: Message): IMessage => ({
   ...message,

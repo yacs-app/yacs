@@ -1,6 +1,6 @@
 import { MessageEvent } from "@yacs/dto/events";
 import { useSocket, useSocketEvent } from "../socket-listener";
-import type { IMessage } from "./message.interface";
+import type { IMessage } from "./message-types";
 import { useDispatch } from "src/store/hooks";
 import { useRef } from "react";
 import scrollTo from "animated-scroll-to";

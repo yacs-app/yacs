@@ -1,4 +1,4 @@
-import CallScreen from "../../call/components/CallScreen";
+import CallScreen from "../../call/components/call-screen";
 import { ThemeProvider } from "@yacs/ui";
 import { DialogProvider } from "src/components/dialog";
 import { useMessageListener } from "../hooks/service-worker";

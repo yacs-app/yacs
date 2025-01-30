@@ -1,8 +1,7 @@
 import { MessageEvent } from "@yacs/dto/events";
 import { type IConversation } from "../conversation/types";
-import { type IMessage } from "../message/message.interface";
-import { sendMessage } from "../message/message.service";
-import { MessageStatus } from "../message/types";
+import { type IMessage, MessageStatus } from "../message/message-types";
+import { sendMessage } from "../message/message-service";
 import { getSocket } from "../socket";
 import { type Dispatch, store } from "../store";
 import { messageActions } from "src/message/redux/message-slice";

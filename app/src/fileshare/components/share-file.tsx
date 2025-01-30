@@ -6,8 +6,8 @@ import ExeIcon from "../assets/exe.svg?react";
 
 import { EventEmitter } from "events";
 import { acceptFile, cancelFile, humanFileSize } from "../fileshare.service";
-import type { IMessage } from "../../message/message.interface";
-import { MessageStatus } from "../../message/types";
+import type { IMessage } from "../../message/message-types";
+import { MessageStatus } from "../../message/message-types";
 import { Button, Box, LinearProgress as Progress, CircularProgress as Loader } from "@yacs/ui";
 import {
   FileCopyOutlined as FileIcon,

@@ -4,7 +4,7 @@ import { scriptLoader } from "../helpers/script-loader";
 import { google as config } from "../config";
 import { LinearProgress } from "@yacs/ui";
 import { Alert } from "@yacs/ui";
-import { signInWithGoogleUser } from "../auth/authentication";
+import { signInWithGoogleUser } from "../auth/auth-service";
 type CredentialResponse = google.accounts.id.CredentialResponse;
 
 function useGoogleScript(callback: (res: CredentialResponse) => void) {

@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { IMessage, IMessageState } from "../message.interface";
+import type { IMessage, IMessageState } from "../message-types";
 import { fetchConversationThunk } from "src/conversation/redux/thunk";
 import type { IConversation } from "src/conversation/types";
 import { removeMessages } from "./message-thunk";
