@@ -192,7 +192,7 @@ export default function Chat({ conversation, ...props }: IProps) {
 
   return (
     <>
-      <InfiniteLoader ref={ref} threshold={30} onNext={handleNext} css={flex.flex(1)} className="chat chat-messages">
+      <InfiniteLoader ref={ref} threshold={30} onNext={handleNext} css={[flex.flex(1)]} className="chat chat-messages">
         {messages.map((message) => (
           <Message key={message.key} onSelect={props.onSelect} selected={props.selected} message={message} />
         ))}
