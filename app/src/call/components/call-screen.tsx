@@ -4,7 +4,7 @@ import { type IConversation } from "../../conversation/types";
 import { Wait } from "@yacs/ui";
 import { connect } from "react-redux";
 import type { AppState } from "../../store";
-import * as callAction from "../call-action";
+import * as callService from "../call-service";
 import { type ICallState, CallStatus } from "../types";
 import { timeConverter } from "../../helpers/timer-converter";
 import { avatarMale as defaultAvatar } from "../../user/assets";
@@ -33,10 +33,10 @@ function IncomingCall(props: IIncomingCallProps) {
       <>
         <Wait style={{ fontWeight: "bold" }}>Incoming call</Wait>
         <div className="text-right">
-          <Button color="primary" onClick={() => callAction.answer()}>
+          <Button color="primary" onClick={() => callService.answer()}>
             Answer
           </Button>
-          <Button color="secondary" onClick={() => callAction.cancel()}>
+          <Button color="secondary" onClick={() => callService.cancel()}>
             Cancel
           </Button>
         </div>
@@ -48,7 +48,7 @@ function IncomingCall(props: IIncomingCallProps) {
     <>
       <div>{timeConverter(props.call.duration)}</div>
       <div className="text-right">
-        <Button color="secondary" onClick={() => callAction.disconnect()}>
+        <Button color="secondary" onClick={() => callService.disconnect()}>
           Disconnect
         </Button>
       </div>
@@ -65,7 +65,7 @@ function OutgoingCall(props: IOutgoingCallProps) {
       <>
         <Wait style={{ fontWeight: "bold" }}>Calling</Wait>
         <div className="text-right">
-          <Button color="secondary" onClick={() => callAction.cancel()}>
+          <Button color="secondary" onClick={() => callService.cancel()}>
             Cancel
           </Button>
         </div>
@@ -77,7 +77,7 @@ function OutgoingCall(props: IOutgoingCallProps) {
     <>
       <div>{timeConverter(props.call.duration)}</div>
       <div className="text-right">
-        <Button color="secondary" onClick={() => callAction.disconnect()}>
+        <Button color="secondary" onClick={() => callService.disconnect()}>
           Disconnect
         </Button>
       </div>

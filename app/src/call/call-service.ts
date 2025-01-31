@@ -11,6 +11,26 @@ import { MessageStatus } from "../message/message-types";
 import { getSocket } from "../socket";
 import { messageActions } from "src/message/redux/message-slice";
 
+const incoming = (message: IMessage) => {
+  const peer = new Peer(message.conversationId, peerConfig);
+  store.dispatch({
+    type: Types.SET,
+    payload: {
+      peer,
+    },
+  });
+  peer.on("error", (err) => {
+    console.log("peer", err);
+  });
+  peer.on("call", (call) => {
+    askAnswer(message, call, peer);
+  });
+};
+export const onCall = (message: IMessage) => {
+  store.dispatch(messageActions.add({ ...message, key: message._id! }));
+  incoming(message);
+};
+
 const playStream = (stream: MediaStream) => {
   const audio = new Audio();
   audio.srcObject = stream;
@@ -107,22 +127,6 @@ export const make = async (conversationId: string) => {
   }
 };
 
-export const incoming = (message: IMessage) => {
-  const peer = new Peer(message.conversationId, peerConfig);
-  store.dispatch({
-    type: Types.SET,
-    payload: {
-      peer,
-    },
-  });
-  peer.on("error", (err) => {
-    console.log("peer", err);
-  });
-  peer.on("call", (call) => {
-    askAnswer(message, call, peer);
-  });
-};
-
 const askAnswer = (message: IMessage, call: MediaConnection, peer: Peer) => {
   ringtone.play();
   store.dispatch({
@@ -203,29 +207,6 @@ export const disconnect = async () => {
   getSocket().emit(CallEvent.DISCONNECT, { messageId: callState.messageId, duration: totalDuration });
 };
 
-export const handleDisconnect = () => {
-  ringtone.stop();
-  ringtone.stopDialTone();
-  const callState = store.getState().call;
-  const call = callState.call;
-  if (call) {
-    call.close();
-  }
-  if (callState.peer) {
-    callState.peer.destroy();
-  }
-  const d = stopClock();
-  updateDurationHistory(d);
-  store.dispatch({
-    type: Types.SET,
-    payload: { active: false, error: undefined },
-  });
-  if (localStream) {
-    stopAudioTrack(localStream);
-  }
-  localStream = null;
-};
-
 export const decline = () => {};
 
 export const cancel = () => {
@@ -262,7 +243,7 @@ const updateDurationHistory = (d: number) => {
       _id: callState.messageId!,
       conversationId: callState.conversationId!,
       size: d,
-    } as any),
+    }),
   );
 };
 
