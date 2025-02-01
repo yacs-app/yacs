@@ -1,6 +1,6 @@
-import Composer from "./Composer";
+import { Composer } from "./Composer";
 import type { IConversation } from "../../conversation/types";
-import Welcome from "./Welcome";
+import { Welcome } from "./Welcome";
 import Message from "./Message";
 import { useDispatch, useSelector } from "../../store/hooks";
 import { InfiniteLoader, Wait, IconButton, ButtonBase, Time } from "@yacs/ui";

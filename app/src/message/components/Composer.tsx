@@ -3,7 +3,7 @@ import { isMobile } from "../../device";
 import type { IConversation } from "../../conversation/types";
 import styled from "@emotion/styled";
 import { useDispatch } from "react-redux";
-import FileUpload from "./FileUpload";
+import { FileUpload } from "./file-upload";
 import { TextareaAutosize, IconButton } from "@yacs/ui";
 import { Close as CloseIcon, Send as SendIcon } from "@yacs/ui/icons";
 import { motion, AnimatePresence } from "framer-motion";
@@ -75,7 +75,7 @@ interface IProps {
   conversation: IConversation;
   onSend: (message: string) => void;
 }
-class Composer extends React.Component<IProps, IState> {
+export class Composer extends React.Component<IProps, IState> {
   public state = {
     message: "",
   };
@@ -137,5 +137,3 @@ class Composer extends React.Component<IProps, IState> {
     );
   }
 }
-
-export default Composer;

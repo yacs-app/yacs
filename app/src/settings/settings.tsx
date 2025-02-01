@@ -2,10 +2,10 @@
 import { useState, type HTMLProps } from "react";
 import { connect } from "react-redux";
 import AppInstall from "../app/components/install";
-import Notifications from "./notifications";
+import { Notifications } from "./notifications";
 import { Profile } from "./profile";
 import { Account } from "./account";
-import PublicProfile from "./public-profile";
+import { PublicProfile } from "./public-profile";
 import {
   Loading,
   Typography,

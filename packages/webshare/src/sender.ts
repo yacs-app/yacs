@@ -1,7 +1,7 @@
 /* eslint-disable no-shadow */
 import { EventEmitter } from "events";
 import { DataConnection, PeerJSOption, Peer } from "peerjs";
-import { EventTypes, FileEvent, ReceiverEvent } from "./types.js";
+import { EventTypes, ReceiverEvent } from "./types.js";
 import { sleep } from "./timer.js";
 import { chunk as _chunk } from "lodash-es";
 // eslint-disable-next-line object-curly-newline
@@ -194,5 +194,3 @@ class Sender extends EventEmitter {
     });
   }
 }
-
-export default Sender;

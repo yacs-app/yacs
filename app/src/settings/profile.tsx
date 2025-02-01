@@ -3,7 +3,7 @@ import * as authAction from "../auth/auth-action";
 import { useDispatch } from "react-redux";
 import { Button, TextField, Snackbar } from "@yacs/ui";
 import type { IUser } from "../user/types";
-import Avatar from "./avatar";
+import { Avatar } from "./avatar";
 import { Tags, type TagsProps } from "@yacs/ui";
 import axios from "axios";
 

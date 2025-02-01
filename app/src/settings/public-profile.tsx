@@ -5,7 +5,7 @@ import { UPDATE_USER } from "../auth/types";
 import { Alert, TextField, CircularProgress, Button, Switch } from "@yacs/ui";
 import Axios from "axios";
 import type { Dispatch } from "../store";
-import SharableText from "../helpers/SharableText";
+import { SharableText } from "../helpers/sharable-text";
 import type { IProfile } from "../profile/types";
 
 interface IProps {
@@ -19,7 +19,7 @@ export const filterUsername = (name: string) => {
   return name.toLowerCase().replace(/[^a-z0-9\-\_\$\.]+/, "-");
 };
 
-export default function PublicProfile(props: IProps) {
+export function PublicProfile(props: IProps) {
   const [username, setUsername] = useState(props.user.username);
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");

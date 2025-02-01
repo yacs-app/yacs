@@ -16,7 +16,7 @@ import {
 
 import { ExpandMore as ExpandMoreIcon } from "@yacs/ui/icons";
 
-import SharableText from "../../helpers/SharableText";
+import { SharableText } from "../../helpers/sharable-text";
 /* eslint-disable react/no-unused-prop-types */
 interface IProps {
   conversation: IConversation;
@@ -92,7 +92,7 @@ const ShareCode = ({ conversation }: IProps) => {
   );
 };
 
-export default function Welcome(props: IProps) {
+export function Welcome(props: IProps) {
   const [mode, setMode] = useState("link");
   return (
     <div

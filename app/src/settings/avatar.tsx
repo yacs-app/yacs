@@ -59,7 +59,7 @@ const getCropperBlob = (element: any | undefined, type: string, quality?: number
   });
 };
 
-export default function Avatar({ user }: IProps) {
+export function Avatar({ user }: IProps) {
   const avatar = user.photo?.large ?? avatarPlaceholder;
   const [isContainerReady, setContainerReady] = useState(false);
   const [isRequesting, setRequesting] = useState(false);

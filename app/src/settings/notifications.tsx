@@ -30,7 +30,7 @@ interface IProps {
   user: IProfile;
 }
 
-const Notifications = ({ user }: IProps) => {
+export const Notifications = ({ user }: IProps) => {
   const dispatch = useDispatch<Dispatch>();
   const [permission, setPermission] = useState(getDefaultPermission());
   const [isEnabling, setIsEnable] = useState(false);
@@ -155,5 +155,3 @@ const Notifications = ({ user }: IProps) => {
     </div>
   );
 };
-
-export default Notifications;

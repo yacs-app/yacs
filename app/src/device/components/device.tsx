@@ -6,7 +6,7 @@ import { useAsyncPost } from "@yacs/hooks/async";
 import { CircularProgress, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Typography, Alert } from "@yacs/ui";
 import { Close } from "@yacs/ui/icons";
 import { useDevice } from "../../profile/profile.hooks";
-import SharableText from "../../helpers/SharableText";
+import { SharableText } from "../../helpers/sharable-text";
 
 export function Devices() {
   const [devices, setDevices] = useState<IDevice[]>([]);

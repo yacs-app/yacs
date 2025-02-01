@@ -33,7 +33,7 @@ interface IProps {
   onCopy?: () => void;
 }
 
-export default function SharableText(props: IProps) {
+export function SharableText(props: IProps) {
   const container = useRef<HTMLElement>(null);
   const handleCopy = () => {
     if (!container.current || !documentCopy(container.current)) {

@@ -1,6 +1,6 @@
 const logContainer = document.getElementById("container:log");
 
-export default function log(...messages: Array<string | Error>) {
+export function log(...messages: Array<string | Error>) {
   if (!logContainer) {
     console.log(...messages);
     return;
@@ -17,5 +17,3 @@ export default function log(...messages: Array<string | Error>) {
     behavior: "smooth",
   });
 }
-
-(window as any).log = log;

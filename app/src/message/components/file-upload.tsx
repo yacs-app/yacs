@@ -9,7 +9,7 @@ import { sendImage } from "../message-service";
 interface IProps {
   conversation: IConversation;
 }
-export default function FileUpload(props: IProps) {
+export function FileUpload(props: IProps) {
   const dispatch = useDispatch();
   const hint = useComposerHint();
   const handleFileUpload = async (e: any) => {

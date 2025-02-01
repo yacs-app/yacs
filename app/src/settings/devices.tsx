@@ -6,7 +6,7 @@ const fetchDevices = async () => {
   return data;
 };
 
-export default function Devices() {
+export function Devices() {
   const [, setDevices] = useState<any[]>([]);
   useEffect(() => {
     fetchDevices().then(setDevices);
