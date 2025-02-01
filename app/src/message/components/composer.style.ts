@@ -1,6 +1,6 @@
-@use "../../components/variables.scss";
+import { css } from "@emotion/react";
 
-.composer {
+export const compose = css`
   position: relative;
   .composer-action-container {
     position: absolute;
@@ -33,4 +33,4 @@
       background-color: #fff;
     }
   }
-}
+`;

@@ -1,10 +1,11 @@
-@use "../../components/variables.scss";
+import { css } from "@emotion/react";
 
-.chat-footer {
+export const chatFooter = css`
   box-shadow: 0px -2px 2px rgba(0, 0, 0, 0.1);
   z-index: 10;
-}
-.chat.chat-messages {
+`;
+
+export const chatMessages = css`
   position: relative;
   overscroll-behavior: none;
   background-color: rgba(#fff, 0.5);
@@ -77,4 +78,4 @@
     transition: all 0.3s;
     transform: scaleY(1);
   }
-}
+`;

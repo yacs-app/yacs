@@ -2,16 +2,9 @@ import { useRef } from "react";
 import styled from "@emotion/styled";
 import { documentCopy } from "./document-copy";
 import { IconButton } from "@yacs/ui";
-import { makeStyles } from "@mui/styles";
 
 import { Share as ShareIcon, FileCopy as CopyIcon } from "@yacs/ui/icons";
-import classnames from "classnames";
-
-const useStyle = makeStyles((theme: any) => ({
-  root: {
-    color: theme.palette.primary.main,
-  },
-}));
+import { text } from "src/styles/css";
 
 const Code = styled.div`
   padding-left: 10px;
@@ -42,7 +35,6 @@ interface IProps {
 
 export default function SharableText(props: IProps) {
   const container = useRef<HTMLElement>(null);
-  const classes = useStyle();
   const handleCopy = () => {
     if (!container.current || !documentCopy(container.current)) {
       return;
@@ -65,7 +57,7 @@ export default function SharableText(props: IProps) {
   };
 
   return (
-    <Code className={classnames(classes.root, props.className)}>
+    <Code css={text("primary")} className={props.className}>
       <span ref={container} onClick={handleCopy}>
         {props.url ?? props.text}
       </span>

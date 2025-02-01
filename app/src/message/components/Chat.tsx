@@ -1,9 +1,7 @@
 import Composer from "./Composer";
-import "./chat.scss";
 import type { IConversation } from "../../conversation/types";
 import Welcome from "./Welcome";
 import Message from "./Message";
-import "./message-swipeable.scss";
 import { useDispatch, useSelector } from "../../store/hooks";
 import { InfiniteLoader, Wait, IconButton, ButtonBase, Time } from "@yacs/ui";
 import { useLoadingBar } from "react-top-loading-bar";
@@ -28,6 +26,9 @@ import { messageActions } from "../redux/message-slice";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { fetchConversationThunk } from "src/conversation/redux/thunk";
 import { removeMessages } from "../redux/message-thunk";
+import { Global } from "@emotion/react";
+import { swipeable } from "./message-swipeable.style";
+import { chatFooter, chatMessages } from "./chat.style";
 
 interface HeadingProps {
   selected: Set<string>;
@@ -192,13 +193,14 @@ export default function Chat({ conversation, ...props }: IProps) {
 
   return (
     <>
-      <InfiniteLoader ref={ref} threshold={30} onNext={handleNext} css={[flex.flex(1)]} className="chat chat-messages">
+      <Global styles={swipeable} />
+      <InfiniteLoader ref={ref} threshold={30} onNext={handleNext} css={[flex.flex(1), chatMessages]} className="chat">
         {messages.map((message) => (
           <Message key={message.key} onSelect={props.onSelect} selected={props.selected} message={message} />
         ))}
         {!conversation.isGroup && !conversation.user && <Welcome conversation={conversation} />}
       </InfiniteLoader>
-      <div style={{ flex: "none" }} className="chat-footer">
+      <div style={{ flex: "none" }} css={chatFooter}>
         <Composer conversation={conversation} onSend={handleSend} />
       </div>
     </>

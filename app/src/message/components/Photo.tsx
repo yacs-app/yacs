@@ -2,13 +2,13 @@ import React, { useState, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { Share as IconShare, Delete as IconDelete, ArrowBack as IconBack, CloudDownload as IconDownload } from "@yacs/ui/icons";
 import { IconButton } from "@yacs/ui";
-import "./photo.scss";
 import type { Dispatch } from "../../store";
 import { MessageEvent } from "@yacs/dto/events";
 import { getSocket } from "../../socket";
 import { Image } from "../../db/components/image";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { messageActions } from "../redux/message-slice";
+import { photoPage } from "./photo.style";
 
 const urlFilename = (url: string) => url.split("/").pop()!;
 
@@ -89,7 +89,7 @@ function Photo() {
   };
 
   return (
-    <div className="pages-photo" ref={photo}>
+    <div css={photoPage} ref={photo}>
       {!isFullscreen && (
         <header className="photo-header">
           <IconButton style={{ color: "#fff" }} onClick={handleBack}>

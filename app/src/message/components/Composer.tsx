@@ -1,5 +1,4 @@
 import * as React from "react";
-import "./composer.scss";
 import { isMobile } from "../../device";
 import type { IConversation } from "../../conversation/types";
 import styled from "@emotion/styled";
@@ -10,6 +9,7 @@ import { Close as CloseIcon, Send as SendIcon } from "@yacs/ui/icons";
 import { motion, AnimatePresence } from "framer-motion";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { sendTyping } from "src/conversation/conversation-service";
+import { compose } from "./composer.style";
 
 interface IState {
   message: string;
@@ -47,7 +47,7 @@ const ReplyMessage = (props: any) => {
   }, [c.reply]);
 
   const removeReply = () => {
-    dispatch(conversationActions.update({ _id: props.conversation._id, reply: undefined }) as any);
+    dispatch(conversationActions.update({ _id: props.conversation._id, reply: undefined }));
   };
   const handleClose = () => {
     focusInput();
@@ -117,7 +117,7 @@ class Composer extends React.Component<IProps, IState> {
     return (
       <div>
         <ReplyMessage conversation={c} />
-        <div className="composer">
+        <div css={compose}>
           <FileUpload conversation={c} />
           <TextareaAutosize
             ref={(e: any) => (textInput = e)}
