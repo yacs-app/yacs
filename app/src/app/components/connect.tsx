@@ -13,7 +13,7 @@ const renderError = (message: string) => (
   </Center>
 );
 
-export default function Connect() {
+export function Connect() {
   const [accept, , error] = useAcceptCode();
   const history = useNavigate();
   const params = useParams<{ token: string }>();

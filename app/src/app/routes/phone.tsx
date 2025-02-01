@@ -2,7 +2,7 @@ import React, { useMemo, type PropsWithChildren } from "react";
 import { ChatPagePhone } from "src/message/pages/phone";
 import { Route, Routes as Switch, useLocation } from "react-router";
 import PhotoComponent from "../../message/components/Photo";
-import Connect from "../components/Connect";
+import { Connect } from "../components/connect";
 import { DetailsPage } from "../../conversation/components/Details";
 import Share from "../../conversation/components/Share";
 import DiscoverPage from "../../discover/components/discover.page";

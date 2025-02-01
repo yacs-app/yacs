@@ -1,7 +1,7 @@
 import { Route, Routes } from "react-router";
 import Share from "src/conversation/components/Share";
 import DiscoverPage from "src/discover/components/discover.page";
-import Connect from "../components/Connect";
+import { Connect } from "../components/connect";
 import { UserPage } from "src/user/components/user";
 
 import { HomePage } from "src/home/pages/desktop";
