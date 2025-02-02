@@ -27,6 +27,6 @@ class Reader {
   }
 }
 
-export default function fileReader(file: File) {
+export function fileReader(file: File) {
   return new Reader(file);
 }

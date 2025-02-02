@@ -1,5 +1,5 @@
 import { forwardRef, useState } from "react";
-import Chat, { Heading } from "../components/Chat";
+import { Chat, Heading } from "../components/Chat";
 import App from "../../layouts/App";
 import { Center, Alert, AlertTitle } from "@yacs/ui";
 

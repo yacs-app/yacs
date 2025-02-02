@@ -9,6 +9,7 @@ import { acceptFile, cancelFile, humanFileSize } from "../fileshare.service";
 import type { IMessage } from "../../message/message-types";
 import { MessageStatus } from "../../message/message-types";
 import { Button, Box, LinearProgress as Progress, CircularProgress as Loader } from "@yacs/ui";
+
 import {
   FileCopyOutlined as FileIcon,
   Image as ImageIcon,
@@ -95,7 +96,7 @@ interface IProps {
   message: IMessage;
 }
 
-export default function ShareFile({ message }: IProps) {
+export function ShareFile({ message }: IProps) {
   const [progress, transferRate] = useProgress(message.sender || message.receiver);
   const size = useMemo(() => humanFileSize(message.size ?? 0), []);
   const icon = useMemo(() => renderIcon(message.mime!), []);

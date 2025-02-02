@@ -148,7 +148,7 @@ interface IProps {
   onSelect: (id: string, selected: boolean) => void;
   selected: Set<string>;
 }
-export default function Chat({ conversation, ...props }: IProps) {
+export function Chat({ conversation, ...props }: IProps) {
   const dispatch = useDispatch();
   const loader = useLoadingBar();
   const messages = useSelector(

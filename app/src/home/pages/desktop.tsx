@@ -2,7 +2,7 @@ import { Route, Routes } from "react-router";
 import { ConversationPageDesktop } from "src/conversation/pages/desktop";
 import { ChatPageDesktop } from "src/message/pages/desktop";
 import { withRouter } from "src/router";
-import PhotoComponent from "../../message/components/Photo";
+import { Photo as PhotoComponent } from "../../message/components/Photo";
 import { DetailsPage } from "../../conversation/components/Details";
 import { border } from "src/styles/css";
 import componentLoader from "src/components/component-loader";

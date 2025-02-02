@@ -18,7 +18,7 @@ const urlFile = async (url: string, name: string) => {
   return new File([blob], name, { type: blob.type });
 };
 
-function Photo() {
+function _Photo() {
   const params = useParams<{ conversation: string; photo: string }>();
   const [searchParams] = useSearchParams();
   const photo = useRef<any>(null);
@@ -127,4 +127,4 @@ function Photo() {
   );
 }
 
-export default React.memo(Photo);
+export const Photo = React.memo(_Photo);

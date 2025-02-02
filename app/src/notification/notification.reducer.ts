@@ -1,6 +1,6 @@
 import { type NotificationState, type NotificationActionTypes, Types } from "./types";
 
-export default (state: NotificationState = [], action: NotificationActionTypes): NotificationState => {
+export function notificationReducer(state: NotificationState = [], action: NotificationActionTypes): NotificationState {
   switch (action.type) {
     case Types.ADD:
       return [action.payload, ...state];
@@ -13,4 +13,4 @@ export default (state: NotificationState = [], action: NotificationActionTypes):
     default:
       return state;
   }
-};
+}

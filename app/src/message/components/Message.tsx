@@ -7,7 +7,7 @@ import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
 import styled from "@emotion/styled";
 import { focusInput } from "./Composer";
 import { useNavigate } from "react-router";
-import ShareFile from "../../fileshare/components/share-file";
+import { ShareFile } from "../../fileshare/components/share-file";
 import { Wait, Tooltip, ButtonBase, Box, Time } from "@yacs/ui";
 import { ErrorOutline as ErrorIcon, Reply as ReplyIcon } from "@yacs/ui/icons";
 import { useHint } from "./hint";

@@ -2,13 +2,12 @@ import { useEffect, useMemo } from "react";
 import styled from "@emotion/styled";
 import { type IConversation } from "../../conversation/types";
 import { Wait } from "@yacs/ui";
-import { connect } from "react-redux";
-import type { AppState } from "../../store";
 import * as callService from "../call-service";
 import { type ICallState, CallStatus } from "../types";
 import { timeConverter } from "../../helpers/timer-converter";
 import { avatarMale as defaultAvatar } from "../../user/assets";
 import { Alert, Button, Divider, Modal } from "@yacs/ui";
+import { useSelector } from "src/store/hooks";
 
 const Container = styled.div`
   position: absolute;
@@ -109,12 +108,8 @@ function Call(props: IProps) {
   );
 }
 
-interface ICallScreenProps {
-  call: ICallState;
-  conversations: IConversation[];
-}
-function CallScreen(props: ICallScreenProps) {
-  const { call, conversations } = props;
+export function CallScreen() {
+  const [call, conversations] = useSelector(({ call, conversation }) => [call, conversation.data]);
   const conversation = useMemo(() => {
     const c = conversations.find((newC) => newC._id === call.conversationId);
     return c!;
@@ -128,10 +123,3 @@ function CallScreen(props: ICallScreenProps) {
     </Modal>
   );
 }
-
-const mapStateToProps = ({ call, conversation }: AppState) => ({
-  call,
-  conversations: conversation.data,
-});
-
-export default connect(mapStateToProps)(CallScreen);

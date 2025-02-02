@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Chat, { Heading } from "../components/Chat";
+import { Chat, Heading } from "../components/Chat";
 import { Center, Alert, AlertTitle } from "@yacs/ui";
 
 import { useSelector } from "src/store/hooks";
