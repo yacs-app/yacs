@@ -1,4 +1,3 @@
-/* eslint-disable react/require-default-props */
 import { useState, type HTMLProps } from "react";
 import { connect } from "react-redux";
 import AppInstall from "../app/components/install";

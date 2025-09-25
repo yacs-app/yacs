@@ -18,7 +18,7 @@ import { omit } from "lodash-es";
 import { Socket } from "socket.io-client";
 import { messageActions } from "./redux/message-slice";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
-import Photo from "src/helpers/Photo";
+import Photo from "src/helpers/photo";
 import axios from "axios";
 
 export const fetchAll = async (conversation: string, query: any = {}): Promise<IMessage[]> => {
@@ -64,6 +64,15 @@ export function add(message: IMessage) {
 }
 
 export async function onMessage(message: IMessage, user?: IUser) {
+  // Only add messages from other users to prevent duplicates
+  // Our own messages are already added optimistically in sendMessage
+  if (message.isAuthor) {
+    // This is our own message coming back from server - ignore it
+    // The message was already added optimistically in sendMessage
+    // and will be updated via the direct server response, not the broadcast
+    return;
+  }
+
   const state = store.getState();
   const isRead = state.conversation.active === message.conversationId;
   store.dispatch(messageActions.add({ ...message, key: message._id!, isRead }));

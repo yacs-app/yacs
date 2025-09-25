@@ -31,7 +31,6 @@ interface IUpdateLocationProps {
 export function UpdateLocation({ interval: seconds }: IUpdateLocationProps) {
   const [{ discover }, updateProfile] = useProfile();
   const handleUpdateLocation = async () => {
-    console.log("checking for location");
     try {
       await updateLocation((await getLocation()).coords);
       updateProfile({ discover: { ...discover, updatedAt: new Date() } });

@@ -11,7 +11,7 @@
         "build:deps": "turbo run build --filter=!app --filter=!api",
         "dev:server": "turbo run dev --filter=api",
         "dev:client": "turbo run dev --filter=app",
-        "lint": "eslint --ext .ts,.tsx ."
+        "lint": "eslint ."
     },
     "workspaces": [
         "app",
@@ -19,6 +19,7 @@
         "./packages/*"
     ],
     "devDependencies": {
+        "@eslint/js": "^9.36.0",
         "@typescript-eslint/eslint-plugin": "^8.18.2",
         "@typescript-eslint/parser": "^8.18.2",
         "eslint": "^9.17.0",
@@ -31,7 +32,7 @@
         "typescript": "^5.7.2"
     },
     "resolutions": {
-        "typescript": "5.2.2",
+        "typescript": "5.7.2",
         "ioredis": "5.3.1"
     },
     "packageManager": "yarn@4.5.3"

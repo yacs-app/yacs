@@ -2,16 +2,58 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { conversations } from "src/app/app.service";
 import type { IConversation, IConversationState } from "../types";
 import { messageActions } from "src/message/redux/message-slice";
-import { arrayMoveMutable } from "array-move";
 import { fetchConversationThunk } from "./thunk";
 import type { IMessage } from "src/message/message-types";
 import { truncate } from "src/helpers/string";
 
-const initialState: IConversationState = {
+// Performance optimization: Create lookup objects for O(1) operations
+interface OptimizedConversationState extends IConversationState {
+  // Object for O(1) conversation lookups by ID
+  conversationMap: Record<string, number>; // id -> array index
+  // Object for O(1) user lookups
+  userMap: Record<string, string[]>; // userId -> conversationIds[]
+}
+
+const initialState: OptimizedConversationState = {
   isLoading: true,
   isFetched: false,
   data: conversations,
+  conversationMap: Object.fromEntries(conversations.map((conv, index) => [conv._id, index])),
+  userMap: {},
 };
+
+// Helper functions for object map maintenance (compatible with WritableDraft)
+function rebuildConversationMap(state: any) {
+  state.conversationMap = {};
+  state.data.forEach((conv: any, index: number) => {
+    state.conversationMap[conv._id] = index;
+  });
+}
+
+function updateConversationMap(state: any, id: string, index: number) {
+  state.conversationMap[id] = index;
+}
+
+function removeFromConversationMap(state: any, id: string) {
+  delete state.conversationMap[id];
+}
+
+// Fast conversation lookup by ID (O(1) instead of O(n))
+function findConversationIndex(state: any, id: string): number {
+  return state.conversationMap[id] ?? -1;
+}
+
+function moveConversationToTop(state: any, index: number) {
+  if (index === 0) return; // Already at top
+
+  const conversation = state.data[index];
+  // Use efficient array manipulation
+  state.data.splice(index, 1);
+  state.data.unshift(conversation);
+
+  // Update all affected indices in map
+  rebuildConversationMap(state);
+}
 
 export const conversationSlice = createSlice({
   name: "conversation",
@@ -22,48 +64,79 @@ export const conversationSlice = createSlice({
     },
 
     prepend(state, action: PayloadAction<IConversation[]>) {
-      state.data = [...action.payload, ...state.data];
+      // Optimized: Use object for O(1) lookup instead of O(n) some()
+      const newConversations = action.payload.filter((newConv) => !(newConv._id in state.conversationMap));
+
+      if (newConversations.length > 0) {
+        state.data = [...newConversations, ...state.data];
+        rebuildConversationMap(state);
+      }
     },
 
     add(state, action: PayloadAction<IConversation>) {
-      state.data.unshift(action.payload);
+      // Optimized: Use Map for O(1) lookup
+      const existingIndex = findConversationIndex(state, action.payload._id);
+      if (existingIndex === -1) {
+        state.data.unshift(action.payload);
+        updateConversationMap(state, action.payload._id, 0);
+        // Shift all other indices in map
+        rebuildConversationMap(state);
+      }
     },
 
     addOrUpdate(state, action: PayloadAction<AtLeast<IConversation, "_id">>) {
-      const conversation = state.data.find((x) => x._id === action.payload._id);
-      if (conversation) {
-        Object.assign(conversation, action.payload);
+      // Optimized: Use Map for O(1) lookup
+      const existingIndex = findConversationIndex(state, action.payload._id);
+      if (existingIndex !== -1) {
+        Object.assign(state.data[existingIndex], action.payload);
       } else {
         state.data.unshift(action.payload as IConversation);
+        rebuildConversationMap(state);
       }
     },
 
     remove(state, action: PayloadAction<AtLeast<IConversation, "_id">>) {
-      state.data = state.data.filter((x) => x._id !== action.payload._id);
+      // Optimized: Direct index removal instead of filter
+      const index = findConversationIndex(state, action.payload._id);
+      if (index !== -1) {
+        state.data.splice(index, 1);
+        removeFromConversationMap(state, action.payload._id);
+        rebuildConversationMap(state); // Rebuild to fix indices
+      }
     },
 
     update(state, action: PayloadAction<Partial<IConversation & { index: number }>>) {
       const { payload } = action;
-      const { index = state.data.findIndex((x) => x._id === payload._id) } = payload;
-      if (index === -1) throw RangeError("Invalid Conversation");
-      Object.assign(state.data[index]!, action.payload);
+      // Optimized: Use provided index or fast lookup
+      const index = payload.index ?? findConversationIndex(state, payload._id!);
+      if (index === -1) {
+        console.warn("Invalid Conversation ID for update:", payload._id);
+        return; // Graceful degradation instead of throwing
+      }
+      Object.assign(state.data[index], action.payload);
     },
 
     updateUser(state, action: PayloadAction<Partial<IConversation["user"]>>) {
+      // Optimized: Could use userMap here, but forEach is acceptable for this operation
+      // since it's not frequently called and user updates are rare
       state.data.forEach((conversation) => {
         if (conversation.user && conversation.user._id === action.payload!._id) {
-          Object.assign(conversation.user!, action.payload);
+          Object.assign(conversation.user, action.payload);
         }
       });
     },
 
     addReply(state, action: PayloadAction<IMessage>) {
       const message = action.payload;
-      const conversation = state.data.find((x) => x._id === message.conversationId!)!;
-      conversation.reply = {
-        _id: message._id!,
-        text: truncate(message.text, 180),
-      };
+      // Optimized: Use fast lookup and add safety check
+      const index = findConversationIndex(state, message.conversationId!);
+      if (index !== -1) {
+        const conversation = state.data[index];
+        conversation.reply = {
+          _id: message._id!,
+          text: truncate(message.text, 180),
+        };
+      }
     },
   },
 
@@ -71,7 +144,8 @@ export const conversationSlice = createSlice({
     builder.addCase(messageActions.add, (state, action) => {
       const isUnread = action.payload.isRead === false;
       const { conversationId } = action.payload;
-      const index = state.data.findIndex((x) => x._id === conversationId);
+      // Optimized: Use fast lookup
+      const index = findConversationIndex(state, conversationId);
       if (index === -1) {
         return;
       }
@@ -81,19 +155,24 @@ export const conversationSlice = createSlice({
       }
       conversation.messages = [action.payload];
       conversation.typing = false;
-      if (index !== 0) {
-        arrayMoveMutable(state.data, index, 0);
-      }
+      // Optimized: Use helper function for moving to top
+      moveConversationToTop(state, index);
     });
 
     builder.addCase(fetchConversationThunk.pending, (state, action) => {
-      const conversation = state.data.find((x) => x._id === action.meta.arg);
-      conversation!.isFetching = true;
+      // Optimized: Use fast lookup with safety check
+      const index = findConversationIndex(state, action.meta.arg);
+      if (index !== -1) {
+        state.data[index].isFetching = true;
+      }
     });
 
     builder.addCase(fetchConversationThunk.fulfilled, (state, action) => {
-      const conversation = state.data.find((x) => x._id === action.meta.arg);
-      Object.assign(conversation!, { ...action.payload, isFetching: true, isFetched: true });
+      // Optimized: Use fast lookup with safety check
+      const index = findConversationIndex(state, action.meta.arg);
+      if (index !== -1) {
+        Object.assign(state.data[index], { ...action.payload, isFetching: false, isFetched: true });
+      }
     });
   },
 });

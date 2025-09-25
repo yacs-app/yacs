@@ -18,7 +18,7 @@ import {
   ListItemButton,
 } from "@yacs/ui";
 import { MoreVert as MoreVertIcon } from "@yacs/ui/icons";
-import Launcher from "./Launcher";
+import Launcher from "./launcher";
 import { FixedSizeList } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
 import type { IMessage } from "../../message/message-types";
@@ -30,7 +30,7 @@ import { background } from "src/styles/css";
 import { useNavigate } from "react-router";
 import { conversationActions } from "../redux/conversation-slice";
 
-const HomePage = componentLoader(() => import("./Home"));
+const HomePage = componentLoader(() => import("./home"));
 
 const styles: Record<string, React.CSSProperties> = {
   message: {
@@ -74,7 +74,7 @@ const ConversationAction = ({ conversation }: { conversation: IConversation }) =
       ? "Are you sure to leave the conversation?"
       : "Conversation will be deleted along with messages from both ends, are you sure ?";
     confirm(message, async () => {
-      await dispatch(conversationActions.remove(conversation));
+      dispatch(conversationActions.remove(conversation));
     });
   };
 

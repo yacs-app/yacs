@@ -1,4 +1,4 @@
-import App, { type AppProps } from "src/layouts/App";
+import { App, type AppProps } from "src/layouts/app";
 import { SettingsPage } from "../settings";
 import { padding } from "src/styles/css";
 import { forwardRef } from "react";

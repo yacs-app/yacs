@@ -11,10 +11,10 @@ import {
 import styled from "@emotion/styled";
 import { AddGroup } from "./groups";
 import { AcceptCode } from "./accept-code";
-import { Connect } from "./Connect";
+import { Connect } from "./connect";
 import WhatsAppIcon from "../assets/whatsapp.svg?react";
 import classnames from "classnames";
-import WhatsApp from "./whatsapp";
+import { WhatsApp } from "./whatsapp";
 import { DiscoverPermission } from "../../discover/components/permission";
 import { useNavigate } from "react-router";
 import { useProfile } from "../../profile/profile.hooks";

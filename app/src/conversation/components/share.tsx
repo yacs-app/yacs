@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { connect } from "react-redux";
 import type { AppState } from "../../store";
 import type { IConversation } from "../types";
-import App from "../../layouts/App";
+import { App } from "../../layouts/app";
 import { getUserColor, toThumb } from "../../helpers/name";
 import { ListItemAvatar, Avatar, List, ListItemText, ListItemButton } from "@yacs/ui";
 import { sendMessage } from "../../message/message-service";

@@ -1,8 +1,7 @@
 import { useScreen } from "@yacs/hooks";
 import { Dialog } from "@yacs/ui";
 import { forwardRef, type ReactNode } from "react";
-import type { AppProps } from "./App";
-import App from "./App";
+import { App, type AppProps } from "./app";
 
 interface DesktopAppProps {
   header: ReactNode;

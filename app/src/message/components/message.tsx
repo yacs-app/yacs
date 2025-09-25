@@ -1,11 +1,9 @@
-/* eslint-disable react/jsx-closing-tag-location */
-/* eslint-disable default-case */
-import React, { useMemo } from "react";
+import { memo, useMemo } from "react";
 import classnames from "classnames";
 import { useDispatch } from "react-redux";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
 import styled from "@emotion/styled";
-import { focusInput } from "./Composer";
+import { focusInput } from "./composer";
 import { useNavigate } from "react-router";
 import { ShareFile } from "../../fileshare/components/share-file";
 import { Wait, Tooltip, ButtonBase, Box, Time } from "@yacs/ui";
@@ -181,7 +179,7 @@ interface IMessageProps {
   onSelect: (id: string, is: boolean) => void;
 }
 
-const Message = ({ message, selected, onSelect }: IMessageProps) => {
+export const Message = memo<IMessageProps>(function Message({ message, selected, onSelect }) {
   const dispatch = useDispatch();
   const hasSelection = Boolean(selected.size);
   const isSelected = message._id && selected.has(message._id);
@@ -245,6 +243,4 @@ const Message = ({ message, selected, onSelect }: IMessageProps) => {
       </div>
     </SwipeableListItem>
   );
-};
-
-export default React.memo(Message);
+});

@@ -1,7 +1,8 @@
-import { Composer } from "./Composer";
+import React from "react";
+import { Composer } from "./composer";
 import type { IConversation } from "../../conversation/types";
-import { Welcome } from "./Welcome";
-import Message from "./Message";
+import { Welcome } from "./welcome";
+import { Message } from "./message";
 import { useDispatch, useSelector } from "../../store/hooks";
 import { InfiniteLoader, Wait, IconButton, ButtonBase, Time } from "@yacs/ui";
 import { useLoadingBar } from "react-top-loading-bar";
@@ -42,7 +43,7 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  function handleCopySelected() {
+  const handleCopySelected = React.useCallback(() => {
     let txt: string = "";
     for (const id of selected.keys()) {
       const message = conversation?.messages.find((m) => m._id === id);
@@ -57,22 +58,22 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
     navigator.clipboard.writeText(txt).then(() => {
       onClearSelection();
     });
-  }
+  }, [selected, conversation?.messages, onClearSelection]);
 
-  const handleDetail = () => {
+  const handleDetail = React.useCallback(() => {
     navigate(`/${conversation?._id}/details`);
-  };
+  }, [navigate, conversation?._id]);
 
-  const handleDeleteSelected = async () => {
+  const handleDeleteSelected = React.useCallback(async () => {
     confirm("Only your messages will be deleted, sure to continue?", async () => {
       await dispatch(removeMessages({ conversationId: conversation._id, id: selected }));
       onClearSelection();
     });
-  };
+  }, [confirm, dispatch, conversation._id, selected, onClearSelection]);
 
-  function handleCall() {
+  const handleCall = React.useCallback(() => {
     call.make(conversation?._id!);
-  }
+  }, [conversation?._id]);
 
   if (selected.size) {
     return (
@@ -148,6 +149,7 @@ interface IProps {
   onSelect: (id: string, selected: boolean) => void;
   selected: Set<string>;
 }
+
 export function Chat({ conversation, ...props }: IProps) {
   const dispatch = useDispatch();
   const loader = useLoadingBar();

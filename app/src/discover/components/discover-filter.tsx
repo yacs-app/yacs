@@ -1,4 +1,3 @@
-/* eslint-disable react/jsx-props-no-spreading */
 import { Box, Button, Checkbox, Dialog, Fab, FormControlLabel, FormGroup, Slider } from "@yacs/ui";
 import { FilterList as Filter } from "@yacs/ui/icons";
 import { useState } from "react";

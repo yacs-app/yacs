@@ -1,4 +1,3 @@
-/* eslint-disable max-classes-per-file */
 import { Field, Schema, Type } from "./proto.js";
 import { User } from "./user.js";
 

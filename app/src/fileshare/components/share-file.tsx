@@ -55,7 +55,6 @@ const acceptable = (message: IMessage) => !message.isAuthor && message.status < 
 function renderIcon(mime: string) {
   const [category, type] = mime.split("/");
 
-  // eslint-disable-next-line default-case
   switch (type) {
     case "pdf":
       // cspell:disable-next

@@ -5,18 +5,32 @@ import * as messageService from "../message/message-service";
 import { conversationActions } from "./redux/conversation-slice";
 import { messageActions } from "src/message/redux/message-slice";
 
+// Track if update is in progress to prevent concurrent calls
+let isUpdating = false;
+
 export async function updateConversation() {
-  const { conversation } = store.getState();
-  const lastConversation = conversation.data?.[0];
-  if (!lastConversation) {
+  // Prevent concurrent calls - this is the real issue
+  if (isUpdating) {
     return;
   }
-  const after = getDateJson(lastConversation.updatedAt);
-  const conversations = await conversationService.fetchAll({ after });
-  if (conversations.length === 0) {
-    return;
+
+  isUpdating = true;
+  try {
+    const { conversation } = store.getState();
+    const lastConversation = conversation.data?.[0];
+    if (!lastConversation) {
+      return;
+    }
+    const after = getDateJson(lastConversation.updatedAt);
+    const conversations = await conversationService.fetchAll({ after });
+    if (conversations.length === 0) {
+      return;
+    }
+    // Simple prepend - we know these are NEW conversations
+    store.dispatch(conversationActions.prepend(conversations));
+  } finally {
+    isUpdating = false;
   }
-  store.dispatch(conversationActions.prepend(conversations));
 }
 
 export async function updateMessages(conversation: IConversation) {

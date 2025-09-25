@@ -21,7 +21,6 @@ function Youtube(props: IProps) {
   const [error, setError] = useState("");
   const [isDownloadStarted] = useState(false);
   useEffect(() => {
-    console.log("mounted");
     setFetching(true);
     setError("");
     Axios.get<{ title: string; formats: IYoutubeInfo[] }>(`/api/ytdl/info?link=${encodeURIComponent(props.link)}`)
@@ -34,7 +33,6 @@ function Youtube(props: IProps) {
         setFetching(false);
         setError(err.response?.data ?? err.message);
       });
-    return () => console.log("Unmounted");
   }, []);
 
   if (isFetching) {

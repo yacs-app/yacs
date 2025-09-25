@@ -8,7 +8,6 @@ function isSupported() {
 }
 
 const urlBase64ToUint8Array = (base64String: string) => {
-  // eslint-disable-next-line no-mixed-operators
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
   const rawData = window.atob(base64);
@@ -38,7 +37,7 @@ export const subscribe = async (isSubscribed: boolean) => {
     return;
   }
   const serviceWorker = navigator.serviceWorker;
-  // eslint-disable-next-line max-len
+
   if (!publicKey) {
     return;
   }

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { TextField } from "@yacs/ui";
 import { flex, padding } from "src/styles/css";
 
-export function ConversationPageDesktop() {
+export default function ConversationPageDesktop() {
   const [query, setQuery] = useState("");
   return (
     <div css={[flex("column"), { height: "100%" }]}>

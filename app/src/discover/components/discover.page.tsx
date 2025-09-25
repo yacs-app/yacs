@@ -1,5 +1,5 @@
 import { useState } from "react";
-import App from "../../layouts/App";
+import { App } from "../../layouts/app";
 import {
   Center,
   Loading,

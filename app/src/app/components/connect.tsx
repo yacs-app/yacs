@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Center, Loading, Alert, AlertTitle } from "@yacs/ui";
 import { useNavigate, useParams } from "react-router";
-import App from "../../layouts/App";
+import { App } from "../../layouts/app";
 import { useAcceptCode } from "src/conversation/conversation-hooks";
 
 const renderError = (message: string) => (

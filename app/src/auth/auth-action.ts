@@ -20,7 +20,6 @@ export const login = () => async (dispatch: Dispatch) => {
       }
     })
     .catch((err) => {
-      // eslint-disable-next-line no-console
       console.error("Couldn't register service worker", err);
     });
   return data.token;

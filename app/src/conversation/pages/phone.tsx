@@ -1,5 +1,5 @@
 import { useState } from "react";
-import App from "src/layouts/App";
+import { App } from "src/layouts/app";
 import { ConversationContainer } from "../components/conversation.container";
 import { IconButton, InputBase } from "@yacs/ui";
 import { Menu as MenuIcon, Close as CloseIcon, Search as SearchIcon } from "@yacs/ui/icons";

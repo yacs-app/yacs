@@ -3,8 +3,9 @@
 declare const self: ServiceWorkerGlobalScope;
 import { precacheAndRoute } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";
-import { CacheFirst, NetworkFirst } from "workbox-strategies";
+import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from "workbox-strategies";
 import { CacheableResponsePlugin } from "workbox-cacheable-response";
+import { ExpirationPlugin } from "workbox-expiration";
 import icon from "./src/assets/logo-512.png";
 import badge from "./src/assets/logo-128.png";
 
@@ -14,15 +15,83 @@ interface NotificationPayload {
   body?: any;
 }
 
+// Precache and route app shell
 precacheAndRoute(self.__WB_MANIFEST);
-registerRoute(new RegExp("/media/"), new CacheFirst());
 
+// Cache media files with long expiration
 registerRoute(
-  /\/me$|\/conversations/,
+  /\/media\//,
+  new CacheFirst({
+    cacheName: "media-cache",
+    plugins: [
+      new CacheableResponsePlugin({
+        statuses: [0, 200],
+      }),
+      new ExpirationPlugin({
+        maxEntries: 100,
+        maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
+        purgeOnQuotaError: true,
+      }),
+    ],
+  }),
+);
+
+// Cache API responses with network-first strategy
+registerRoute(
+  /\/api\/(me|conversations|messages)/,
   new NetworkFirst({
+    cacheName: "api-cache",
     plugins: [
       new CacheableResponsePlugin({
         statuses: [200],
+      }),
+      new ExpirationPlugin({
+        maxEntries: 50,
+        maxAgeSeconds: 5 * 60, // 5 minutes
+        purgeOnQuotaError: true,
+      }),
+    ],
+  }),
+);
+
+// Cache static assets with stale-while-revalidate
+registerRoute(
+  /\.(?:js|css|woff2?|png|jpg|jpeg|gif|svg)$/,
+  new StaleWhileRevalidate({
+    cacheName: "static-assets",
+    plugins: [
+      new CacheableResponsePlugin({
+        statuses: [0, 200],
+      }),
+      new ExpirationPlugin({
+        maxEntries: 200,
+        maxAgeSeconds: 7 * 24 * 60 * 60, // 7 days
+        purgeOnQuotaError: true,
+      }),
+    ],
+  }),
+);
+
+// Cache Google Fonts
+registerRoute(
+  /^https:\/\/fonts\.googleapis\.com/,
+  new StaleWhileRevalidate({
+    cacheName: "google-fonts-stylesheets",
+  }),
+);
+
+registerRoute(
+  /^https:\/\/fonts\.gstatic\.com/,
+  new CacheFirst({
+    cacheName: "google-fonts-webfonts",
+    plugins: [
+      new CacheableResponsePlugin({
+        statuses: [0, 200],
+      }),
+      new ExpirationPlugin({
+        maxEntries: 30,
+        maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
+        purgeOnQuotaError: true,
       }),
     ],
   }),
@@ -74,7 +143,6 @@ async function updateMessage(data: IMessagePayload) {
 
 const sendNotification = async (payload: NotificationPayload) => {
   const data = await self.registration.showNotification(payload.title, {
-    vibrate: [100, 50, 100],
     badge,
     icon,
     // body: payload.body,

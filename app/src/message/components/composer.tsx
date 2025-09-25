@@ -11,10 +11,6 @@ import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { sendTyping } from "src/conversation/conversation-service";
 import { compose } from "./composer.style";
 
-interface IState {
-  message: string;
-}
-
 let textInput: any = null;
 export const focusInput = () => {
   if (!textInput) {
@@ -75,65 +71,63 @@ interface IProps {
   conversation: IConversation;
   onSend: (message: string) => void;
 }
-export class Composer extends React.Component<IProps, IState> {
-  public state = {
-    message: "",
-  };
+export function Composer({ conversation, onSend }: IProps) {
+  const [message, setMessage] = React.useState("");
 
-  public handleMessage = (e: any) => {
-    e.preventDefault();
-    e.stopPropagation();
-    this.setState({ message: e.target.value });
-    sendTyping(this.props.conversation._id, Boolean(e.target.value));
-  };
-
-  public handleKeyDown = (e: any) => {
-    if (isMobile()) {
-      return;
-    }
-    if (e.key === "Enter" && !e.shiftKey) {
+  const handleMessage = React.useCallback(
+    (e: any) => {
       e.preventDefault();
-      this.handleSend();
-    }
-  };
+      e.stopPropagation();
+      const value = e.target.value;
+      setMessage(value);
+      sendTyping(conversation._id, Boolean(value));
+    },
+    [conversation._id],
+  );
 
-  public handleSend = () => {
-    const message = this.state.message.trim();
-    if (!message) {
-      this.focus();
+  const handleSend = React.useCallback(() => {
+    const trimmedMessage = message.trim();
+    if (!trimmedMessage) {
+      focusInput();
       return;
     }
-    this.props.onSend(this.state.message);
-    this.setState({ message: "" });
-    this.focus();
-  };
-
-  focus() {
+    onSend(message);
+    setMessage("");
     focusInput();
-  }
+  }, [message, onSend]);
 
-  public render() {
-    const c = this.props.conversation;
-    return (
-      <div>
-        <ReplyMessage conversation={c} />
-        <div css={compose}>
-          <FileUpload conversation={c} />
-          <TextareaAutosize
-            ref={(e: any) => (textInput = e)}
-            placeholder="Write your message"
-            value={this.state.message}
-            onChange={this.handleMessage}
-            onKeyDown={this.handleKeyDown}
-            maxRows={5}
-          />
-          <div className="composer-action-container">
-            <IconButton color="primary" onClick={this.handleSend}>
-              <SendIcon />
-            </IconButton>
-          </div>
+  const handleKeyDown = React.useCallback(
+    (e: any) => {
+      if (isMobile()) {
+        return;
+      }
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    },
+    [handleSend],
+  );
+
+  return (
+    <div>
+      <ReplyMessage conversation={conversation} />
+      <div css={compose}>
+        <FileUpload conversation={conversation} />
+        <TextareaAutosize
+          ref={(e: any) => (textInput = e)}
+          placeholder="Write your message"
+          value={message}
+          onChange={handleMessage}
+          onKeyDown={handleKeyDown}
+          maxRows={5}
+        />
+        <div className="composer-action-container">
+          <IconButton color="primary" onClick={handleSend}>
+            <SendIcon />
+          </IconButton>
         </div>
       </div>
-    );
-  }
+    </div>
+  );
 }

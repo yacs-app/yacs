@@ -1,4 +1,4 @@
-import { ConversationPageDesktop } from "src/conversation/pages/desktop";
+import ConversationPageDesktop from "src/conversation/pages/desktop";
 import { ChatPageDesktop } from "src/message/pages/desktop";
 import { withRouter } from "src/router";
 

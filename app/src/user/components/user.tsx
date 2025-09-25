@@ -1,6 +1,6 @@
 import { useQuery } from "react-query";
 import { useNavigate, useParams } from "react-router";
-import App from "src/layouts/App";
+import { App } from "src/layouts/app";
 import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent } from "@yacs/ui";
 import type { User } from "@yacs/dto/user";
 import axios from "axios";

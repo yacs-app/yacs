@@ -66,8 +66,9 @@ export class ErrorBoundary extends Component<IProps, IState> {
                     max-width: 100%;
                     word-wrap: break-word;
                   `}
-                  dangerouslySetInnerHTML={{ __html: this.state.error.stack! }}
-                />
+                >
+                  {this.state.error.stack}
+                </pre>
               </AccordionDetails>
             </Accordion>
           </div>

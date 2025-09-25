@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useState, useLayoutEffect } from "react";
 
-const useBrowserLayoutEffect =
-  typeof window !== "undefined"
-    ? useLayoutEffect
-    : // eslint-disable-next-line @typescript-eslint/no-empty-function
-      () => {};
+const useBrowserLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : () => {};
 
 type Width = number;
 type Height = number;

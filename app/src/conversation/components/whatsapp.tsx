@@ -5,7 +5,7 @@ interface IProps {
   onClose(): void;
   open: boolean;
 }
-export default function WhatsApp(props: IProps) {
+export function WhatsApp(props: IProps) {
   const [phone, setPhone] = useState("");
 
   let action = phone.replace(/(\s|-)+/gi, "");

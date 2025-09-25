@@ -1,5 +1,3 @@
-/* eslint-disable max-classes-per-file,no-unused-expressions */
-
 export default class Photo {
   static async createFromFile(file: File) {
     const reader = new FileReader();

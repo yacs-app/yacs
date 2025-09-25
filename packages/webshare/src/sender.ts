@@ -1,10 +1,8 @@
-/* eslint-disable no-shadow */
 import { EventEmitter } from "events";
 import { DataConnection, PeerJSOption, Peer } from "peerjs";
 import { EventTypes, ReceiverEvent } from "./types.js";
 import { sleep } from "./timer.js";
-import { chunk as _chunk } from "lodash-es";
-// eslint-disable-next-line object-curly-newline
+
 import { getBlock, getBytesPerSecond, getTotal, slice } from "./chunks.js";
 
 interface Sender {

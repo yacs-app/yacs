@@ -1,9 +1,8 @@
-/* eslint-disable class-methods-use-this */
 import { DataConnection, PeerJSOption, Peer } from "peerjs";
 import { EventEmitter } from "events";
 import { EventTypes, FileEvent, IFileMeta } from "./types.js";
 import { sleep } from "./timer.js";
-import log from "./log.js";
+import { log } from "./log.js";
 import { getBytesPerSecond, getTotal, isLastInBlock } from "./chunks.js";
 
 interface Receiver {

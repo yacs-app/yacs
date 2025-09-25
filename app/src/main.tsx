@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "react-query";
 
 import { store } from "./store";
 
-import { Initialize } from "./app/components/Initialize";
+import { Initialize } from "./app/components/initialize";
 import { SocketProvider } from "./socket-listener";
 import { ErrorBoundary } from "./error-boundary";
 import { StrictMode, type ReactElement } from "react";

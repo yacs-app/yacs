@@ -1,11 +1,10 @@
-/* eslint-disable max-len */
 import { forwardRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import type { AppState } from "../../store";
 import type { IConversation } from "../types";
 
 import type { IUser } from "../../user/types";
-import Group from "./Group";
+import Group from "./group";
 import styled from "@emotion/styled";
 import { Text } from "@yacs/ui";
 import { avatarMale as defaultAvatar } from "../../user/assets";

@@ -1,6 +1,0 @@
-/dist
-/.vscode
-/templates
-/node_modules
-*.js
-*.d.ts

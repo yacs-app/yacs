@@ -26,7 +26,7 @@ async function saveMedia(file: File) {
     const ext = file.originalname.split(".").pop();
     const name = `${uuid()}.${ext}`;
     const type = file.mimetype.split("/").shift() as any;
-    await fs.promises.writeFile(`${paths.media}/${name}`, file.buffer);
+    await fs.promises.writeFile(`${paths.media}/${name}`, new Uint8Array(file.buffer));
     await sharp(file.buffer).resize(250, 200).toFile(`${paths.media}/thumb/${name}`);
     return {
       type,
@@ -227,7 +227,6 @@ export const onDeleteMessage = async ({ user, data: payload }: SocketContext<any
 
 export const onUpdateMessage = async ({ device, data: payload, user }: SocketContext<any>) => {
   const { _id, noPersist, ...data } = payload;
-  console.log("updating", data);
   const message = await Message.findById(_id);
   if (!message) {
     throw new ResponseError("Invalid message");

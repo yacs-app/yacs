@@ -6,7 +6,7 @@ import moment from "moment";
 const GUEST_TOKEN_KEY = "auth:token";
 
 let isInit = false;
-const initialize = async () => {
+async function initialize() {
   if (isInit) {
     return Promise.resolve(gapi);
   }
@@ -20,7 +20,7 @@ const initialize = async () => {
     scope: "email",
   });
   return gapi;
-};
+}
 
 interface IAuthResponse {
   token: string;
@@ -30,11 +30,11 @@ interface IAuthResponse {
 
 export const isSupported = () => true;
 
-const guestInitialize = async () => {
+async function guestInitialize() {
   const { data } = await Axios.get<IAuthResponse>("/api/init");
   localStorage.setItem(GUEST_TOKEN_KEY, data.token);
   return data;
-};
+}
 
 function transformDiscover(discover: IProfile["discover"]): IProfile["discover"] {
   if (!discover) {
@@ -66,7 +66,7 @@ export const authenticate = async (): Promise<IAuthResponse> => {
   // }
 };
 
-const saveCredential = async ({ id, name }: { name: string; id: string }) => {
+async function saveCredential({ id, name }: { name: string; id: string }) {
   try {
     const cred = await navigator.credentials.create({
       federated: {
@@ -83,7 +83,7 @@ const saveCredential = async ({ id, name }: { name: string; id: string }) => {
   } catch (err) {
     return false;
   }
-};
+}
 
 // seems unused!
 export const tryWithSavedCredential = async () => {
@@ -127,7 +127,9 @@ export async function signin(user: IProfile) {
   return data;
 }
 
-const guestToken = () => localStorage.getItem(GUEST_TOKEN_KEY);
+function guestToken() {
+  return localStorage.getItem(GUEST_TOKEN_KEY);
+}
 
 export const guest = async () => {
   await preventSilentAccess();

@@ -1,10 +1,10 @@
 import React, { useMemo, type PropsWithChildren } from "react";
 import { ChatPagePhone } from "src/message/pages/phone";
 import { Route, Routes as Switch, useLocation } from "react-router";
-import { Photo as PhotoComponent } from "../../message/components/Photo";
+import { Photo as PhotoComponent } from "../../message/components/photo";
 import { Connect } from "../components/connect";
-import { DetailsPage } from "../../conversation/components/Details";
-import Share from "../../conversation/components/Share";
+import { DetailsPage } from "../../conversation/components/details";
+import Share from "../../conversation/components/share";
 import DiscoverPage from "../../discover/components/discover.page";
 import { UserPage } from "src/user/components/user";
 import { ConversationPagePhone } from "src/conversation/pages/phone";

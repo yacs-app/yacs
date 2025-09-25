@@ -25,7 +25,7 @@ export interface AppProps {
   action?: ReactNode;
 }
 
-const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
+export const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
   const navigate = useNavigate();
   const handleBack = () => {
     if (window.history.length > 2) {
@@ -63,5 +63,3 @@ const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
     </LoadingBarContainer>
   );
 });
-
-export default React.memo(App);

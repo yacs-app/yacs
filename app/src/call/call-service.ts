@@ -213,9 +213,15 @@ export const cancel = () => {
   disconnect();
 };
 
-let clockTimeout: any;
+let clockTimeout: NodeJS.Timeout | null = null;
 let duration = 0;
+
 const startClock = () => {
+  // Clear existing timeout to prevent multiple clocks
+  if (clockTimeout) {
+    clearInterval(clockTimeout);
+  }
+
   clockTimeout = setInterval(() => {
     store.dispatch({
       type: Types.SET,
@@ -226,7 +232,10 @@ const startClock = () => {
 };
 
 const stopClock = () => {
-  clearInterval(clockTimeout);
+  if (clockTimeout) {
+    clearInterval(clockTimeout);
+    clockTimeout = null;
+  }
   const totalDuration = duration;
   duration = 0;
   store.dispatch({

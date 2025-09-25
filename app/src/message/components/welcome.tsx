@@ -17,7 +17,7 @@ import {
 import { ExpandMore as ExpandMoreIcon } from "@yacs/ui/icons";
 
 import { SharableText } from "../../helpers/sharable-text";
-/* eslint-disable react/no-unused-prop-types */
+
 interface IProps {
   conversation: IConversation;
 }
@@ -109,7 +109,7 @@ export function Welcome(props: IProps) {
             <Typography>Share link to connect</Typography>
           </ExpansionPanelSummary>
           <ExpansionPanelDetails>
-            {/* eslint-disable react/jsx-props-no-spreading */}
+            {}
             <ShareCode conversation={props.conversation} />
           </ExpansionPanelDetails>
         </ExpansionPanel>

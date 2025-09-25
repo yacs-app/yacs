@@ -11,10 +11,8 @@ window.addEventListener("beforeinstallprompt", (e) => {
   evt.emit("install", e);
 });
 
-window.addEventListener("appinstalled", () => {
-  Axios.put("/api/profile", { isInstalled: true }).then(({ data: installed }) => {
-    console.log("App is installed", installed);
-  });
+window.addEventListener("appinstalled", async () => {
+  await Axios.put("/api/profile", { isInstalled: true });
 });
 
 export default function AppInstall() {

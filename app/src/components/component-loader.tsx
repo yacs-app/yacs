@@ -1,21 +1,15 @@
-import React, { useState, useEffect, type ReactElement } from "react";
+import React, { Suspense, type ComponentType } from "react";
 import { Loading } from "@yacs/ui";
 
-type ComponentType<T> = Promise<{
-  default: React.FC<T> | React.ComponentClass<T>;
-}>;
+type ComponentLoaderCallback<T> = () => Promise<{ default: ComponentType<T> }>;
 
-export default function componentLoader<T>(callback: () => ComponentType<T>) {
+export default function componentLoader<T extends object>(callback: ComponentLoaderCallback<T>) {
+  const LazyComponent = React.lazy(callback);
   return function Component(props: T) {
-    const [component, setComponent] = useState<ReactElement | null>(null);
-    useEffect(() => {
-      callback().then(({ default: MyComponent }) => {
-        setComponent(<MyComponent {...(props as any)} />);
-      });
-    }, []);
-    if (!component) {
-      return <Loading />;
-    }
-    return component;
+    return (
+      <Suspense fallback={<Loading />}>
+        <LazyComponent {...(props as any)} />
+      </Suspense>
+    );
   };
 }

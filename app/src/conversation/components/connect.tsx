@@ -17,7 +17,6 @@ export function Connect(props: IProps) {
     setConnecting(true);
     try {
       const conv = await connectUser(username);
-      console.log({ conv });
       setConnecting(false);
       props.onClose();
       history(`/${conv._id}`);

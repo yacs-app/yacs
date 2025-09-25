@@ -7,10 +7,11 @@ interface IPushMessageProps {
     uri: string;
   };
 }
-
+const isSupported = navigator.serviceWorker;
 export function useMessageListener() {
   const history = useNavigate();
   useEffect(() => {
+    if (!isSupported) return;
     const handleMessage = ({ data }: IPushMessageProps) => {
       if (!data) {
         return;
@@ -19,7 +20,7 @@ export function useMessageListener() {
         history(data.uri, { replace: true });
       }
     };
-    navigator.serviceWorker?.addEventListener("message", handleMessage);
-    return () => navigator.serviceWorker?.removeEventListener("message", handleMessage);
-  }, []);
+    navigator.serviceWorker.addEventListener("message", handleMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", handleMessage);
+  }, [history]);
 }

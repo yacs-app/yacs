@@ -32,14 +32,14 @@ export async function acceptCode(code: string) {
   }
 }
 
-export const fetch = async (id: string) => {
+export async function fetch(id: string) {
   try {
     const [conversation] = await request.get<Conversation>(`/api/conversations/${id}`, Conversation);
     return conversationSchemaToConversation(conversation);
   } catch (err: any) {
     throw err.response ? new Error(bufferToString(err.response.data)) : err;
   }
-};
+}
 
 export function onUpdateUser(payload: Partial<IUser>) {
   store.dispatch(conversationActions.updateUser(payload));
@@ -72,7 +72,7 @@ interface ITyping {
 const conversationTimers: Map<string, Timeout> = new Map();
 const conversationTyping: Map<string, { timer?: any; status: boolean }> = new Map();
 
-export const sendTyping = (conversationId: string, status: boolean) => {
+export function sendTyping(conversationId: string, status: boolean) {
   if (conversationTyping.has(conversationId)) {
     if (conversationTyping.get(conversationId)?.status === status) {
       return;
@@ -81,18 +81,18 @@ export const sendTyping = (conversationId: string, status: boolean) => {
   getSocket().emit(MessageEvent.TYPING, { conversationId, typing: status });
   conversationTyping.set(conversationId, { status });
   clearTyping(conversationId);
-};
+}
 
-const clearTyping = (id: string) => {
+function clearTyping(id: string) {
   if (conversationTyping.get(id)?.timer) {
     clearTimeout(conversationTyping.get(id)?.timer);
   }
   conversationTyping.get(id)!.timer = setTimeout(() => {
     conversationTyping.delete(id);
   }, typingTimeout * 1000);
-};
+}
 
-export const onTyping = (payload: ITyping) => {
+export function onTyping(payload: ITyping) {
   store.dispatch(
     conversationActions.update({
       _id: payload.conversationId,
@@ -115,31 +115,31 @@ export const onTyping = (payload: ITyping) => {
       }, typingTimeout * 1000),
     );
   }
-};
+}
 
-export const removeConversation = async (conversation: IConversation) => {
+export async function removeConversation(conversation: IConversation) {
   store.dispatch(conversationActions.remove(conversation));
   await Axios.delete(`/api/conversations/${conversation._id}`);
-};
+}
 
-export const onNewConversation = (payload: IConversation) => {
+export function onNewConversation(payload: IConversation) {
   store.dispatch(conversationActions.add(payload));
   notify.send({
     title: payload.user?.name ?? "User",
     body: "New conversation",
     uri: `/${payload._id}`,
   });
-};
+}
 
-export const onRemoveConversation = (payload: Pick<IConversation, "_id">) => {
+export function onRemoveConversation(payload: Pick<IConversation, "_id">) {
   store.dispatch(conversationActions.remove(payload));
-};
+}
 
-export const onReconnect = () => {
+export function onReconnect() {
   updateConversation();
-};
+}
 
-export const onWakeUp = () => {
+export function onWakeUp() {
   const state = store.getState();
   if (!state.conversation?.active) {
     return;
@@ -150,4 +150,4 @@ export const onWakeUp = () => {
   }
   store.dispatch(notificationAction.clearByRef(conversation._id) as any);
   updateSeen(conversation);
-};
+}

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ConversationList as Conversation } from "./Conversation";
+import { ConversationList as Conversation } from "./conversation";
 import { useDispatch, useSelector } from "src/store/hooks";
 import { useNavigate } from "react-router";
 import { conversationActions } from "../redux/conversation-slice";

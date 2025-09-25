@@ -1,5 +1,3 @@
-/* eslint-disable max-classes-per-file */
-
 import { Message, ParentMessage } from "./message.js";
 import { Field, Schema, Type } from "./proto.js";
 import { User } from "./user.js";
