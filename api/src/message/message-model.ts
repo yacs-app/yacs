@@ -1,13 +1,13 @@
 import { model, type ObjectId } from "mongoose";
-import type { Conversation } from "../conversation/conversation.model";
-import Debug from "debug";
+import type { Conversation } from "../conversation/conversation-model";
+import { createLogger } from "../libs/logger";
 import fs from "fs";
 import type User from "../user/User";
 import type { IUserProps } from "../user/User";
 import { paths } from "../config";
-import { type IMessage, type IMessageProps, messageSchema, MessageStatus } from "./message.schema";
+import { type IMessage, type IMessageProps, messageSchema, MessageStatus } from "./message-schema";
 import type { IMessageReadPayload } from "@yacs/dto/events";
-const debug = Debug("app:model:message");
+const logger = createLogger("message/model");
 
 export { type IMessage, MessageStatus, type IMessageProps };
 interface IUpdateResponse {
@@ -82,7 +82,7 @@ export class Message {
   }
 
   async getConversation() {
-    const { Conversation } = await import("../conversation/conversation.model");
+    const { Conversation } = await import("../conversation/conversation-model");
     return Conversation.findById(this.attributes.conversationId);
   }
 
@@ -117,7 +117,7 @@ export class Message {
         await fs.promises.unlink(`${paths.public}${this.attributes.file}`);
         await fs.promises.unlink(`${paths.public}${this.attributes.thumb}`);
       } catch (err) {
-        debug("%o", err);
+        logger.error("Failed to delete file %o", err as Error);
       }
     }
     await this.attributes.deleteOne();

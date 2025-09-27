@@ -2,6 +2,9 @@ import http from "http";
 import Koa from "koa";
 import { Server as SocketServer } from "socket.io";
 import { PeerServer } from "peer";
+import { createLogger } from "./libs/logger";
+
+const logger = createLogger("server/peer");
 
 export const app = new Koa();
 app.proxy = true;
@@ -13,5 +16,5 @@ const peerServer = PeerServer({
   proxied: true,
 });
 peerServer.on("connection", (client) => {
-  console.log("Connected client", client.getId());
+  logger.info("Connected peer client %s", client.getId());
 });

@@ -2,19 +2,19 @@ import Router from "@koa/router";
 import bodyParser from "koa-bodyparser";
 import multer from "koa-multer";
 
-import * as homeController from "./home/home.controller";
-import * as conversationController from "./conversation/conversation.controller";
-import * as messageController from "./message/message.controller";
-import * as profileController from "./profile/profile.controller";
-import * as loginController from "./auth/login.controller";
-import * as deviceController from "./profile/device.controller";
+import * as homeController from "./home/home-handler";
+import * as conversationController from "./conversation/conversation-handler";
+import * as messageController from "./message/message-handler";
+import * as profileController from "./profile/profile-handler";
+import * as loginController from "./auth/login-handler";
+import * as deviceController from "./profile/device-handler";
 
-import auth from "./auth/auth.middleware";
+import auth from "./auth/auth-middleware";
 import { discoverRoutes } from "./discover/routes";
-import { labelRoutes } from "./label/label.route";
+import { labelRoutes } from "./label/label-route";
 import { profileRoutes } from "./profile";
-import { call } from "./call/call.controller";
-import { userRoutes } from "./user/user.router";
+import { call } from "./call/call-handler";
+import { userRoutes } from "./user/user-router";
 
 const upload = multer();
 

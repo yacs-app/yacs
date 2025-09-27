@@ -4,8 +4,11 @@ import { faker } from "@faker-js/faker";
 import * as jwt from "../libs/jwt";
 import * as config from "../config";
 import { authenticate, setSession } from "../auth/auth-service";
+import { createLogger } from "../libs/logger";
 
-export const index = (ctx: Context) => {
+const logger = createLogger("home/controller");
+
+export function index(ctx: Context) {
   const token = ctx.cookies.get(config.session.key);
   setSession(ctx, token!);
   ctx.body = {
@@ -20,9 +23,9 @@ export const index = (ctx: Context) => {
       devices: undefined,
     },
   };
-};
+}
 
-const findUser = async (t?: string): Promise<User | null> => {
+async function findUser(t?: string): Promise<User | null> {
   if (!t) {
     return null;
   }
@@ -38,11 +41,12 @@ const findUser = async (t?: string): Promise<User | null> => {
     user.isAuthenticated = payload.auth;
     return user;
   } catch (e) {
+    logger.debug("Failed to verify JWT token %o", e as Error);
     return null;
   }
-};
+}
 
-export const init = async (ctx: Context) => {
+export async function init(ctx: Context) {
   let token = ctx.cookies.get(config.session.key);
   let user: User | null;
   user = await findUser(token);
@@ -52,5 +56,6 @@ export const init = async (ctx: Context) => {
   }
   user = await User.create({ tmpName: faker.person.fullName(), isGuest: true });
   const [tokenA, device] = await authenticate(ctx, user);
+  logger.info("New guest user created %s", user.id);
   ctx.body = { user: user.payload(), token: tokenA, device: { _id: device.id, notification: false } };
-};
+}

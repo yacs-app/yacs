@@ -2,8 +2,8 @@ import moment from "moment";
 import type { Context } from "../koa";
 import { io } from "../server";
 import User from "../user/User";
-import { Conversation } from "../conversation/conversation.model";
-import { Message } from "../message/message.model";
+import { Conversation } from "../conversation/conversation-model";
+import { Message } from "../message/message-model";
 import { v1 as uuid } from "uuid";
 import { paths } from "../config";
 import sharp from "sharp";
@@ -12,15 +12,20 @@ import { promises as fs } from "fs";
 import * as config from "../config";
 import { ConversationEvent, UserEvent } from "@yacs/dto/events";
 import { isValidObjectId } from "mongoose";
+import { createLogger } from "../libs/logger";
 
-export const profile = (ctx: Context) => {
+const logger = createLogger("profile/controller");
+
+export function profile(ctx: Context) {
   ctx.body = ctx.user;
 };
 
-export const update = async (ctx: Context) => {
+export async function update(ctx: Context) {
   try {
     await ctx.state.user.update(ctx.request.body);
+    logger.info("User profile updated %s", ctx.state.user.id);
   } catch (err: any) {
+    logger.error("Failed to update user profile %s: %s", ctx.state.user.id, err.message);
     ctx.throw(422, err.message);
   }
   if (ctx.request.body.name) {
@@ -33,11 +38,11 @@ export const update = async (ctx: Context) => {
   };
 };
 
-export const subscribeNotification = async (ctx: Context) => {
+export async function subscribeNotification(ctx: Context) {
   ctx.body = await ctx.state.user.notification.subscribe(ctx.state.device, ctx.request.body.subscription);
 };
 
-export const updateNotificationSetting = async (ctx: Context) => {
+export async function updateNotificationSetting(ctx: Context) {
   await ctx.state.user.notification.updateSetting(ctx.request.body);
   return (ctx.body = {
     status: "ok",
@@ -45,7 +50,7 @@ export const updateNotificationSetting = async (ctx: Context) => {
   });
 };
 
-export const connect = async (ctx: Context) => {
+export async function connect(ctx: Context) {
   const currentUser = ctx.state.user;
   const q: any = {};
   const { params } = ctx;
@@ -58,6 +63,7 @@ export const connect = async (ctx: Context) => {
     $and: [{ _id: { $ne: currentUser._id } }, { isPublic: true }, q],
   });
   if (!user) {
+    logger.warn("User not found for connection %o", q);
     ctx.throw(422, "The person you are trying to reach is not a mood.");
   }
   let conversation = await Conversation.findOne({
@@ -71,6 +77,7 @@ export const connect = async (ctx: Context) => {
     userId: ctx.state.user._id,
     usersId: [user._id, ctx.state.user._id],
   });
+  logger.info("New conversation created %s between %s and %s", conversation.id, ctx.state.user.id, user.id);
   const message = await Message.model.create({
     userId: ctx.state.user._id,
     conversationId: conversation._id,
@@ -92,9 +99,10 @@ export const connect = async (ctx: Context) => {
   ctx.body = conversation;
 };
 
-export const destroy = async (ctx: Context) => {
+export async function destroy(ctx: Context) {
   await removeAvatar(ctx);
   await ctx.state.user.destroy();
+  logger.info("User account deleted %s", ctx.state.user.id);
   ctx.cookies.set(config.session.key, "", {
     expires: moment().subtract(1, "day").toDate(),
   });
@@ -121,7 +129,7 @@ export const updateAvatar = async (ctx: Context): Promise<void> => {
   ctx.body = ctx.state.user.attributes.photo;
 };
 
-const isValidImage = async (file: Buffer) => {
+async function isValidImage(file: Buffer) {
   if (!file) {
     return false;
   }
@@ -134,17 +142,22 @@ const isValidImage = async (file: Buffer) => {
       return false;
     }
   } catch (err) {
+    logger.debug("Invalid image file provided");
     return false;
   }
   return true;
 };
 
-export const removeAvatar = async (ctx: Context) => {
+export async function removeAvatar(ctx: Context) {
   const currentUser = ctx.state.user;
   const p = currentUser.attributes.photo;
   if (p && p.large) {
-    await fs.unlink(`${paths.media}/../${p.thumb}`);
-    await fs.unlink(`${paths.media}/../${p.large}`);
+    try {
+      await fs.unlink(`${paths.media}/../${p.thumb}`);
+      await fs.unlink(`${paths.media}/../${p.large}`);
+    } catch (err) {
+      logger.warn("Failed to delete avatar files %s", String(err));
+    }
   }
   currentUser.attributes.photo = undefined;
   await currentUser.save();

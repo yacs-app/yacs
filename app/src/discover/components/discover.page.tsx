@@ -3,7 +3,6 @@ import { App } from "../../layouts/app";
 import {
   Center,
   Loading,
-  Card,
   Alert,
   Avatar,
   CircularProgress,
@@ -11,7 +10,6 @@ import {
   List,
   ListItemAvatar,
   ListItemText,
-  CardContent,
   Time,
   ListItemButton,
 } from "@yacs/ui";
@@ -87,15 +85,7 @@ function Discover({ refresh, filters }: IDiscoverProps) {
     );
   }
   if (!user.value!.length) {
-    return (
-      <Center>
-        <Card>
-          <CardContent>
-            <div>Seems someone doesn&apos;t want to be poked right now.</div>
-          </CardContent>
-        </Card>
-      </Center>
-    );
+    return <EmptyDiscoverLanding />;
   }
   return (
     <List>
@@ -139,3 +129,150 @@ function DiscoverProfile({ user }: IProfileProps) {
 }
 
 const formatDistance = (d: number) => (Math.round(d * 100) / 100).toFixed(2);
+
+function EmptyDiscoverLanding() {
+  return (
+    <Center
+      style={{
+        padding: "3rem 2rem",
+        textAlign: "center",
+        background: "radial-gradient(ellipse at center, rgba(120, 119, 198, 0.03) 0%, transparent 70%)",
+        minHeight: "60vh",
+        display: "flex",
+        alignItems: "center",
+      }}
+    >
+      <div
+        style={{
+          maxWidth: "480px",
+          margin: "0 auto",
+          transform: "translateY(-20px)",
+        }}
+      >
+        <div
+          style={{
+            fontSize: "5rem",
+            marginBottom: "1.5rem",
+            filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.1))",
+            animation: "float 3s ease-in-out infinite",
+          }}
+        >
+          ✨
+        </div>
+
+        <h1
+          style={{
+            fontSize: "2.2rem",
+            fontWeight: "700",
+            margin: "0 0 1.5rem 0",
+            background: "linear-gradient(135deg, #ff6b6b 0%, #ee5a24 25%, #5f27cd 50%, #00d2d3 75%, #ff9ff3 100%)",
+            backgroundSize: "300% 300%",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            backgroundClip: "text",
+            animation: "gradientShift 4s ease infinite",
+            letterSpacing: "-0.02em",
+          }}
+        >
+          Your Vibe Tribe Awaits
+        </h1>
+
+        <p
+          style={{
+            color: "#555",
+            lineHeight: "1.7",
+            marginBottom: "3rem",
+            fontSize: "1.1rem",
+            fontWeight: "400",
+            opacity: "0.8",
+          }}
+        >
+          The radar is quiet for now, but magic happens when you least expect it.
+          <br />
+          <span
+            style={{
+              background: "linear-gradient(45deg, #ff6b6b, #5f27cd)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              fontWeight: "600",
+            }}
+          >
+            Expand your radius or check back soon! ⚡
+          </span>
+        </p>
+
+        <div
+          style={{
+            display: "flex",
+            gap: "2.5rem",
+            justifyContent: "center",
+            marginTop: "3rem",
+          }}
+        >
+          {[
+            { emoji: "🔥", label: "Ignite", color: "#ff6b6b" },
+            { emoji: "💫", label: "Connect", color: "#5f27cd" },
+            { emoji: "⚡", label: "Spark", color: "#00d2d3" },
+          ].map((item, index) => (
+            <div
+              key={item.label}
+              style={{
+                textAlign: "center",
+                animation: `fadeInUp 0.8s ease ${index * 0.2}s both`,
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "2.5rem",
+                  marginBottom: "0.8rem",
+                  transition: "transform 0.3s ease",
+                  cursor: "pointer",
+                  filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.1))",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.2) rotate(10deg)")}
+                onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1) rotate(0deg)")}
+              >
+                {item.emoji}
+              </div>
+              <div
+                style={{
+                  fontSize: "0.95rem",
+                  color: item.color,
+                  fontWeight: "600",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px",
+                }}
+              >
+                {item.label}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <style>{`
+          @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+          }
+
+          @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+          }
+
+          @keyframes fadeInUp {
+            0% {
+              opacity: 0;
+              transform: translateY(30px);
+            }
+            100% {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+        `}</style>
+      </div>
+    </Center>
+  );
+}

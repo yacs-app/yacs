@@ -1,25 +1,25 @@
 import fs from "fs";
-import Debug from "debug";
+import { createLogger } from "../libs/logger";
 import type { Context } from "../koa";
 import sharp from "sharp";
 import { paths } from "../config";
-import { Conversation } from "../conversation/conversation.model";
-import { Message, type IMessage, MessageStatus } from "./message.model";
+import { Conversation } from "../conversation/conversation-model";
+import { Message, type IMessage, MessageStatus } from "./message-model";
 import { io } from "../server";
 import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
 import type { File } from "koa-multer";
-import type { User } from "../user/user.model";
-import { onUpdateOnlineStatus } from "../user/user.controller";
+import type { User } from "../user/user-model";
+import { onUpdateOnlineStatus } from "../user/user-handler";
 import { v1 as uuid } from "uuid";
 import type { SocketContext } from "../libs/socket";
 import { ResponseError } from "../error";
-import type { IConversation } from "../conversation/conversation.schema";
+import type { IConversation } from "../conversation/conversation-schema";
 
 function toPlainObject(data: any) {
   return JSON.parse(JSON.stringify(data));
 }
 
-const debug = Debug("app:controllers:conversation");
+const logger = createLogger("message/controller");
 
 async function saveMedia(file: File) {
   try {
@@ -34,7 +34,7 @@ async function saveMedia(file: File) {
       thumb: `/media/thumb/${name}`,
     };
   } catch (err) {
-    console.error(err);
+    logger.error("Error saving media file %o", err as Error);
     return {
       type: "",
       file: "",
@@ -43,7 +43,7 @@ async function saveMedia(file: File) {
   }
 }
 
-export const sendFile = async (ctx: Context) => {
+export async function sendFile(ctx: Context) {
   const user = ctx.state.user;
   const conversation = await Conversation.findOne({
     usersId: ctx.state.user._id,
@@ -88,7 +88,7 @@ export const removeMessages = async (ctx: Context): Promise<void> => {
     try {
       await message.delete();
     } catch (err: any) {
-      debug("Error %s", err.message);
+      logger.error("Error deleting message %s", err.message);
     }
   }
   await Message.model.deleteMany({
@@ -115,7 +115,7 @@ async function getLatestConversationMessage(conversation: Conversation): Promise
   return messages.map((x) => ({ text: x.text, _id: x.id, createdAt: x.attributes.createdAt }));
 }
 
-const isValidImage = async (file: Buffer) => {
+async function isValidImage(file: Buffer) {
   if (!file) {
     return false;
   }
@@ -125,7 +125,7 @@ const isValidImage = async (file: Buffer) => {
       return false;
     }
     if (meta.size > 1024 * 1024 * 1.5) {
-      debug("File size too large");
+      logger.warn("File size too large");
       return false;
     }
   } catch (err) {
@@ -134,7 +134,7 @@ const isValidImage = async (file: Buffer) => {
   return true;
 };
 
-export const update = async (ctx: Context) => {
+export async function update(ctx: Context) {
   const message = await Message.findById(ctx.params.message);
   if (!message) {
     ctx.throw(422);
@@ -202,12 +202,12 @@ function sendNotification(sender: User, user: User, message: IMessage) {
       data: { uri: `/${message.conversationId}`, messageId: message.id },
     })
     .catch((err) => {
-      debug("Push Notification error %o", err);
+      logger.error("Push Notification error %o", err);
     });
-  debug("Notification sent to %s", user?.name);
+  logger.info("Notification sent to %s", user?.name);
 }
 
-export const onDeleteMessage = async ({ user, data: payload }: SocketContext<any>) => {
+export async function onDeleteMessage({ user, data: payload }: SocketContext<any>) {
   const message = await Message.findById(payload._id);
   const conversation = await Conversation.findOne({
     _id: message!.attributes.conversationId,
@@ -225,7 +225,7 @@ export const onDeleteMessage = async ({ user, data: payload }: SocketContext<any
   }
 };
 
-export const onUpdateMessage = async ({ device, data: payload, user }: SocketContext<any>) => {
+export async function onUpdateMessage({ device, data: payload, user }: SocketContext<any>) {
   const { _id, noPersist, ...data } = payload;
   const message = await Message.findById(_id);
   if (!message) {
@@ -238,7 +238,7 @@ export const onUpdateMessage = async ({ device, data: payload, user }: SocketCon
   let userId = String(message.userId);
   if (userId === user.id) {
     const conversation = await message.getConversation();
-    userId = String(conversation?.getUserId(user)!);
+    userId = String(conversation?.getUserId(user));
   }
   if (userId) {
     io.to(userId).emit(MessageEvent.UPDATE, updated);
@@ -250,7 +250,7 @@ export const onUpdateMessage = async ({ device, data: payload, user }: SocketCon
   return updated;
 };
 
-export const onTyping = async ({ user, data: payload }: SocketContext<any>) => {
+export async function onTyping({ user, data: payload }: SocketContext<any>) {
   const conversation = await Conversation.findById(payload.conversationId);
   if (!conversation) {
     return;

@@ -1,5 +1,5 @@
 import Router from "@koa/router";
-import { all } from "./label.controller";
+import { all } from "./label-handler";
 
 const router = new Router({
   prefix: "/labels",

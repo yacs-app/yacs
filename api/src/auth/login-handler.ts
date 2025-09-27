@@ -3,16 +3,21 @@ import User from "../user/User";
 import * as config from "../config";
 import moment from "moment";
 import { OAuth2Client } from "google-auth-library";
-import { Token } from "../token/token.schema";
+import { Token } from "../token/token-schema";
 import { authenticate, withSession } from "./auth-service";
+import { createLogger } from "../libs/logger";
 
-export const loginWithTokenQuery = async (ctx: Context) => {
+const logger = createLogger("auth/login");
+
+export async function loginWithTokenQuery(ctx: Context) {
   const payload = await Token.use(ctx.params.token);
   if (!payload) {
+    logger.warn("Invalid token used for login %s", ctx.params.token);
     ctx.throw(404);
   }
   const [device, user] = await User.findDeviceById(payload.deviceId);
   if (!device) {
+    logger.warn("Device not found for token login %s", payload.deviceId);
     ctx.throw(404);
   }
   device.ip = ctx.ip;
@@ -22,10 +27,11 @@ export const loginWithTokenQuery = async (ctx: Context) => {
   });
   await user!.save();
   await withSession(ctx, device, user);
+  logger.info("User logged in with token %s", user?.id);
   return ctx.redirect("/");
 };
 
-export const loginWithGoogle = async (ctx: Context) => {
+export async function loginWithGoogle(ctx: Context) {
   const client = new OAuth2Client(config.google.clientId);
   const ticket = await client.verifyIdToken({
     audience: config.google.clientId,
@@ -33,6 +39,7 @@ export const loginWithGoogle = async (ctx: Context) => {
   });
   const payload = ticket.getPayload();
   if (!payload) {
+    logger.error("Failed to retrieve Google OAuth payload");
     ctx.throw(422, new Error("Could not retrieve data"));
   }
   let user = await User.findOne({
@@ -44,6 +51,7 @@ export const loginWithGoogle = async (ctx: Context) => {
       user.attributes.isGuest = false;
     }
     const [token, device] = await authenticate(ctx, user);
+    logger.info("Existing user logged in with Google %s", user.id);
     ctx.body = { user: user.payload(), token, device };
     return;
   }
@@ -54,14 +62,16 @@ export const loginWithGoogle = async (ctx: Context) => {
     user.attributes.name = payload.name;
   }
   await user.attributes.save();
+  logger.info("Guest user converted to Google user %s", user.id);
   ctx.body = { user: user.payload(), device: ctx.state.device };
 };
 
-export const logout = async (ctx: Context) => {
+export async function logout(ctx: Context) {
   ctx.cookies.set(config.session.key, "", {
     expires: moment().subtract(1, "day").toDate(),
   });
   await ctx.state.user.removeDevice(ctx.state.device._id);
+  logger.info("User logged out %s", ctx.state.user.id);
   ctx.body = {
     status: "ok",
   };

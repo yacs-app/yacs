@@ -1,11 +1,12 @@
 import mongoose, { type FilterQuery, type ObjectId, type QueryOptions } from "mongoose";
-import Debug from "debug";
+import { createLogger } from "../libs/logger";
 import User, { type IUserProps } from "../user/User";
-import { Message } from "src/message/message.model";
-import { conversationSchema, type IConversation, type IConversationProps } from "./conversation.schema";
+import { Message } from "src/message/message-model";
+import { conversationSchema, type IConversation, type IConversationProps } from "./conversation-schema";
 import { pick } from "lodash-es";
+import { ok } from "assert";
 
-const debug = Debug("app:model:conversation");
+const logger = createLogger("conversation/model");
 export class Conversation {
   public static readonly model = mongoose.model<IConversation>("Conversation", conversationSchema);
 
@@ -29,6 +30,8 @@ export class Conversation {
       }
       return new this(conversation);
     } catch (err) {
+      ok(err instanceof Error);
+      logger.error("Something wrong with finding doc %o", err);
       return null;
     }
   }
@@ -168,7 +171,7 @@ export class Conversation {
   }
 
   async silent(user: User) {
-    debug("user", user.id);
+    logger.debug("User silenced: %s", user.id);
     return this;
   }
 

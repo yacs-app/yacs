@@ -1,17 +1,25 @@
 import type { Context } from "../koa";
 import User from "../user/User";
-import { Conversation } from "./conversation.model";
-import { Message } from "../message/message.model";
+import { Conversation } from "./conversation-model";
+import { Message } from "../message/message-model";
 import { io } from "../server";
 import { Messages } from "@yacs/dto/message";
 import { Conversations, Conversation as ConversationSchema } from "@yacs/dto/conversation";
 import { toArray } from "../libs/iterator";
 import { ConversationEvent, MessageEvent } from "@yacs/dto/events";
 import { toPlainObject } from "../libs/object";
-import { acceptConversation, attachConversationDetails, buildConversationResponse } from "./conversation.service";
+import {
+  acceptConversation,
+  buildConversationResponse,
+  batchFetchUsers,
+  batchFetchUnreadCounts,
+  buildConversationWithDetails,
+} from "./conversation-service";
 import { randomId } from "../libs/random";
+import { type ObjectId } from "mongoose";
+import type { IConversation } from "./conversation-schema";
 
-export const index = async (ctx: Context): Promise<void> => {
+export async function index(ctx: Context): Promise<void> {
   const user = ctx.state.user;
   const queries: Record<string, any> = {
     usersId: ctx.state.user._id,
@@ -19,12 +27,22 @@ export const index = async (ctx: Context): Promise<void> => {
   if (ctx.query.after) {
     queries.updatedAt = { $gt: new Date(ctx.query.after as string) };
   }
-  const conversations: Promise<any>[] = [];
-  for await (const conversation of Conversation.find(queries, undefined, { sort: "-updatedAt" })) {
-    conversations.push(attachConversationDetails(conversation, user));
-  }
-  const data = toPlainObject(await Promise.all(conversations));
-  const error = Conversations.verify(data);
+
+  const conversations = await Conversation.model.find(queries, undefined, { sort: "-updatedAt" }).lean<IConversation[]>();
+
+  // Extract user IDs and conversation IDs for batch operations
+  const { userIds, conversationIds } = extractBatchOperationIds(conversations, user);
+
+  // Perform batch operations in parallel
+  const [userMap, unreadMap] = await Promise.all([
+    batchFetchUsers(Array.from(userIds)),
+    batchFetchUnreadCounts(conversationIds, user._id),
+  ]);
+
+  // Build the response data with proper typing
+  const data = conversations.map((conversation) => buildConversationWithDetails(conversation, user, userMap, unreadMap));
+
+  const error = Conversations.verify({ data });
   if (error) {
     ctx.throw({
       message: error,
@@ -32,9 +50,29 @@ export const index = async (ctx: Context): Promise<void> => {
   }
   const response = Conversations.encode({ data }).finish();
   ctx.body = response;
-};
+}
 
-export const create = async (ctx: Context) => {
+function extractBatchOperationIds(
+  conversations: IConversation[],
+  user: User,
+): { userIds: Set<string>; conversationIds: ObjectId[] } {
+  const userIds = new Set<string>();
+  const conversationIds: ObjectId[] = [];
+
+  conversations.forEach((conversation) => {
+    conversationIds.push(conversation._id);
+    if (!conversation.isGroup) {
+      const recipientId = conversation.usersId.find((id) => id.toString() !== user._id.toString());
+      if (recipientId) {
+        userIds.add(recipientId.toString());
+      }
+    }
+  });
+
+  return { userIds, conversationIds };
+}
+
+export async function create(ctx: Context) {
   const conversation = await Conversation.model.create({
     ...ctx.request.body,
     userId: ctx.state.user._id,
@@ -42,9 +80,9 @@ export const create = async (ctx: Context) => {
     code: await randomId((x) => Conversation.exists({ code: x })),
   });
   ctx.body = { ...conversation.toObject(), messages: [] };
-};
+}
 
-export const find = async (ctx: Context): Promise<void> => {
+export async function find(ctx: Context): Promise<void> {
   const currentUser = ctx.state.user;
   const conversation = await Conversation.findById(ctx.params.conversation, "-unreads");
   if (!conversation) {
@@ -75,9 +113,9 @@ export const find = async (ctx: Context): Promise<void> => {
   const user = await conversation.getUser(ctx.state.user);
   conversation.user = user?.payload();
   ctx.body = buildConversationResponse(conversation);
-};
+}
 
-export const messages = async (ctx: Context): Promise<void> => {
+export async function messages(ctx: Context): Promise<void> {
   const conversation = await Conversation.findOne({
     usersId: ctx.state.user._id,
     _id: ctx.params.conversation,
@@ -93,9 +131,9 @@ export const messages = async (ctx: Context): Promise<void> => {
     queries.createdAt = { $gt: ctx.query.after };
   }
   ctx.body = Messages.encode({ data: toPlainObject(await conversation.getMessages(ctx.state.user, queries)) }).finish();
-};
+}
 
-export const remove = async (ctx: Context): Promise<void> => {
+export async function remove(ctx: Context): Promise<void> {
   const currentUser = ctx.state.user;
   const conversation = await Conversation.findOne({
     usersId: currentUser._id,
@@ -115,9 +153,9 @@ export const remove = async (ctx: Context): Promise<void> => {
     status: "ok",
     message: "Conversation has been removed successfully",
   };
-};
+}
 
-const handleLeaveGroup = async (currentUser: User, conversation: Conversation) => {
+async function handleLeaveGroup(currentUser: User, conversation: Conversation) {
   await conversation.attributes.updateOne({
     $pull: { usersId: currentUser._id },
   });
@@ -128,9 +166,9 @@ const handleLeaveGroup = async (currentUser: User, conversation: Conversation) =
   return {
     status: "ok",
   };
-};
+}
 
-export const silent = async (ctx: Context): Promise<void> => {
+export async function silent(ctx: Context): Promise<void> {
   const conversation = await Conversation.findById(ctx.params.conversation);
   if (!conversation) {
     return ctx.throw(422);
@@ -140,9 +178,9 @@ export const silent = async (ctx: Context): Promise<void> => {
     status: "ok",
     message: "Conversation has been put on silent",
   };
-};
+}
 
-export const accept = async (ctx: Context): Promise<void> => {
+export async function accept(ctx: Context): Promise<void> {
   const code = ctx.request.body.code;
   if (!code) {
     return ctx.throw(422, "Invitation code is required");
@@ -167,9 +205,9 @@ export const accept = async (ctx: Context): Promise<void> => {
   }
   conversation.user = user;
   ctx.body = await acceptConversation(conversation, currentUser);
-};
+}
 
-const acceptHelp = async (user: User) => {
+async function acceptHelp(user: User) {
   const admin = await User.findOne({ username: "admin" });
   if (!admin) {
     throw new Error("We are not available at this moment, please try later.");
@@ -191,9 +229,9 @@ const acceptHelp = async (user: User) => {
   io.to(admin.id).emit(ConversationEvent.CREATE, { ...conversation.toJSON(), user });
   conversation.user = admin;
   return conversation;
-};
+}
 
-export const update = async (ctx: Context): Promise<void> => {
+export async function update(ctx: Context): Promise<void> {
   const currentUser = ctx.state.user;
   const conversation = await Conversation.findOne({
     usersId: ctx.state.user._id,
@@ -226,9 +264,9 @@ export const update = async (ctx: Context): Promise<void> => {
     }
   }
   ctx.body = conversation;
-};
+}
 
-export const connect = async (ctx: Context) => {
+export async function connect(ctx: Context) {
   const user = await User.findOne({
     isPublic: true,
     _id: { $ne: ctx.state.user._id },
@@ -262,9 +300,9 @@ export const connect = async (ctx: Context) => {
     user,
     messages: [message],
   };
-};
+}
 
-export const users = async (ctx: Context) => {
+export async function users(ctx: Context) {
   const currentUser = ctx.state.user;
   const conversation = await Conversation.findOne({
     _id: ctx.params.conversation,
@@ -275,9 +313,9 @@ export const users = async (ctx: Context) => {
     ctx.throw(422, "Invalid conversation");
   }
   ctx.body = await toArray(conversation.getUsers(undefined, undefined, "name tmpName"));
-};
+}
 
-export const addUsers = async (ctx: Context) => {
+export async function addUsers(ctx: Context) {
   const currentUser = ctx.state.user;
   const conversation = await Conversation.findOne({
     _id: ctx.params.conversation,
@@ -314,9 +352,9 @@ export const addUsers = async (ctx: Context) => {
     });
   }
   ctx.body = addingInfo;
-};
+}
 
-export const removeUser = async (ctx: Context) => {
+export async function removeUser(ctx: Context) {
   const currentUser = ctx.state.user;
   const user = await User.findById(ctx.params.user);
   if (!user) {
@@ -342,4 +380,4 @@ export const removeUser = async (ctx: Context) => {
     io.to(member.id).emit(MessageEvent.CREATE, info);
   }
   ctx.body = info;
-};
+}

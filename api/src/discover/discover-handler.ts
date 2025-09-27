@@ -1,7 +1,7 @@
 import type { FilterQuery } from "mongoose";
 import type { Context } from "../koa";
 import User from "../user/User";
-import type { IUserProps } from "../user/user.schema";
+import type { IUserProps } from "../user/user-schema";
 import { createConnection } from "../conversation/user";
 import { getDistance } from "../libs/location";
 import moment from "moment";

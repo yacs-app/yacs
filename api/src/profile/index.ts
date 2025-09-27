@@ -1,5 +1,5 @@
 import Router from "@koa/router";
-import { getLabels } from "./profile.controller";
+import { getLabels } from "./profile-handler";
 
 const app = new Router({
   prefix: "/profile",

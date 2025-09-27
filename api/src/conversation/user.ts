@@ -1,10 +1,10 @@
 import { ConversationEvent } from "@yacs/dto/events";
-import { Conversation } from "./conversation.model";
-import { Message } from "../message/message.model";
+import { Conversation } from "./conversation-model";
+import { Message } from "../message/message-model";
 import type User from "../user/User";
 import { io } from "../server";
 
-export const createConnection = async (currentUser: User, user: User) => {
+export async function createConnection(currentUser: User, user: User) {
   let conversation = await Conversation.findOne({
     usersId: [user._id, currentUser._id],
   });
@@ -34,4 +34,4 @@ export const createConnection = async (currentUser: User, user: User) => {
     });
   }
   return conversation;
-};
+}

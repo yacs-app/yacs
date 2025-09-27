@@ -39,10 +39,10 @@ export class Message extends Schema<Message> {
   conversationId!: string;
 
   @Field.d(7, "bool", "optional", false)
-  isAuthor!: boolean;
+  isAuthor?: boolean;
 
   @Field.d(8, "string", "optional")
-  type!: MessageTypes;
+  type?: MessageTypes;
 
   @Field.d(9, "string")
   createdAt!: string;

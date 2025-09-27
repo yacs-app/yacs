@@ -2,9 +2,9 @@ import moment from "moment";
 import { model, type FilterQuery, type ObjectId } from "mongoose";
 import { UAParser } from "ua-parser-js";
 import * as jwt from "../libs/jwt";
-import Notification from "./user.notification";
-import type { IDevice } from "./device.schema";
-import { type IUser, type IUserProps, schema } from "./user.schema";
+import Notification from "./user-notification";
+import type { IDevice } from "./device-schema";
+import { type IUser, type IUserProps, schema } from "./user-schema";
 import { io } from "../server";
 import { daily } from "../libs/scheduler";
 import type { MessageEvent } from "@yacs/dto/events";
@@ -181,7 +181,7 @@ export class User {
   }
 
   async *getConnectionsId(): AsyncIterableIterator<ObjectId> {
-    const { Conversation } = await import("../conversation/conversation.model");
+    const { Conversation } = await import("../conversation/conversation-model");
     const data = Conversation.model
       .aggregate()
       .match({
@@ -226,7 +226,7 @@ export class User {
   }
 
   async destroy() {
-    const { Conversation } = await import("../conversation/conversation.model");
+    const { Conversation } = await import("../conversation/conversation-model");
     const conversations = Conversation.find({ usersId: this._id });
     for await (const c of conversations) {
       await c.remove(this);
@@ -255,7 +255,7 @@ export class User {
   }
 
   async removeDevice(id: string | ObjectId) {
-    const device = this.devices.id(id);
+    const device = this.devices.find((d) => d._id?.toString() === id.toString());
     if (!device) {
       return this;
     }

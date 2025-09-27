@@ -1,5 +1,5 @@
 import Router from "@koa/router";
-import * as userController from "./user.controller";
+import * as userController from "./user-handler";
 const app = new Router();
 
 app.get("/:user", userController.find);

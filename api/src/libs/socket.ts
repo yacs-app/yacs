@@ -1,6 +1,10 @@
 import type { Socket } from "socket.io";
 import { ResponseError } from "../error";
-import type { User } from "../user/user.model";
+import type { User } from "../user/user-model";
+import { ok } from "assert";
+import { createLogger } from "./logger";
+
+const logger = createLogger("socket/handler");
 
 export type Ack<T = unknown> = (data: T, err?: Error) => void;
 export interface SocketContext<T = unknown, U = unknown> {
@@ -41,7 +45,8 @@ export class SocketListener {
       if (ack && typeof returned !== "undefined") {
         ack(returned);
       }
-    } catch (err: any) {
+    } catch (err) {
+      ok(err instanceof Error);
       ack?.(this.formatError(err), { name: err.name, message: err.message });
     }
   }
@@ -51,10 +56,10 @@ export class SocketListener {
       return { _error: err.message, ...err.body, code: err.statusCode };
     }
     if (err instanceof Error) {
-      console.error(err);
+      logger.error("Socket error occurred %s traces: %s", err.message, err.stack);
       return { _error: err.message };
     }
-    console.error(err);
+    logger.error("Unknown socket error %o", err as Error);
     return { _error: { message: "Something went wrong" } };
   }
 }

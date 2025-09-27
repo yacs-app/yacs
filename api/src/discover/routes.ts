@@ -1,5 +1,5 @@
 import Router from "@koa/router";
-import { getUsers, connect, getUser } from "./discover.controller";
+import { getUsers, connect, getUser } from "./discover-handler";
 
 const router = new Router({
   prefix: "/discover",

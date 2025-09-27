@@ -1,5 +1,5 @@
 import type { Socket } from "socket.io";
-import { validate } from "./auth.middleware";
+import { validate } from "./auth-middleware";
 
 export default () => async (socket: Socket, next: (err?: Error) => void) => {
   try {
