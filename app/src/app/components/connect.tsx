@@ -19,7 +19,8 @@ export function Connect() {
   const params = useParams<{ token: string }>();
   useEffect(() => {
     accept(params.token!).then((x) => {
-      x && history(`/${x._id}`);
+      if (!x) return;
+      history(`/${x._id}`);
     });
   }, [params.token]);
   return <App title="Let's connect">{error ? renderError(error) : <Loading />}</App>;

@@ -70,7 +70,7 @@ export async function sendFile(ctx: Context) {
     sendNotification(user, recipient, message);
   }
   ctx.body = message;
-};
+}
 
 export const removeMessages = async (ctx: Context): Promise<void> => {
   const currentUser = ctx.state.user;
@@ -132,7 +132,7 @@ async function isValidImage(file: Buffer) {
     return false;
   }
   return true;
-};
+}
 
 export async function update(ctx: Context) {
   const message = await Message.findById(ctx.params.message);
@@ -153,7 +153,7 @@ export async function update(ctx: Context) {
     io.to(String(user)).emit(MessageEvent.UPDATE, updatedMessage);
   }
   ctx.body = { status: "ok" };
-};
+}
 
 export async function onMessage({ socket, user: currentUser, data: payload }: SocketContext<any>) {
   const conversation = await Conversation.findOne({
@@ -223,7 +223,7 @@ export async function onDeleteMessage({ user, data: payload }: SocketContext<any
       conversationId: conversation.id,
     });
   }
-};
+}
 
 export async function onUpdateMessage({ device, data: payload, user }: SocketContext<any>) {
   const { _id, noPersist, ...data } = payload;
@@ -248,14 +248,14 @@ export async function onUpdateMessage({ device, data: payload, user }: SocketCon
     onUpdateOnlineStatus(user, true, false);
   }
   return updated;
-};
+}
 
 export async function onTyping({ user, data: payload }: SocketContext<any>) {
   const conversation = await Conversation.findById(payload.conversationId);
   if (!conversation) {
     return;
   }
-  for (const userId of conversation?.attributes.usersId) {
+  for (const userId of conversation.attributes.usersId) {
     const uId = String(userId);
     if (uId === user.id) {
       continue;
@@ -265,7 +265,7 @@ export async function onTyping({ user, data: payload }: SocketContext<any>) {
     }
     io.to(uId).emit(MessageEvent.TYPING, payload);
   }
-};
+}
 
 export async function onMessageRead({ data, user }: SocketContext<IMessageReadPayload>) {
   const conversation = await Conversation.findById(data.conversation);

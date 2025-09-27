@@ -23,7 +23,7 @@ export async function validate(token: string) {
   }
   const device = user.devices.id(payload.sub);
   return { user, device };
-};
+}
 
 export default (isOptional = false) => {
   return async (ctx: Context, next: Next) => {

@@ -33,7 +33,7 @@ export default function AppInstall() {
 
   return (
     <Alert severity="success" action={<Button onClick={handleInstall}>Install</Button>}>
-      You can install it, don't worry we won't consume your bandwidth.
+      You can install it, don&apos;t worry we won&apos;t consume your bandwidth.
     </Alert>
   );
 }

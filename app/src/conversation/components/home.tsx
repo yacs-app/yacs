@@ -79,7 +79,7 @@ export default function Home() {
           marginTop: 40,
         }}
       >
-        Let's start with taping on little plus button sitting in the corner.
+        Let&apos;s start with taping on little plus button sitting in the corner.
       </div>
     </Container>
   );

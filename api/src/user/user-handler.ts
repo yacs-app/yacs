@@ -17,7 +17,7 @@ export async function onUpdateOnlineStatus(currentUser: User, isOnline: boolean,
       sendOnlineNotification(currentUser, user);
     }
   }
-};
+}
 
 async function sendOnlineNotification(author: User, user: User) {
   if (user.notification.setting.online) {
@@ -25,7 +25,7 @@ async function sendOnlineNotification(author: User, user: User) {
       title: `${author.name} is online`,
     });
   }
-};
+}
 
 export async function onDisconnect(socket: SocketContext) {
   if (!socket.user.isOnline) {
@@ -33,7 +33,7 @@ export async function onDisconnect(socket: SocketContext) {
   }
   await socket.user.offline(socket.device);
   onUpdateOnlineStatus(socket.user, false);
-};
+}
 
 export function onOnlineStatusChanged(u: User, ...other: [IDevice, boolean]) {
   const debounced = timer(`active:${u.id}`).debounce(async (user: User, device: IDevice, active: boolean) => {
@@ -50,7 +50,7 @@ export function onOnlineStatusChanged(u: User, ...other: [IDevice, boolean]) {
     });
   }, 1000);
   debounced(u, ...other);
-};
+}
 
 export function onStatus({ user, device, data: { active } }: SocketContext<{ active: boolean }>) {
   if (active === user.isOnline) {

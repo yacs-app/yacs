@@ -74,7 +74,7 @@ export function DiscoverPermission(props: IProps) {
         <Switch checked={locationPermission} onChange={(e) => setLocationPermission(e.target.checked)} id="location-permission" />
       </FormGroup>
       <small style={{ color: "#444", padding: "1rem 0", display: "block" }}>
-        Don't worry! you can disable anytime in profile setting.
+        Don&apos;t worry! you can disable anytime in profile setting.
       </small>
       {error && <Alert severity="error">{error}</Alert>}
     </Dialog>

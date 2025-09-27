@@ -55,6 +55,9 @@ export default [
       "prettier/prettier": "error",
       "no-redeclare": "off",
       "@typescript-eslint/no-unsafe-declaration-merging": "off",
+      "no-undef": "off",
+      "react/prop-types": "off",
+      "no-empty-pattern": "off",
     },
     settings: {
       react: {

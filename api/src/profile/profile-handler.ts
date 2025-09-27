@@ -18,7 +18,7 @@ const logger = createLogger("profile/controller");
 
 export function profile(ctx: Context) {
   ctx.body = ctx.user;
-};
+}
 
 export async function update(ctx: Context) {
   try {
@@ -36,11 +36,11 @@ export async function update(ctx: Context) {
   ctx.body = {
     message: "Updated successfully",
   };
-};
+}
 
 export async function subscribeNotification(ctx: Context) {
   ctx.body = await ctx.state.user.notification.subscribe(ctx.state.device, ctx.request.body.subscription);
-};
+}
 
 export async function updateNotificationSetting(ctx: Context) {
   await ctx.state.user.notification.updateSetting(ctx.request.body);
@@ -48,7 +48,7 @@ export async function updateNotificationSetting(ctx: Context) {
     status: "ok",
     message: "Notification updated",
   });
-};
+}
 
 export async function connect(ctx: Context) {
   const currentUser = ctx.state.user;
@@ -97,7 +97,7 @@ export async function connect(ctx: Context) {
     });
   }
   ctx.body = conversation;
-};
+}
 
 export async function destroy(ctx: Context) {
   await removeAvatar(ctx);
@@ -110,7 +110,7 @@ export async function destroy(ctx: Context) {
     status: "ok",
     message: "Account has been deleted successfully",
   };
-};
+}
 
 export const updateAvatar = async (ctx: Context): Promise<void> => {
   const file = (ctx.req as any).file;
@@ -146,7 +146,7 @@ async function isValidImage(file: Buffer) {
     return false;
   }
   return true;
-};
+}
 
 export async function removeAvatar(ctx: Context) {
   const currentUser = ctx.state.user;
@@ -165,7 +165,7 @@ export async function removeAvatar(ctx: Context) {
     status: "ok",
     message: "Photo has been removed",
   });
-};
+}
 
 export async function updateLocation(ctx: Context) {
   await ctx.state.user.update({

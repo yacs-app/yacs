@@ -9,7 +9,7 @@ export function index(ctx: Context) {
     devices.push(toDevice(device));
   }
   ctx.body = devices;
-};
+}
 
 function toDevice(device: IDevice) {
   return {
@@ -22,10 +22,10 @@ function toDevice(device: IDevice) {
 export async function remove(ctx: Context) {
   await ctx.state.user.removeDevice(ctx.params.device);
   ctx.body = { message: "Device has been removed" };
-};
+}
 
 export async function create(ctx: Context) {
   const device = await ctx.state.user.addDevice("");
   const token = await Token.create({ deviceId: device.id }, moment().add(2, "hours").toDate());
   ctx.body = { device: toDevice(device), token: token.id };
-};
+}

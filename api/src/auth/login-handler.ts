@@ -29,7 +29,7 @@ export async function loginWithTokenQuery(ctx: Context) {
   await withSession(ctx, device, user);
   logger.info("User logged in with token %s", user?.id);
   return ctx.redirect("/");
-};
+}
 
 export async function loginWithGoogle(ctx: Context) {
   const client = new OAuth2Client(config.google.clientId);
@@ -64,7 +64,7 @@ export async function loginWithGoogle(ctx: Context) {
   await user.attributes.save();
   logger.info("Guest user converted to Google user %s", user.id);
   ctx.body = { user: user.payload(), device: ctx.state.device };
-};
+}
 
 export async function logout(ctx: Context) {
   ctx.cookies.set(config.session.key, "", {
@@ -75,4 +75,4 @@ export async function logout(ctx: Context) {
   ctx.body = {
     status: "ok",
   };
-};
+}

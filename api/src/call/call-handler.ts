@@ -33,7 +33,7 @@ export async function onAnswerCall({ user: currentUser, data: payload }: SocketC
   }
   logger.info("Call answered by user %s for message %s", currentUser.id, payload.messageId);
   io.to(String(userId)).emit(CallEvent.ANSWER, { messageId: message.attributes.id, conversationId: conversation.id });
-};
+}
 
 interface ICallDisconnectPayload {
   messageId: string;
@@ -60,7 +60,7 @@ export async function onDisconnectCall({ user: currentUser, data: payload }: Soc
   }
   logger.info("Call disconnected by user %s for message %s, duration: %d", currentUser.id, payload.messageId, payload.duration);
   io.to(String(userId)).emit(CallEvent.DISCONNECT, { messageId: message.attributes.id, conversationId: conversation.id });
-};
+}
 
 export async function call(ctx: Context) {
   const currentUser = ctx.state.user;
@@ -84,4 +84,4 @@ export async function call(ctx: Context) {
   logger.info("Call initiated by user %s to user %s in conversation %s", currentUser.id, user.id, conversation.id);
   io.to(user.id).emit(CallEvent.MAKE, message);
   ctx.body = message;
-};
+}

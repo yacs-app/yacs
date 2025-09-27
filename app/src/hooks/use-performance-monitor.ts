@@ -169,7 +169,7 @@ export function useAppPerformanceMonitor() {
 }
 
 // Performance-aware component wrapper
-export function withPerformanceMonitoring<P extends object = {}>(
+export function withPerformanceMonitoring<P extends object = object>(
   Component: React.ComponentType<P>,
   componentName?: string,
 ): React.ComponentType<P> {

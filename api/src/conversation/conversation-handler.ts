@@ -5,9 +5,9 @@ import { Message } from "../message/message-model";
 import { io } from "../server";
 import { Messages } from "@yacs/dto/message";
 import { Conversations, Conversation as ConversationSchema } from "@yacs/dto/conversation";
-import { toArray } from "../libs/iterator";
+import { toArray } from "src/libs/iterator";
 import { ConversationEvent, MessageEvent } from "@yacs/dto/events";
-import { toPlainObject } from "../libs/object";
+import { toPlainObject } from "src/libs/object";
 import {
   acceptConversation,
   buildConversationResponse,

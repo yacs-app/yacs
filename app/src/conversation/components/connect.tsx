@@ -32,7 +32,7 @@ export function Connect(props: IProps) {
         fullWidth
         autoComplete="off"
         value={username}
-        onChange={(e) => setUsername(e.target.value?.toLowerCase()!)}
+        onChange={(e) => setUsername(e.target.value.toLowerCase())}
         autoFocus
         placeholder="username"
         label="Enter username here"

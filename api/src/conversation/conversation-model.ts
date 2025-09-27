@@ -1,5 +1,5 @@
 import mongoose, { type FilterQuery, type ObjectId, type QueryOptions } from "mongoose";
-import { createLogger } from "../libs/logger";
+import { createLogger } from "src/libs/logger";
 import User, { type IUserProps } from "../user/User";
 import { Message } from "src/message/message-model";
 import { conversationSchema, type IConversation, type IConversationProps } from "./conversation-schema";

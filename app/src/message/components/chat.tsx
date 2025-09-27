@@ -72,7 +72,7 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
   }, [confirm, dispatch, conversation._id, selected, onClearSelection]);
 
   const handleCall = React.useCallback(() => {
-    call.make(conversation?._id!);
+    call.make(conversation?._id);
   }, [conversation?._id]);
 
   if (selected.size) {
