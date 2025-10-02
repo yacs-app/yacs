@@ -7,8 +7,10 @@ import type { IMessage } from "../message/message-types";
 
 export const messageSchemaToMessage = (message: Message): IMessage => ({
   ...message,
+  isAuthor: message.isAuthor!,
+  type: message.type!,
   user: message.user ? userSchemaToUser(message.user) : undefined,
-  status: message.status as any,
+  status: message.status,
   key: message._id!,
   createdAt: new Date(message.createdAt),
 });

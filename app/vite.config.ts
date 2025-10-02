@@ -7,6 +7,7 @@ import svgo from "@svgr/plugin-svgo";
 import svgJSX from "@svgr/plugin-jsx";
 import { VitePWA } from "vite-plugin-pwa";
 import { manifest } from "./src/manifest";
+import { checker } from "vite-plugin-checker";
 
 const server = "http://localhost:3000";
 
@@ -122,5 +123,6 @@ export default defineConfig({
         plugins: [svgo, svgJSX],
       },
     }),
+    checker({ typescript: true }),
   ],
 });

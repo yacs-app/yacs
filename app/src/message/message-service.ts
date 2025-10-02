@@ -34,11 +34,13 @@ export const fetchAll = async (conversation: string, query: any = {}): Promise<I
     }
     return messages.data.map((message) => ({
       ...message,
+      isAuthor: message.isAuthor!,
+      type: message.type!,
       user: message.user ? { ...message.user, lastSeen: new Date(message.user?.lastSeen) } : undefined,
       key: message._id,
       createdAt: new Date(message.createdAt),
     }));
-  } catch (err) {
+  } catch (_err) {
     return [];
   }
 };
