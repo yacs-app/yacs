@@ -4,7 +4,9 @@ import type { IConversation } from "../../conversation/types";
 import { Welcome } from "./welcome";
 import { Message } from "./message";
 import { useDispatch, useSelector } from "../../store/hooks";
-import { InfiniteLoader, Wait, IconButton, ButtonBase, Time } from "@yacs/ui";
+import { InfiniteLoader, Wait, IconButton, ButtonBase, Time, Avatar, Tooltip } from "src/ui";
+import { getUserColor, toThumb } from "src/helpers/name";
+import { isValid } from "date-fns";
 import { useLoadingBar } from "react-top-loading-bar";
 
 import { useEffect } from "react";
@@ -14,22 +16,22 @@ import {
   Delete as DeleteIcon,
   FileCopy as CopyIcon,
   SelectAll as SelectAllIcon,
-  Call as CallIcon,
-} from "@yacs/ui/icons";
+  CallOutlined as CallIcon,
+  InfoOutlined as InfoIcon,
+} from "src/ui/icons";
 
 import { useConfirm } from "src/components/dialog";
 import { useNavigate } from "react-router";
 import { fetchNextMessages, sendMessage, updateSeen } from "../message-service";
 import { useOnMessage, useScrollToBottom } from "../message-hooks";
 import * as call from "../../call/call-service";
-import { flex } from "src/styles/css";
 import { messageActions } from "../redux/message-slice";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { fetchConversationThunk } from "src/conversation/redux/thunk";
 import { removeMessages } from "../redux/message-thunk";
 import { Global } from "@emotion/react";
 import { swipeable } from "./message-swipeable.style";
-import { chatFooter, chatMessages } from "./chat.style";
+import { chatMessages } from "./chat.style";
 
 interface HeadingProps {
   selected: Set<string>;
@@ -77,69 +79,82 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
 
   if (selected.size) {
     return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <IconButton style={{ color: "#fff" }} onClick={onClearSelection}>
+      <div className="flex items-center gap-1">
+        <IconButton onClick={onClearSelection} aria-label="Clear selection">
           <CloseIcon />
         </IconButton>
-        <span>{selected.size} Items</span>
-        <div>
-          <IconButton style={{ color: "#fff" }} onClick={handleDeleteSelected} title="Delete">
-            <DeleteIcon />
-          </IconButton>
-          <IconButton style={{ color: "#fff" }} onClick={handleCopySelected} title="Copy">
-            <CopyIcon />
-          </IconButton>
-          <IconButton style={{ color: "#fff" }} onClick={onSelectAll} title="Select All">
-            <SelectAllIcon />
-          </IconButton>
-        </div>
+        <span className="flex-1 font-semibold">{selected.size} selected</span>
+        <IconButton onClick={onSelectAll} title="Select all">
+          <SelectAllIcon />
+        </IconButton>
+        <IconButton onClick={handleCopySelected} title="Copy">
+          <CopyIcon />
+        </IconButton>
+        <IconButton onClick={handleDeleteSelected} title="Delete" className="!text-danger">
+          <DeleteIcon />
+        </IconButton>
       </div>
     );
   }
-  if (conversation.isGroup) {
-    return (
-      <ButtonBase style={{ display: "block", padding: 8, borderRadius: 3 }} component="div" onClick={handleDetail}>
-        <div>
-          <strong>{conversation.name || "No name"}</strong>
-        </div>
-        <div style={{ fontSize: "0.9em" }}>{conversation.typing && <Wait>{conversation.typing}</Wait>}</div>
-      </ButtonBase>
-    );
-  }
+
   const user = conversation.user;
-  if (!user) {
+  if (!conversation.isGroup && !user) {
     return null;
   }
+  const name = conversation.isGroup ? conversation.name || "Unnamed group" : user!.name;
+  const avatarId = conversation.isGroup ? conversation._id : user!._id;
+
+  let status: React.ReactNode = null;
+  if (conversation.typing) {
+    status = <Wait style={{ color: "var(--color-primary)", fontWeight: 600 }}>{conversation.typing}</Wait>;
+  } else if (conversation.isGroup) {
+    status = "Group";
+  } else if (user!.isOnline) {
+    status = <span className="font-semibold text-online">Online</span>;
+  } else if (user!.lastSeen && isValid(user!.lastSeen)) {
+    status = (
+      <>
+        Last seen <Time value={user!.lastSeen} />
+      </>
+    );
+  }
+
   return (
-    <div css={[flex()]}>
-      <ButtonBase style={{ display: "block", padding: 8, borderRadius: 3, flex: 1 }} component="div" onClick={handleDetail}>
-        <div>
-          <strong>{user.name}</strong>
-        </div>
-        <div style={{ fontSize: "0.9em" }}>
-          {conversation.typing ? (
-            <Wait>{conversation.typing}</Wait>
-          ) : user.isOnline ? (
-            "online"
-          ) : (
-            <span>
-              Last seen&nbsp;
-              <Time value={user.lastSeen} />
-            </span>
+    <div className="flex items-center gap-1">
+      <ButtonBase
+        component="div"
+        onClick={handleDetail}
+        className="!flex min-w-0 flex-1 !justify-start gap-3 !rounded-xl !px-2 !py-1.5 text-left"
+      >
+        <span className="relative shrink-0">
+          <Avatar
+            src={conversation.isGroup ? undefined : user!.avatar}
+            style={{ backgroundColor: getUserColor(avatarId) }}
+            className="!size-10"
+          >
+            {toThumb({ name })}
+          </Avatar>
+          {!conversation.isGroup && user!.isOnline && (
+            <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-surface bg-online" />
           )}
-        </div>
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[15px] font-semibold leading-tight text-ink">{name}</span>
+          {status && <span className="mt-0.5 block truncate text-xs text-muted">{status}</span>}
+        </span>
       </ButtonBase>
       {!conversation.isGroup && (
-        <IconButton onClick={handleCall} color="inherit">
-          <CallIcon />
-        </IconButton>
+        <Tooltip title="Voice call">
+          <IconButton onClick={handleCall} aria-label="Voice call" className="!text-muted hover:!text-primary">
+            <CallIcon />
+          </IconButton>
+        </Tooltip>
       )}
+      <Tooltip title="Details">
+        <IconButton onClick={handleDetail} aria-label="Conversation details" className="!text-muted hover:!text-primary">
+          <InfoIcon />
+        </IconButton>
+      </Tooltip>
     </div>
   );
 }
@@ -196,13 +211,13 @@ export function Chat({ conversation, ...props }: IProps) {
   return (
     <>
       <Global styles={swipeable} />
-      <InfiniteLoader ref={ref} threshold={30} onNext={handleNext} css={[flex.flex(1), chatMessages]} className="chat">
+      <InfiniteLoader ref={ref} threshold={30} onNext={handleNext} css={chatMessages} className="chat chat-canvas min-h-0 flex-1">
         {messages.map((message) => (
           <Message key={message.key} onSelect={props.onSelect} selected={props.selected} message={message} />
         ))}
         {!conversation.isGroup && !conversation.user && <Welcome conversation={conversation} />}
       </InfiniteLoader>
-      <div style={{ flex: "none" }} css={chatFooter}>
+      <div className="flex-none border-t border-line bg-surface">
         <Composer conversation={conversation} onSend={handleSend} />
       </div>
     </>

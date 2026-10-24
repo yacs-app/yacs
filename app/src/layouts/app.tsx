@@ -1,20 +1,12 @@
 import React, { forwardRef, type ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { ArrowBack as BackIcon } from "@yacs/ui/icons";
-import { IconButton, AppBar, Typography, Toolbar } from "@yacs/ui";
+import { ArrowBackIosNew as BackIcon } from "src/ui/icons";
+import { IconButton, AppBar, Toolbar } from "src/ui";
+import classnames from "classnames";
 
-import { main } from "./app.style";
 import { Notification } from "src/notification/components/notification";
 import { LoadingBarContainer } from "react-top-loading-bar";
-import { css } from "@emotion/react";
-import { margin } from "src/styles/css";
-
-const styles = {
-  menuButton: css(margin.right(2)),
-  title: css({
-    flexGrow: 1,
-  }),
-};
+import { colors } from "src/theme";
 
 export interface AppProps {
   children: React.ReactNode;
@@ -27,33 +19,31 @@ export interface AppProps {
 
 export const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
   const navigate = useNavigate();
-  const handleBack = () => {
+  function handleBack() {
     if (window.history.length > 2) {
       navigate(-1);
     } else {
       navigate("/", { replace: true });
     }
-  };
+  }
   const {
     action = (
-      <IconButton onClick={props.onBack ?? handleBack} edge="start" css={styles.menuButton} color="inherit" aria-label="menu">
-        <BackIcon />
+      <IconButton onClick={props.onBack ?? handleBack} edge="start" className="mr-1" aria-label="back">
+        <BackIcon fontSize="small" />
       </IconButton>
     ),
   } = props;
 
   return (
-    <LoadingBarContainer props={{ color: "white", height: 2 }}>
-      <section css={[{ label: "app" }, main]} className={props.className} ref={ref}>
+    <LoadingBarContainer props={{ color: colors.primary, height: 2 }}>
+      <section className={classnames("absolute inset-0 z-[100] flex flex-col bg-surface", props.className)} ref={ref}>
         <AppBar position="static">
-          <Toolbar>
+          <Toolbar className="min-h-14 gap-1 px-2">
             {action}
             {props.header ? (
-              <div css={{ flexGrow: 1 }}>{props.header}</div>
+              <div className="min-w-0 flex-1">{props.header}</div>
             ) : (
-              <Typography variant="h6" css={styles.title}>
-                {props.title}
-              </Typography>
+              <h1 className="m-0 flex-1 truncate text-lg font-bold tracking-tight">{props.title}</h1>
             )}
             <Notification />
           </Toolbar>

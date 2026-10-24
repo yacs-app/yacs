@@ -1,4 +1,4 @@
-import { Schema, type Document, type ObjectId } from "mongoose";
+import { Types, Schema, type HydratedDocument } from "mongoose";
 export enum MessageStatus {
   SENDING = 0,
   SENT = 1,
@@ -13,14 +13,14 @@ export enum MessageStatus {
 }
 
 export interface IParentMessage {
-  _id: ObjectId;
+  _id: Types.ObjectId;
   text: string;
 }
 export interface IMessageProps {
   text: string;
-  userId: ObjectId;
+  userId: Types.ObjectId;
   type: "message" | "info" | "image" | "file" | "call";
-  conversationId: ObjectId;
+  conversationId: Types.ObjectId;
   status?: MessageStatus;
   thumb?: string;
   file?: string;
@@ -30,11 +30,13 @@ export interface IMessageProps {
   error?: string;
 }
 
-export interface IMessage extends IMessageProps, Document {
+export interface IMessageDoc extends IMessageProps {
+  _id: Types.ObjectId;
   createdAt: Date;
 }
+export type IMessage = HydratedDocument<IMessageDoc>;
 
-export const messageSchema = new Schema(
+export const messageSchema = new Schema<IMessageDoc>(
   {
     text: { type: String, required: true },
     conversationId: { type: Schema.Types.ObjectId, required: true },

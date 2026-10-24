@@ -6,13 +6,13 @@ import type { IConversation } from "../types";
 import type { IUser } from "../../user/types";
 import Group from "./group";
 import styled from "@emotion/styled";
-import { Text } from "@yacs/ui";
+import { Text } from "src/ui";
 import { avatarMale as defaultAvatar } from "../../user/assets";
-import { Time, Dialog, IconButton, Divider, Card, Alert, CardContent, useMediaQuery, useTheme } from "@yacs/ui";
-import { Close as IconClose } from "@yacs/ui/icons";
+import { Time, Dialog, IconButton, Divider, Card, Alert, CardContent, useMediaQuery, useTheme } from "src/ui";
+import { Close as IconClose } from "src/ui/icons";
 import { useSelector } from "react-redux";
 import { ResponsiveApp } from "src/layouts/responsive-app";
-import { useScreen } from "@yacs/hooks";
+import { useScreen } from "src/hooks";
 
 const Photo = styled.img`
   align-self: center;
@@ -58,7 +58,7 @@ function Chat(props: IChatProps) {
       {conversation.user?.photo?.large && (
         <Dialog
           fullScreen={fs}
-          PaperProps={{ style: { background: "transparent", justifyContent: "center" } }}
+          paperProps={{ style: { background: "transparent", justifyContent: "center" } }}
           open={fullscreen}
           onClose={() => setFullscreen(false)}
         >
@@ -78,9 +78,9 @@ export const DetailsPage = forwardRef<HTMLElement>(function Details({}, ref) {
   const isPhone = useScreen("mobile");
   const params = useParams<{ conversation: string }>();
   const navigate = useNavigate();
-  const handleBack = () => {
+  function handleBack() {
     navigate(-1);
-  };
+  }
   const conversations = useSelector<AppState, IConversation[]>((state) => state.conversation.data);
   const conversation = useSelector<AppState, IConversation | undefined>((state) =>
     state.conversation.data.find((c) => c._id === params.conversation),

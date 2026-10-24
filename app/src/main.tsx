@@ -10,10 +10,9 @@ import { Initialize } from "./app/components/initialize";
 import { SocketProvider } from "./socket-listener";
 import { ErrorBoundary } from "./error-boundary";
 import { StrictMode, type ReactElement } from "react";
-import { Global } from "./styles/global";
 import { listenEvents } from "./socket-events";
 import { getSocket } from "./socket";
-import "./styles/main.scss";
+import "./styles/main.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,7 +23,6 @@ const queryClient = new QueryClient({
 function Providers({ children }: { children: ReactElement }) {
   return (
     <ErrorBoundary>
-      <Global />
       <QueryClientProvider client={queryClient}>
         <Provider store={store}>
           <SocketProvider>

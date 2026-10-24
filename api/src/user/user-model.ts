@@ -1,10 +1,10 @@
-import moment from "moment";
-import { model, type FilterQuery, type ObjectId } from "mongoose";
+import { subDays } from "date-fns";
+import { Types, model, type ProjectionType, type QueryFilter } from "mongoose";
 import { UAParser } from "ua-parser-js";
 import * as jwt from "../libs/jwt";
 import Notification from "./user-notification";
 import type { IDevice } from "./device-schema";
-import { type IUser, type IUserProps, schema } from "./user-schema";
+import { type IUser, type IUserDoc, type IUserProps, schema } from "./user-schema";
 import { io } from "../server";
 import { daily } from "../libs/scheduler";
 import type { MessageEvent } from "@yacs/dto/events";
@@ -16,7 +16,7 @@ type DeleteManyMessages = [MessageEvent.DELETE_ALL, { conversationId: string; me
 
 type EventEmitterTypes = DeleteMessage | DeleteManyMessages;
 export class User {
-  public static readonly model = model<IUser>("User", schema);
+  public static readonly model = model<IUserDoc>("User", schema);
 
   public readonly notification: Notification;
 
@@ -34,7 +34,7 @@ export class User {
   static async cleanup() {
     for await (const user of this.find({
       email: { $exists: false },
-      lastSeen: { $lt: moment().subtract(30, "days") },
+      lastSeen: { $lt: subDays(new Date(), 30) },
     })) {
       await user.destroy();
     }
@@ -62,7 +62,7 @@ export class User {
     return new this(user);
   }
 
-  static async findById(id: string | ObjectId, fields?: any) {
+  static async findById(id: string | Types.ObjectId, fields?: ProjectionType<IUserDoc>) {
     const user = await this.model.findById(id, fields);
     if (!user) {
       return null;
@@ -70,7 +70,7 @@ export class User {
     return new this(user);
   }
 
-  static async findOne(query: FilterQuery<IUserProps>, projection?: any): Promise<User | null> {
+  static async findOne(query: QueryFilter<IUserProps>, projection?: ProjectionType<IUserDoc>): Promise<User | null> {
     const user = await this.model.findOne(query, projection);
     if (!user) {
       return null;
@@ -86,13 +86,13 @@ export class User {
     return [user.attributes.devices.id(id), user!] as const;
   }
 
-  static async *find(query: FilterQuery<IUserProps>, projection?: any) {
+  static async *find(query: QueryFilter<IUserProps>, projection?: ProjectionType<IUserDoc>) {
     for await (const user of this.model.find(query, projection).cursor()) {
       yield new this(user);
     }
   }
 
-  static near(user: User, distance: number, query: FilterQuery<IUserProps>, projection?: any) {
+  static near(user: User, distance: number, query: QueryFilter<IUserProps>, projection?: ProjectionType<IUserDoc>) {
     const loc = user.attributes.location!;
     return this.find(
       {
@@ -180,7 +180,7 @@ export class User {
     return this;
   }
 
-  async *getConnectionsId(): AsyncIterableIterator<ObjectId> {
+  async *getConnectionsId(): AsyncIterableIterator<Types.ObjectId> {
     const { Conversation } = await import("../conversation/conversation-model");
     const data = Conversation.model
       .aggregate()
@@ -199,7 +199,7 @@ export class User {
       });
 
     for await (const row of data) {
-      yield row._id as ObjectId;
+      yield row._id as Types.ObjectId;
     }
   }
 
@@ -254,7 +254,7 @@ export class User {
     return device;
   }
 
-  async removeDevice(id: string | ObjectId) {
+  async removeDevice(id: string | Types.ObjectId) {
     const device = this.devices.find((d) => d._id?.toString() === id.toString());
     if (!device) {
       return this;

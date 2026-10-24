@@ -7,7 +7,7 @@ function isSupported() {
   return serviceWorkerEnabled && "serviceWorker" in navigator;
 }
 
-const urlBase64ToUint8Array = (base64String: string) => {
+function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
   const rawData = window.atob(base64);
@@ -16,16 +16,16 @@ const urlBase64ToUint8Array = (base64String: string) => {
     outputArray[i] = rawData.charCodeAt(i);
   }
   return outputArray;
-};
+}
 
-export const register = async () => {
+export async function register() {
   if (!isSupported()) {
     return;
   }
   await navigator.serviceWorker.register("/sw.js");
-};
+}
 
-export const subscribe = async (isSubscribed: boolean) => {
+export async function subscribe(isSubscribed: boolean) {
   if (isSubscribed) {
     return;
   }
@@ -49,6 +49,6 @@ export const subscribe = async (isSubscribed: boolean) => {
   }
   const { data } = await Axios.post<INotificationSetting>("/api/notification/subscribe", { subscription });
   return data;
-};
+}
 
 register().catch((err) => console.log("Unable to register service worker", err.message));

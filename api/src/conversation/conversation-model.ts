@@ -1,14 +1,14 @@
-import mongoose, { type FilterQuery, type ObjectId, type QueryOptions } from "mongoose";
+import mongoose, { Types, type ProjectionType, type QueryFilter, type QueryOptions } from "mongoose";
 import { createLogger } from "src/libs/logger";
 import User, { type IUserProps } from "../user/User";
 import { Message } from "src/message/message-model";
-import { conversationSchema, type IConversation, type IConversationProps } from "./conversation-schema";
+import { conversationSchema, type IConversation, type IConversationDoc, type IConversationProps } from "./conversation-schema";
 import { pick } from "lodash-es";
 import { ok } from "assert";
 
 const logger = createLogger("conversation/model");
 export class Conversation {
-  public static readonly model = mongoose.model<IConversation>("Conversation", conversationSchema);
+  public static readonly model = mongoose.model<IConversationDoc>("Conversation", conversationSchema);
 
   static async create(attributes: IConversationProps) {
     return new this(await this.model.create(attributes as any));
@@ -22,7 +22,7 @@ export class Conversation {
     return new this(c);
   }
 
-  static async findOne(query: FilterQuery<IConversationProps>, projection?: any) {
+  static async findOne(query: QueryFilter<IConversationProps>, projection?: ProjectionType<IConversationDoc>) {
     try {
       const conversation = await this.model.findOne(query, projection);
       if (!conversation) {
@@ -36,17 +36,21 @@ export class Conversation {
     }
   }
 
-  static findById(id: string | ObjectId, projection?: any) {
+  static findById(id: string | Types.ObjectId, projection?: ProjectionType<IConversationDoc>) {
     return this.findOne({ _id: id }, projection);
   }
 
-  static async *find(query: FilterQuery<IConversationProps>, projection?: any, options?: QueryOptions) {
+  static async *find(
+    query: QueryFilter<IConversationProps>,
+    projection?: ProjectionType<IConversationDoc>,
+    options?: QueryOptions,
+  ) {
     for await (const conversation of this.model.find(query, projection, options).cursor()) {
       yield new this(conversation);
     }
   }
 
-  static async exists(query: FilterQuery<IConversationProps>) {
+  static async exists(query: QueryFilter<IConversationProps>) {
     return Boolean(await this.model.exists(query));
   }
 
@@ -134,7 +138,7 @@ export class Conversation {
     return null;
   }
 
-  getUsers(currentUser?: User, query?: FilterQuery<IUserProps>, fields?: any) {
+  getUsers(currentUser?: User, query?: QueryFilter<IUserProps>, fields?: any) {
     if (!currentUser) {
       return User.find({ ...query, _id: { $in: this.attributes.usersId } }, fields);
     }
@@ -156,7 +160,7 @@ export class Conversation {
   }
 
   async remove(user: User) {
-    if (!this.attributes.usersId.includes(user.id)) {
+    if (!this.attributes.usersId.some((id) => id.equals(user._id))) {
       throw new Error("Not valid");
     }
     await Message.model.deleteMany({ conversationId: this.attributes._id });
@@ -189,7 +193,7 @@ export class Conversation {
 
   async addMessage(payload: any) {
     const message = await Message.model.create(payload);
-    this.attributes.messages = [{ _id: message._id as ObjectId, text: message.text, createdAt: message.createdAt }];
+    this.attributes.messages = [{ _id: message._id as Types.ObjectId, text: message.text, createdAt: message.createdAt }];
     await this.save();
     return message;
   }

@@ -1,5 +1,9 @@
 import { Receiver, Sender } from "@yacs/webshare";
 import { peerConfig } from "../config";
 
-export const send = (id: string, file: File) => new Sender(peerConfig, file, id);
-export const receive = (id: string) => new Receiver(peerConfig, id);
+export function send(id: string, file: File) {
+  return new Sender(peerConfig, file, id);
+}
+export function receive(id: string) {
+  return new Receiver(peerConfig, id);
+}

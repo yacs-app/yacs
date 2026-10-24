@@ -21,18 +21,18 @@ declare global {
   }
 }
 
-export const listenEvents = (socket: Socket) => {
+export function listenEvents(socket: Socket) {
   window.socket = socket;
   let isDisconnected = false;
-  const handleConnect = () => {
+  function handleConnect() {
     if (isDisconnected) {
       onReconnect();
     }
-  };
+  }
 
-  const handleDisConnect = () => {
+  function handleDisConnect() {
     isDisconnected = true;
-  };
+  }
 
   socket.on(ConnectionEvent.Connect, handleConnect);
   socket.on(ConnectionEvent.Disconnect, handleDisConnect);
@@ -48,7 +48,7 @@ export const listenEvents = (socket: Socket) => {
   socket.on(CallEvent.DISCONNECT, callAction.disconnect);
   socket.on(CallEvent.ANSWER, callAction.handleAnswer);
   socket.on(MessageEvent.READ, onMessageRead);
-};
+}
 
 window.addEventListener("visibilitychange", () => {
   if (device.isVisible()) {

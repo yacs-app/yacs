@@ -1,45 +1,53 @@
-import { css } from "@emotion/react";
-import type { PropsWithChildren } from "react";
-import { Chat as ChatIcon, Tune as SettingsIcon } from "@yacs/ui/icons";
-import { Link } from "react-router";
-
-import { active, background, flex, margin, padding, radius, screen, shadow, spacing, text } from "../styles/css";
-import { ButtonBase } from "@mui/material";
+import type { PropsWithChildren, ReactNode } from "react";
+import { ChatBubbleOutlineRounded as ChatIcon, Explore as DiscoverIcon, SettingsOutlined as SettingsIcon } from "src/ui/icons";
+import { Tooltip } from "src/ui";
+import { Link, useLocation } from "react-router";
 import { LoadingBarContainer } from "react-top-loading-bar";
+import classnames from "classnames";
 import { colors } from "src/theme";
+import LogoIcon from "../assets/logo.svg?react";
 
-const styles = {
-  main: css(
-    { height: "100%" },
-    flex(),
-    background.white,
-    screen("2xl", radius(), shadow(), margin.x("auto"), margin.y(4), {
-      maxWidth: 1536,
-      height: `calc(100% - ${spacing(8)})`,
-      overflow: "hidden",
-    }),
-  ),
-  aside: css(flex("column"), background("primary"), text.white),
-  link: css(padding(), active({ color: "inherit" }), { display: "inline-block", textDecoration: "none", color: "inherit" }),
-};
+interface RailLinkProps {
+  to: string;
+  label: string;
+  active: boolean;
+  icon: ReactNode;
+}
+
+function RailLink({ to, label, active, icon }: RailLinkProps) {
+  return (
+    <Tooltip title={label} placement="right">
+      <Link
+        to={to}
+        aria-label={label}
+        aria-current={active ? "page" : undefined}
+        className={classnames(
+          "grid size-11 place-items-center rounded-2xl transition-colors",
+          active ? "bg-primary-soft text-primary-dark" : "text-muted hover:bg-canvas hover:text-ink",
+        )}
+      >
+        {icon}
+      </Link>
+    </Tooltip>
+  );
+}
 
 export function DesktopApp(props: PropsWithChildren) {
+  const { pathname } = useLocation();
+  const section = pathname.startsWith("/settings") ? "settings" : pathname.startsWith("/discover") ? "discover" : "chats";
   return (
     <LoadingBarContainer props={{ color: colors.primary, height: 2 }}>
-      <main css={styles.main}>
-        <aside css={styles.aside}>
-          <ButtonBase LinkComponent="div">
-            <Link to="/" css={styles.link}>
-              <ChatIcon />
-            </Link>
-          </ButtonBase>
-          <ButtonBase LinkComponent="div">
-            <Link to="/settings" css={styles.link}>
-              <SettingsIcon />
-            </Link>
-          </ButtonBase>
+      <main className="flex h-full overflow-hidden bg-surface 2xl:mx-auto 2xl:my-6 2xl:h-[calc(100%-3rem)] 2xl:max-w-[1536px] 2xl:rounded-3xl 2xl:border 2xl:border-line 2xl:shadow-xl">
+        <aside className="flex w-[72px] shrink-0 flex-col items-center gap-2 border-r border-line py-4">
+          <Link to="/" aria-label="YACS home" className="mb-4 grid size-11 place-items-center">
+            <LogoIcon className="size-8" />
+          </Link>
+          <RailLink to="/" label="Chats" active={section === "chats"} icon={<ChatIcon fontSize="small" />} />
+          <RailLink to="/discover" label="Discover" active={section === "discover"} icon={<DiscoverIcon fontSize="small" />} />
+          <div className="flex-1" />
+          <RailLink to="/settings" label="Settings" active={section === "settings"} icon={<SettingsIcon fontSize="small" />} />
         </aside>
-        <div css={[flex.flex(1), { height: "100%", overflowY: "auto" }]}>{props.children}</div>
+        <div className="h-full min-w-0 flex-1 overflow-y-auto">{props.children}</div>
       </main>
     </LoadingBarContainer>
   );

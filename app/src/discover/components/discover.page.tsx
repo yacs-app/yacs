@@ -12,8 +12,8 @@ import {
   ListItemText,
   Time,
   ListItemButton,
-} from "@yacs/ui";
-import { LocationOn } from "@yacs/ui/icons";
+} from "src/ui";
+import { LocationOn } from "src/ui/icons";
 import { fetchUsers, getLocation, updateLocation } from "../discover.api";
 import { useAsync } from "react-use";
 import { useNavigate } from "react-router";
@@ -45,7 +45,7 @@ interface IHeadingProps {
 }
 function Heading(props: IHeadingProps) {
   const [loading, setLoading] = useState(false);
-  const handleUpdateLocation = async () => {
+  async function handleUpdateLocation() {
     setLoading(true);
     try {
       const loc = await getLocation();
@@ -55,7 +55,7 @@ function Heading(props: IHeadingProps) {
       alert(err.message);
     }
     setLoading(false);
-  };
+  }
   return (
     <div style={{ justifyContent: "space-between", display: "flex" }}>
       <h3>Find near you</h3>
@@ -102,9 +102,9 @@ interface IProfileProps {
 
 function DiscoverProfile({ user }: IProfileProps) {
   const router = useNavigate();
-  const handleProfile = () => {
+  function handleProfile() {
     router(`/@/${user._id}`);
-  };
+  }
   const secondary = (
     <>
       <div>{user.about}</div>
@@ -123,12 +123,14 @@ function DiscoverProfile({ user }: IProfileProps) {
       <ListItemAvatar style={{ minWidth: 120 }}>
         <Avatar style={{ height: 100, width: 100 }} alt={user.name} src={user.photo?.large ?? avatarMale} />
       </ListItemAvatar>
-      <ListItemText primary={user.name} secondary={secondary} secondaryTypographyProps={{ component: "div" }} />
+      <ListItemText primary={user.name} secondary={secondary} slotProps={{ secondary: { component: "div" } }} />
     </ListItemButton>
   );
 }
 
-const formatDistance = (d: number) => (Math.round(d * 100) / 100).toFixed(2);
+function formatDistance(d: number) {
+  return (Math.round(d * 100) / 100).toFixed(2);
+}
 
 function EmptyDiscoverLanding() {
   return (

@@ -1,4 +1,5 @@
-export const sleep = <T>(time: number, arg?: T) =>
-  new Promise<T | undefined>((resolve) => {
+export function sleep<T>(time: number, arg?: T) {
+  return new Promise<T | undefined>((resolve) => {
     setTimeout(() => resolve(arg), time);
   });
+}

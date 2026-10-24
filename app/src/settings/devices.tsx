@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import Axios from "axios";
 
-const fetchDevices = async () => {
+async function fetchDevices() {
   const { data } = await Axios.get<any[]>("/api/devices");
   return data;
-};
+}
 
 export function Devices() {
   const [, setDevices] = useState<any[]>([]);

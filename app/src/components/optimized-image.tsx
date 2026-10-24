@@ -70,7 +70,7 @@ export const OptimizedImage = React.memo(function OptimizedImage({
 
     let isMounted = true;
 
-    const loadImage = async () => {
+    async function loadImage() {
       try {
         await preloadImage(src);
         if (isMounted) {
@@ -83,7 +83,7 @@ export const OptimizedImage = React.memo(function OptimizedImage({
           onError?.(error as Error);
         }
       }
-    };
+    }
 
     loadImage();
 

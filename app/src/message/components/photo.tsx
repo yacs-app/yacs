@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
-import { Share as IconShare, Delete as IconDelete, ArrowBack as IconBack, CloudDownload as IconDownload } from "@yacs/ui/icons";
-import { IconButton } from "@yacs/ui";
+import { Share as IconShare, Delete as IconDelete, ArrowBack as IconBack, CloudDownload as IconDownload } from "src/ui/icons";
+import { IconButton } from "src/ui";
 import type { Dispatch } from "../../store";
 import { MessageEvent } from "@yacs/dto/events";
 import { getSocket } from "../../socket";
@@ -10,13 +10,15 @@ import { useNavigate, useParams, useSearchParams } from "react-router";
 import { messageActions } from "../redux/message-slice";
 import { photoPage } from "./photo.style";
 
-const urlFilename = (url: string) => url.split("/").pop()!;
+function urlFilename(url: string) {
+  return url.split("/").pop()!;
+}
 
-const urlFile = async (url: string, name: string) => {
+async function urlFile(url: string, name: string) {
   const response = await fetch(url);
   const blob = await response.blob();
   return new File([blob], name, { type: blob.type });
-};
+}
 
 function _Photo() {
   const params = useParams<{ conversation: string; photo: string }>();
@@ -36,20 +38,20 @@ function _Photo() {
   }, [searchParams]);
 
   const sharable = "share" in navigator;
-  const handleBack = () => {
+  function handleBack() {
     navigate(-1);
-  };
+  }
 
-  const handleFullscreen = async () => {
+  async function handleFullscreen() {
     try {
       await photo.current?.requestFullscreen();
       setFullscreen(!isFullscreen);
     } catch (err) {
       //
     }
-  };
+  }
 
-  const handleDownload = () => {
+  function handleDownload() {
     const anchor = document.createElement("a");
     document.body.appendChild(anchor);
     anchor.href = src.current!;
@@ -57,9 +59,9 @@ function _Photo() {
     anchor.download = path.split("/").pop()!;
     anchor.click();
     anchor.remove();
-  };
+  }
 
-  const handleDelete = () => {
+  function handleDelete() {
     if (!confirm("Are you sure to delete?")) {
       return;
     }
@@ -68,9 +70,9 @@ function _Photo() {
     });
     dispatch(messageActions.remove({ conversationId: params.conversation!, messages: new Set([params.photo!]) }));
     navigate(-1);
-  };
+  }
 
-  const handleShare = async () => {
+  async function handleShare() {
     if (!navigator.share) {
       return;
     }
@@ -86,7 +88,7 @@ function _Photo() {
     } catch (err: any) {
       alert(err.message);
     }
-  };
+  }
 
   return (
     <div css={photoPage} ref={photo}>

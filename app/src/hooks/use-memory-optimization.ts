@@ -196,7 +196,7 @@ export function useComponentMemoryOptimization() {
 // Application-level cleanup hook
 export function useApplicationCleanup() {
   useEffect(() => {
-    const handleBeforeUnload = () => {
+    function handleBeforeUnload() {
       // Close WebSocket connections
       closeSocket();
 
@@ -205,16 +205,16 @@ export function useApplicationCleanup() {
 
       // Clear local storage of sensitive data if needed
       // localStorage.removeItem('sensitiveData');
-    };
+    }
 
-    const handleVisibilityChange = () => {
+    function handleVisibilityChange() {
       if (document.hidden) {
         // App is hidden, reduce resource usage
         // This could include pausing non-critical timers, reducing update frequencies, etc.
       } else {
         // App is visible again, restore normal operation
       }
-    };
+    }
 
     window.addEventListener("beforeunload", handleBeforeUnload);
     document.addEventListener("visibilitychange", handleVisibilityChange);

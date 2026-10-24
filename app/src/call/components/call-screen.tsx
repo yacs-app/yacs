@@ -1,12 +1,12 @@
 import { useEffect, useMemo } from "react";
 import styled from "@emotion/styled";
 import { type IConversation } from "../../conversation/types";
-import { Wait } from "@yacs/ui";
+import { Wait } from "src/ui";
 import * as callService from "../call-service";
 import { type ICallState, CallStatus } from "../types";
 import { timeConverter } from "../../helpers/timer-converter";
 import { avatarMale as defaultAvatar } from "../../user/assets";
-import { Alert, Button, Divider, Modal } from "@yacs/ui";
+import { Alert, Button, Divider, Modal } from "src/ui";
 import { useSelector } from "src/store/hooks";
 
 const Container = styled.div`
@@ -95,7 +95,7 @@ function Call(props: IProps) {
   useEffect(() => {}, []);
   return (
     <>
-      <img alt={user.name} className="full-width" src={user.photo?.large ?? defaultAvatar} />
+      <img alt={user.name} className="w-full" src={user.photo?.large ?? defaultAvatar} />
       <Content>
         <div className="text-center">
           <strong>{user.name}</strong>
@@ -116,7 +116,7 @@ export function CallScreen() {
   }, [call.conversationId]);
 
   return (
-    <Modal className="row center middle" open={call.active}>
+    <Modal className="flex justify-center items-center" open={call.active}>
       <Container>
         <Call conversation={conversation} call={call} />
       </Container>

@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useRef, useEffect } from "react";
 import { scriptLoader } from "../helpers/script-loader";
 import { google as config } from "../config";
-import { LinearProgress } from "@yacs/ui";
-import { Alert } from "@yacs/ui";
+import { LinearProgress } from "src/ui";
+import { Alert } from "src/ui";
 import { signInWithGoogleUser } from "../auth/auth-service";
 type CredentialResponse = google.accounts.id.CredentialResponse;
 

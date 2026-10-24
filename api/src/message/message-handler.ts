@@ -7,7 +7,7 @@ import { Conversation } from "../conversation/conversation-model";
 import { Message, type IMessage, MessageStatus } from "./message-model";
 import { io } from "../server";
 import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
-import type { File } from "koa-multer";
+import type { File } from "@koa/multer";
 import type { User } from "../user/user-model";
 import { onUpdateOnlineStatus } from "../user/user-handler";
 import { v1 as uuid } from "uuid";
@@ -52,7 +52,7 @@ export async function sendFile(ctx: Context) {
   if (!conversation) {
     ctx.throw(422, "Invalid conversation");
   }
-  const file: File = (ctx.req as any).file;
+  const file = ctx.request.file;
   if (!(await isValidImage(file?.buffer))) {
     ctx.throw(422, "Image file is not valid");
   }
@@ -72,7 +72,7 @@ export async function sendFile(ctx: Context) {
   ctx.body = message;
 }
 
-export const removeMessages = async (ctx: Context): Promise<void> => {
+export async function removeMessages(ctx: Context): Promise<void> {
   const currentUser = ctx.state.user;
   const conversation = await Conversation.findById(ctx.params.conversation);
   if (!conversation) {
@@ -108,11 +108,11 @@ export const removeMessages = async (ctx: Context): Promise<void> => {
   ctx.body = {
     status: "ok",
   };
-};
+}
 
 async function getLatestConversationMessage(conversation: Conversation): Promise<IConversation["messages"]> {
   const messages = await conversation.getMessages(undefined, {}, 1);
-  return messages.map((x) => ({ text: x.text, _id: x.id, createdAt: x.attributes.createdAt }));
+  return messages.map((x) => ({ text: x.text, _id: x.attributes._id, createdAt: x.attributes.createdAt }));
 }
 
 async function isValidImage(file: Buffer) {

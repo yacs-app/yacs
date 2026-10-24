@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Alert } from "@yacs/ui";
+import { Button, Alert } from "src/ui";
 import { EventEmitter } from "events";
 import Axios from "axios";
 
@@ -21,11 +21,11 @@ export default function AppInstall() {
     evt.on("install", (e) => setDeferred(e));
   }, []);
 
-  const handleInstall = async () => {
+  async function handleInstall() {
     if (await deferred.prompt()) {
       setDeferred(null);
     }
-  };
+  }
 
   if (!deferred) {
     return null;

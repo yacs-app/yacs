@@ -1,8 +1,7 @@
-/* eslint-disable no-useless-escape */
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { UPDATE_USER } from "../auth/types";
-import { Alert, TextField, CircularProgress, Button, Switch } from "@yacs/ui";
+import { Alert, TextField, CircularProgress, Button, Switch } from "src/ui";
 import Axios from "axios";
 import type { Dispatch } from "../store";
 import { SharableText } from "../helpers/sharable-text";
@@ -12,12 +11,12 @@ interface IProps {
   user: IProfile;
 }
 
-export const filterUsername = (name: string) => {
+export function filterUsername(name: string) {
   if (!name) {
     return "";
   }
   return name.toLowerCase().replace(/[^a-z0-9\-\_\$\.]+/, "-");
-};
+}
 
 export function PublicProfile(props: IProps) {
   const [username, setUsername] = useState(props.user.username);
@@ -28,7 +27,7 @@ export function PublicProfile(props: IProps) {
   const [isSwitching, setSwitching] = useState(false);
   const dispatch = useDispatch<Dispatch>();
 
-  const handleSubmit = async (e: any) => {
+  async function handleSubmit(e: any) {
     e.preventDefault();
     if (!username) {
       return;
@@ -47,9 +46,9 @@ export function PublicProfile(props: IProps) {
       setSuccess("");
     }
     setSending(false);
-  };
+  }
 
-  const handleSwitch = async () => {
+  async function handleSwitch() {
     if (props.user.username) {
       setSwitching(true);
       try {
@@ -65,13 +64,13 @@ export function PublicProfile(props: IProps) {
       setSwitching(false);
     }
     setPublic(!isPublic);
-  };
+  }
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="row middle space-between">
+      <div className="flex items-center justify-between">
         <span>Allow anyone to connect to you by your username.</span>
-        <span className="row middle" style={{ flexShrink: 0 }}>
+        <span className="flex items-center" style={{ flexShrink: 0 }}>
           {isSwitching && <CircularProgress color="secondary" size={16} thickness={4} />}
           <Switch checked={isPublic} onChange={handleSwitch} />
         </span>
@@ -104,7 +103,7 @@ export function PublicProfile(props: IProps) {
           </div>
           {props.user.username && (
             <SharableText
-              className="mt-5"
+              className="mt-1"
               title="Profile"
               text="Let's connect"
               onCopy={() => setSuccess("Link has been copied")}
@@ -114,7 +113,7 @@ export function PublicProfile(props: IProps) {
         </div>
       )}
       {success && (
-        <Alert className="mt-5" onClose={() => setSuccess("")}>
+        <Alert className="mt-1" onClose={() => setSuccess("")}>
           {success}
         </Alert>
       )}

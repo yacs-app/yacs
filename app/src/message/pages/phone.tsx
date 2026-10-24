@@ -1,7 +1,7 @@
 import { forwardRef, useState } from "react";
 import { Chat, Heading } from "../components/chat";
 import { App } from "../../layouts/app";
-import { Center, Alert, AlertTitle } from "@yacs/ui";
+import { Center, Alert, AlertTitle } from "src/ui";
 
 import { useSelector } from "src/store/hooks";
 import { useParams } from "react-router";

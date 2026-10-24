@@ -1,7 +1,7 @@
 import * as config from "../config";
 import Axios, { AxiosError } from "axios";
 import type { IDevice, IProfile } from "../profile/types";
-import moment from "moment";
+import { subMonths } from "date-fns";
 
 const GUEST_TOKEN_KEY = "auth:token";
 
@@ -28,7 +28,9 @@ interface IAuthResponse {
   user: IProfile;
 }
 
-export const isSupported = () => true;
+export function isSupported() {
+  return true;
+}
 
 async function guestInitialize() {
   const { data } = await Axios.get<IAuthResponse>("/api/init");
@@ -38,7 +40,7 @@ async function guestInitialize() {
 
 function transformDiscover(discover: IProfile["discover"]): IProfile["discover"] {
   if (!discover) {
-    return { enabled: false, updatedAt: moment().subtract(1, "month").toDate() };
+    return { enabled: false, updatedAt: subMonths(new Date(), 1) };
   }
   discover.updatedAt = new Date(discover.updatedAt);
   return discover;
@@ -49,7 +51,7 @@ function transformAuth(response: IAuthResponse) {
   return response;
 }
 
-export const authenticate = async (): Promise<IAuthResponse> => {
+export async function authenticate(): Promise<IAuthResponse> {
   try {
     const { data } = await Axios.get<IAuthResponse>("/api/me");
     return transformAuth(data);
@@ -64,7 +66,7 @@ export const authenticate = async (): Promise<IAuthResponse> => {
   // if (saved) {
   //     return saved;
   // }
-};
+}
 
 async function saveCredential({ id, name }: { name: string; id: string }) {
   try {
@@ -86,7 +88,7 @@ async function saveCredential({ id, name }: { name: string; id: string }) {
 }
 
 // seems unused!
-export const tryWithSavedCredential = async () => {
+export async function tryWithSavedCredential() {
   try {
     const cred = await navigator.credentials.get({ federated: { providers: ["https://accounts.google.com"] } });
     if (!cred) {
@@ -108,12 +110,12 @@ export const tryWithSavedCredential = async () => {
   } catch (err) {
     return false;
   }
-};
+}
 
-export const signInWithGoogleUser = async (token: gapi.auth2.GoogleUser | string) => {
+export async function signInWithGoogleUser(token: gapi.auth2.GoogleUser | string) {
   const { data } = await Axios.post<IAuthResponse>("/api/login/google", { token });
   return data;
-};
+}
 
 export async function signin(user: IProfile) {
   await initialize();
@@ -131,14 +133,14 @@ function guestToken() {
   return localStorage.getItem(GUEST_TOKEN_KEY);
 }
 
-export const guest = async () => {
+export async function guest() {
   await preventSilentAccess();
   await Axios.post("/api/logout").catch((err) => console.error(err));
   const token = guestToken();
   if (token) {
     await Axios.post("/api/login/token", { token }).catch((err) => console.error(err));
   }
-};
+}
 
 async function preventSilentAccess() {
   try {

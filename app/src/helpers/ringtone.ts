@@ -4,15 +4,15 @@ import dialToneMp3 from "../call/assets/dial-tone.mp3";
 
 let tone: HTMLAudioElement;
 let dialTone: HTMLAudioElement;
-export const play = () => {
+export function play() {
   if (!tone) {
     tone = new Audio(toneFile);
     tone.loop = true;
   }
   tone.play();
-};
+}
 
-export const stop = () => {
+export function stop() {
   if (!tone) {
     return;
   }
@@ -21,18 +21,18 @@ export const stop = () => {
   }
   tone.pause();
   tone.currentTime = 0;
-};
+}
 
-export const playDialTone = () => {
+export function playDialTone() {
   if (!dialTone) {
     dialTone = new Audio(dialToneMp3);
     dialTone.src = dialToneWav;
     dialTone.loop = true;
   }
   dialTone.play();
-};
+}
 
-export const stopDialTone = () => {
+export function stopDialTone() {
   if (!dialTone) {
     return;
   }
@@ -41,4 +41,4 @@ export const stopDialTone = () => {
   }
   dialTone.pause();
   dialTone.currentTime = 0;
-};
+}

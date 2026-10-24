@@ -1,4 +1,4 @@
-import { useScreen } from "@yacs/hooks";
+import { useScreen } from "src/hooks";
 import { DesktopRoutes } from "./desktop";
 import { PhoneRoutes } from "./phone";
 

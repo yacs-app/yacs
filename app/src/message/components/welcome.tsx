@@ -12,9 +12,9 @@ import {
   Accordion as ExpansionPanel,
   AccordionDetails as ExpansionPanelDetails,
   AccordionSummary as ExpansionPanelSummary,
-} from "@yacs/ui";
+} from "src/ui";
 
-import { ExpandMore as ExpandMoreIcon } from "@yacs/ui/icons";
+import { ExpandMore as ExpandMoreIcon } from "src/ui/icons";
 
 import { SharableText } from "../../helpers/sharable-text";
 
@@ -22,12 +22,12 @@ interface IProps {
   conversation: IConversation;
 }
 
-export const AssignCode = ({ conversation }: IProps) => {
+export function AssignCode({ conversation }: IProps) {
   const [code, setCode] = useState(conversation.code);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState<false | string>(false);
   const [error, setError] = useState<false | string>(false);
-  const handleSave = async (e: any) => {
+  async function handleSave(e: any) {
     e.preventDefault();
     if (!code) {
       return;
@@ -47,7 +47,7 @@ export const AssignCode = ({ conversation }: IProps) => {
       setError(err.response?.data ?? err.message);
     }
     setLoading(false);
-  };
+  }
   return (
     <div style={{ flex: 1 }}>
       <form style={{ display: "flex", justifyContent: "space-between" }} onSubmit={handleSave}>
@@ -72,13 +72,13 @@ export const AssignCode = ({ conversation }: IProps) => {
       {error && <Alert severity="error">{error}</Alert>}
     </div>
   );
-};
+}
 
-const ShareCode = ({ conversation }: IProps) => {
+function ShareCode({ conversation }: IProps) {
   const [copied, setCopied] = useState(false);
-  const handleCopy = () => {
+  function handleCopy() {
     setCopied(true);
-  };
+  }
   const url = new URL(`/~/${conversation?.code}`, location.href);
 
   return (
@@ -90,7 +90,7 @@ const ShareCode = ({ conversation }: IProps) => {
       </div>
     </Center>
   );
-};
+}
 
 export function Welcome(props: IProps) {
   const [mode, setMode] = useState("link");

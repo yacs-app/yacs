@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import Axios from "axios";
-import { Alert, Divider, AlertTitle, Button, CircularProgress as Progress } from "@yacs/ui";
+import { Alert, Divider, AlertTitle, Button, CircularProgress as Progress } from "src/ui";
 import * as authentication from "../auth/auth-service";
 import type { IProfile } from "../profile/types";
 import { Login } from "./login";
@@ -9,18 +9,18 @@ interface IProps {
   user: IProfile;
 }
 
-const Credential = (props: IProps) => {
+function Credential(props: IProps) {
   const isSupported = useMemo(() => authentication.isSupported(), []);
   const [isLoading, setLoading] = useState(false);
 
-  const handleLogout = async () => {
+  async function handleLogout() {
     if (!confirm("You will be automatically signed as guest user. sure to continue?")) {
       return;
     }
     setLoading(true);
     await authentication.guest();
     location.reload();
-  };
+  }
 
   if (!isSupported) {
     return (
@@ -56,7 +56,7 @@ const Credential = (props: IProps) => {
       <Login />
     </div>
   );
-};
+}
 
 export function Account(props: IProps) {
   const [isPending, setPending] = useState(false);
@@ -83,7 +83,7 @@ export function Account(props: IProps) {
       <Credential user={props.user} />
       <br />
       <Divider />
-      <div className="row space-between middle" style={{ marginTop: 10 }}>
+      <div className="flex justify-between items-center" style={{ marginTop: 10 }}>
         <span>You can delete your account along with conversations.</span>
         &nbsp;&nbsp;
         <Button loading={isPending} variant="contained" color="secondary" onClick={handleDelete}>

@@ -4,7 +4,7 @@ import type { AppState } from "../../store";
 import type { IConversation } from "../types";
 import { App } from "../../layouts/app";
 import { getUserColor, toThumb } from "../../helpers/name";
-import { ListItemAvatar, Avatar, List, ListItemText, ListItemButton } from "@yacs/ui";
+import { ListItemAvatar, Avatar, List, ListItemText, ListItemButton } from "src/ui";
 import { sendMessage } from "../../message/message-service";
 import { useNavigate } from "react-router";
 
@@ -46,12 +46,12 @@ function Share(props: IProps) {
   const text = query.get("text");
 
   const navigate = useNavigate();
-  const handleSelect = async (conversation: IConversation) => {
+  async function handleSelect(conversation: IConversation) {
     if (text) {
       sendMessage(conversation, { text });
     }
     navigate(`/${conversation._id}`, { replace: true });
-  };
+  }
 
   return (
     <App title="Share">
@@ -64,8 +64,10 @@ function Share(props: IProps) {
   );
 }
 
-const mapState = ({ conversation }: AppState) => ({
-  conversations: conversation.data,
-});
+function mapState({ conversation }: AppState) {
+  return {
+    conversations: conversation.data,
+  };
+}
 
 export default connect(mapState)(Share);

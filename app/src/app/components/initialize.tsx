@@ -1,5 +1,5 @@
 import { type ReactElement, useEffect, useState } from "react";
-import { Center, Loading, Button, Alert } from "@yacs/ui";
+import { Center, Loading, Button, Alert } from "src/ui";
 
 interface IProps {
   children: ReactElement;
@@ -8,10 +8,10 @@ interface IProps {
 export function Initialize(props: IProps) {
   const [loading] = useState(false);
   const [error, setError] = useState<string>();
-  const init = async () => {
+  async function init() {
     setError(undefined);
     // setLoading(false);
-  };
+  }
   useEffect(() => {
     init().catch((err: Error) => {
       setError(err.message);

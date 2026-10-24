@@ -8,7 +8,7 @@ import { EventEmitter } from "events";
 import { acceptFile, cancelFile, humanFileSize } from "../fileshare.service";
 import type { IMessage } from "../../message/message-types";
 import { MessageStatus } from "../../message/message-types";
-import { Button, Box, LinearProgress as Progress, CircularProgress as Loader } from "@yacs/ui";
+import { Button, Box, LinearProgress as Progress, CircularProgress as Loader } from "src/ui";
 
 import {
   FileCopyOutlined as FileIcon,
@@ -18,7 +18,7 @@ import {
   Android as AndroidIcon,
   VideoLibrary as VideoIcon,
   Audiotrack as AudioIcon,
-} from "@yacs/ui/icons";
+} from "src/ui/icons";
 
 const styles = {
   icon: {
@@ -44,13 +44,15 @@ const styles = {
   },
 };
 
-const cancellable = (message: IMessage) => {
+function cancellable(message: IMessage) {
   if (message.status !== MessageStatus.CANCELLED && message.status !== MessageStatus.COMPLETED) {
     return true;
   }
   return false;
-};
-const acceptable = (message: IMessage) => !message.isAuthor && message.status < MessageStatus.ACCEPTED && !message._error;
+}
+function acceptable(message: IMessage) {
+  return !message.isAuthor && message.status < MessageStatus.ACCEPTED && !message._error;
+}
 
 function renderIcon(mime: string) {
   const [category, type] = mime.split("/");
@@ -105,15 +107,15 @@ export function ShareFile({ message }: IProps) {
   const isCancellable = useMemo(() => cancellable(message), [message.status, message._error]);
   const isAcceptable = useMemo(() => acceptable(message), [message.status]);
 
-  const handleAccept = async () => {
+  async function handleAccept() {
     setAccepting(true);
     await dispatch(acceptFile(message) as any);
     setAccepting(false);
-  };
+  }
 
   return (
     <div>
-      <Box display="flex" flexDirection="row" justifyContent="space-between">
+      <Box sx={{ display: "flex", flexDirection: "row", justifyContent: "space-between" }}>
         {icon}
         <div style={styles.description as any}>
           <div>
@@ -158,7 +160,9 @@ function useProgress(emitter?: EventEmitter) {
     if (!emitter) {
       return;
     }
-    const handleProgress = (file: File, bytes: number) => setProgress(Math.ceil((bytes * 100) / file.size));
+    function handleProgress(file: File, bytes: number) {
+      return setProgress(Math.ceil((bytes * 100) / file.size));
+    }
     emitter.on("progress", handleProgress);
     emitter.on("transferrate", setTransferRate);
     return () => {

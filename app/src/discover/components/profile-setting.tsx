@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { IProfile } from "../../profile/types";
 import styled from "@emotion/styled";
-import { Button, Alert, Switch, FormLabel } from "@yacs/ui";
+import { Button, Alert, Switch, FormLabel } from "src/ui";
 import { useProfile } from "../../profile/profile.hooks";
 import { allowDiscoverable, disallowDiscoverable, getLocation } from "../discover.api";
 
@@ -18,7 +18,7 @@ export function DiscoverProfileSetting(props: IProfileProps) {
   const [isAllowed, setAllowed] = useState(() => props.user.discover.enabled);
   const [, updateProfile] = useProfile();
   const [error, setError] = useState<string>();
-  const handleSave = async () => {
+  async function handleSave() {
     setLoading(true);
     setError(undefined);
     try {
@@ -34,7 +34,7 @@ export function DiscoverProfileSetting(props: IProfileProps) {
     }
 
     setLoading(false);
-  };
+  }
 
   return (
     <div className="text-right">

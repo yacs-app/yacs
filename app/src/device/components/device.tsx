@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { createDevice, fetchDevices, type IDevice, removeDevice } from "../device.api";
 import { useAsync } from "react-use";
-import { Loading, Button } from "@yacs/ui";
-import { useAsyncPost } from "@yacs/hooks/async";
-import { CircularProgress, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Typography, Alert } from "@yacs/ui";
-import { Close } from "@yacs/ui/icons";
+import { Loading, Button } from "src/ui";
+import { useAsyncPost } from "src/hooks/async";
+import { CircularProgress, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Typography, Alert } from "src/ui";
+import { Close } from "src/ui/icons";
 import { useDevice } from "../../profile/profile.hooks";
 import { SharableText } from "../../helpers/sharable-text";
 
@@ -16,9 +16,9 @@ export function Devices() {
       setDevices(device.value!);
     }
   }, [device.value]);
-  const handleRemove = (d: IDevice) => {
+  function handleRemove(d: IDevice) {
     setDevices((x) => x.filter((y) => y._id !== d._id));
-  };
+  }
   const [dev] = useDevice();
   const create = useAsyncPost(createDevice, (_, data) => {
     if (data) {
@@ -58,12 +58,12 @@ interface IDeviceProps {
 }
 function Device({ device, active, onRemove }: IDeviceProps) {
   const remove = useAsyncPost(removeDevice);
-  const handleRemove = async () => {
+  async function handleRemove() {
     if (confirm(`Logout from ${device.name}`)) {
       await remove(device._id);
       onRemove(device);
     }
-  };
+  }
   return (
     <ListItem>
       <ListItemText>

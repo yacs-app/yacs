@@ -11,7 +11,7 @@ import { MessageStatus } from "../message/message-types";
 import { getSocket } from "../socket";
 import { messageActions } from "src/message/redux/message-slice";
 
-const incoming = (message: IMessage) => {
+function incoming(message: IMessage) {
   const peer = new Peer(message.conversationId, peerConfig);
   store.dispatch({
     type: Types.SET,
@@ -25,19 +25,19 @@ const incoming = (message: IMessage) => {
   peer.on("call", (call) => {
     askAnswer(message, call, peer);
   });
-};
-export const onCall = (message: IMessage) => {
+}
+export function onCall(message: IMessage) {
   store.dispatch(messageActions.add({ ...message, key: message._id! }));
   incoming(message);
-};
+}
 
-const playStream = (stream: MediaStream) => {
+function playStream(stream: MediaStream) {
   const audio = new Audio();
   audio.srcObject = stream;
   audio.play();
-};
+}
 
-const getAudioStream = async () => {
+async function getAudioStream() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     return null;
   }
@@ -46,24 +46,24 @@ const getAudioStream = async () => {
   } catch (err) {
     return null;
   }
-};
+}
 
-const stopAudioTrack = (stream: MediaStream) => {
+function stopAudioTrack(stream: MediaStream) {
   const tracks = stream.getAudioTracks();
   if (tracks[0]) {
     tracks[0].stop();
   }
-};
+}
 
-const setCallState = (payload: Partial<ICallState>) => {
+function setCallState(payload: Partial<ICallState>) {
   store.dispatch({
     type: Types.SET,
     payload,
   });
-};
+}
 
 let localStream: MediaStream | null;
-export const make = async (conversationId: string) => {
+export async function make(conversationId: string) {
   ringtone.playDialTone();
   store.dispatch({
     type: Types.SET,
@@ -125,9 +125,9 @@ export const make = async (conversationId: string) => {
       },
     });
   }
-};
+}
 
-const askAnswer = (message: IMessage, call: MediaConnection, peer: Peer) => {
+function askAnswer(message: IMessage, call: MediaConnection, peer: Peer) {
   ringtone.play();
   store.dispatch({
     type: Types.SET,
@@ -156,9 +156,9 @@ const askAnswer = (message: IMessage, call: MediaConnection, peer: Peer) => {
       playStream(stream);
     }
   });
-};
+}
 
-export const answer = async () => {
+export async function answer() {
   ringtone.stop();
   const callState = store.getState().call;
   localStream = await getAudioStream();
@@ -171,9 +171,9 @@ export const answer = async () => {
   startClock();
   updateConnectedHistory();
   getSocket().emit(CallEvent.ANSWER, { messageId: callState.messageId });
-};
+}
 
-export const handleAnswer = () => {
+export function handleAnswer() {
   ringtone.stopDialTone();
   store.dispatch({
     type: Types.STATUS,
@@ -181,9 +181,9 @@ export const handleAnswer = () => {
   });
   updateConnectedHistory();
   startClock();
-};
+}
 
-export const disconnect = async () => {
+export async function disconnect() {
   const callState = store.getState().call;
   ringtone.stop();
   ringtone.stopDialTone();
@@ -205,18 +205,18 @@ export const disconnect = async () => {
   }
   localStream = null;
   getSocket().emit(CallEvent.DISCONNECT, { messageId: callState.messageId, duration: totalDuration });
-};
+}
 
-export const decline = () => {};
+export function decline() {}
 
-export const cancel = () => {
+export function cancel() {
   disconnect();
-};
+}
 
 let clockTimeout: NodeJS.Timeout | null = null;
 let duration = 0;
 
-const startClock = () => {
+function startClock() {
   // Clear existing timeout to prevent multiple clocks
   if (clockTimeout) {
     clearInterval(clockTimeout);
@@ -229,9 +229,9 @@ const startClock = () => {
     });
     duration += 1;
   }, 1000);
-};
+}
 
-const stopClock = () => {
+function stopClock() {
   if (clockTimeout) {
     clearInterval(clockTimeout);
     clockTimeout = null;
@@ -243,9 +243,9 @@ const stopClock = () => {
     payload: { duration },
   });
   return totalDuration;
-};
+}
 
-const updateDurationHistory = (d: number) => {
+function updateDurationHistory(d: number) {
   const callState = store.getState().call;
   store.dispatch(
     messageActions.update({
@@ -254,9 +254,9 @@ const updateDurationHistory = (d: number) => {
       size: d,
     }),
   );
-};
+}
 
-const updateConnectedHistory = () => {
+function updateConnectedHistory() {
   const callState = store.getState().call;
   store.dispatch(
     messageActions.update({
@@ -265,4 +265,4 @@ const updateConnectedHistory = () => {
       status: MessageStatus.ACCEPTED,
     } as any),
   );
-};
+}

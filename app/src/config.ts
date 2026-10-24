@@ -1,5 +1,4 @@
 export const isProduction = import.meta.env.PROD;
-const isDev = !isProduction;
 
 export const app = {
   name: "YACS",
@@ -16,14 +15,9 @@ export const google = {
 
 // console.table({ publicKey, serviceWorkerEnabled, ...google });
 
-export const peerConfig = isDev
-  ? {
-      host: "localhost",
-      port: 4337,
-      path: "/app",
-    }
-  : {
-      host: location.host,
-      port: 443,
-      path: "/app",
-    };
+export const peerConfig = {
+  host: location.hostname,
+  port: Number(location.port) || (location.protocol === "https:" ? 443 : 80),
+  secure: location.protocol === "https:",
+  path: "/app",
+};

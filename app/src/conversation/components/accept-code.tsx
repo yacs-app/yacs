@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Button, TextField } from "@yacs/ui";
+import { Alert, Button, TextField } from "src/ui";
 import { useNavigate } from "react-router";
 import { useAcceptCode } from "../conversation-hooks";
 
@@ -11,7 +11,7 @@ export function AcceptCode(props: IProps) {
   const [accept, isLoading, error] = useAcceptCode();
   const history = useNavigate();
 
-  const handleAccept = async (e: any) => {
+  async function handleAccept(e: any) {
     e.preventDefault();
     if (isLoading) {
       return;
@@ -21,7 +21,7 @@ export function AcceptCode(props: IProps) {
       history(`/${conversation._id}`);
       props.onClose();
     }
-  };
+  }
 
   return (
     <form onSubmit={handleAccept} autoComplete="off">

@@ -18,6 +18,9 @@
     "verbatimModuleSyntax": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "baseUrl": "."
+    "types": ["node", "gapi", "gapi.auth2", "google.accounts", "webappsec-credential-management"],
+    "paths": {
+      "src/*": ["./src/*"]
+    }
   }
 }

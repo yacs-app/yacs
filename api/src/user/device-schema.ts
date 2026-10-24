@@ -1,4 +1,4 @@
-import { Schema, type Document, type ObjectId } from "mongoose";
+import { Types, Schema, type HydratedArraySubdocument } from "mongoose";
 import type { PushSubscription } from "web-push";
 
 interface IDeviceProps {
@@ -9,11 +9,12 @@ interface IDeviceProps {
   notification?: PushSubscription;
   isInstalled: boolean;
 }
-export interface IDevice extends Document, IDeviceProps {
-  _id: ObjectId;
+export interface IDeviceDoc extends IDeviceProps {
+  _id: Types.ObjectId;
 }
+export type IDevice = HydratedArraySubdocument<IDeviceDoc, { id: string }>;
 
-export const deviceSchema = new Schema<IDevice>({
+export const deviceSchema = new Schema<IDeviceDoc>({
   isOnline: Boolean,
   ip: String,
   os: Object,

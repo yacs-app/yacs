@@ -7,7 +7,7 @@ import { Conversations } from "@yacs/dto/conversation";
 import { request } from "src/helpers/request";
 import { conversationSchemaToConversation } from "src/conversation/schema-converter";
 
-export const fetchConversations = async (query: any = {}): Promise<IConversation[]> => {
+export async function fetchConversations(query: any = {}): Promise<IConversation[]> {
   dateToJson(query);
   const [conversations] = await request.get<Conversations>("/api/conversations", Conversations, {
     params: query,
@@ -16,7 +16,7 @@ export const fetchConversations = async (query: any = {}): Promise<IConversation
     return [];
   }
   return conversations.data.map<IConversation>(conversationSchemaToConversation);
-};
+}
 
 export const auth = await authenticate();
 

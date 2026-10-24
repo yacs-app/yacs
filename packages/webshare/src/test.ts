@@ -1,5 +1,3 @@
-/* eslint-disable */
-
 import { Sender, Receiver } from "./index.js";
 import { humanFileSize } from "./util.js";
 
@@ -25,9 +23,11 @@ input.addEventListener("change", (e) => {
   sendFile(input.files[0]);
 });
 
-const generateId = () => new Date().getTime().toString();
+function generateId() {
+  return new Date().getTime().toString();
+}
 let sender: Sender;
-const sendFile = (file: File) => {
+function sendFile(file: File) {
   const id = "sender";
   sender = new Sender(peerConfig, file, id);
   sender.on("open", (id) => {
@@ -51,10 +51,10 @@ const sendFile = (file: File) => {
   sender.on("completed", () => {
     labelInfo.innerText = "File has been sent successfully";
   });
-};
+}
 
 let receiver: Receiver;
-const receiveFile = () => {
+function receiveFile() {
   const id = prompt("Enter connection id");
   if (!id) {
     labelError.innerText = "Connection id is required";
@@ -87,12 +87,12 @@ const receiveFile = () => {
   receiver.on("transferrate", (byte) => {
     labelRate.innerText = humanFileSize(byte);
   });
-};
+}
 
-const handleClose = () => {
+function handleClose() {
   receiver && receiver.close();
   sender && sender.close();
-};
+}
 
 btnReceive.addEventListener("click", receiveFile);
 document.getElementById("btn:close")!.addEventListener("click", handleClose);

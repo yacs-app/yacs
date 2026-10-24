@@ -1,7 +1,7 @@
 import { css } from "@emotion/react";
 import { Component, type ReactNode } from "react";
-import { Accordion, AccordionDetails, AccordionSummary, Button, Card, CardContent, Center, Typography } from "@yacs/ui";
-import { ExpandMore } from "@yacs/ui/icons";
+import { Accordion, AccordionDetails, AccordionSummary, Button, Card, CardContent, Center, Typography } from "src/ui";
+import { ExpandMore } from "src/ui/icons";
 import { isProduction } from "./config";
 interface IState {
   hasError: boolean;

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { acceptCode, connect as connectUser } from "./conversation-service";
+import { useNavigate } from "react-router";
+import { acceptCode, connect as connectUser, createConversation } from "./conversation-service";
 import { useMemo } from "react";
 import { useDispatch, useSelector } from "src/store/hooks";
 import { type IConversation } from "./types";
@@ -21,6 +22,16 @@ export function useActiveConversation() {
   }
 
   return [activeConversation, setActive] as const;
+}
+
+export function useCreateConversation() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  return async function create() {
+    const conversation = await createConversation({});
+    dispatch(conversationActions.add(conversation));
+    navigate(`/${conversation._id}`);
+  };
 }
 
 export function useConversation() {

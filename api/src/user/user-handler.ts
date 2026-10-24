@@ -72,7 +72,7 @@ export async function find(ctx: Context) {
   const user = await User.findOne(q, "name tmpName label lastSeen isOnline about photo");
 
   if (!user) {
-    ctx.throw("Invalid user", 401);
+    ctx.throw(401, "Invalid user");
   }
   ctx.body = user;
   return user;

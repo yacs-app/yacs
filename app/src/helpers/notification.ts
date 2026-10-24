@@ -8,22 +8,22 @@ interface INotification {
   uri?: string;
 }
 export const instances: Map<string, Notification[]> = new Map();
-export const addInstance = (key: string, n: Notification) => {
+export function addInstance(key: string, n: Notification) {
   if (instances.has(key)) {
     instances.get(key)!.push(n);
   } else {
     instances.set(key, [n]);
   }
-};
+}
 
-export const closeInstances = (key: string) => {
+export function closeInstances(key: string) {
   if (instances.has(key)) {
     instances.get(key)?.forEach((n) => n.close());
     instances.delete(key);
   }
-};
+}
 
-export const send = async (notify: INotification): Promise<void> => {
+export async function send(notify: INotification): Promise<void> {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") {
     return;
   }
@@ -37,4 +37,4 @@ export const send = async (notify: INotification): Promise<void> => {
       uri: notify.uri,
     },
   });
-};
+}

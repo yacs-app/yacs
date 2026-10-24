@@ -1,6 +1,6 @@
 import { createContext, useState, type ReactNode } from "react";
 import { Socket } from "socket.io-client";
-import { useVisibilityFn } from "@yacs/hooks";
+import { useVisibilityFn } from "src/hooks";
 import { UserEvent } from "@yacs/dto/events";
 import { getSocket } from "../socket";
 export const SocketContext = createContext<Socket>({} as any);

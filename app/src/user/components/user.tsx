@@ -1,7 +1,7 @@
 import { useQuery } from "react-query";
 import { useNavigate, useParams } from "react-router";
 import { App } from "src/layouts/app";
-import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent } from "@yacs/ui";
+import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent } from "src/ui";
 import type { User } from "@yacs/dto/user";
 import axios from "axios";
 import { useConnect } from "src/conversation/conversation-hooks";
@@ -40,14 +40,14 @@ const Photo = styled.img`
 function UserDetail({ user }: UserDetailProps) {
   const [connect, isLoading] = useConnect();
   const navigate = useNavigate();
-  const handleConnect = async () => {
+  async function handleConnect() {
     try {
       const conversation = await connect(user._id);
       navigate(`/${conversation._id}`);
     } catch (err: any) {
       alert(err.message);
     }
-  };
+  }
   return (
     <div style={{ height: "100%", padding: "1rem 0" }}>
       <Center style={{ height: "340px" }}>
@@ -70,7 +70,9 @@ function UserDetail({ user }: UserDetailProps) {
             <>
               <Divider style={{ margin: "0.5rem 0" }} />
               <div style={{ margin: "0 -0.25rem" }}>
-                {user.label?.map((label) => <Chip style={{ margin: "0.25rem" }} label={label} key={label} />)}
+                {user.label?.map((label) => (
+                  <Chip style={{ margin: "0.25rem" }} label={label} key={label} />
+                ))}
               </div>
             </>
           )}

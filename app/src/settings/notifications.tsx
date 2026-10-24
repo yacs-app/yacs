@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import styled from "@emotion/styled";
 import * as authAction from "../auth/auth-action";
-import { Alert, AlertTitle, Button, Switch, CircularProgress as Progress } from "@yacs/ui";
+import { Alert, AlertTitle, Button, Switch, CircularProgress as Progress } from "src/ui";
 import * as serviceWorker from "../service-worker-register";
 import imgAllowHint from "../../src/notification/assets/allow-notification-hint.png";
 import { Types, UPDATE_USER } from "../auth/types";
@@ -19,18 +19,18 @@ const Row = styled.div`
   }
 `;
 
-const getDefaultPermission = (): NotificationPermission => {
+function getDefaultPermission(): NotificationPermission {
   if (typeof Notification === "undefined") {
     return "denied";
   }
   return Notification.permission;
-};
+}
 
 interface IProps {
   user: IProfile;
 }
 
-export const Notifications = ({ user }: IProps) => {
+export function Notifications({ user }: IProps) {
   const dispatch = useDispatch<Dispatch>();
   const [permission, setPermission] = useState(getDefaultPermission());
   const [isEnabling, setIsEnable] = useState(false);
@@ -44,10 +44,10 @@ export const Notifications = ({ user }: IProps) => {
     return <Alert severity="error">Notification is not supported in your browser.</Alert>;
   }
 
-  const handleReload = () => {
+  function handleReload() {
     location.reload();
-  };
-  const handleRequestPermission = async () => {
+  }
+  async function handleRequestPermission() {
     if (isEnabling) {
       return;
     }
@@ -64,7 +64,7 @@ export const Notifications = ({ user }: IProps) => {
       }
     }
     setPermission(p);
-  };
+  }
 
   if (permission === "default") {
     return (
@@ -115,14 +115,14 @@ export const Notifications = ({ user }: IProps) => {
     );
   }
 
-  const handleUpdate = async (setting: any) => {
+  async function handleUpdate(setting: any) {
     dispatch(
       authAction.updateNotificationSetting(setting, {
         ...nSetting,
         ...setting,
       }) as any,
     );
-  };
+  }
   return (
     <div>
       <Row>
@@ -154,4 +154,4 @@ export const Notifications = ({ user }: IProps) => {
       </Row>
     </div>
   );
-};
+}

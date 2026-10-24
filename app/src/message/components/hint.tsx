@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { sleep } from "../../helpers/timer";
 import type { IMessage } from "../message-types";
-import { Reply as ReplyIcon } from "@yacs/ui/icons";
-import type { TooltipProps } from "@yacs/ui";
+import { Reply as ReplyIcon } from "src/ui/icons";
+import type { TooltipProps } from "src/ui";
 
 const REPLY_HINT = "hint:reply";
 const SELECT_HINT = "hint:select";
@@ -17,7 +17,7 @@ let hasReplyHint = localStorage.getItem(REPLY_HINT) === "1";
 let hasSelectHint = localStorage.getItem(SELECT_HINT) === "1";
 let hasFiletHint = localStorage.getItem(FILE_HINT) === "1";
 
-export const useHint = (message: IMessage, _effect: any[] = []) => {
+export function useHint(message: IMessage, _effect: any[] = []) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     let timer: any = null;
@@ -51,7 +51,7 @@ export const useHint = (message: IMessage, _effect: any[] = []) => {
   return {
     open,
     title: message.isAuthor ? (
-      "Double tap to select message"
+      "Press and hold to select"
     ) : (
       <>
         <ReplyIcon style={{ fontSize: "1.3em" }} /> Swipe right to reply
@@ -62,9 +62,9 @@ export const useHint = (message: IMessage, _effect: any[] = []) => {
       setOpen(false);
     },
   };
-};
+}
 
-export const useComposerHint = () => {
+export function useComposerHint() {
   const [open, setOpen] = useState(false);
   const wakeUp = useMemo(
     () => async () => {
@@ -92,4 +92,4 @@ export const useComposerHint = () => {
       setOpen(false);
     },
   } as Omit<TooltipProps, "children">;
-};
+}

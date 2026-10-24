@@ -1,23 +1,23 @@
-import { model, type ObjectId } from "mongoose";
+import { Types, model, type ProjectionType, type QueryFilter } from "mongoose";
 import type { Conversation } from "../conversation/conversation-model";
 import { createLogger } from "../libs/logger";
 import fs from "fs";
 import type User from "../user/User";
 import type { IUserProps } from "../user/User";
 import { paths } from "../config";
-import { type IMessage, type IMessageProps, messageSchema, MessageStatus } from "./message-schema";
+import { type IMessage, type IMessageDoc, type IMessageProps, messageSchema, MessageStatus } from "./message-schema";
 import type { IMessageReadPayload } from "@yacs/dto/events";
 const logger = createLogger("message/model");
 
 export { type IMessage, MessageStatus, type IMessageProps };
 interface IUpdateResponse {
-  _id: ObjectId;
-  conversationId: ObjectId;
+  _id: Types.ObjectId;
+  conversationId: Types.ObjectId;
   [key: string]: any;
 }
 
 export class Message {
-  public static readonly model = model<IMessage>("Message", messageSchema);
+  public static readonly model = model<IMessageDoc>("Message", messageSchema);
 
   static status = MessageStatus;
 
@@ -35,7 +35,7 @@ export class Message {
     return new this(await this.model.create(props));
   }
 
-  static async *find(...args: [any, any?]) {
+  static async *find(...args: [QueryFilter<IMessageDoc>, ProjectionType<IMessageDoc>?]) {
     for await (const message of this.model.find(...args)) {
       yield new this(message);
     }
@@ -49,7 +49,7 @@ export class Message {
     return new this(message);
   }
 
-  static async findById(id: string | ObjectId) {
+  static async findById(id: string | Types.ObjectId) {
     return this.findOne({ _id: id });
   }
 
@@ -89,8 +89,7 @@ export class Message {
   async update(data: Record<string, any>): Promise<IUpdateResponse | void> {
     let isDirty = false;
     for (const d in data) {
-      // eslint-disable-next-line no-prototype-builtins
-      if (!data.hasOwnProperty(d)) {
+      if (!Object.hasOwn(data, d)) {
         continue;
       }
       if (d === "status" && this.attributes.status && data.status <= this.attributes.status) {
@@ -103,7 +102,7 @@ export class Message {
       return;
     }
     await this.attributes.save();
-    return { ...data, _id: this.attributes._id as ObjectId, conversationId: this.attributes.conversationId };
+    return { ...data, _id: this.attributes._id as Types.ObjectId, conversationId: this.attributes.conversationId };
   }
 
   async getConnectionId(user: User) {

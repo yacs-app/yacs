@@ -10,8 +10,7 @@
         "build": "turbo run build",
         "build:deps": "turbo run build --filter=!app --filter=!api",
         "dev:server": "turbo run dev --filter=api",
-        "dev:client": "turbo run dev --filter=app",
-        "lint": "eslint ."
+        "dev:client": "turbo run dev --filter=app"
     },
     "workspaces": [
         "app",
@@ -19,21 +18,9 @@
         "./packages/*"
     ],
     "devDependencies": {
-        "@eslint/js": "^9.36.0",
-        "@typescript-eslint/eslint-plugin": "^8.18.2",
-        "@typescript-eslint/parser": "^8.18.2",
-        "eslint": "^9.17.0",
-        "eslint-config-prettier": "^9.1.0",
-        "eslint-plugin-prettier": "^5.2.1",
-        "eslint-plugin-react": "^7.37.3",
-        "eslint-plugin-react-hooks": "^5.1.0",
-        "prettier": "^3.4.2",
-        "turbo": "^2.3.3",
-        "typescript": "^5.7.2"
+        "prettier": "^3.9.10",
+        "turbo": "^2.11.10",
+        "typescript": "^7.0.2"
     },
-    "resolutions": {
-        "typescript": "5.7.2",
-        "ioredis": "5.3.1"
-    },
-    "packageManager": "yarn@4.5.3"
+    "packageManager": "yarn@4.18.1+sha512.b2e1e7524f654f2749d32b4ebcb4622473cb5bcbc485df2007e12a154e50162a4d795526768bc5f5b8f81717bfd79deb2472813d86fb5ae2eb551fa9c872b08f"
 }

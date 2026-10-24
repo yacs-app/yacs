@@ -8,25 +8,29 @@ import svgJSX from "@svgr/plugin-jsx";
 import { VitePWA } from "vite-plugin-pwa";
 import { manifest } from "./src/manifest";
 import { checker } from "vite-plugin-checker";
+import tailwindcss from "@tailwindcss/vite";
 
 const server = "http://localhost:3000";
 
 export default defineConfig({
   build: {
     target: "es2022",
-    rollupOptions: {
+    assetsDir: "_static",
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          // Vendor chunk for large libraries
-          vendor: ["react", "react-dom", "@reduxjs/toolkit", "redux"],
-          // UI chunk for MUI components
-          ui: ["@mui/material", "@mui/styles", "@emotion/react", "@emotion/styled"],
-          // Socket.io and real-time features
-          realtime: ["socket.io-client", "peerjs"],
-          // Media and file handling
-          media: ["cropperjs", "react-cropper", "protobufjs"],
-          // Utilities
-          utils: ["lodash-es", "moment", "axios", "classnames"],
+        codeSplitting: {
+          groups: [
+            // Vendor chunk for large libraries
+            { name: "vendor", test: /node_modules[\\/](react|react-dom|@reduxjs[\\/]toolkit|redux)[\\/]/ },
+            // UI chunk for MUI components
+            { name: "ui", test: /node_modules[\\/](@mui[\\/](material|styles)|@emotion[\\/](react|styled))[\\/]/ },
+            // Socket.io and real-time features
+            { name: "realtime", test: /node_modules[\\/](socket\.io-client|peerjs)[\\/]/ },
+            // Media and file handling
+            { name: "media", test: /node_modules[\\/](cropperjs|react-cropper|protobufjs)[\\/]/ },
+            // Utilities
+            { name: "utils", test: /node_modules[\\/](lodash-es|date-fns|axios|classnames)[\\/]/ },
+          ],
         },
       },
     },
@@ -59,6 +63,13 @@ export default defineConfig({
         target: server,
         ws: true,
       },
+      "/app/peerjs": {
+        target: server,
+        ws: true,
+      },
+      "/media": {
+        target: server,
+      },
     },
   },
   resolve: {
@@ -67,6 +78,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    tailwindcss(),
     react(),
     nodePolyfills({
       globals: {

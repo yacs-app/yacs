@@ -1,4 +1,4 @@
-import moment from "moment";
+import { subDays } from "date-fns";
 import type { Context } from "../koa";
 import { io } from "../server";
 import User from "../user/User";
@@ -104,7 +104,7 @@ export async function destroy(ctx: Context) {
   await ctx.state.user.destroy();
   logger.info("User account deleted %s", ctx.state.user.id);
   ctx.cookies.set(config.session.key, "", {
-    expires: moment().subtract(1, "day").toDate(),
+    expires: subDays(new Date(), 1),
   });
   ctx.body = {
     status: "ok",
@@ -112,8 +112,8 @@ export async function destroy(ctx: Context) {
   };
 }
 
-export const updateAvatar = async (ctx: Context): Promise<void> => {
-  const file = (ctx.req as any).file;
+export async function updateAvatar(ctx: Context): Promise<void> {
+  const file = ctx.request.file;
   if (!(await isValidImage(file?.buffer))) {
     return ctx.throw(422, "Image file is not valid");
   }
@@ -127,7 +127,7 @@ export const updateAvatar = async (ctx: Context): Promise<void> => {
   };
   await ctx.state.user.save();
   ctx.body = ctx.state.user.attributes.photo;
-};
+}
 
 async function isValidImage(file: Buffer) {
   if (!file) {

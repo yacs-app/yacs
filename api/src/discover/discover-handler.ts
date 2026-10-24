@@ -1,10 +1,10 @@
-import type { FilterQuery } from "mongoose";
+import type { QueryFilter } from "mongoose";
 import type { Context } from "../koa";
 import User from "../user/User";
 import type { IUserProps } from "../user/user-schema";
 import { createConnection } from "../conversation/user";
 import { getDistance } from "../libs/location";
-import moment from "moment";
+import { subDays } from "date-fns";
 
 export async function getUsers(context: Context) {
   const query = new URLSearchParams(context.querystring);
@@ -15,9 +15,9 @@ export async function getUsers(context: Context) {
     context.body = [];
     return;
   }
-  const filter: FilterQuery<IUserProps> = {
+  const filter: QueryFilter<IUserProps> = {
     "discover.enabled": true,
-    "discover.updatedAt": { $gte: moment().subtract(14, "days").toDate() },
+    "discover.updatedAt": { $gte: subDays(new Date(), 14) },
   };
   let distance = 1000;
   if (d) {

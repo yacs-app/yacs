@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { allowDiscoverable, getLocation, hasPermission } from "../discover.api";
 import { useProfile } from "../../profile/profile.hooks";
 import { useNavigate } from "react-router";
-import { Dialog, Alert, Button, CircularProgress, FormLabel, Switch } from "@yacs/ui";
+import { Dialog, Alert, Button, CircularProgress, FormLabel, Switch } from "src/ui";
 import styled from "@emotion/styled";
 
 const FormGroup = styled.div`
@@ -25,7 +25,7 @@ export function DiscoverPermission(props: IProps) {
     hasPermission().then(setLocationPermission);
   }, []);
 
-  const handleSubmit = async () => {
+  async function handleSubmit() {
     setError(undefined);
     if (!locationPermission) {
       setError("Please allow location");
@@ -47,7 +47,7 @@ export function DiscoverPermission(props: IProps) {
       setError(err.message);
       setLoading(false);
     }
-  };
+  }
   return (
     <Dialog
       title="Accept permission"

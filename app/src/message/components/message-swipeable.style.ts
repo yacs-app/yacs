@@ -12,7 +12,8 @@ export const swipeable = css`
     opacity: 0;
     padding-left: 15px;
     bottom: 25px;
-    color: #666;
+    color: var(--mui-palette-primary-main);
+    font-weight: 600;
     &.swipeable-list-item__content-right--return {
       transition:
         transform 0.3s,

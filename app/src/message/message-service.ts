@@ -21,7 +21,7 @@ import { conversationActions } from "src/conversation/redux/conversation-slice";
 import Photo from "src/helpers/photo";
 import axios from "axios";
 
-export const fetchAll = async (conversation: string, query: any = {}): Promise<IMessage[]> => {
+export async function fetchAll(conversation: string, query: any = {}): Promise<IMessage[]> {
   dateToJson(query);
   const { data } = await Axios.get(`/api/conversations/${conversation}/messages`, {
     params: query,
@@ -43,7 +43,7 @@ export const fetchAll = async (conversation: string, query: any = {}): Promise<I
   } catch (_err) {
     return [];
   }
-};
+}
 
 export function sendRequest(socket: Socket, payload: IMessage) {
   return new Promise<IMessage>((resolve) => {
@@ -142,9 +142,9 @@ export async function sendMessage(conversation: IConversation, data: AtLeast<IMe
   return message;
 }
 
-export const onRemoveMessages = async (data: { conversationId: string; messages: string[] }) => {
+export async function onRemoveMessages(data: { conversationId: string; messages: string[] }) {
   store.dispatch(messageActions.remove({ conversationId: data.conversationId, messages: new Set(data.messages) }));
-};
+}
 
 export async function sendImage(conversation: IConversation, file: File) {
   const photo = await Photo.createFromFile(file);
@@ -177,16 +177,16 @@ export async function sendImage(conversation: IConversation, file: File) {
   }
 }
 
-export const updateSeen = (conversation: IConversation) => {
+export function updateSeen(conversation: IConversation) {
   const socket = getSocket();
   socket.emit(MessageEvent.READ, {
     conversation: conversation._id,
     messages: conversation.unreads,
   });
   store.dispatch(conversationActions.update({ _id: conversation._id, unreads: [] }));
-};
+}
 
-export const onMessageRead = (payload: IMessageReadPayload) => {
+export function onMessageRead(payload: IMessageReadPayload) {
   for (const id of payload.messages) {
     store.dispatch(
       messageActions.update({
@@ -196,12 +196,12 @@ export const onMessageRead = (payload: IMessageReadPayload) => {
       }),
     );
   }
-};
+}
 
-export const fetchNextMessages = (conversation: IConversation, messages: IMessage[]) => {
+export function fetchNextMessages(conversation: IConversation, messages: IMessage[]) {
   const message = messages[messages.length - 1];
   if (!message) {
     return [];
   }
   return fetchAll(conversation._id, { before: message.createdAt });
-};
+}

@@ -1,13 +1,13 @@
-import { Schema, type Document, type ObjectId } from "mongoose";
+import { Types, Schema, type HydratedDocument } from "mongoose";
 
 interface IConversationMessage {
-  _id: ObjectId;
+  _id: Types.ObjectId;
   text: string;
   createdAt: Date;
 }
 export interface IConversationProps {
-  userId: ObjectId;
-  usersId: ObjectId[];
+  userId: Types.ObjectId;
+  usersId: Types.ObjectId[];
   name?: string;
   code?: string;
   isGroup?: boolean;
@@ -16,13 +16,14 @@ export interface IConversationProps {
   messages?: IConversationMessage[];
 }
 
-export interface IConversation extends Document, IConversationProps {
-  _id: ObjectId;
+export interface IConversationDoc extends IConversationProps {
+  _id: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
+export type IConversation = HydratedDocument<IConversationDoc>;
 
-export const conversationSchema = new Schema<IConversation>(
+export const conversationSchema = new Schema<IConversationDoc>(
   {
     userId: Schema.Types.ObjectId,
     name: String,

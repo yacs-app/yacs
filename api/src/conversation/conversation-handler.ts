@@ -16,7 +16,7 @@ import {
   buildConversationWithDetails,
 } from "./conversation-service";
 import { randomId } from "../libs/random";
-import { type ObjectId } from "mongoose";
+import { Types } from "mongoose";
 import type { IConversation } from "./conversation-schema";
 
 export async function index(ctx: Context): Promise<void> {
@@ -55,9 +55,9 @@ export async function index(ctx: Context): Promise<void> {
 function extractBatchOperationIds(
   conversations: IConversation[],
   user: User,
-): { userIds: Set<string>; conversationIds: ObjectId[] } {
+): { userIds: Set<string>; conversationIds: Types.ObjectId[] } {
   const userIds = new Set<string>();
-  const conversationIds: ObjectId[] = [];
+  const conversationIds: Types.ObjectId[] = [];
 
   conversations.forEach((conversation) => {
     conversationIds.push(conversation._id);
@@ -148,7 +148,9 @@ export async function remove(ctx: Context): Promise<void> {
   }
   const user = await conversation.getUser(ctx.state.user);
   await conversation.remove(ctx.state.user);
-  io.to(user?.id).emit(ConversationEvent.DELETE, { _id: conversation.id });
+  if (user) {
+    io.to(user.id).emit(ConversationEvent.DELETE, { _id: conversation.id });
+  }
   ctx.body = {
     status: "ok",
     message: "Conversation has been removed successfully",

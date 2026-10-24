@@ -6,8 +6,14 @@ import styled from "@emotion/styled";
 import { focusInput } from "./composer";
 import { useNavigate } from "react-router";
 import { ShareFile } from "../../fileshare/components/share-file";
-import { Wait, Tooltip, ButtonBase, Box, Time } from "@yacs/ui";
-import { ErrorOutline as ErrorIcon, Reply as ReplyIcon } from "@yacs/ui/icons";
+import { Tooltip, ButtonBase, Box, Time, LongPress } from "src/ui";
+import {
+  ErrorOutlined as ErrorIcon,
+  Reply as ReplyIcon,
+  ScheduleRounded as ScheduleIcon,
+  DoneRounded as SentIcon,
+  DoneAllRounded as DeliveredIcon,
+} from "src/ui/icons";
 import { useHint } from "./hint";
 import Linkify from "linkify-react";
 import type { IUser } from "../../user/types";
@@ -18,18 +24,24 @@ import { Image } from "../../db/components/image";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 
 const MessageFooter = styled.div`
-  font-size: 0.8em;
-  color: rgba(0, 0, 0, 0.5);
-  font-weight: bold;
-  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--mui-palette-text-secondary);
+  margin: 4px 4px 6px;
 `;
 
 const ParentMessage = styled.div`
-  padding: 10px;
-  border-radius: 5px;
-  border-left: 2px solid teal;
-  background: #2b151512;
-  margin-bottom: 10px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  border-left: 3px solid var(--mui-palette-primary-main);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font-size: 13px;
+  opacity: 0.9;
+  cursor: pointer;
+  .is-author & {
+    border-left-color: rgb(255 255 255 / 0.7);
+  }
 `;
 function AlertError({ children }: { children: any }) {
   const message = useMemo(() => {
@@ -43,7 +55,7 @@ function AlertError({ children }: { children: any }) {
   }, [children]);
 
   return (
-    <span style={{ color: "#f44336" }}>
+    <span className="text-danger">
       <ErrorIcon
         style={{
           fontSize: "0.8rem",
@@ -56,7 +68,7 @@ function AlertError({ children }: { children: any }) {
     </span>
   );
 }
-export const renderMessageStatus = (message: IMessage) => {
+export function renderMessageStatus(message: IMessage) {
   if (message._error) {
     return <AlertError>{message._error}</AlertError>;
   }
@@ -93,18 +105,26 @@ export const renderMessageStatus = (message: IMessage) => {
 
   switch (message.status) {
     case MessageStatus.SENDING:
-      return <Wait>sending</Wait>;
+      return <ScheduleIcon aria-label="sending" titleAccess="Sending" style={receiptStyle} />;
     case MessageStatus.SENT:
-      return "sent";
+      return <SentIcon aria-label="sent" titleAccess="Sent" style={receiptStyle} />;
     case MessageStatus.DELIVERED:
-      return "delivered";
+      return <DeliveredIcon aria-label="delivered" titleAccess="Delivered" style={receiptStyle} />;
     case MessageStatus.SEEN:
-      return "seen";
+      return (
+        <DeliveredIcon
+          aria-label="seen"
+          titleAccess="Seen"
+          style={{ ...receiptStyle, color: "var(--mui-palette-primary-main)" }}
+        />
+      );
   }
   return null;
-};
+}
 
-const handleFocusMessage = (id?: string) => {
+const receiptStyle = { fontSize: 15, verticalAlign: "-3px", marginLeft: 2 };
+
+function handleFocusMessage(id?: string) {
   const el = document.getElementById(id!);
   if (!el) {
     return;
@@ -116,16 +136,16 @@ const handleFocusMessage = (id?: string) => {
   setTimeout(() => {
     el.classList.remove("highlight");
   }, 1000);
-};
+}
 
-const MessageContent = ({ message }: { message: IMessage }) => {
+function MessageContent({ message }: { message: IMessage }) {
   const history = useNavigate();
-  const handleOpen = () => {
+  function handleOpen() {
     if (message.status === MessageStatus.SENDING) {
       return;
     }
     history(`/${message.conversationId}/photos/${message._id}?path=${message.file}`);
-  };
+  }
   if (message.type === "image") {
     return <Image onClick={handleOpen} alt={message.text} src={message.thumb} imageId={message._id!} style={{ maxWidth: 350 }} />;
   }
@@ -134,7 +154,7 @@ const MessageContent = ({ message }: { message: IMessage }) => {
     return <CallHistory message={message} />;
   }
   return <Linkify options={{ target: "_blank" }}>{message.text}</Linkify>;
-};
+}
 
 interface IMessageUserProps {
   user: IUser;
@@ -144,23 +164,14 @@ function MessageUser(props: IMessageUserProps) {
   const user = props.user;
   const color = useMemo(() => getUserColor(user._id), []);
   return (
-    <div style={{ color }}>
-      <ButtonBase
-        style={{
-          padding: 3,
-          marginLeft: -3,
-          marginRight: -3,
-          borderRadius: 3,
-        }}
-      >
-        {props.user.name}
-      </ButtonBase>
+    <div style={{ color }} className="mb-0.5 text-[13px] font-semibold">
+      <ButtonBase className="!-mx-1 !rounded-md !px-1">{props.user.name}</ButtonBase>
     </div>
   );
 }
 
-const useSelectable = (message: IMessage) =>
-  useMemo(() => {
+function useSelectable(message: IMessage) {
+  return useMemo(() => {
     if (message.type === "info") {
       return false;
     }
@@ -172,6 +183,7 @@ const useSelectable = (message: IMessage) =>
     }
     return true;
   }, [message.status]);
+}
 
 interface IMessageProps {
   message: IMessage;
@@ -186,24 +198,24 @@ export const Message = memo<IMessageProps>(function Message({ message, selected,
   const label = useMemo(() => renderMessageStatus(message), [message.label, message.status, message._error]);
   const isSelectable = useSelectable(message);
   const hint = useHint(message);
-  const handleReply = () => {
+  function handleReply() {
     dispatch(conversationActions.addReply(message));
     hint?.close();
     focusInput();
-  };
+  }
 
   const className = classnames(message.type || "text", "chat-message-item", {
     "is-author": message.isAuthor,
     selected: isSelected,
   });
 
-  const handleSelect = () => {
+  function handleSelect() {
     if (!isSelectable) {
       return;
     }
     onSelect(message._id!, !isSelected);
     hint?.close();
-  };
+  }
 
   return (
     <SwipeableListItem
@@ -219,28 +231,30 @@ export const Message = memo<IMessageProps>(function Message({ message, selected,
         action: handleReply,
       }}
     >
-      <div
-        style={{ userSelect: "none" }}
-        id={message._id ?? message.key}
-        onDoubleClick={handleSelect}
-        onClick={hasSelection ? handleSelect : undefined}
-        className={className}
-      >
-        <Tooltip arrow title={hint.title} open={hint.open} placement={hint.placement as any}>
-          <Box className="chat-message-text">
-            {message.user && <MessageUser user={message.user} />}
-            {message.parent && (
-              <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>
-            )}
-            {message.type === "file" ? <ShareFile message={message} /> : <MessageContent message={message} />}
-          </Box>
-        </Tooltip>
-        <MessageFooter>
-          <Time value={message.createdAt} />
-          {label && message.type !== "info" && <span> {label}</span>}
-          {message.label && <div>{message.label}</div>}
-        </MessageFooter>
-      </div>
+      <LongPress onLongPress={handleSelect} disabled={!isSelectable}>
+        <div
+          style={{ userSelect: "none" }}
+          id={message._id ?? message.key}
+          onDoubleClick={handleSelect}
+          onClick={hasSelection ? handleSelect : undefined}
+          className={className}
+        >
+          <Tooltip arrow title={hint.title} open={hint.open} placement={hint.placement as any}>
+            <Box className="chat-message-text">
+              {message.user && <MessageUser user={message.user} />}
+              {message.parent && (
+                <ParentMessage onClick={() => handleFocusMessage(message.parent?._id)}>{message.parent.text}</ParentMessage>
+              )}
+              {message.type === "file" ? <ShareFile message={message} /> : <MessageContent message={message} />}
+            </Box>
+          </Tooltip>
+          <MessageFooter>
+            <Time value={message.createdAt} />
+            {label && message.type !== "info" && <span> {label}</span>}
+            {message.label && <div>{message.label}</div>}
+          </MessageFooter>
+        </div>
+      </LongPress>
     </SwipeableListItem>
   );
 });

@@ -9,8 +9,7 @@ import DiscoverPage from "../../discover/components/discover.page";
 import { UserPage } from "src/user/components/user";
 import { ConversationPagePhone } from "src/conversation/pages/phone";
 import { SettingsPagePhone } from "src/settings/pages/phone";
-import { motion, type AnimationProps, AnimatePresence } from "framer-motion";
-import { shadow } from "src/styles/css";
+import { motion, type MotionProps, AnimatePresence } from "framer-motion";
 import { isIOS } from "src/device";
 
 const User = motion.create(UserPage);
@@ -18,7 +17,7 @@ const Settings = motion.create(SettingsPagePhone);
 const Chats = motion.create(ChatPagePhone);
 const Details = motion.create(DetailsPage);
 
-const animation: AnimationProps = {
+const animation: MotionProps = {
   transition: {
     ease: "easeOut",
   },
@@ -63,7 +62,7 @@ export function PhoneRoutes() {
           <Route path="/@/:user" element={<User />} />
           <Route path="/~/:token" element={<Connect />} />
           <Route path="/share" element={<Share />} />
-          <Route path="/settings" element={<Settings css={shadow()} key={location.pathname} {...animation} />} />
+          <Route path="/settings" element={<Settings className="shadow" key={location.pathname} {...animation} />} />
           <Route path="/discover" element={<DiscoverPage />} />
           <Route path="/connect/:user" element={<Connect />} />
           <Route

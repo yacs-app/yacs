@@ -1,16 +1,6 @@
 import { useNotification } from "../hooks/notification";
-import {
-  Badge,
-  Divider,
-  IconButton,
-  ListItemButton,
-  ListItemSecondaryAction,
-  ListItemText,
-  Menu,
-  MenuItem,
-  Time,
-} from "@yacs/ui";
-import { Notifications as NotificationsIcon, Close as CloseIcon } from "@yacs/ui/icons";
+import { Badge, Divider, IconButton, ListItemButton, ListItemSecondaryAction, ListItemText, Menu, MenuItem, Time } from "src/ui";
+import { Notifications as NotificationsIcon, Close as CloseIcon } from "src/ui/icons";
 import type { INotification } from "../types";
 import { useState } from "react";
 
@@ -18,12 +8,12 @@ export function Notification() {
   const [notifyEl, setNotifyEl] = useState<Element | null>(null);
   const { notifications, clear, remove } = useNotification();
 
-  const handleNotification = (history: any, n: INotification) => {
+  function handleNotification(history: any, n: INotification) {
     if (!n.uri) {
       return;
     }
     history.replace(n.uri);
-  };
+  }
 
   if (!notifications.length) return null;
   return (
@@ -63,20 +53,22 @@ export function Notification() {
   );
 }
 
-const renderNotificationContent = (n: INotification) => (
-  <span>
-    <span>{n.body}</span>
-    <span
-      style={{
-        display: "block",
-        textAlign: "right",
-        fontWeight: "bold",
-        color: "#666",
-      }}
-    >
-      <small>
-        <Time value={n.createdAt} />
-      </small>
+function renderNotificationContent(n: INotification) {
+  return (
+    <span>
+      <span>{n.body}</span>
+      <span
+        style={{
+          display: "block",
+          textAlign: "right",
+          fontWeight: "bold",
+          color: "#666",
+        }}
+      >
+        <small>
+          <Time value={n.createdAt} />
+        </small>
+      </span>
     </span>
-  </span>
-);
+  );
+}

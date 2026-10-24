@@ -141,7 +141,7 @@ async function updateMessage(data: IMessagePayload) {
   }
 }
 
-const sendNotification = async (payload: NotificationPayload) => {
+async function sendNotification(payload: NotificationPayload) {
   const data = await self.registration.showNotification(payload.title, {
     badge,
     icon,
@@ -149,7 +149,7 @@ const sendNotification = async (payload: NotificationPayload) => {
     // data: payload.data,
   });
   console.log({ data });
-};
+}
 
 async function openURL(data: any) {
   const clientList = await self.clients.matchAll({ includeUncontrolled: true, type: "window" });

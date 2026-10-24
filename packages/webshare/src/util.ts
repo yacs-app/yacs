@@ -1,4 +1,4 @@
-export const humanFileSize = (bytes: number) => {
+export function humanFileSize(bytes: number) {
   const thresh = 1024;
   if (Math.abs(bytes) < thresh) {
     return `${bytes} B`;
@@ -10,4 +10,4 @@ export const humanFileSize = (bytes: number) => {
     ++u;
   } while (Math.abs(bytes) >= thresh && u < units.length - 1);
   return `${bytes.toFixed(1)} ${units[u]}`;
-};
+}

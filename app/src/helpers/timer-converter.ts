@@ -1,4 +1,4 @@
-export const timeConverter = (totalSec?: number): string => {
+export function timeConverter(totalSec?: number): string {
   if (!totalSec) {
     return "0:0";
   }
@@ -9,4 +9,4 @@ export const timeConverter = (totalSec?: number): string => {
     return `${minutes}:${seconds}`;
   }
   return `${hours}:${minutes}:${seconds}`;
-};
+}

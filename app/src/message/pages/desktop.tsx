@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Chat, Heading } from "../components/chat";
-import { Center, Alert, AlertTitle } from "@yacs/ui";
+import { Center, Alert, AlertTitle } from "src/ui";
 
 import { useSelector } from "src/store/hooks";
 import { useParams } from "react-router";
-import { background } from "src/styles/css";
 
 export function ChatPageDesktop() {
   const [selected, setSelected] = useState(new Set<string>());
@@ -54,13 +53,17 @@ export function ChatPageDesktop() {
   }
 
   return (
-    <div css={[{ height: "100%", display: "flex", flexDirection: "column" }, background("gray", "75%")]}>
-      <Heading
-        onClearSelection={handleClearSelection}
-        conversation={conversation}
-        onSelectAll={handleSelectAll}
-        selected={selected}
-      />
+    <div className="flex h-full flex-col">
+      <header className="flex h-16 flex-none items-center border-b border-line bg-surface px-3">
+        <div className="min-w-0 flex-1">
+          <Heading
+            onClearSelection={handleClearSelection}
+            conversation={conversation}
+            onSelectAll={handleSelectAll}
+            selected={selected}
+          />
+        </div>
+      </header>
       <Chat selected={selected} onSelect={handleSelect} conversation={conversation} />
     </div>
   );

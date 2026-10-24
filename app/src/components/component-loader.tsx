@@ -1,5 +1,5 @@
 import React, { Suspense, type ComponentType } from "react";
-import { Loading } from "@yacs/ui";
+import { Loading } from "src/ui";
 
 type ComponentLoaderCallback<T> = () => Promise<{ default: ComponentType<T> }>;
 

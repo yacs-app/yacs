@@ -18,8 +18,8 @@ import {
   AccordionSummary as ExpansionPanelSummary,
   AccordionDetails as ExpansionPanelDetails,
   Accordion as ExpansionPanel,
-} from "@yacs/ui";
-import { ExpandMore as ExpandMoreIcon } from "@yacs/ui/icons";
+} from "src/ui";
+import { ExpandMore as ExpandMoreIcon } from "src/ui/icons";
 
 interface IGroupDetailProps {
   conversation: IConversation;
@@ -31,7 +31,7 @@ function GroupDetail(props: IGroupDetailProps) {
   const [isPublic, setPublic] = useState(props.conversation.isPublic);
   const dispatch = useDispatch<Dispatch>();
   const isAdmin = props.conversation.userId === props.user._id;
-  const handleSave = async (e: any) => {
+  async function handleSave(e: any) {
     e.preventDefault();
     setUpdating(true);
     const name = e.target.elements.name.value;
@@ -42,19 +42,19 @@ function GroupDetail(props: IGroupDetailProps) {
     });
     setUpdating(false);
     setSuccess("Updated successfully");
-  };
+  }
 
   return (
     <form onSubmit={handleSave} style={{ flex: 1 }} autoComplete="off">
       <TextField defaultValue={props.conversation.name} name="name" label="Group name" placeholder="Enter group name" fullWidth />
       {isAdmin && (
-        <div className="text-right mt-5 mb-5">
+        <div className="text-right mt-1 mb-1">
           Public group <Switch checked={isPublic} onChange={() => setPublic(!isPublic)} />
         </div>
       )}
       {props.conversation.isPublic && (
         <SharableText
-          className="mt-5"
+          className="mt-1"
           title="YACS Group"
           text={`Join ${props.conversation.name} group`}
           url={`${location.origin}/${props.conversation._id}`}
@@ -62,11 +62,11 @@ function GroupDetail(props: IGroupDetailProps) {
         />
       )}
       {success && (
-        <Alert className="mt-5" onClose={() => setSuccess("")}>
+        <Alert className="mt-1" onClose={() => setSuccess("")}>
           {success}
         </Alert>
       )}
-      <div className="text-right mt-5">
+      <div className="text-right mt-1">
         <Button type="submit" color="primary">
           Update&nbsp;
           {isUpdating && <CircularProgress color="inherit" size={12} />}

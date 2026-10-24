@@ -8,6 +8,10 @@ interface IPayload {
   auth?: boolean;
 }
 
-export const sign = (data: IPayload) => jwt.sign(data, key);
+export function sign(data: IPayload) {
+  return jwt.sign(data, key);
+}
 
-export const verify = (token: string): IPayload => jwt.verify(token, key) as IPayload;
+export function verify(token: string): IPayload {
+  return jwt.verify(token, key) as IPayload;
+}

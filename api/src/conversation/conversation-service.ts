@@ -5,7 +5,7 @@ import { Conversation as ConversationSchema } from "@yacs/dto/conversation";
 import type { Conversation } from "./conversation-model";
 import { Message } from "../message/message-model";
 import { toPlainObject } from "../libs/object";
-import { Types, type ObjectId } from "mongoose";
+import { Types } from "mongoose";
 import type { IConversation } from "./conversation-schema";
 import { createLogger } from "../libs/logger";
 
@@ -38,6 +38,7 @@ interface UserLookupData {
   name?: string;
   tmpName?: string;
   isOnline: boolean;
+  lastSeen?: Date;
   photo?: { thumb: string; large: string };
 }
 
@@ -51,14 +52,17 @@ export async function batchFetchUsers(userIds: string[]): Promise<Map<string, Us
     return new Map();
   }
 
-  const users = await User.model.find({ _id: { $in: userIds } }, "name tmpName isOnline photo").lean<UserLookupData[]>();
+  const users = await User.model.find({ _id: { $in: userIds } }, "name tmpName isOnline lastSeen photo").lean<UserLookupData[]>();
 
   const userMap = new Map<string, UserLookupData>();
   users.forEach((user) => userMap.set(user._id.toString(), user));
   return userMap;
 }
 
-export async function batchFetchUnreadCounts(conversationIds: ObjectId[], userId: ObjectId): Promise<Map<string, string[]>> {
+export async function batchFetchUnreadCounts(
+  conversationIds: Types.ObjectId[],
+  userId: Types.ObjectId,
+): Promise<Map<string, string[]>> {
   if (conversationIds.length === 0) {
     return new Map();
   }
@@ -125,6 +129,7 @@ export function buildConversationWithDetails(
           _id: userData._id.toString(),
           name: userData.name || userData.tmpName,
           isOnline: userData.isOnline,
+          lastSeen: userData.lastSeen?.toISOString(),
           photo: userData.photo,
         };
       }

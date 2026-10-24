@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { List, ListItem, ListItemText, Alert, ListItemButton } from "@yacs/ui";
-import { Loading } from "@yacs/ui";
+import { List, ListItem, ListItemText, Alert, ListItemButton } from "src/ui";
+import { Loading } from "src/ui";
 import Axios from "axios";
 import * as downloadAction from "../download/action";
 
@@ -39,7 +39,7 @@ function Youtube(props: IProps) {
     return <Loading containerStyle={{ minHeight: 400 }} />;
   }
 
-  const handleDownload = (info: IYoutubeInfo) => {
+  function handleDownload(info: IYoutubeInfo) {
     downloadAction.add(info.url, `${title}.${info.container}`);
     // setDownloadStarted(true);
     // const a = document.createElement("a");
@@ -47,7 +47,7 @@ function Youtube(props: IProps) {
     // a.target = "_blank";
     // a.download = ;
     // a.click();
-  };
+  }
 
   return (
     <List>

@@ -1,4 +1,4 @@
-import moment from "moment";
+import { addMonths } from "date-fns";
 import type { Context } from "../koa";
 import { session } from "../config";
 import type User from "../user/User";
@@ -8,7 +8,7 @@ export function setSession(ctx: Context, token: string) {
   ctx.cookies.set(session.key, token, {
     path: "/",
     httpOnly: false,
-    expires: moment().add(1, "month").toDate(),
+    expires: addMonths(new Date(), 1),
   });
 }
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, TextField, Switch, CircularProgress as Progress } from "@yacs/ui";
+import { Button, TextField, Switch, CircularProgress as Progress } from "src/ui";
 import { useNavigate } from "react-router";
 import { createConversation } from "../conversation-service";
 
@@ -12,14 +12,14 @@ export function AddGroup(props: IProps) {
   const [progress, setProgress] = useState(false);
   const history = useNavigate();
 
-  const handleAdd = async (e: any) => {
+  async function handleAdd(e: any) {
     e.preventDefault();
     setProgress(true);
     const conversation = await createConversation({ isGroup: true, isPublic, name });
     setProgress(false);
     props.onClose();
     history(`/${conversation._id}`);
-  };
+  }
 
   return (
     <form onSubmit={handleAdd} autoComplete="off">
@@ -32,7 +32,7 @@ export function AddGroup(props: IProps) {
         placeholder="Enter group name"
         value={name}
       />
-      <div className="text-right mt-5">
+      <div className="text-right mt-1">
         <span onClick={() => setPublic(!isPublic)}>Allow any fucking monsters to connect.</span>
         <Switch checked={isPublic} onChange={() => setPublic(!isPublic)} />
       </div>

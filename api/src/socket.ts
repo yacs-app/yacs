@@ -13,7 +13,7 @@ export default () => {
   io.on(ConnectionEvent.Connect, handleConnect);
 };
 
-const handleConnect = async (socket: Socket) => {
+async function handleConnect(socket: Socket) {
   const listener = new SocketListener(socket);
   socket.join(listener.user.id);
   await listener.user.online(listener.device);
@@ -28,4 +28,4 @@ const handleConnect = async (socket: Socket) => {
   listener.on(MessageEvent.READ, onMessageRead);
   listener.on(CallEvent.ANSWER, onAnswerCall);
   listener.on(CallEvent.DISCONNECT, onDisconnectCall);
-};
+}

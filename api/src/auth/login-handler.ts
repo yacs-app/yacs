@@ -1,7 +1,7 @@
 import type { Context } from "../koa";
 import User from "../user/User";
 import * as config from "../config";
-import moment from "moment";
+import { subDays } from "date-fns";
 import { OAuth2Client } from "google-auth-library";
 import { Token } from "../token/token-schema";
 import { authenticate, withSession } from "./auth-service";
@@ -68,7 +68,7 @@ export async function loginWithGoogle(ctx: Context) {
 
 export async function logout(ctx: Context) {
   ctx.cookies.set(config.session.key, "", {
-    expires: moment().subtract(1, "day").toDate(),
+    expires: subDays(new Date(), 1),
   });
   await ctx.state.user.removeDevice(ctx.state.device._id);
   logger.info("User logged out %s", ctx.state.user.id);

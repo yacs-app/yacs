@@ -3,7 +3,7 @@ import { type IDownload, Types } from "./type";
 import shortid from "shortid";
 import { store } from "../store";
 
-export const add = async (path: string, filename: string) => {
+export async function add(path: string, filename: string) {
   const id = shortid();
   const source = Axios.CancelToken.source();
   const payload: IDownload = {
@@ -37,12 +37,12 @@ export const add = async (path: string, filename: string) => {
     type: Types.REMOVE,
     payload,
   });
-};
+}
 
-export const cancel = (downloader: IDownload) => {
+export function cancel(downloader: IDownload) {
   downloader.source.cancel();
   store.dispatch({
     type: Types.REMOVE,
     payload: downloader,
   });
-};
+}

@@ -1,5 +1,5 @@
-import { Box, Button, Checkbox, Dialog, Fab, FormControlLabel, FormGroup, Slider } from "@yacs/ui";
-import { FilterList as Filter } from "@yacs/ui/icons";
+import { Box, Button, Checkbox, Dialog, Fab, FormControlLabel, FormGroup, Slider } from "src/ui";
+import { FilterList as Filter } from "src/ui/icons";
 import { useState } from "react";
 import { useAsync } from "react-use";
 import styled from "@emotion/styled";
@@ -18,10 +18,10 @@ interface IFilterProps {
 }
 export function DiscoverFilter(props: IFilterProps) {
   const [isSelecting, setSelecting] = useState(false);
-  const handleChange = (arg: any) => {
+  function handleChange(arg: any) {
     props.onChange(arg);
     setSelecting(false);
-  };
+  }
   return (
     <Container>
       <Fab color="primary" onClick={() => setSelecting(true)}>
@@ -42,9 +42,9 @@ function Filters(props: IFilterProps) {
   const labels = useAsync(fetchLabels, []);
   const [selected, setSelected] = useState(props.filters.label);
   const [distance, setDistance] = useState(props.filters.distance);
-  const handleCheck = (checked: boolean, label: string) => {
+  function handleCheck(checked: boolean, label: string) {
     setSelected((x) => (checked ? [...x, label] : x.filter((y) => y !== label)));
-  };
+  }
   const marks = [
     {
       value: 0.5,
@@ -58,7 +58,7 @@ function Filters(props: IFilterProps) {
   return (
     <FilterContainer>
       <FormGroup>
-        <Box py={2} pt={3} px={2}>
+        <Box sx={{ py: 2, pt: 3, px: 2 }}>
           <Slider
             onChange={(_, v) => setDistance(v as number)}
             marks={marks}

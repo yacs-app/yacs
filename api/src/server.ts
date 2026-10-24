@@ -1,20 +1,47 @@
 import http from "http";
 import Koa from "koa";
 import { Server as SocketServer } from "socket.io";
-import { PeerServer } from "peer";
+import { ExpressPeerServer } from "peer";
+import { WebSocketServer } from "ws";
 import { createLogger } from "./libs/logger";
 
 const logger = createLogger("server/peer");
+
+const PEER_PATH = "/app";
 
 export const app = new Koa();
 app.proxy = true;
 export const server = http.createServer(app.callback());
 export const io = new SocketServer(server, { serveClient: false });
-const peerServer = PeerServer({
-  port: 4337,
-  path: "/app",
+
+let peerSockets: WebSocketServer | undefined;
+const peer = ExpressPeerServer(server, {
+  path: PEER_PATH,
   proxied: true,
+  createWebSocketServer(options) {
+    peerSockets = new WebSocketServer({ noServer: true, path: options.path });
+    return peerSockets;
+  },
 });
-peerServer.on("connection", (client) => {
+peer.emit("mount", peer);
+peer.on("connection", (client) => {
   logger.info("Connected peer client %s", client.getId());
 });
+
+server.on("upgrade", (req, socket, head) => {
+  const wss = peerSockets;
+  if (!wss?.shouldHandle(req)) {
+    return;
+  }
+  wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req));
+});
+
+export function servePeer(app: Koa) {
+  app.use(async (ctx, next) => {
+    if (!ctx.path.startsWith(`${PEER_PATH}/`)) {
+      return next();
+    }
+    ctx.respond = false;
+    peer(ctx.req, ctx.res);
+  });
+}

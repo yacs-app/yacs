@@ -1,4 +1,4 @@
-import mongoose, { Schema, type Document } from "mongoose";
+import mongoose, { Schema, type HydratedDocument } from "mongoose";
 
 import { v1 as uuid } from "uuid";
 import { daily } from "../libs/scheduler";
@@ -71,7 +71,7 @@ export class Token {
     return payload;
   }
 
-  constructor(public attributes: ITokenProps & Document) {}
+  constructor(public attributes: HydratedDocument<ITokenProps>) {}
 
   get id() {
     return this.attributes.id;

@@ -3,6 +3,7 @@
     "incremental": true,
     "target": "ESNext",
     "module": "NodeNext",
+    "rootDir": "src",
     "outDir": "lib",
     "experimentalDecorators": true,
     "declaration": true,
