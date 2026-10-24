@@ -70,7 +70,12 @@ interface ITyping {
 }
 
 const conversationTimers: Map<string, Timeout> = new Map();
-const conversationTyping: Map<string, { timer?: any; status: boolean }> = new Map();
+interface TypingState {
+  timer?: ReturnType<typeof setTimeout>;
+  status: boolean;
+}
+
+const conversationTyping = new Map<string, TypingState>();
 
 export function sendTyping(conversationId: string, status: boolean) {
   if (conversationTyping.has(conversationId)) {

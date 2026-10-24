@@ -25,6 +25,7 @@ const app = new Router({
 app.use(bodyParser());
 
 app.get("/init", homeController.init);
+app.get("/config", homeController.clientConfig);
 app.get("/login/:token", loginController.loginWithTokenQuery);
 app.post("/login/google", auth(true), loginController.loginWithGoogle);
 app.use(auth() as any);

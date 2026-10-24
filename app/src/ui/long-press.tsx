@@ -25,9 +25,9 @@ export function LongPress({ children, onLongPress, delay = 500, moveThreshold = 
   const fired = useRef(false);
 
   function cancel() {
-        clearTimeout(timer.current);
-        timer.current = undefined;
-      }
+    clearTimeout(timer.current);
+    timer.current = undefined;
+  }
 
   useEffect(() => cancel, []);
 

@@ -32,9 +32,13 @@ export async function loginWithTokenQuery(ctx: Context) {
 }
 
 export async function loginWithGoogle(ctx: Context) {
-  const client = new OAuth2Client(config.google.clientId);
+  const clientId = config.google.clientId;
+  if (!clientId) {
+    ctx.throw(503, "Google login is not configured");
+  }
+  const client = new OAuth2Client(clientId);
   const ticket = await client.verifyIdToken({
-    audience: config.google.clientId,
+    audience: clientId,
     idToken: ctx.request.body.token,
   });
   const payload = ticket.getPayload();

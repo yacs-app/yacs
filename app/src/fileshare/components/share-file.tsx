@@ -4,7 +4,7 @@ import styled from "@emotion/styled";
 import SheetIcon from "../assets/microsoft-excel.svg?react";
 import ExeIcon from "../assets/exe.svg?react";
 
-import { EventEmitter } from "events";
+import type { Receiver, Sender, TransferProgress } from "@yacs/webshare";
 import { acceptFile, cancelFile, humanFileSize } from "../fileshare.service";
 import type { IMessage } from "../../message/message-types";
 import { MessageStatus } from "../../message/message-types";
@@ -153,22 +153,27 @@ export function ShareFile({ message }: IProps) {
   );
 }
 
-function useProgress(emitter?: EventEmitter) {
+function useProgress(transfer?: Sender | Receiver) {
   const [progress, setProgress] = useState(0);
   const [transferRate, setTransferRate] = useState(0);
   useEffect(() => {
-    if (!emitter) {
+    if (!transfer) {
       return;
     }
-    function handleProgress(file: File, bytes: number) {
-      return setProgress(Math.ceil((bytes * 100) / file.size));
-    }
-    emitter.on("progress", handleProgress);
-    emitter.on("transferrate", setTransferRate);
-    return () => {
-      emitter.off("transferrate", setTransferRate);
-      emitter.off("progress", handleProgress);
-    };
-  }, [emitter]);
+    const controller = new AbortController();
+    const target = transfer as EventTarget;
+    target.addEventListener(
+      "progress",
+      (event) => {
+        const { file, bytes } = (event as CustomEvent<TransferProgress<Pick<File, "size">>>).detail;
+        setProgress(Math.ceil((bytes * 100) / file.size));
+      },
+      { signal: controller.signal },
+    );
+    target.addEventListener("transferrate", (event) => setTransferRate((event as CustomEvent<number>).detail), {
+      signal: controller.signal,
+    });
+    return () => controller.abort();
+  }, [transfer]);
   return [progress, transferRate];
 }

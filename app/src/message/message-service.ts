@@ -28,7 +28,7 @@ export async function fetchAll(conversation: string, query: any = {}): Promise<I
     responseType: "arraybuffer",
   });
   try {
-    const messages = Messages.decode(Buffer.from(data));
+    const messages = Messages.decode(new Uint8Array(data));
     if (!messages.data) {
       return [];
     }
@@ -142,7 +142,12 @@ export async function sendMessage(conversation: IConversation, data: AtLeast<IMe
   return message;
 }
 
-export async function onRemoveMessages(data: { conversationId: string; messages: string[] }) {
+interface RemovedMessages {
+  conversationId: string;
+  messages: string[];
+}
+
+export async function onRemoveMessages(data: RemovedMessages) {
   store.dispatch(messageActions.remove({ conversationId: data.conversationId, messages: new Set(data.messages) }));
 }
 

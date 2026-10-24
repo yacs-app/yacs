@@ -19,6 +19,11 @@ import { randomId } from "../libs/random";
 import { Types } from "mongoose";
 import type { IConversation } from "./conversation-schema";
 
+interface ConversationReferences {
+  userIds: Set<string>;
+  conversationIds: Types.ObjectId[];
+}
+
 export async function index(ctx: Context): Promise<void> {
   const user = ctx.state.user;
   const queries: Record<string, any> = {
@@ -52,10 +57,7 @@ export async function index(ctx: Context): Promise<void> {
   ctx.body = response;
 }
 
-function extractBatchOperationIds(
-  conversations: IConversation[],
-  user: User,
-): { userIds: Set<string>; conversationIds: Types.ObjectId[] } {
+function extractBatchOperationIds(conversations: IConversation[], user: User): ConversationReferences {
   const userIds = new Set<string>();
   const conversationIds: Types.ObjectId[] = [];
 

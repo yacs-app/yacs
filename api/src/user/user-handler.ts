@@ -8,6 +8,10 @@ import type { SocketContext } from "../libs/socket";
 import type { Context } from "./../koa";
 import { isValidObjectId } from "mongoose";
 
+interface StatusUpdate {
+  active: boolean;
+}
+
 const logger = createLogger("user/controller");
 export async function onUpdateOnlineStatus(currentUser: User, isOnline: boolean, notify: boolean = true) {
   const users = await currentUser.getConnections();
@@ -52,7 +56,7 @@ export function onOnlineStatusChanged(u: User, ...other: [IDevice, boolean]) {
   debounced(u, ...other);
 }
 
-export function onStatus({ user, device, data: { active } }: SocketContext<{ active: boolean }>) {
+export function onStatus({ user, device, data: { active } }: SocketContext<StatusUpdate>) {
   if (active === user.isOnline) {
     logger.debug("Already %s skipping", active ? "online" : "offline");
     return;

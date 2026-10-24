@@ -3,6 +3,16 @@ import { Schema, type Types, type HydratedDocument } from "mongoose";
 import { deviceSchema, type IDevice, type IDeviceDoc } from "./device-schema";
 import { type IGeoLocation, locationSchema } from "./location-schema";
 
+export interface IPhoto {
+  thumb: string;
+  large: string;
+}
+
+export interface IDiscoverSetting {
+  enabled: boolean;
+  updatedAt: Date;
+}
+
 export interface INotificationSetting {
   message: boolean;
   online: boolean;
@@ -21,12 +31,9 @@ export interface IUserProps {
   notificationSetting?: INotificationSetting;
   devices: Types.DocumentArray<IDeviceDoc, IDevice>;
   isPublic: boolean;
-  photo?: { thumb: string; large: string };
+  photo?: IPhoto;
   location?: IGeoLocation;
-  discover: {
-    enabled: boolean;
-    updatedAt: Date;
-  };
+  discover: IDiscoverSetting;
   label: string[];
 }
 

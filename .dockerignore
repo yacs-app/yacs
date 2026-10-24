@@ -12,8 +12,8 @@ packages/*/lib
 .yarn/install-state.gz
 .pnp.*
 media
-.env
-**/.env
+.env*
+**/.env*
 Dockerfile
 apache.conf
-hi
+packages/*/test

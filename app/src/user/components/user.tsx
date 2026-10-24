@@ -7,6 +7,7 @@ import axios from "axios";
 import { useConnect } from "src/conversation/conversation-hooks";
 import styled from "@emotion/styled";
 import { avatarMale as defaultAvatar } from "../assets";
+import type { UserParams } from "src/route-params";
 
 async function fetchUser(id: string) {
   const { data } = await axios.get<User>(`/api/users/${id}`);
@@ -14,7 +15,7 @@ async function fetchUser(id: string) {
 }
 
 export function UserPage() {
-  const params = useParams<{ user: string }>();
+  const params = useParams<UserParams>();
   const { data: user, isLoading, error } = useQuery<User>(`/api/users/${params.user}`, () => fetchUser(params.user!));
   if (error) {
     return (

@@ -12,7 +12,11 @@ interface AlertDialogProps {
 }
 const DialogContext = createContext<[AlertDialogProps, Dispatch<SetStateAction<AlertDialogProps>>]>([] as any);
 
-export function DialogProvider({ children }: { children: ReactNode }) {
+interface DialogProviderProps {
+  children: ReactNode;
+}
+
+export function DialogProvider({ children }: DialogProviderProps) {
   const [state, setState] = useState<AlertDialogProps>(() => ({ open: false }));
   return (
     <DialogContext.Provider value={[state, setState]}>

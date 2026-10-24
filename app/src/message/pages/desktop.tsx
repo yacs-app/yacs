@@ -4,10 +4,11 @@ import { Center, Alert, AlertTitle } from "src/ui";
 
 import { useSelector } from "src/store/hooks";
 import { useParams } from "react-router";
+import type { ConversationParams } from "src/route-params";
 
 export function ChatPageDesktop() {
   const [selected, setSelected] = useState(new Set<string>());
-  const params = useParams<{ conversation: string }>();
+  const params = useParams<ConversationParams>();
 
   const conversation = useSelector((state) => state.conversation.data.find((x) => x._id === params.conversation));
 

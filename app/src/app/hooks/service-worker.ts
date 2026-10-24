@@ -1,11 +1,13 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
+interface IRedirectMessage {
+  type: "redirect";
+  uri: string;
+}
+
 interface IPushMessageProps {
-  data?: {
-    type: "redirect";
-    uri: string;
-  };
+  data?: IRedirectMessage;
 }
 const isSupported = navigator.serviceWorker;
 export function useMessageListener() {

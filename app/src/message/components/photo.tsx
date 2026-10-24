@@ -9,6 +9,7 @@ import { Image } from "../../db/components/image";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { messageActions } from "../redux/message-slice";
 import { photoPage } from "./photo.style";
+import type { PhotoParams } from "src/route-params";
 
 function urlFilename(url: string) {
   return url.split("/").pop()!;
@@ -21,7 +22,7 @@ async function urlFile(url: string, name: string) {
 }
 
 function _Photo() {
-  const params = useParams<{ conversation: string; photo: string }>();
+  const params = useParams<PhotoParams>();
   const [searchParams] = useSearchParams();
   const photo = useRef<any>(null);
   const imageId = params.photo!;

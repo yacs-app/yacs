@@ -1,4 +1,4 @@
-FROM node:26-slim AS base
+FROM node:26-alpine AS base
 RUN npm install --global corepack@latest && corepack enable
 WORKDIR /app
 COPY package.json yarn.lock .yarnrc.yml ./
@@ -14,15 +14,21 @@ COPY public public
 COPY packages packages
 COPY app app
 COPY api api
-COPY .env.production app/.env.production
 RUN yarn build
 
-FROM base AS runtime
+FROM base AS deps
+RUN yarn workspaces focus api --production \
+    && rm -rf .yarn .yarnrc.yml yarn.lock
+
+FROM alpine:3.22 AS runtime
+RUN apk add --no-cache libstdc++ libatomic \
+    && addgroup -S -g 1000 node \
+    && adduser -S -u 1000 -G node -h /app node
+COPY --from=base /usr/local/bin/node /usr/local/bin/node
 ENV NODE_ENV=production \
     PORT=3000
-RUN yarn workspaces focus api --production \
-    && yarn cache clean --all \
-    && rm -rf .yarn/cache .yarn/install-state.gz /root/.cache /root/.yarn
+WORKDIR /app
+COPY --from=deps /app ./
 COPY --from=build /app/packages/dto/lib packages/dto/lib
 COPY --from=build /app/api/dist api/dist
 COPY --from=build /app/app/dist app/dist

@@ -43,7 +43,11 @@ const ParentMessage = styled.div`
     border-left-color: rgb(255 255 255 / 0.7);
   }
 `;
-function AlertError({ children }: { children: any }) {
+interface AlertErrorProps {
+  children: any;
+}
+
+function AlertError({ children }: AlertErrorProps) {
   const message = useMemo(() => {
     if (typeof children === "string") {
       return children;
@@ -138,7 +142,11 @@ function handleFocusMessage(id?: string) {
   }, 1000);
 }
 
-function MessageContent({ message }: { message: IMessage }) {
+interface MessageContentProps {
+  message: IMessage;
+}
+
+function MessageContent({ message }: MessageContentProps) {
   const history = useNavigate();
   function handleOpen() {
     if (message.status === MessageStatus.SENDING) {

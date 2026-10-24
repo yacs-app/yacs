@@ -9,13 +9,13 @@ import DiscoverPage from "../../discover/components/discover.page";
 import { UserPage } from "src/user/components/user";
 import { ConversationPagePhone } from "src/conversation/pages/phone";
 import { SettingsPagePhone } from "src/settings/pages/phone";
-import { motion, type MotionProps, AnimatePresence } from "framer-motion";
+import { m, type MotionProps, AnimatePresence } from "framer-motion";
 import { isIOS } from "src/device";
 
-const User = motion.create(UserPage);
-const Settings = motion.create(SettingsPagePhone);
-const Chats = motion.create(ChatPagePhone);
-const Details = motion.create(DetailsPage);
+const User = m.create(UserPage);
+const Settings = m.create(SettingsPagePhone);
+const Chats = m.create(ChatPagePhone);
+const Details = m.create(DetailsPage);
 
 const animation: MotionProps = {
   transition: {

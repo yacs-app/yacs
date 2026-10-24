@@ -40,7 +40,11 @@ const ErrorContainer = styled.div`
   color: #b00020;
 `;
 
-function Error({ message }: { message: string }) {
+interface ErrorProps {
+  message: string;
+}
+
+function Error({ message }: ErrorProps) {
   return (
     <Container>
       <div className="text-center">

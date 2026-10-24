@@ -9,10 +9,14 @@ interface IDeviceProps {
   notification?: PushSubscription;
   isInstalled: boolean;
 }
+interface IDeviceVirtuals {
+  id: string;
+}
+
 export interface IDeviceDoc extends IDeviceProps {
   _id: Types.ObjectId;
 }
-export type IDevice = HydratedArraySubdocument<IDeviceDoc, { id: string }>;
+export type IDevice = HydratedArraySubdocument<IDeviceDoc, IDeviceVirtuals>;
 
 export const deviceSchema = new Schema<IDeviceDoc>({
   isOnline: Boolean,

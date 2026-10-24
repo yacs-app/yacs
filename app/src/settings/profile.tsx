@@ -7,7 +7,11 @@ import { Avatar } from "./avatar";
 import { Tags, type TagsProps } from "src/ui";
 import axios from "axios";
 
-export function Profile(props: { user: IUser }) {
+interface ProfileProps {
+  user: IUser;
+}
+
+export function Profile(props: ProfileProps) {
   const [name, setName] = useState(props.user.name);
   const [options, setOptions] = useState([]);
   const [about, setAbout] = useState("");

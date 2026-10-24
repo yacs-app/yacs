@@ -1,25 +1,50 @@
 import { DataConnection, PeerJSOption, Peer } from "peerjs";
-import { EventEmitter } from "events";
-import { EventTypes, FileEvent, IFileMeta } from "./types.js";
+import { EventTypes, FileEvent, IFileMeta, type TransferProgress } from "./types.js";
 import { sleep } from "./timer.js";
-import { log } from "./log.js";
+
+const RECONNECT_DELAY = 1000;
 import { getBytesPerSecond, getTotal, isLastInBlock } from "./chunks.js";
 
-interface Receiver {
-  on(event: "open", listener: (id: string) => void): this;
-  on(event: "close", listener: () => void): this;
-  on(event: "disconnected", listener: () => void): this;
-  on(event: "connected", listener: (connection: DataConnection) => void): this;
-  on(event: "error", listener: (error: Error) => void): this;
-  on(event: "reconnect", listener: () => void): this;
-  on(event: "transferrate", listener: (byte: number) => void): this;
-  on(event: "incoming", listener: (file: IFileMeta) => void): this;
-  on(event: "progress", listener: (file: IFileMeta, bytes: number) => void): this;
-  on(event: "completed", listener: (file: File) => void): this;
-  on(event: "cancelled", listener: (file: IFileMeta) => void): this;
+export interface ReceiverEventMap {
+  open: CustomEvent<string>;
+  close: Event;
+  disconnected: Event;
+  connected: CustomEvent<DataConnection>;
+  error: CustomEvent<Error>;
+  reconnect: Event;
+  transferrate: CustomEvent<number>;
+  incoming: CustomEvent<IFileMeta>;
+  progress: CustomEvent<TransferProgress<IFileMeta>>;
+  completed: CustomEvent<File>;
+  cancelled: Event;
 }
-export { Receiver };
-class Receiver extends EventEmitter {
+
+type ReceiverListener<Type extends keyof ReceiverEventMap> = (event: ReceiverEventMap[Type]) => void;
+
+export interface Receiver {
+  addEventListener<Type extends keyof ReceiverEventMap>(
+    type: Type,
+    listener: ReceiverListener<Type>,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject | null,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener<Type extends keyof ReceiverEventMap>(
+    type: Type,
+    listener: ReceiverListener<Type>,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject | null,
+    options?: boolean | EventListenerOptions,
+  ): void;
+}
+
+export class Receiver extends EventTarget {
   public peer?: Peer;
 
   connection?: DataConnection;
@@ -54,24 +79,20 @@ class Receiver extends EventEmitter {
     const peer = new Peer(this.peerConfig);
     this.peer = peer;
     peer.on("open", (id) => {
-      log("peer open", id);
-      this.emit("open", id);
+      this.dispatchEvent(new CustomEvent("open", { detail: id }));
       this.connect();
     });
     peer.on("close", () => {
-      log("peer closed");
-      this.emit("close");
+      this.dispatchEvent(new Event("close"));
     });
     peer.on("disconnected", () => {
-      log("peer disconnected");
       peer.reconnect();
     });
     peer.on("error", (err) => {
-      log("peer error", err);
       if (this.isActive) {
         this.isCancelled = true;
-        this.emit("cancelled");
-        this.emit("error", err);
+        this.dispatchEvent(new Event("cancelled"));
+        this.dispatchEvent(new CustomEvent("error", { detail: err }));
       }
     });
   }
@@ -82,27 +103,27 @@ class Receiver extends EventEmitter {
       serialization: "binary",
     });
     this.connection = connection;
-    log("connecting...");
     connection.on("open", () => {
-      log("connection open");
-      console.log("connected");
-      this.emit("connected", this.connection);
+      this.dispatchEvent(new CustomEvent("connected", { detail: this.connection }));
       this.connected(connection);
     });
     connection.on("error", (err) => {
-      log("connection error", err);
-      if (this.isActive) {
-        this.emit("error", err);
-        this.emit("reconnect");
-        this.connect();
+      if (!this.isActive) {
+        return;
       }
+      this.dispatchEvent(new CustomEvent("error", { detail: err }));
+      sleep(RECONNECT_DELAY).then(() => {
+        if (this.isActive) {
+          this.dispatchEvent(new Event("reconnect"));
+          this.connect();
+        }
+      });
     });
     connection.on("close", () => {
-      log("connection closed");
       if (this.isActive) {
-        this.emit("cancelled");
+        this.dispatchEvent(new Event("cancelled"));
       } else {
-        this.emit("close");
+        this.dispatchEvent(new Event("close"));
       }
     });
   }
@@ -122,7 +143,7 @@ class Receiver extends EventEmitter {
       this.currentIndex++;
       this.bytesReceived += data.byteLength;
       this.data.push(data);
-      this.emit("progress", this.meta, this.bytesReceived);
+      this.dispatchEvent(new CustomEvent("progress", { detail: { file: this.meta, bytes: this.bytesReceived } }));
       if (this.chunks === this.currentIndex) {
         this.connection?.send(EventTypes.COMPLETED);
         return this.handleCompleted();
@@ -135,15 +156,19 @@ class Receiver extends EventEmitter {
     }
     const response = JSON.parse(data) as FileEvent;
     if (response.type === EventTypes.START) {
-      this.emit("incoming", response.meta);
+      this.dispatchEvent(new CustomEvent("incoming", { detail: response.meta }));
       this.meta = response.meta;
       this.chunks = getTotal(response.meta.size);
+      if (this.chunks === 0) {
+        this.connection?.send(EventTypes.COMPLETED);
+        return this.handleCompleted();
+      }
       this.connection?.send(this.currentIndex);
     }
 
     if (response.type === EventTypes.CANCEL) {
       this.isCancelled = true;
-      this.emit("cancelled");
+      this.dispatchEvent(new Event("cancelled"));
       this.close();
     }
   };
@@ -156,7 +181,7 @@ class Receiver extends EventEmitter {
     }
     const rate = getBytesPerSecond(this.currentTime, time);
     this.currentTime = time;
-    this.emit("transferrate", rate);
+    this.dispatchEvent(new CustomEvent("transferrate", { detail: rate }));
   }
 
   connected(connection: DataConnection) {
@@ -165,16 +190,14 @@ class Receiver extends EventEmitter {
 
   handleCompleted() {
     this.isCompleted = true;
-    this.emit("completed", new File(this.data, this.meta!.name, { type: this.meta!.type }));
+    this.dispatchEvent(new CustomEvent("completed", { detail: new File(this.data, this.meta!.name, { type: this.meta!.type }) }));
     this.data = [];
     this.close();
   }
 
   cancel() {
     this.isCancelled = true;
-    this.connection?.send({
-      type: EventTypes.CANCEL,
-    });
+    this.connection?.send(EventTypes.CANCEL);
     sleep(1000).then(() => {
       this.close();
     });

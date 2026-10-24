@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRef, useEffect } from "react";
 import { scriptLoader } from "../helpers/script-loader";
-import { google as config } from "../config";
+import { getClientConfig } from "../client-config";
 import { LinearProgress } from "src/ui";
 import { Alert } from "src/ui";
 import { signInWithGoogleUser } from "../auth/auth-service";
@@ -9,16 +9,9 @@ type CredentialResponse = google.accounts.id.CredentialResponse;
 
 function useGoogleScript(callback: (res: CredentialResponse) => void) {
   const [isLoaded, setLoaded] = useState(false);
-  function initialize() {
-    google.accounts.id.initialize({
-      client_id: config.clientId,
-      callback,
-    });
-  }
-
   useEffect(() => {
-    scriptLoader("https://accounts.google.com/gsi/client").then(() => {
-      initialize();
+    Promise.all([getClientConfig(), scriptLoader("https://accounts.google.com/gsi/client")]).then(([{ googleClientId }]) => {
+      google.accounts.id.initialize({ client_id: googleClientId, callback });
       setLoaded(true);
     });
   }, []);

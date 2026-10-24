@@ -4,6 +4,16 @@ import { fetchConversationThunk } from "src/conversation/redux/thunk";
 import type { IConversation } from "src/conversation/types";
 import { removeMessages } from "./message-thunk";
 
+interface MessagesPayload {
+  conversationId: string;
+  messages: IMessage[];
+}
+
+interface RemoveMessagesPayload {
+  conversationId: string;
+  messages: Set<string>;
+}
+
 const initialState: IMessageState = {};
 export const messageSlice = createSlice({
   initialState,
@@ -17,12 +27,12 @@ export const messageSlice = createSlice({
       state[conversationId].unshift(action.payload);
     },
 
-    append(state, action: PayloadAction<{ conversationId: string; messages: IMessage[] }>) {
+    append(state, action: PayloadAction<MessagesPayload>) {
       const conversation = action.payload.conversationId;
       state[conversation].push(...action.payload.messages);
     },
 
-    prepend(state, action: PayloadAction<{ conversationId: string; messages: IMessage[] }>) {
+    prepend(state, action: PayloadAction<MessagesPayload>) {
       const conversation = action.payload.conversationId;
       state[conversation].unshift(...action.payload.messages);
     },
@@ -39,7 +49,7 @@ export const messageSlice = createSlice({
       Object.assign(message!, action.payload);
     },
 
-    remove(state, action: PayloadAction<{ conversationId: string; messages: Set<string> }>) {
+    remove(state, action: PayloadAction<RemoveMessagesPayload>) {
       const { conversationId, messages } = action.payload;
       state[conversationId] = state[conversationId].filter((x) => !messages.has(x.key));
     },

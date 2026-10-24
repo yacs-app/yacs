@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { FileUpload } from "./file-upload";
 import { TextareaAutosize, IconButton } from "src/ui";
 import { CloseRounded as CloseIcon, SendRounded as SendIcon, ReplyRounded as ReplyIcon } from "src/ui/icons";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { sendTyping } from "src/conversation/conversation-service";
 
@@ -36,7 +36,7 @@ function ReplyMessage(props: any) {
   return (
     <AnimatePresence onExitComplete={removeReply}>
       {isOpen && c.reply && (
-        <motion.div initial={{ maxHeight: 0 }} exit={{ maxHeight: 0 }} animate={{ maxHeight: 100 }}>
+        <m.div initial={{ maxHeight: 0 }} exit={{ maxHeight: 0 }} animate={{ maxHeight: 100 }}>
           <div style={{ overflow: "hidden" }}>
             <div className="flex items-start gap-3 px-4 pt-3">
               <div className="min-w-0 flex-1 rounded-xl border-l-[3px] border-primary bg-canvas px-3 py-2">
@@ -50,7 +50,7 @@ function ReplyMessage(props: any) {
               </IconButton>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

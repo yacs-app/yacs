@@ -1,6 +1,7 @@
 // * Only register a service worker if it's supported */
 import Axios from "axios";
-import { publicKey, serviceWorkerEnabled } from "./config";
+import { serviceWorkerEnabled } from "./config";
+import { getClientConfig } from "./client-config";
 import type { INotificationSetting } from "./profile/types";
 
 function isSupported() {
@@ -25,28 +26,37 @@ export async function register() {
   await navigator.serviceWorker.register("/sw.js");
 }
 
-export async function subscribe(isSubscribed: boolean) {
-  if (isSubscribed) {
-    return;
+async function fetchVapidKey() {
+  const { vapidPublicKey } = await getClientConfig();
+  return urlBase64ToUint8Array(vapidPublicKey);
+}
+
+function isSameKey(current: ArrayBuffer | null, expected: Uint8Array) {
+  if (!current) {
+    return false;
   }
+  const bytes = new Uint8Array(current);
+  return bytes.length === expected.length && bytes.every((byte, index) => byte === expected[index]);
+}
+
+export async function subscribe(isSubscribed: boolean) {
   if (!isSupported()) {
     return;
   }
-
   if (Notification.permission !== "granted") {
     return;
   }
-  const serviceWorker = navigator.serviceWorker;
-
-  if (!publicKey) {
+  const registration = await navigator.serviceWorker.ready;
+  const applicationServerKey = await fetchVapidKey();
+  const existing = await registration.pushManager.getSubscription();
+  const isCurrent = Boolean(existing) && isSameKey(existing!.options.applicationServerKey, applicationServerKey);
+  if (isSubscribed && isCurrent) {
     return;
   }
-  const registration = await serviceWorker.ready;
-  const applicationServerKey = urlBase64ToUint8Array(publicKey);
+  if (existing && !isCurrent) {
+    await existing.unsubscribe();
+  }
   const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
-  if (!subscription) {
-    return;
-  }
   const { data } = await Axios.post<INotificationSetting>("/api/notification/subscribe", { subscription });
   return data;
 }

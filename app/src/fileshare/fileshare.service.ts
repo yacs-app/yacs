@@ -31,26 +31,26 @@ export async function sendFile(conversation: IConversation, file: File) {
   const messageFilter = { _id: message._id!, conversationId: message.conversationId };
   const fileshare = await import("../fileshare");
   const sender = fileshare.send(message._id!, file);
-  sender.on("open", () => {
+  sender.addEventListener("open", () => {
     store.dispatch(messageActions.update({ ...messageFilter, sender, label: "connection open" }));
   });
 
-  sender.on("close", () => {
+  sender.addEventListener("close", () => {
     store.dispatch(messageActions.update({ ...messageFilter, label: "connection closed" }));
   });
 
-  sender.on("connected", () => {
+  sender.addEventListener("connected", () => {
     store.dispatch(messageActions.update({ ...messageFilter, label: "connected", _error: "" }));
   });
 
-  sender.on("cancelled", () => {
+  sender.addEventListener("cancelled", () => {
     store.dispatch(messageActions.update({ ...messageFilter, status: MessageStatus.CANCELLED }));
     getSocket().emit(MessageEvent.UPDATE, {
       _id: message._id,
       status: MessageStatus.CANCELLED,
     });
   });
-  sender.on("error", (err) => {
+  sender.addEventListener("error", ({ detail: err }) => {
     store.dispatch(messageActions.update({ ...messageFilter, _error: err.message, label: "waiting for retry..." }));
   });
 }
@@ -72,14 +72,14 @@ export function acceptFile(message: IMessage) {
       const fileshare = await import("../fileshare");
       const receiver = fileshare.receive(message._id!);
       dispatch(messageActions.update({ ...updatedPayload, receiver, label: "opening connection..." }));
-      receiver.on("open", () => {
+      receiver.addEventListener("open", () => {
         dispatch(messageActions.update({ ...messageFilter, label: "connection open, connecting..." }));
       });
-      receiver.on("disconnected", () => {
+      receiver.addEventListener("disconnected", () => {
         dispatch(messageActions.update({ ...messageFilter, label: "disconnected" }));
       });
 
-      receiver.on("error", (err) => {
+      receiver.addEventListener("error", ({ detail: err }) => {
         socket.emit(MessageEvent.UPDATE, { _id: message._id, error: err });
         dispatch(
           messageActions.update({
@@ -90,7 +90,7 @@ export function acceptFile(message: IMessage) {
         );
       });
 
-      receiver.on("completed", (file) => {
+      receiver.addEventListener("completed", ({ detail: file }) => {
         receiver.download(file);
         socket.emit(MessageEvent.UPDATE, {
           _id: message._id,
@@ -100,7 +100,7 @@ export function acceptFile(message: IMessage) {
         dispatch(messageActions.update({ ...messageFilter, status: MessageStatus.COMPLETED, label: "" }));
       });
 
-      receiver.on("cancelled", () => {
+      receiver.addEventListener("cancelled", () => {
         dispatch(messageActions.update({ ...message, status: MessageStatus.CANCELLED, label: "" }));
         socket.emit(MessageEvent.UPDATE, {
           _id: message._id,
@@ -113,15 +113,15 @@ export function acceptFile(message: IMessage) {
         });
       });
 
-      receiver.on("connected", () => {
+      receiver.addEventListener("connected", () => {
         dispatch(messageActions.update({ ...messageFilter, label: "connected", _error: "" }));
       });
 
-      receiver.on("incoming", () => {
+      receiver.addEventListener("incoming", () => {
         dispatch(messageActions.update({ ...messageFilter, label: "incoming data", _error: "" }));
       });
 
-      receiver.on("reconnect", () => {
+      receiver.addEventListener("reconnect", () => {
         dispatch(messageActions.update({ ...messageFilter, label: "reconnecting..." }));
         socket.emit(MessageEvent.UPDATE, {
           _id: message._id!,

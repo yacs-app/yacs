@@ -47,3 +47,10 @@ export function servePeer(app: Koa) {
     peerHost(ctx.req, ctx.res);
   });
 }
+
+export function closePeerSockets() {
+  for (const client of peerSockets?.clients ?? []) {
+    client.terminate();
+  }
+  peerSockets?.close();
+}

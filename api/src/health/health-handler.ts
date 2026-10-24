@@ -1,27 +1,22 @@
 import Router from "@koa/router";
 import mongoose from "mongoose";
-import { Redis } from "ioredis";
-import { database } from "../config";
+import { cache } from "../libs/cache";
 import type { Context } from "../koa";
 
 type DependencyStatus = "up" | "down";
 
+interface HealthDependencies {
+  mongo: DependencyStatus;
+  redis: DependencyStatus;
+}
+
 interface HealthReport {
   status: "ok" | "degraded";
   uptime: number;
-  dependencies: {
-    mongo: DependencyStatus;
-    redis: DependencyStatus;
-  };
+  dependencies: HealthDependencies;
 }
 
 const TIMEOUT = 2000;
-
-let redis: Redis | undefined;
-function getRedis() {
-  redis ??= new Redis(database.redis, { lazyConnect: true, maxRetriesPerRequest: 1, connectTimeout: TIMEOUT });
-  return redis;
-}
 
 function withTimeout<T>(promise: Promise<T>) {
   return Promise.race([promise, new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), TIMEOUT))]);
@@ -44,7 +39,7 @@ export async function health(ctx: Context) {
       }
       await mongoose.connection.db!.admin().ping();
     }),
-    check(() => getRedis().ping()),
+    check(() => cache.ping()),
   ]);
   const report: HealthReport = {
     status: mongo === "up" && redisStatus === "up" ? "ok" : "degraded",

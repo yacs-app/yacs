@@ -23,7 +23,7 @@ function formatAxiosError(error: AxiosError) {
 
 export type MessageSchema<T> = {
   new (): T;
-  decode: (data: Buffer) => T;
+  decode: (data: Uint8Array) => T;
 };
 
 export async function request<T>(
@@ -35,7 +35,7 @@ export async function request<T>(
       ...options,
       responseType: "arraybuffer",
     });
-    return [Transform.decode(Buffer.from(data)), other];
+    return [Transform.decode(new Uint8Array(data)), other];
   } catch (err) {
     if (err instanceof AxiosError) {
       throw formatAxiosError(err);

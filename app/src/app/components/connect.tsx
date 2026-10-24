@@ -3,6 +3,7 @@ import { Center, Loading, Alert, AlertTitle } from "src/ui";
 import { useNavigate, useParams } from "react-router";
 import { App } from "../../layouts/app";
 import { useAcceptCode } from "src/conversation/conversation-hooks";
+import type { TokenParams } from "src/route-params";
 
 function renderError(message: string) {
   return (
@@ -18,7 +19,7 @@ function renderError(message: string) {
 export function Connect() {
   const [accept, , error] = useAcceptCode();
   const history = useNavigate();
-  const params = useParams<{ token: string }>();
+  const params = useParams<TokenParams>();
   useEffect(() => {
     accept(params.token!).then((x) => {
       if (!x) return;

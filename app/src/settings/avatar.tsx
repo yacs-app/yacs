@@ -1,24 +1,17 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import type { IUser } from "../user/types";
 import { useDispatch } from "react-redux";
 import type { Dispatch } from "../store";
-import { Drawer as Dialog, Button, IconButton, CircularProgress } from "src/ui";
+import { Drawer as Dialog, IconButton } from "src/ui";
 import { Close as CloseIcon } from "src/ui/icons";
-import Cropper from "react-cropper";
 import { fileReader } from "../helpers/file-reader";
 import styled from "@emotion/styled";
-import "cropperjs/dist/cropper.css";
 import Axios from "axios";
 import avatarPlaceholder from "../../src/user/assets/dummy-profile.png";
 import { useConfirm } from "../components/dialog";
+import componentLoader from "../components/component-loader";
 
-const Actions = styled.div`
-  position: fixed;
-  bottom: 10px;
-  text-align: right;
-  width: 100%;
-  right: 50px;
-`;
+const AvatarCropper = componentLoader(() => import("./avatar-cropper"));
 
 const AvatarPhoto = styled.img`
   width: 100%;
@@ -49,22 +42,9 @@ interface IProps {
   user: IUser;
 }
 
-function getCropperBlob(element: any | undefined, type: string, quality?: number) {
-  if (!element) {
-    throw new Error("Something went wrong");
-  }
-  const cropper: Cropper = element.cropper;
-  return new Promise<Blob | null>((resolve) => {
-    const canvas = cropper.getCroppedCanvas({ height: 400, width: 400 });
-    canvas.toBlob(resolve, type, quality);
-  });
-}
-
 export function Avatar({ user }: IProps) {
   const avatar = user.photo?.large ?? avatarPlaceholder;
-  const [isContainerReady, setContainerReady] = useState(false);
   const [isRequesting, setRequesting] = useState(false);
-  const cropper = useRef<HTMLImageElement>(null);
   const [isCropping, setIsCropping] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
   const dispatch = useDispatch<Dispatch>();
@@ -78,12 +58,11 @@ export function Avatar({ user }: IProps) {
     setIsCropping(false);
   }
 
-  async function handleCrop() {
+  async function handleSave(image: Blob) {
     setRequesting(true);
     try {
-      const image = await getCropperBlob(cropper.current, "image/jpeg");
       const form = new FormData();
-      form.append("photo", image!, "photo.jpg");
+      form.append("photo", image, "photo.jpg");
       const { data: newAvatar } = await Axios.put("/api/profile/avatar", form);
       dispatch({
         type: "@@auth/user/update",
@@ -120,39 +99,8 @@ export function Avatar({ user }: IProps) {
           <CloseIcon fontSize="small" />
         </IconButton>
       </AvatarContainer>
-      <Dialog
-        anchor="bottom"
-        open={isCropping}
-        slotProps={{
-          transition: { onEntered: () => setContainerReady(true), onExited: () => setContainerReady(false) },
-        }}
-        onClose={() => setIsCropping(false)}
-      >
-        <div style={{ height: 500, width: "100%" }}>
-          {isContainerReady && (
-            <>
-              <Cropper
-                style={{ height: "100%" }}
-                dragMode="move"
-                cropBoxResizable={false}
-                cropBoxMovable={false}
-                aspectRatio={1}
-                ref={cropper}
-                src={imageUrl}
-              />
-              <Actions>
-                <Button onClick={handleCrop} variant="contained" color="primary">
-                  Save
-                  {isRequesting && <CircularProgress color="inherit" style={{ marginLeft: 4 }} size={14} />}
-                </Button>
-                &nbsp;&nbsp;
-                <Button onClick={handleCancel} variant="contained" color="secondary">
-                  Cancel
-                </Button>
-              </Actions>
-            </>
-          )}
-        </div>
+      <Dialog anchor="bottom" open={isCropping} onClose={handleCancel}>
+        {isCropping && <AvatarCropper src={imageUrl} saving={isRequesting} onSave={handleSave} onCancel={handleCancel} />}
       </Dialog>
     </div>
   );

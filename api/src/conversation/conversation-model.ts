@@ -6,6 +6,11 @@ import { conversationSchema, type IConversation, type IConversationDoc, type ICo
 import { pick } from "lodash-es";
 import { ok } from "assert";
 
+interface UserSummary {
+  _id: string;
+  name: string;
+}
+
 const logger = createLogger("conversation/model");
 export class Conversation {
   public static readonly model = mongoose.model<IConversationDoc>("Conversation", conversationSchema);
@@ -98,7 +103,7 @@ export class Conversation {
       .sort("-createdAt")
       .limit(take);
     if (this.attributes.isGroup) {
-      const users = new Map<string, { _id: string; name: string }>();
+      const users = new Map<string, UserSummary>();
       for (const localUser of await User.model.find({ _id: rawMessages.map((m) => m.userId) })) {
         users.set(localUser.id, { _id: String(localUser._id), name: localUser.name || localUser.tmpName! });
       }

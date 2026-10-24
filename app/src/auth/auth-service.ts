@@ -1,4 +1,4 @@
-import * as config from "../config";
+import { getClientConfig } from "../client-config";
 import Axios, { AxiosError } from "axios";
 import type { IDevice, IProfile } from "../profile/types";
 import { subMonths } from "date-fns";
@@ -15,8 +15,9 @@ async function initialize() {
   await new Promise<void>((resolve) => {
     gapi.load("client", () => resolve());
   });
+  const { googleClientId } = await getClientConfig();
   await gapi.client.init({
-    clientId: config.google.clientId,
+    clientId: googleClientId,
     scope: "email",
   });
   return gapi;
@@ -68,7 +69,12 @@ export async function authenticate(): Promise<IAuthResponse> {
   // }
 }
 
-async function saveCredential({ id, name }: { name: string; id: string }) {
+interface SavedCredential {
+  id: string;
+  name: string;
+}
+
+async function saveCredential({ id, name }: SavedCredential) {
   try {
     const cred = await navigator.credentials.create({
       federated: {

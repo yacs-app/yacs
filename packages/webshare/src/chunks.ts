@@ -12,10 +12,8 @@ export function getTotal(size: number) {
 
 export function* slice(buffers: ArrayBuffer) {
   const length = buffers.byteLength;
-  for (let i = 0; i < CHUNKS_PER_REQ; i++) {
-    const begin = i * CHUNK_SIZE;
-    const end = Math.min(begin + CHUNK_SIZE, length);
-    yield buffers.slice(begin, end);
+  for (let begin = 0; begin < length; begin += CHUNK_SIZE) {
+    yield buffers.slice(begin, Math.min(begin + CHUNK_SIZE, length));
   }
 }
 

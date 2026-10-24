@@ -6,6 +6,10 @@ import { fetchConversationThunk } from "./thunk";
 import type { IMessage } from "src/message/message-types";
 import { truncate } from "src/helpers/string";
 
+interface IndexedConversation extends IConversation {
+  index: number;
+}
+
 // Performance optimization: Create lookup objects for O(1) operations
 interface OptimizedConversationState extends IConversationState {
   // Object for O(1) conversation lookups by ID
@@ -105,7 +109,7 @@ export const conversationSlice = createSlice({
       }
     },
 
-    update(state, action: PayloadAction<Partial<IConversation & { index: number }>>) {
+    update(state, action: PayloadAction<Partial<IndexedConversation>>) {
       const { payload } = action;
       // Optimized: Use provided index or fast lookup
       const index = payload.index ?? findConversationIndex(state, payload._id!);

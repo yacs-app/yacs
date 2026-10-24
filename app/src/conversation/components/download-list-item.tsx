@@ -8,7 +8,11 @@ interface IProps {
   download: IDownload;
 }
 
-function LinearProgressWithLabel({ value }: { value: number }) {
+interface LinearProgressWithLabelProps {
+  value: number;
+}
+
+function LinearProgressWithLabel({ value }: LinearProgressWithLabelProps) {
   return (
     <Box sx={{ display: "flex", alignItems: "center" }}>
       <Box sx={{ width: "100%", mr: 1 }}>

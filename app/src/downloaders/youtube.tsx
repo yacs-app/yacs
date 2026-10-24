@@ -4,6 +4,11 @@ import { Loading } from "src/ui";
 import Axios from "axios";
 import * as downloadAction from "../download/action";
 
+interface YoutubeInfoResponse {
+  title: string;
+  formats: IYoutubeInfo[];
+}
+
 interface IProps {
   link: string;
 }
@@ -23,7 +28,7 @@ function Youtube(props: IProps) {
   useEffect(() => {
     setFetching(true);
     setError("");
-    Axios.get<{ title: string; formats: IYoutubeInfo[] }>(`/api/ytdl/info?link=${encodeURIComponent(props.link)}`)
+    Axios.get<YoutubeInfoResponse>(`/api/ytdl/info?link=${encodeURIComponent(props.link)}`)
       .then(({ data }) => {
         setFetching(false);
         setTitle(data.title);

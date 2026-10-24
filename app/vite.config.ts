@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { resolve } from "path";
-import { nodePolyfills } from "vite-plugin-node-polyfills";
 import svg from "vite-plugin-svgr";
 import svgo from "@svgr/plugin-svgo";
 import svgJSX from "@svgr/plugin-jsx";
@@ -16,24 +15,6 @@ export default defineConfig({
   build: {
     target: "es2022",
     assetsDir: "_static",
-    rolldownOptions: {
-      output: {
-        codeSplitting: {
-          groups: [
-            // Vendor chunk for large libraries
-            { name: "vendor", test: /node_modules[\\/](react|react-dom|@reduxjs[\\/]toolkit|redux)[\\/]/ },
-            // UI chunk for MUI components
-            { name: "ui", test: /node_modules[\\/](@mui[\\/](material|styles)|@emotion[\\/](react|styled))[\\/]/ },
-            // Socket.io and real-time features
-            { name: "realtime", test: /node_modules[\\/](socket\.io-client|peerjs)[\\/]/ },
-            // Media and file handling
-            { name: "media", test: /node_modules[\\/](cropperjs|react-cropper|protobufjs)[\\/]/ },
-            // Utilities
-            { name: "utils", test: /node_modules[\\/](lodash-es|date-fns|axios|classnames)[\\/]/ },
-          ],
-        },
-      },
-    },
     // Enable minification and compression
     minify: "terser",
     terserOptions: {
@@ -80,54 +61,17 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     react(),
-    nodePolyfills({
-      globals: {
-        Buffer: true,
-        process: false,
-        global: false,
-      },
-    }),
     VitePWA({
+      strategies: "injectManifest",
+      srcDir: ".",
+      filename: "sw.ts",
       injectRegister: false,
       manifest,
       injectManifest: {
-        swSrc: "./service-worker.ts",
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff2}"],
       },
-      // PWA optimization settings
-      workbox: {
-        // Cache all static assets
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
-        // Maximum cache size (50MB)
-        maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
-        // Runtime caching for API calls
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/api\./,
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "api-cache",
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 5 * 60, // 5 minutes
-              },
-            },
-          },
-          {
-            urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp)$/,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "images-cache",
-              expiration: {
-                maxEntries: 200,
-                maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
-              },
-            },
-          },
-        ],
-      },
-      // Development settings
       devOptions: {
-        enabled: false, // Disable in development for faster builds
+        enabled: false,
       },
     }),
     svg({

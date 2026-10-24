@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import { app } from "../config";
 
-const key = app.privateKey;
+const key = app.key;
 interface IPayload {
   sub: string;
   iat: number;

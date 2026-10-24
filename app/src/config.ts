@@ -5,15 +5,7 @@ export const app = {
   url: "https://yacs.in",
 };
 
-export const publicKey = import.meta.env.VITE_WEBPUSH_PUBLIC_KEY;
-
-export const serviceWorkerEnabled = import.meta.env.VITE_SERVICE_WORKER === "true";
-
-export const google = {
-  clientId: import.meta.env.VITE_GOOGLE_AUTH_CLIENT!,
-} as const;
-
-// console.table({ publicKey, serviceWorkerEnabled, ...google });
+export const serviceWorkerEnabled = isProduction;
 
 export const peerConfig = {
   host: location.hostname,

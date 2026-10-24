@@ -1,6 +1,6 @@
 import { store } from "../store/index";
 import { Types, CallStatus, type ICallState } from "./types";
-import Peer, { type MediaConnection } from "peerjs";
+import type { Peer, MediaConnection } from "peerjs";
 import { peerConfig } from "../config";
 import Axios from "axios";
 import * as timer from "../helpers/timer";
@@ -11,7 +11,13 @@ import { MessageStatus } from "../message/message-types";
 import { getSocket } from "../socket";
 import { messageActions } from "src/message/redux/message-slice";
 
-function incoming(message: IMessage) {
+async function loadPeer() {
+  const { Peer } = await import("peerjs");
+  return Peer;
+}
+
+async function incoming(message: IMessage) {
+  const Peer = await loadPeer();
   const peer = new Peer(message.conversationId, peerConfig);
   store.dispatch({
     type: Types.SET,
@@ -28,7 +34,7 @@ function incoming(message: IMessage) {
 }
 export function onCall(message: IMessage) {
   store.dispatch(messageActions.add({ ...message, key: message._id! }));
-  incoming(message);
+  incoming(message).catch((err) => console.error("Unable to receive call", err));
 }
 
 function playStream(stream: MediaStream) {
@@ -83,6 +89,7 @@ export async function make(conversationId: string) {
       },
     });
     store.dispatch(messageActions.add({ ...message, isAuthor: true, key: message._id }));
+    const Peer = await loadPeer();
     const peer = new Peer(peerConfig);
     peer.on("error", (err) => {
       store.dispatch({

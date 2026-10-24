@@ -11,8 +11,18 @@ import type { MessageEvent } from "@yacs/dto/events";
 import { Permission } from "./permission";
 import { toArray } from "../libs/iterator";
 
-type DeleteMessage = [MessageEvent.DELETE, { _id: string; conversationId: string }];
-type DeleteManyMessages = [MessageEvent.DELETE_ALL, { conversationId: string; messages: string[] }];
+interface DeletedMessage {
+  _id: string;
+  conversationId: string;
+}
+
+interface DeletedMessages {
+  conversationId: string;
+  messages: string[];
+}
+
+type DeleteMessage = [MessageEvent.DELETE, DeletedMessage];
+type DeleteManyMessages = [MessageEvent.DELETE_ALL, DeletedMessages];
 
 type EventEmitterTypes = DeleteMessage | DeleteManyMessages;
 export class User {

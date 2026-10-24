@@ -13,6 +13,7 @@ import { Close as IconClose } from "src/ui/icons";
 import { useSelector } from "react-redux";
 import { ResponsiveApp } from "src/layouts/responsive-app";
 import { useScreen } from "src/hooks";
+import type { ConversationParams } from "src/route-params";
 
 const Photo = styled.img`
   align-self: center;
@@ -76,7 +77,7 @@ function Chat(props: IChatProps) {
 
 export const DetailsPage = forwardRef<HTMLElement>(function Details({}, ref) {
   const isPhone = useScreen("mobile");
-  const params = useParams<{ conversation: string }>();
+  const params = useParams<ConversationParams>();
   const navigate = useNavigate();
   function handleBack() {
     navigate(-1);

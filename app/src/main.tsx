@@ -20,7 +20,11 @@ const queryClient = new QueryClient({
   },
 });
 
-function Providers({ children }: { children: ReactElement }) {
+interface ProvidersProps {
+  children: ReactElement;
+}
+
+function Providers({ children }: ProvidersProps) {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>

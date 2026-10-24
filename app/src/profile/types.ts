@@ -1,5 +1,10 @@
 import type { IUser } from "../user/types";
 
+export interface IDiscoverSetting {
+  enabled: boolean;
+  updatedAt: Date;
+}
+
 export interface INotificationSetting {
   message: boolean;
   online: boolean;
@@ -16,9 +21,6 @@ export interface IProfile extends IUser {
   username?: string;
   notificationSetting?: INotificationSetting;
   isPublic: boolean;
-  discover: {
-    enabled: boolean;
-    updatedAt: Date;
-  };
+  discover: IDiscoverSetting;
   label?: string[];
 }

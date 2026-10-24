@@ -8,6 +8,7 @@ import { toPlainObject } from "../libs/object";
 import { Types } from "mongoose";
 import type { IConversation } from "./conversation-schema";
 import { createLogger } from "../libs/logger";
+import type { IPhoto } from "../user/user-schema";
 
 const logger = createLogger("conversation/service");
 
@@ -39,7 +40,7 @@ interface UserLookupData {
   tmpName?: string;
   isOnline: boolean;
   lastSeen?: Date;
-  photo?: { thumb: string; large: string };
+  photo?: IPhoto;
 }
 
 interface UnreadCountData {
