@@ -1,6 +1,7 @@
 import http from "http";
 import Koa from "koa";
 import { Server as SocketServer } from "socket.io";
+import express from "express";
 import { ExpressPeerServer } from "peer";
 import { WebSocketServer } from "ws";
 import { createLogger } from "./libs/logger";
@@ -23,7 +24,7 @@ const peer = ExpressPeerServer(server, {
     return peerSockets;
   },
 });
-peer.emit("mount", peer);
+const peerHost = express().use(peer);
 peer.on("connection", (client) => {
   logger.info("Connected peer client %s", client.getId());
 });
@@ -42,6 +43,7 @@ export function servePeer(app: Koa) {
       return next();
     }
     ctx.respond = false;
-    peer(ctx.req, ctx.res);
+    ctx.res.statusCode = 200;
+    peerHost(ctx.req, ctx.res);
   });
 }

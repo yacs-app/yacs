@@ -82,7 +82,7 @@ export default defineConfig({
     react(),
     nodePolyfills({
       globals: {
-        Buffer: false,
+        Buffer: true,
         process: false,
         global: false,
       },
