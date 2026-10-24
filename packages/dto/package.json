@@ -11,16 +11,20 @@
     "./user": "./lib/user.js",
     "./photo": "./lib/photo.js",
     "./lib/message": "./lib/message.js",
-    "./lib/conversation": "./lib/conversation.js"
+    "./lib/conversation": "./lib/conversation.js",
+    "./content-type": "./lib/content-type.js"
   },
   "scripts": {
     "build": "tsc",
-    "dev": "tsc -w"
-  },
-  "dependencies": {
-    "protobufjs": "^8.8.1"
+    "dev": "tsc -w",
+    "generate": "buf generate"
   },
   "devDependencies": {
+    "@bufbuild/buf": "^1.75.0",
+    "@bufbuild/protoc-gen-es": "^2.16.0",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.16.0"
   }
 }

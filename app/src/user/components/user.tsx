@@ -1,34 +1,51 @@
-import { useQuery } from "react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
 import { App } from "src/layouts/app";
 import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent } from "src/ui";
-import type { User } from "@yacs/dto/user";
+import type { IPhoto } from "src/user/types";
 import axios from "axios";
 import { useConnect } from "src/conversation/conversation-hooks";
 import styled from "@emotion/styled";
 import { avatarMale as defaultAvatar } from "../assets";
 import type { UserParams } from "src/route-params";
 
+interface PublicProfile {
+  _id: string;
+  name: string;
+  lastSeen: string;
+  about?: string;
+  label?: string[];
+  photo?: IPhoto;
+}
+
 async function fetchUser(id: string) {
-  const { data } = await axios.get<User>(`/api/users/${id}`);
+  const { data } = await axios.get<PublicProfile>(`/api/users/${id}`);
   return data;
 }
 
 export function UserPage() {
   const params = useParams<UserParams>();
-  const { data: user, isLoading, error } = useQuery<User>(`/api/users/${params.user}`, () => fetchUser(params.user!));
+  const {
+    data: user,
+    isPending,
+    error,
+  } = useQuery({
+    queryKey: ["user", params.user],
+    queryFn: () => fetchUser(params.user!),
+    enabled: Boolean(params.user),
+  });
   if (error) {
     return (
       <App>
-        <Alert severity="error">{(error as any).message}</Alert>
+        <Alert severity="error">{error.message}</Alert>
       </App>
     );
   }
-  return <App>{isLoading ? <Loading /> : <UserDetail user={user!} />}</App>;
+  return <App>{isPending ? <Loading /> : <UserDetail user={user} />}</App>;
 }
 
 interface UserDetailProps {
-  user: User;
+  user: PublicProfile;
 }
 
 const Photo = styled.img`

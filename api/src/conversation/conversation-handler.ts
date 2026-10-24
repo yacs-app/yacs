@@ -3,14 +3,15 @@ import User from "../user/User";
 import { Conversation } from "./conversation-model";
 import { Message } from "../message/message-model";
 import { io } from "../server";
-import { Messages } from "@yacs/dto/message";
-import { Conversations, Conversation as ConversationSchema } from "@yacs/dto/conversation";
+import { MessagesSchema } from "@yacs/dto/message";
+import { respond } from "../libs/proto";
+import { conversationInit, messageInit } from "./conversation-wire";
+import { ConversationsSchema, ConversationSchema } from "@yacs/dto/conversation";
 import { toArray } from "src/libs/iterator";
 import { ConversationEvent, MessageEvent } from "@yacs/dto/events";
 import { toPlainObject } from "src/libs/object";
 import {
   acceptConversation,
-  buildConversationResponse,
   batchFetchUsers,
   batchFetchUnreadCounts,
   buildConversationWithDetails,
@@ -47,14 +48,7 @@ export async function index(ctx: Context): Promise<void> {
   // Build the response data with proper typing
   const data = conversations.map((conversation) => buildConversationWithDetails(conversation, user, userMap, unreadMap));
 
-  const error = Conversations.verify({ data });
-  if (error) {
-    ctx.throw({
-      message: error,
-    });
-  }
-  const response = Conversations.encode({ data }).finish();
-  ctx.body = response;
+  respond(ctx, ConversationsSchema, { data: toPlainObject(data).map(conversationInit) });
 }
 
 function extractBatchOperationIds(conversations: IConversation[], user: User): ConversationReferences {
@@ -109,12 +103,12 @@ export async function find(ctx: Context): Promise<void> {
         io.to(user.id).emit(MessageEvent.CREATE, info);
       }
     }
-    ctx.body = ConversationSchema.encode(toPlainObject(conversation)).finish();
+    respond(ctx, ConversationSchema, conversationInit(toPlainObject(conversation)));
     return;
   }
   const user = await conversation.getUser(ctx.state.user);
   conversation.user = user?.payload();
-  ctx.body = buildConversationResponse(conversation);
+  respond(ctx, ConversationSchema, conversationInit(toPlainObject(conversation)));
 }
 
 export async function messages(ctx: Context): Promise<void> {
@@ -132,7 +126,7 @@ export async function messages(ctx: Context): Promise<void> {
   if (ctx.query.after) {
     queries.createdAt = { $gt: ctx.query.after };
   }
-  ctx.body = Messages.encode({ data: toPlainObject(await conversation.getMessages(ctx.state.user, queries)) }).finish();
+  respond(ctx, MessagesSchema, { data: toPlainObject(await conversation.getMessages(ctx.state.user, queries)).map(messageInit) });
 }
 
 export async function remove(ctx: Context): Promise<void> {

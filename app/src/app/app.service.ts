@@ -3,18 +3,15 @@ import { authenticate } from "src/auth/auth-service";
 import { subscribe } from "../service-worker-register";
 import { dateToJson } from "src/helpers/date";
 import type { IConversation } from "src/conversation/types";
-import { Conversations } from "@yacs/dto/conversation";
+import { ConversationsSchema } from "@yacs/dto/conversation";
 import { request } from "src/helpers/request";
 import { conversationSchemaToConversation } from "src/conversation/schema-converter";
 
 export async function fetchConversations(query: any = {}): Promise<IConversation[]> {
   dateToJson(query);
-  const [conversations] = await request.get<Conversations>("/api/conversations", Conversations, {
+  const [conversations] = await request.get("/api/conversations", ConversationsSchema, {
     params: query,
   });
-  if (!conversations.data) {
-    return [];
-  }
   return conversations.data.map<IConversation>(conversationSchemaToConversation);
 }
 

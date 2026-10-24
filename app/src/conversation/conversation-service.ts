@@ -1,5 +1,5 @@
 import Axios from "axios";
-import { Conversation } from "@yacs/dto/conversation";
+import { ConversationSchema } from "@yacs/dto/conversation";
 import { type IConversation } from "./types";
 import { conversationSchemaToConversation } from "./schema-converter";
 import { store } from "../store";
@@ -13,11 +13,6 @@ import * as notify from "./../helpers/notification";
 import { updateConversation } from "./refresh";
 import { updateSeen } from "src/message/message-service";
 import * as notificationAction from "../notification/notification.action";
-
-function bufferToString(buff: ArrayBuffer) {
-  const decoder = new TextDecoder();
-  return decoder.decode(buff);
-}
 
 export const fetchAll = fetchConversations;
 
@@ -34,10 +29,11 @@ export async function acceptCode(code: string) {
 
 export async function fetch(id: string) {
   try {
-    const [conversation] = await request.get<Conversation>(`/api/conversations/${id}`, Conversation);
+    const [conversation] = await request.get(`/api/conversations/${id}`, ConversationSchema);
     return conversationSchemaToConversation(conversation);
   } catch (err: any) {
-    throw err.response ? new Error(bufferToString(err.response.data)) : err;
+    const data = err.response?.data;
+    throw data ? new Error(typeof data === "string" ? data : (data.message ?? err.message)) : err;
   }
 }
 

@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import type { App as AppType } from "./app/components/app";
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router";
-import { QueryClient, QueryClientProvider } from "react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { store } from "./store";
 

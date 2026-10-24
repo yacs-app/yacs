@@ -1,10 +1,8 @@
 import { MessageEvent } from "@yacs/dto/events";
 import User from "../user/User";
 import { io } from "../server";
-import { Conversation as ConversationSchema } from "@yacs/dto/conversation";
 import type { Conversation } from "./conversation-model";
 import { Message } from "../message/message-model";
-import { toPlainObject } from "../libs/object";
 import { Types } from "mongoose";
 import type { IConversation } from "./conversation-schema";
 import { createLogger } from "../libs/logger";
@@ -28,10 +26,6 @@ export async function acceptConversation(conversation: Conversation, currentUser
   }
   conversation.messages = await conversation.getMessages(currentUser);
   return conversation;
-}
-
-export function buildConversationResponse(conversation: Conversation) {
-  return ConversationSchema.encode(toPlainObject(conversation)).finish();
 }
 
 interface UserLookupData {

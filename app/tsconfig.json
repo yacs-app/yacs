@@ -9,8 +9,6 @@
     "strict": true,
     "noImplicitReturns": true,
     "esModuleInterop": true,
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
     "allowSyntheticDefaultImports": true,
     "moduleResolution": "Bundler",
     "skipLibCheck": true,
@@ -18,7 +16,7 @@
     "verbatimModuleSyntax": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "types": ["node", "gapi", "gapi.auth2", "google.accounts", "webappsec-credential-management"],
+    "types": ["node", "google.accounts"],
     "paths": {
       "src/*": ["./src/*"]
     }

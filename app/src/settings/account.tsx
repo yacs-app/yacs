@@ -10,7 +10,6 @@ interface IProps {
 }
 
 function Credential(props: IProps) {
-  const isSupported = useMemo(() => authentication.isSupported(), []);
   const [isLoading, setLoading] = useState(false);
 
   async function handleLogout() {
@@ -22,15 +21,6 @@ function Credential(props: IProps) {
     location.reload();
   }
 
-  if (!isSupported) {
-    return (
-      <Alert severity="error">
-        <AlertTitle>Authentication is not supported</AlertTitle>
-        This browser doesn&apos;t support authentication, you google chrome instead. <br />
-        You are signed in as a guest user, your account will be deleted automatically after 30 days of inactive.
-      </Alert>
-    );
-  }
   if (!props.user.isGuest) {
     return (
       <div>

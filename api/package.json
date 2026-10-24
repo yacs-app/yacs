@@ -10,6 +10,7 @@
     "build": "ebx src/index.ts --import=./src/loaders.ts --ignore-types"
   },
   "dependencies": {
+    "@bufbuild/protobuf": "^2.16.0",
     "@faker-js/faker": "^10.6.0",
     "@koa/multer": "^4.0.0",
     "@koa/router": "^15.7.0",

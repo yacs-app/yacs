@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package yacs.v1;
+
+import "v1/message.proto";
+import "v1/user.proto";
+
+message Conversation {
+  string id = 1;
+  bool is_group = 2;
+  bool is_public = 3;
+  optional string name = 4;
+  optional string code = 5;
+  optional string user_id = 6;
+  repeated Message messages = 7;
+  User user = 8;
+  string created_at = 9;
+  string updated_at = 10;
+  ParentMessage reply = 11;
+  repeated string unreads = 12;
+}
+
+message Conversations {
+  repeated Conversation data = 1;
+}

@@ -1,5 +1,6 @@
-import Axios from "axios";
-import { Messages } from "@yacs/dto/message";
+import { MessagesSchema } from "@yacs/dto/message";
+import { request } from "src/helpers/request";
+import { messageSchemaToMessage } from "src/conversation/schema-converter";
 import type { IMessage, MessageEventPayload } from "./message-types";
 import { dateToJson } from "src/helpers/date";
 import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
@@ -23,26 +24,8 @@ import axios from "axios";
 
 export async function fetchAll(conversation: string, query: any = {}): Promise<IMessage[]> {
   dateToJson(query);
-  const { data } = await Axios.get(`/api/conversations/${conversation}/messages`, {
-    params: query,
-    responseType: "arraybuffer",
-  });
-  try {
-    const messages = Messages.decode(new Uint8Array(data));
-    if (!messages.data) {
-      return [];
-    }
-    return messages.data.map((message) => ({
-      ...message,
-      isAuthor: message.isAuthor!,
-      type: message.type!,
-      user: message.user ? { ...message.user, lastSeen: new Date(message.user?.lastSeen) } : undefined,
-      key: message._id,
-      createdAt: new Date(message.createdAt),
-    }));
-  } catch (_err) {
-    return [];
-  }
+  const [messages] = await request.get(`/api/conversations/${conversation}/messages`, MessagesSchema, { params: query });
+  return messages.data.map(messageSchemaToMessage);
 }
 
 export function sendRequest(socket: Socket, payload: IMessage) {
