@@ -1,3 +1,4 @@
+import classnames from "classnames";
 import React, { useState, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { Share as IconShare, Delete as IconDelete, ArrowBack as IconBack, CloudDownload as IconDownload } from "src/ui/icons";
@@ -8,7 +9,6 @@ import { getSocket } from "../../socket";
 import { Image } from "../../db/components/image";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { messageActions } from "../redux/message-slice";
-import { photoPage } from "./photo.style";
 import type { PhotoParams } from "src/route-params";
 
 function urlFilename(url: string) {
@@ -92,15 +92,15 @@ function _Photo() {
   }
 
   return (
-    <div css={photoPage} ref={photo}>
+    <div className="absolute z-101 size-full bg-black text-white" ref={photo}>
       {!isFullscreen && (
-        <header className="photo-header">
+        <header className="absolute inset-x-0 top-0 z-10 bg-black/50 p-1.25">
           <IconButton style={{ color: "#fff" }} onClick={handleBack}>
             <IconBack />
           </IconButton>
         </header>
       )}
-      <div className="photo-container" style={maxWidth ? { display: "block" } : undefined}>
+      <div className={classnames("h-full overflow-auto", maxWidth ? "block" : "flex items-center justify-center")}>
         <Image
           onLoaded={(p) => (src.current = p)}
           onDoubleClick={() => setMaxWidth(!maxWidth)}
@@ -112,7 +112,7 @@ function _Photo() {
         />
       </div>
       {!isFullscreen && (
-        <footer className="photo-footer">
+        <footer className="absolute inset-x-0 bottom-0 z-10 bg-black/50 p-1.25 text-right">
           {sharable && (
             <IconButton disabled={sharing} onClick={handleShare} style={{ color: "#fff" }}>
               <IconShare />

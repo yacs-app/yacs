@@ -1,7 +1,8 @@
-import mongoose, { Types, type ProjectionType, type QueryFilter, type QueryOptions } from "mongoose";
+import mongoose, { Types, type ProjectionType, type QueryFilter, type QueryOptions, type UpdateQuery } from "mongoose";
 import { createLogger } from "src/libs/logger";
 import User, { type IUserProps } from "../user/User";
 import { Message } from "src/message/message-model";
+import { PendingEnvelope } from "src/envelope/envelope-model";
 import { conversationSchema, type IConversation, type IConversationDoc, type IConversationProps } from "./conversation-schema";
 import { pick } from "lodash-es";
 import { ok } from "assert";
@@ -83,18 +84,24 @@ export class Conversation {
   }
 
   async accept(user: User) {
-    const message = await Message.model.create({
+    const filter: QueryFilter<IConversationDoc> = { _id: this._id, usersId: { $ne: user._id } };
+    const update: UpdateQuery<IConversationDoc> = { $push: { usersId: user._id } };
+    if (!this.isGroup) {
+      filter["usersId.1"] = { $exists: false };
+      update.$unset = { code: 1 };
+    }
+    const accepted = await Conversation.model.findOneAndUpdate(filter, update, { new: true });
+    if (!accepted) {
+      return null;
+    }
+    this.attributes.usersId = accepted.usersId;
+    this.attributes.code = accepted.code;
+    return Message.model.create({
       userId: user._id,
       conversationId: this._id,
       type: "info",
       text: this.isGroup ? `${user.name} joined` : "Accepted",
     });
-    this.attributes.usersId.push(user._id);
-    if (!this.isGroup) {
-      this.attributes.code = undefined;
-    }
-    await this.save();
-    return message;
   }
 
   async getMessages(user?: User, query: Record<string, any> = {}, take = 20) {
@@ -169,6 +176,7 @@ export class Conversation {
       throw new Error("Not valid");
     }
     await Message.model.deleteMany({ conversationId: this.attributes._id });
+    await PendingEnvelope.deleteMany({ conversationId: this.attributes._id });
     await this.attributes.deleteOne();
     return this;
   }

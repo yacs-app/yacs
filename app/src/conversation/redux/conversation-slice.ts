@@ -10,6 +10,11 @@ interface IndexedConversation extends IConversation {
   index: number;
 }
 
+interface ConversationActivity {
+  messages: Pick<IMessage, "createdAt">[];
+  updatedAt: Date;
+}
+
 // Performance optimization: Create lookup objects for O(1) operations
 interface OptimizedConversationState extends IConversationState {
   // Object for O(1) conversation lookups by ID
@@ -128,6 +133,13 @@ export const conversationSlice = createSlice({
           Object.assign(conversation.user, action.payload);
         }
       });
+    },
+
+    sortByActivity(state) {
+      const activity = (conversation: ConversationActivity) =>
+        new Date(conversation.messages[0]?.createdAt ?? conversation.updatedAt).getTime();
+      state.data.sort((a, b) => activity(b) - activity(a));
+      rebuildConversationMap(state);
     },
 
     addReply(state, action: PayloadAction<IMessage>) {

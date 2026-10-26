@@ -23,15 +23,14 @@ import {
 import { useConfirm } from "src/components/dialog";
 import { useNavigate } from "react-router";
 import { fetchNextMessages, sendMessage, updateSeen } from "../message-service";
-import { useOnMessage, useScrollToBottom } from "../message-hooks";
+import { useFreshMessages, useScrollToBottom } from "../message-hooks";
 import * as call from "../../call/call-service";
-import { messageActions } from "../redux/message-slice";
+import { messageActions, NO_MESSAGES } from "../redux/message-slice";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { fetchConversationThunk } from "src/conversation/redux/thunk";
 import { removeMessages } from "../redux/message-thunk";
-import { Global } from "@emotion/react";
-import { swipeable } from "./message-swipeable.style";
-import { chatMessages } from "./chat.style";
+
+const NEAR_BOTTOM = 160;
 
 interface HeadingProps {
   selected: Set<string>;
@@ -168,13 +167,10 @@ interface IProps {
 export function Chat({ conversation, ...props }: IProps) {
   const dispatch = useDispatch();
   const loader = useLoadingBar();
-  const messages = useSelector(
-    (state) => state.message[conversation._id] || [],
-    (a, b) => {
-      return a === b;
-    },
-  );
+  const messages = useSelector((state) => state.message[conversation._id] ?? NO_MESSAGES);
   const [ref, scroll] = useScrollToBottom();
+  const fresh = useFreshMessages(conversation._id, Boolean(conversation.isFetched), messages);
+  const freshKeys = new Set(fresh.map((m) => m.key));
 
   async function handleNext() {
     loader.start();
@@ -190,14 +186,17 @@ export function Chat({ conversation, ...props }: IProps) {
 
   function handleSend(message: string) {
     sendMessage(conversation, { text: message });
-    scroll();
   }
 
-  useOnMessage((message) => {
-    if (message.conversationId === conversation._id) {
+  useEffect(() => {
+    if (!fresh.length) {
+      return;
+    }
+    const isNearBottom = !ref.current || Math.abs(ref.current.scrollTop) < NEAR_BOTTOM;
+    if (isNearBottom || fresh.some((m) => m.isAuthor)) {
       scroll();
     }
-  });
+  }, [fresh[0]?.key]);
 
   useEffect(() => {
     dispatch(fetchConversationThunk(conversation._id));
@@ -210,10 +209,20 @@ export function Chat({ conversation, ...props }: IProps) {
 
   return (
     <>
-      <Global styles={swipeable} />
-      <InfiniteLoader ref={ref} threshold={30} onNext={handleNext} css={chatMessages} className="chat chat-canvas min-h-0 flex-1">
+      <InfiniteLoader
+        ref={ref}
+        threshold={30}
+        onNext={handleNext}
+        className="chat-canvas relative flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-none pt-4 pb-3"
+      >
         {messages.map((message) => (
-          <Message key={message.key} onSelect={props.onSelect} selected={props.selected} message={message} />
+          <Message
+            key={message.key}
+            onSelect={props.onSelect}
+            selected={props.selected}
+            message={message}
+            animate={freshKeys.has(message.key)}
+          />
         ))}
         {!conversation.isGroup && !conversation.user && <Welcome conversation={conversation} />}
       </InfiniteLoader>

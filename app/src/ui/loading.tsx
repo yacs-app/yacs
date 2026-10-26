@@ -1,30 +1,19 @@
-import styled from "@emotion/styled";
+import type { CSSProperties, HTMLProps, ReactNode } from "react";
+import classnames from "classnames";
 import CircularProgress from "@mui/material/CircularProgress";
 
-export const Center = styled.div`
-  height: 100%;
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-`;
+export function Center({ className, ...props }: HTMLProps<HTMLDivElement>) {
+  return <div className={classnames("flex h-full flex-1 items-center justify-center text-center", className)} {...props} />;
+}
 
 interface IProps {
   loading?: boolean;
-  children?: any;
-  containerStyle?: any;
+  children?: ReactNode;
+  containerStyle?: CSSProperties;
 }
 
 export function Loading(props: IProps) {
-  if (!props.children) {
-    return (
-      <Center style={props.containerStyle}>
-        <CircularProgress />
-      </Center>
-    );
-  }
-  if (props.loading) {
+  if (!props.children || props.loading) {
     return (
       <Center style={props.containerStyle}>
         <CircularProgress />

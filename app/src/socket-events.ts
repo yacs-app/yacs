@@ -2,7 +2,8 @@ import { Socket } from "socket.io-client";
 import * as callAction from "./call/call-service";
 import { onCall } from "./call/call-service";
 import { ConnectionEvent, ConversationEvent, CallEvent, MessageEvent, UserEvent } from "@yacs/dto/events";
-import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead } from "./message/message-service";
+import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead, onLocalMessage } from "./message/message-service";
+import { startDelivery } from "./message/message-delivery";
 
 import {
   onConversationUpdate,
@@ -48,6 +49,7 @@ export function listenEvents(socket: Socket) {
   socket.on(CallEvent.DISCONNECT, callAction.disconnect);
   socket.on(CallEvent.ANSWER, callAction.handleAnswer);
   socket.on(MessageEvent.READ, onMessageRead);
+  startDelivery(socket, onLocalMessage);
 }
 
 window.addEventListener("visibilitychange", () => {

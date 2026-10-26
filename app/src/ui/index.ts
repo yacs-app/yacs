@@ -64,11 +64,9 @@ export * from "./button";
 export * from "./badge";
 export * from "./loading";
 export * from "./wait";
-export * from "./text";
 export * from "./tags";
 export * from "./dialog";
 export * from "./time";
-export * from "./tags";
 export * from "./infinite";
 
 (TextField as any).defaultProps = {

@@ -15,6 +15,8 @@ interface RemoveMessagesPayload {
 }
 
 const initialState: IMessageState = {};
+
+export const NO_MESSAGES: IMessage[] = [];
 export const messageSlice = createSlice({
   initialState,
   name: "message",
@@ -29,29 +31,35 @@ export const messageSlice = createSlice({
 
     append(state, action: PayloadAction<MessagesPayload>) {
       const conversation = action.payload.conversationId;
-      state[conversation].push(...action.payload.messages);
+      (state[conversation] ??= []).push(...action.payload.messages);
     },
 
     prepend(state, action: PayloadAction<MessagesPayload>) {
       const conversation = action.payload.conversationId;
-      state[conversation].unshift(...action.payload.messages);
+      (state[conversation] ??= []).unshift(...action.payload.messages);
     },
 
     update(state, action: PayloadAction<AtLeast<IMessage, "_id" | "conversationId">>) {
-      const message = state[action.payload.conversationId].find((x) => {
+      const message = state[action.payload.conversationId]?.find((x) => {
         return x._id === action.payload._id;
       });
-      Object.assign(message!, action.payload);
+      if (message) {
+        Object.assign(message, action.payload);
+      }
     },
 
     updateByKey(state, action: PayloadAction<AtLeast<IMessage, "key">>) {
-      const message = state[action.payload.conversationId!].find((x) => x.key === action.payload.key);
-      Object.assign(message!, action.payload);
+      const message = state[action.payload.conversationId!]?.find((x) => x.key === action.payload.key);
+      if (message) {
+        Object.assign(message, action.payload);
+      }
     },
 
     remove(state, action: PayloadAction<RemoveMessagesPayload>) {
       const { conversationId, messages } = action.payload;
-      state[conversationId] = state[conversationId].filter((x) => !messages.has(x.key));
+      if (state[conversationId]) {
+        state[conversationId] = state[conversationId].filter((x) => !messages.has(x.key));
+      }
     },
   },
 
@@ -62,7 +70,9 @@ export const messageSlice = createSlice({
 
     builder.addCase(removeMessages.fulfilled, (state, action) => {
       const { conversationId, id } = action.meta.arg;
-      state[conversationId] = state[conversationId].filter((x) => !id.has(x._id!));
+      if (state[conversationId]) {
+        state[conversationId] = state[conversationId].filter((x) => !id.has(x._id!));
+      }
     });
   },
 });

@@ -21,6 +21,11 @@ import { messageActions } from "./redux/message-slice";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import Photo from "src/helpers/photo";
 import axios from "axios";
+import { auth } from "src/app/app.service";
+import { objectId } from "src/helpers/object-id";
+import { toStoredMessage } from "src/db/message-db";
+import { deliverMessage, sendStatus } from "./message-delivery";
+import { loadMessages } from "./message-history";
 
 export async function fetchAll(conversation: string, query: any = {}): Promise<IMessage[]> {
   dateToJson(query);
@@ -48,6 +53,38 @@ export function add(message: IMessage) {
   store.dispatch(messageActions.add({ ...message, key: message._id! }));
 }
 
+function isDirect(conversationId: string) {
+  const conversation = store.getState().conversation.data.find((c) => c._id === conversationId);
+  return Boolean(conversation && !conversation.isGroup);
+}
+
+export function addOrUpdate(message: IMessage) {
+  const exists = store.getState().message[message.conversationId]?.some((m) => m._id === message._id);
+  if (exists) {
+    store.dispatch(messageActions.update({ ...message, _id: message._id! }));
+    return false;
+  }
+  store.dispatch(messageActions.add(message));
+  return true;
+}
+
+export function onLocalMessage(message: IMessage) {
+  const state = store.getState();
+  const isRead = message.isAuthor || state.conversation.active === message.conversationId;
+  if (!addOrUpdate({ ...message, isRead }) || message.isAuthor || message.type === "call") {
+    return;
+  }
+  handleNotification(message, state);
+}
+
+function sendReceipt(message: IMessage, status: MessageStatus) {
+  if (isDirect(message.conversationId)) {
+    void sendStatus(message.conversationId, [message._id!], status);
+    return;
+  }
+  update({ _id: message._id, status });
+}
+
 export async function onMessage(message: IMessage, user?: IUser) {
   // Only add messages from other users to prevent duplicates
   // Our own messages are already added optimistically in sendMessage
@@ -68,15 +105,14 @@ export async function onMessage(message: IMessage, user?: IUser) {
 }
 
 function handleNotification(message: IMessage, state: AppState) {
-  const socket = getSocket();
   const setting = state.auth.user?.notificationSetting;
   const isActive = state.conversation.active === message.conversationId;
   if (isActive && device.isVisible()) {
-    update({ _id: message._id, status: MessageStatus.SEEN });
+    sendReceipt(message, MessageStatus.SEEN);
     return;
   }
   notificationBell();
-  socket.emit(MessageEvent.UPDATE, { _id: message._id, status: MessageStatus.DELIVERED });
+  sendReceipt(message, MessageStatus.DELIVERED);
   const conversation = state.conversation.data.find((c) => c._id === message.conversationId);
   const notifyPayload = notificationAction.add({
     ref: message.conversationId,
@@ -107,6 +143,34 @@ export function onMessageUpdate(message: IMessage) {
 }
 
 export async function sendMessage(conversation: IConversation, data: AtLeast<IMessage, "text">) {
+  if (conversation.reply) {
+    store.dispatch(conversationActions.update({ _id: conversation._id, reply: undefined }));
+  }
+  if (conversation.isGroup || (data.type && data.type !== "message")) {
+    return sendServerMessage(conversation, data);
+  }
+  const id = objectId();
+  const message: IMessage = {
+    key: id,
+    _id: id,
+    userId: auth.user._id,
+    type: "message",
+    isAuthor: true,
+    conversationId: conversation._id,
+    createdAt: new Date(),
+    parent: conversation.reply,
+    status: MessageStatus.SENDING,
+    ...data,
+  };
+  store.dispatch(messageActions.add(message));
+  deliverMessage(toStoredMessage(message, auth.user._id)).catch((err) => {
+    console.warn("Unable to send message", err);
+    store.dispatch(messageActions.update({ _id: id, conversationId: conversation._id, _error: "Unable to save message" }));
+  });
+  return message;
+}
+
+async function sendServerMessage(conversation: IConversation, data: AtLeast<IMessage, "text">) {
   const socket = getSocket();
   const key = shortid();
   const payload: IMessage = {
@@ -166,11 +230,14 @@ export async function sendImage(conversation: IConversation, file: File) {
 }
 
 export function updateSeen(conversation: IConversation) {
-  const socket = getSocket();
-  socket.emit(MessageEvent.READ, {
-    conversation: conversation._id,
-    messages: conversation.unreads,
-  });
+  if (conversation.isGroup) {
+    getSocket().emit(MessageEvent.READ, {
+      conversation: conversation._id,
+      messages: conversation.unreads,
+    });
+  } else {
+    void sendStatus(conversation._id, conversation.unreads, MessageStatus.SEEN);
+  }
   store.dispatch(conversationActions.update({ _id: conversation._id, unreads: [] }));
 }
 
@@ -190,6 +257,9 @@ export function fetchNextMessages(conversation: IConversation, messages: IMessag
   const message = messages[messages.length - 1];
   if (!message) {
     return [];
+  }
+  if (!conversation.isGroup) {
+    return loadMessages(conversation, message.createdAt);
   }
   return fetchAll(conversation._id, { before: message.createdAt });
 }

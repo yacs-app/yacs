@@ -12,6 +12,8 @@ import { fetchConversations } from "src/app/app.service";
 import * as notify from "./../helpers/notification";
 import { updateConversation } from "./refresh";
 import { updateSeen } from "src/message/message-service";
+import { loadMessages, loadUnreads } from "src/message/message-history";
+import { deleteConversation } from "src/db/message-db";
 import * as notificationAction from "../notification/notification.action";
 
 export const fetchAll = fetchConversations;
@@ -29,8 +31,13 @@ export async function acceptCode(code: string) {
 
 export async function fetch(id: string) {
   try {
-    const [conversation] = await request.get(`/api/conversations/${id}`, ConversationSchema);
-    return conversationSchemaToConversation(conversation);
+    const [data] = await request.get(`/api/conversations/${id}`, ConversationSchema);
+    const conversation = conversationSchemaToConversation(data);
+    if (!conversation.isGroup) {
+      conversation.messages = await loadMessages(conversation);
+      conversation.unreads = await loadUnreads(conversation);
+    }
+    return conversation;
   } catch (err: any) {
     const data = err.response?.data;
     throw data ? new Error(typeof data === "string" ? data : (data.message ?? err.message)) : err;
@@ -121,6 +128,7 @@ export function onTyping(payload: ITyping) {
 export async function removeConversation(conversation: IConversation) {
   store.dispatch(conversationActions.remove(conversation));
   await Axios.delete(`/api/conversations/${conversation._id}`);
+  await deleteConversation(conversation._id);
 }
 
 export function onNewConversation(payload: IConversation) {
@@ -134,6 +142,7 @@ export function onNewConversation(payload: IConversation) {
 
 export function onRemoveConversation(payload: Pick<IConversation, "_id">) {
   store.dispatch(conversationActions.remove(payload));
+  deleteConversation(payload._id).catch((err) => console.warn("Unable to delete local messages", err));
 }
 
 export function onReconnect() {

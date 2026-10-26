@@ -8,13 +8,14 @@ import componentLoader from "src/components/component-loader";
 const Home = componentLoader(() => import("src/conversation/components/home"));
 
 function ChatPage() {
+  return <div className="min-w-0 flex-1">{withRouter(ChatPageDesktop)}</div>;
+}
+
+function DetailsPane() {
   return (
-    <>
-      <div className="min-w-0 flex-1">{withRouter(ChatPageDesktop)}</div>
-      <Routes>
-        <Route path="/details" element={<DetailsPage />} />
-      </Routes>
-    </>
+    <div className="h-full min-w-0 flex-1">
+      <DetailsPage />
+    </div>
   );
 }
 
@@ -25,6 +26,7 @@ export default function HomePage() {
         <ConversationPageDesktop />
       </div>
       <Routes>
+        <Route path="/:conversation/details" element={<DetailsPane />} />
         <Route path="/:conversation/*" element={<ChatPage />} />
         <Route path="/:conversation/photos/:photo" element={<PhotoComponent />} />
         <Route path="*" element={<Home />} />

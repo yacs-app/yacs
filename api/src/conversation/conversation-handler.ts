@@ -126,7 +126,10 @@ export async function messages(ctx: Context): Promise<void> {
   if (ctx.query.after) {
     queries.createdAt = { $gt: ctx.query.after };
   }
-  respond(ctx, MessagesSchema, { data: toPlainObject(await conversation.getMessages(ctx.state.user, queries)).map(messageInit) });
+  const limit = Math.min(Number(ctx.query.limit) || 20, 200);
+  respond(ctx, MessagesSchema, {
+    data: toPlainObject(await conversation.getMessages(ctx.state.user, queries, limit)).map(messageInit),
+  });
 }
 
 export async function remove(ctx: Context): Promise<void> {
@@ -202,7 +205,11 @@ export async function accept(ctx: Context): Promise<void> {
     ctx.throw(422, "Your friend/stranger has been deactivated, Invitation can't be accepted");
   }
   conversation.user = user;
-  ctx.body = await acceptConversation(conversation, currentUser);
+  const accepted = await acceptConversation(conversation, currentUser);
+  if (!accepted) {
+    return ctx.throw(422, "Invitation code is not valid or expired");
+  }
+  ctx.body = accepted;
 }
 
 async function acceptHelp(user: User) {
@@ -223,6 +230,9 @@ async function acceptHelp(user: User) {
   });
 
   const message = await conversation.accept(admin);
+  if (!message) {
+    throw new Error("It seems you already have active with the developer.");
+  }
   conversation.messages = [new Message(message)];
   io.to(admin.id).emit(ConversationEvent.CREATE, { ...conversation.toJSON(), user });
   conversation.user = admin;
@@ -280,7 +290,10 @@ export async function connect(ctx: Context) {
   if (!conversation) {
     ctx.throw(422, "Invalid conversation");
   }
-  const message = await conversation?.accept(user);
+  const message = await conversation.accept(user);
+  if (!message) {
+    return ctx.throw(422, "User is already in this conversation");
+  }
   conversation.messages = [new Message(message)];
   conversation.user = ctx.state.user;
   io.to(user.id).emit(ConversationEvent.CREATE, conversation);

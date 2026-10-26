@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { IConversation } from "../../conversation/types";
 import Axios from "axios";
+import { QRCodeSVG } from "qrcode.react";
 
 import {
   Center,
@@ -87,6 +88,10 @@ function ShareCode({ conversation }: IProps) {
         <p style={{ color: "#666" }}>Share this link to your friend / stranger to start conversation.</p>
         <SharableText onCopy={handleCopy} title="YACS Chat" text="Let's chat" url={url.href} />
         {copied && <Alert style={{ marginTop: 10 }}>Link has been copied to your clipboard</Alert>}
+        <p className="mt-4 text-sm text-muted">or scan this QR code</p>
+        <div className="mt-2 inline-block rounded-xl border border-black/10 bg-white p-3">
+          <QRCodeSVG value={url.href} size={168} marginSize={1} title="QR code to connect" />
+        </div>
       </div>
     </Center>
   );

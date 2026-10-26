@@ -24,6 +24,7 @@ export type MessageEventPayload = Omit<IMessage, "key">;
 export interface IMessage {
   key: string;
   _id?: string;
+  userId?: string;
   text: string;
   status: MessageStatus;
   user?: IUser;

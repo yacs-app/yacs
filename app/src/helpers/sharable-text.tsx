@@ -1,29 +1,9 @@
 import classnames from "classnames";
 import { useRef } from "react";
-import styled from "@emotion/styled";
 import { documentCopy } from "./document-copy";
 import { IconButton } from "src/ui";
 
 import { Share as ShareIcon, FileCopy as CopyIcon } from "src/ui/icons";
-
-const Code = styled.div`
-  padding-left: 10px;
-  padding-right: 5px;
-  border: 1px dashed currentColor;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  > span {
-    overflow-x: auto;
-    flex: 1;
-  }
-  button {
-    padding: 5px;
-    .MuiSvgIcon-root {
-      font-size: 1em;
-    }
-  }
-`;
 
 interface IProps {
   title: string;
@@ -57,8 +37,13 @@ export function SharableText(props: IProps) {
   }
 
   return (
-    <Code className={classnames("text-primary", props.className)}>
-      <span ref={container} onClick={handleCopy}>
+    <div
+      className={classnames(
+        "flex items-center rounded-[20px] border border-dashed border-current pr-1.25 pl-2.5 text-primary [&_.MuiSvgIcon-root]:text-[1em] [&_button]:p-1.25!",
+        props.className,
+      )}
+    >
+      <span ref={container} onClick={handleCopy} className="flex-1 overflow-x-auto">
         {props.url ?? props.text}
       </span>
       {share ? (
@@ -70,6 +55,6 @@ export function SharableText(props: IProps) {
           <CopyIcon />
         </IconButton>
       )}
-    </Code>
+    </div>
   );
 }

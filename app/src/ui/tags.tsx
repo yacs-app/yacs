@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Chip, CircularProgress, IconButton, TextField, Autocomplete, createFilterOptions } from "@mui/material";
 import { Add } from "@mui/icons-material";
-import styled from "@emotion/styled";
 
 const filter = createFilterOptions<any>();
 
@@ -16,34 +15,19 @@ export interface TagsProps {
   options: Value[];
 }
 
-const Container = styled.div`
-  margin-top: 0.25rem;
-`;
-
-const InputContainer = styled.div`
-  display: flex;
-  align-items: center;
-  width: 100%;
-  flex-wrap: wrap;
-`;
-
-const Label = styled.div`
-  padding-top: 0.75rem;
-  padding-bottom: 0.5rem;
-  color: rgb(117, 117, 117);
-  font-size: 1rem;
-`;
-
 export function Tags(props: TagsProps) {
   const [isAdding, setAdding] = useState(false);
   function handleDelete(tag: Value) {
     props.onChange(props.value.filter((x) => x !== tag));
   }
-  function handleAdd(_e: any, val: any) {
-    if (!val) {
+  function handleAdd(_e: unknown, val: Value | null) {
+    const tag = val?.trim();
+    if (!tag) {
       return;
     }
-    props.onChange([...props.value, val]);
+    if (!props.value.includes(tag)) {
+      props.onChange([...props.value, tag]);
+    }
     setAdding(false);
   }
 
@@ -53,11 +37,11 @@ export function Tags(props: TagsProps) {
     }
   }
   return (
-    <Container>
-      {props.label && <Label>{props.label}</Label>}
-      <InputContainer>
+    <div className="mt-1">
+      {props.label && <div className="pt-3 pb-2 text-base text-muted">{props.label}</div>}
+      <div className="flex w-full flex-wrap items-center gap-1.25">
         {props.value.map((x) => (
-          <Chip style={{ marginRight: 5, marginBottom: 5 }} key={x} label={x} onDelete={() => handleDelete(x)} />
+          <Chip key={x} label={x} onDelete={() => handleDelete(x)} />
         ))}
         {isAdding || !props.value.length ? (
           <Autocomplete
@@ -103,7 +87,7 @@ export function Tags(props: TagsProps) {
             <Add />
           </IconButton>
         )}
-      </InputContainer>
-    </Container>
+      </div>
+    </div>
   );
 }

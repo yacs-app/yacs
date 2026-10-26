@@ -4,7 +4,7 @@ import type { Context } from "../koa";
 import sharp from "sharp";
 import { paths } from "../config";
 import { Conversation } from "../conversation/conversation-model";
-import { Message, type IMessage, MessageStatus } from "./message-model";
+import { Message, MessageStatus } from "./message-model";
 import { io } from "../server";
 import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
 import type { File } from "@koa/multer";
@@ -14,6 +14,14 @@ import { v1 as uuid } from "uuid";
 import type { SocketContext } from "../libs/socket";
 import { ResponseError } from "../error";
 import type { IConversation } from "../conversation/conversation-schema";
+import { getConversationDevices, mirrorMessage } from "../envelope/envelope-service";
+import type { Types } from "mongoose";
+
+interface NotificationMessage {
+  id: string;
+  text: string;
+  conversationId: string | Types.ObjectId;
+}
 
 function toPlainObject(data: any) {
   return JSON.parse(JSON.stringify(data));
@@ -65,11 +73,36 @@ export async function sendFile(ctx: Context) {
     mime: file.mimetype,
     status: MessageStatus.SENT,
   });
+  const mirrored = mirrorMessage(conversation, message, ctx.state.device.id);
   for await (const recipient of conversation.getUsers(user)) {
-    io.to(recipient.id).emit(MessageEvent.CREATE, toPlainObject(message));
+    if (!mirrored) {
+      io.to(recipient.id).emit(MessageEvent.CREATE, toPlainObject(message));
+    }
     sendNotification(user, recipient, message);
   }
   ctx.body = message;
+}
+
+export async function markSynced(ctx: Context): Promise<void> {
+  const conversation = await Conversation.findOne({
+    usersId: ctx.state.user._id,
+    _id: ctx.params.conversation,
+  });
+  if (!conversation || conversation.isGroup) {
+    return ctx.throw(422, "Invalid conversation");
+  }
+  const updated = await Conversation.model.findOneAndUpdate(
+    { _id: conversation._id },
+    { $addToSet: { syncedDevices: ctx.state.device._id } },
+    { new: true, projection: "syncedDevices" },
+  );
+  const synced = new Set((updated?.syncedDevices ?? []).map(String));
+  const devices = await getConversationDevices(conversation);
+  if (devices.every((device) => synced.has(device.deviceId))) {
+    await Message.model.deleteMany({ conversationId: conversation._id, type: { $in: ["message", "info"] } });
+    await conversation.attributes.updateOne({ $set: { messages: [] } });
+  }
+  ctx.body = { status: "ok" };
 }
 
 export async function removeMessages(ctx: Context): Promise<void> {
@@ -180,6 +213,12 @@ export async function onMessage({ socket, user: currentUser, data: payload }: So
     messagePayload.user = { _id: currentUser.id, name: currentUser.name };
   }
   const selfMessage = { ...message.toObject(), isAuthor: true };
+  if (mirrorMessage(conversation, message, socket.data.device.id)) {
+    for await (const user of conversation.getUsers(currentUser)) {
+      sendNotification(currentUser, user, message);
+    }
+    return selfMessage;
+  }
   socket.broadcast.to(currentUser.id).emit(MessageEvent.CREATE, selfMessage);
   for await (const user of conversation.getUsers(currentUser)) {
     io.to(user.id).emit(MessageEvent.CREATE, messagePayload);
@@ -188,7 +227,7 @@ export async function onMessage({ socket, user: currentUser, data: payload }: So
   return selfMessage;
 }
 
-function sendNotification(sender: User, user: User, message: IMessage) {
+export function sendNotification(sender: User, user: User, message: NotificationMessage) {
   if (user.isConnected) {
     return;
   }

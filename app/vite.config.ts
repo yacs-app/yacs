@@ -5,7 +5,7 @@ import svg from "vite-plugin-svgr";
 import svgo from "@svgr/plugin-svgo";
 import svgJSX from "@svgr/plugin-jsx";
 import { VitePWA } from "vite-plugin-pwa";
-import { manifest } from "./src/manifest";
+import { manifest } from "./src/manifest.ts";
 import { checker } from "vite-plugin-checker";
 import tailwindcss from "@tailwindcss/vite";
 

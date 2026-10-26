@@ -270,6 +270,8 @@ export class User {
       return this;
     }
     device.deleteOne();
+    const { PendingEnvelope } = await import("../envelope/envelope-model");
+    await PendingEnvelope.deleteMany({ deviceId: device._id });
     return this.save();
   }
 

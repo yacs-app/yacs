@@ -14,6 +14,7 @@ export interface IConversationProps {
   isPublic?: boolean;
   option?: Record<string, string>;
   messages?: IConversationMessage[];
+  syncedDevices?: Types.ObjectId[];
 }
 
 export interface IConversationDoc extends IConversationProps {
@@ -33,6 +34,7 @@ export const conversationSchema = new Schema<IConversationDoc>(
     isPublic: Boolean,
     option: Object,
     messages: [{ _id: Schema.Types.ObjectId, text: String, createdAt: Date }],
+    syncedDevices: [Schema.Types.ObjectId],
   },
   {
     timestamps: true,

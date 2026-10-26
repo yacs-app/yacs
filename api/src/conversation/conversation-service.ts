@@ -1,4 +1,5 @@
-import { MessageEvent } from "@yacs/dto/events";
+import { ConversationEvent, MessageEvent } from "@yacs/dto/events";
+import { mirrorMessage } from "../envelope/envelope-service";
 import User from "../user/User";
 import { io } from "../server";
 import type { Conversation } from "./conversation-model";
@@ -12,8 +13,16 @@ const logger = createLogger("conversation/service");
 
 export async function acceptConversation(conversation: Conversation, currentUser: User) {
   const message = await conversation.accept(currentUser);
+  if (!message) {
+    return null;
+  }
+  const mirrored = mirrorMessage(conversation, message);
   for await (const user of conversation.getUsers(currentUser)) {
-    io.to(user.id).emit(MessageEvent.CREATE, message, currentUser);
+    if (mirrored) {
+      io.to(user.id).emit(ConversationEvent.UPDATE, { _id: conversation.id, user: toContact(currentUser) });
+    } else {
+      io.to(user.id).emit(MessageEvent.CREATE, message, currentUser);
+    }
     if (!user?.isConnected && user.notification.setting.accept) {
       user.notification.send({
         title: `${user.name}`,
@@ -35,6 +44,20 @@ interface UserLookupData {
   isOnline: boolean;
   lastSeen?: Date;
   photo?: IPhoto;
+}
+
+interface Contact {
+  _id: string;
+  name?: string;
+  isOnline: boolean;
+  lastSeen?: Date;
+  photo?: IPhoto;
+  avatar?: string;
+}
+
+function toContact(user: User): Contact {
+  const { photo, lastSeen, isOnline } = user.attributes;
+  return { _id: user.id, name: user.name, isOnline, lastSeen, photo, avatar: photo?.thumb };
 }
 
 interface UnreadCountData {

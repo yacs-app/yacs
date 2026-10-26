@@ -1,23 +1,31 @@
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import styled from "@emotion/styled";
 import * as authAction from "../auth/auth-action";
-import { Alert, AlertTitle, Button, Switch, CircularProgress as Progress } from "src/ui";
+import { Alert, AlertTitle, Button, Switch } from "src/ui";
 import * as serviceWorker from "../service-worker-register";
 import imgAllowHint from "../../src/notification/assets/allow-notification-hint.png";
 import { Types, UPDATE_USER } from "../auth/types";
 import type { AppState, Dispatch } from "../store";
 import type { IDevice, IProfile } from "../profile/types";
 
-const Row = styled.div`
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid #ccc;
-  padding: 15px 0;
-  small {
-    color: #666;
-  }
-`;
+interface RowProps {
+  title: string;
+  description: string;
+  checked?: boolean;
+  onToggle(): void;
+}
+
+function Row({ title, description, checked, onToggle }: RowProps) {
+  return (
+    <div className="flex items-center justify-between border-b border-line py-3.75 last:border-b-0">
+      <div>
+        <strong>{title}</strong>
+        <div className="text-xs text-muted">{description}</div>
+      </div>
+      <Switch checked={Boolean(checked)} onChange={onToggle} />
+    </div>
+  );
+}
 
 function getDefaultPermission(): NotificationPermission {
   if (typeof Notification === "undefined") {
@@ -34,11 +42,11 @@ export function Notifications({ user }: IProps) {
   const dispatch = useDispatch<Dispatch>();
   const [permission, setPermission] = useState(getDefaultPermission());
   const [isEnabling, setIsEnable] = useState(false);
+  const device = useSelector<AppState, IDevice>((state) => state.auth.device!);
 
   if (!user) {
     return null;
   }
-  const device = useSelector<AppState, IDevice>((state) => state.auth.device!);
 
   if (typeof Notification === "undefined") {
     return <Alert severity="error">Notification is not supported in your browser.</Alert>;
@@ -51,19 +59,23 @@ export function Notifications({ user }: IProps) {
     if (isEnabling) {
       return;
     }
-    const p = await Notification.requestPermission();
-    if (p === "granted") {
-      setIsEnable(true);
-      const notificationSetting = await serviceWorker.subscribe(false);
-      if (notificationSetting) {
-        dispatch({
-          type: UPDATE_USER,
-          payload: { notificationSetting },
-        });
-        dispatch({ type: Types.UPDATE_DEVICE, payload: { notification: true } });
+    setIsEnable(true);
+    try {
+      const p = await Notification.requestPermission();
+      if (p === "granted") {
+        const notificationSetting = await serviceWorker.subscribe(false);
+        if (notificationSetting) {
+          dispatch({
+            type: UPDATE_USER,
+            payload: { notificationSetting },
+          });
+          dispatch({ type: Types.UPDATE_DEVICE, payload: { notification: true } });
+        }
       }
+      setPermission(p);
+    } finally {
+      setIsEnable(false);
     }
-    setPermission(p);
   }
 
   if (permission === "default") {
@@ -72,9 +84,8 @@ export function Notifications({ user }: IProps) {
         <Alert
           severity="info"
           action={
-            <Button color="inherit" onClick={handleRequestPermission}>
+            <Button color="inherit" loading={isEnabling} onClick={handleRequestPermission}>
               ENABLE
-              {isEnabling && <Progress size={14} />}
             </Button>
           }
         >
@@ -110,7 +121,7 @@ export function Notifications({ user }: IProps) {
         }
       >
         <AlertTitle>Something wrong.</AlertTitle>
-        It seems you have not been subscribed to notifications service, try to
+        This device is not subscribed to notifications yet. Try reloading the page.
       </Alert>
     );
   }
@@ -125,33 +136,24 @@ export function Notifications({ user }: IProps) {
   }
   return (
     <div>
-      <Row>
-        <div>
-          <strong>Message</strong>
-          <div>
-            <small>When new message received</small>
-          </div>
-        </div>
-        <Switch checked={nSetting?.message} onChange={() => handleUpdate({ message: !nSetting?.message })} />
-      </Row>
-      <Row>
-        <div>
-          <strong>Accept</strong>
-          <div>
-            <small>When your conversation request has been accepted</small>
-          </div>
-        </div>
-        <Switch checked={nSetting?.accept} onChange={() => handleUpdate({ accept: !nSetting?.accept })} />
-      </Row>
-      <Row>
-        <div>
-          <strong>Online</strong>
-          <div>
-            <small>When connection is online</small>
-          </div>
-        </div>
-        <Switch checked={nSetting?.online} onChange={() => handleUpdate({ online: !nSetting?.online })} />
-      </Row>
+      <Row
+        title="Message"
+        description="When new message received"
+        checked={nSetting?.message}
+        onToggle={() => handleUpdate({ message: !nSetting?.message })}
+      />
+      <Row
+        title="Accept"
+        description="When your conversation request has been accepted"
+        checked={nSetting?.accept}
+        onToggle={() => handleUpdate({ accept: !nSetting?.accept })}
+      />
+      <Row
+        title="Online"
+        description="When connection is online"
+        checked={nSetting?.online}
+        onToggle={() => handleUpdate({ online: !nSetting?.online })}
+      />
     </div>
   );
 }

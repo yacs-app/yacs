@@ -1,42 +1,16 @@
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import type { IUser } from "../user/types";
 import { useDispatch } from "react-redux";
 import type { Dispatch } from "../store";
 import { Drawer as Dialog, IconButton } from "src/ui";
-import { Close as CloseIcon } from "src/ui/icons";
+import { Close as CloseIcon, PhotoCameraRounded as CameraIcon } from "src/ui/icons";
 import { fileReader } from "../helpers/file-reader";
-import styled from "@emotion/styled";
 import Axios from "axios";
 import avatarPlaceholder from "../../src/user/assets/dummy-profile.png";
 import { useConfirm } from "../components/dialog";
 import componentLoader from "../components/component-loader";
 
 const AvatarCropper = componentLoader(() => import("./avatar-cropper"));
-
-const AvatarPhoto = styled.img`
-  width: 100%;
-  border-radius: 50%;
-`;
-
-const AvatarContainer = styled.div`
-  position: relative;
-  background: var(--mui-palette-background-paper);
-  padding: 4px;
-  border-radius: 50%;
-  display: inline-block;
-  width: 128px;
-  height: 128px;
-  box-shadow:
-    0 0 0 2px var(--mui-palette-primary-light),
-    0 12px 28px -12px rgb(15 23 42 / 0.35);
-  .btn-remove {
-    position: absolute;
-    bottom: -6px;
-    right: -2px;
-    box-shadow: 0 2px 8px rgb(15 23 42 / 0.2);
-    background: var(--mui-palette-background-paper);
-  }
-`;
 
 interface IProps {
   user: IUser;
@@ -49,8 +23,13 @@ export function Avatar({ user }: IProps) {
   const [imageUrl, setImageUrl] = useState("");
   const dispatch = useDispatch<Dispatch>();
   const confirm = useConfirm();
-  async function handleFile(e: any) {
-    setImageUrl(await fileReader(e.target.files[0]).url());
+  async function handleFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) {
+      return;
+    }
+    setImageUrl(await fileReader(file).url());
     setIsCropping(true);
   }
 
@@ -91,14 +70,27 @@ export function Avatar({ user }: IProps) {
   return (
     <div>
       <input type="file" accept="image/*" className="hidden" id="choose-avatar" onChange={handleFile} />
-      <AvatarContainer>
-        <label htmlFor="choose-avatar">
-          <AvatarPhoto alt={user.name} src={avatar} />
+      <div className="relative inline-block size-32 rounded-full bg-surface p-1 shadow-[0_0_0_2px_var(--color-primary-soft),0_12px_28px_-12px_rgb(15_23_42/0.35)]">
+        <label htmlFor="choose-avatar" className="block size-full cursor-pointer">
+          <img className="size-full rounded-full object-cover" alt={user.name} src={avatar} />
         </label>
-        <IconButton size="small" className="btn-remove" onClick={handleRemove}>
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </AvatarContainer>
+        <label
+          htmlFor="choose-avatar"
+          aria-label="Change profile photo"
+          className="absolute right-1 bottom-1 grid size-7 cursor-pointer place-items-center rounded-full bg-primary text-white ring-2 ring-surface transition-colors hover:bg-primary-dark"
+        >
+          <CameraIcon className="!text-[15px]" />
+        </label>
+        {user.photo && (
+          <IconButton
+            aria-label="Remove profile photo"
+            onClick={handleRemove}
+            className="!absolute top-1 right-1 !size-7 !bg-surface !p-0 !text-muted ring-2 ring-surface shadow-[0_2px_8px_rgb(15_23_42/0.2)] hover:!text-danger"
+          >
+            <CloseIcon className="!text-[15px]" />
+          </IconButton>
+        )}
+      </div>
       <Dialog anchor="bottom" open={isCropping} onClose={handleCancel}>
         {isCropping && <AvatarCropper src={imageUrl} saving={isRequesting} onSave={handleSave} onCancel={handleCancel} />}
       </Dialog>

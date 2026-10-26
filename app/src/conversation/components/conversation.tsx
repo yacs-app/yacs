@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { type IConversation } from "../types";
 import { toThumb, getUserColor } from "../../helpers/name";
-import { useDispatch } from "src/store/hooks";
 import { useScreen } from "src/hooks";
 import componentLoader from "../../components/component-loader";
 import { Wait, Menu, MenuItem, IconButton, Avatar, Time, LongPress } from "src/ui";
@@ -9,10 +8,9 @@ import { MoreHoriz as MoreIcon } from "src/ui/icons";
 import Launcher from "./launcher";
 import { List as VirtualList, type RowComponentProps } from "react-window";
 import { useConfirm } from "../../components/dialog";
-import { useActiveConversationId } from "../conversation-hooks";
-import { useNavigate } from "react-router";
+import { removeConversation } from "../conversation-service";
+import { useMatch, useNavigate } from "react-router";
 import classnames from "classnames";
-import { conversationActions } from "../redux/conversation-slice";
 
 const HomePage = componentLoader(() => import("./home"));
 
@@ -46,7 +44,6 @@ interface IConversationMenuProps {
 }
 
 function ConversationMenu({ conversation, anchor, onClose }: IConversationMenuProps) {
-  const dispatch = useDispatch();
   const confirm = useConfirm();
   async function handleDelete() {
     onClose();
@@ -54,7 +51,7 @@ function ConversationMenu({ conversation, anchor, onClose }: IConversationMenuPr
       ? "Are you sure to leave the conversation?"
       : "Conversation will be deleted along with messages from both ends, are you sure ?";
     confirm(message, async () => {
-      dispatch(conversationActions.remove(conversation));
+      await removeConversation(conversation);
     });
   }
 
@@ -76,7 +73,7 @@ interface IConversationProps {
 function Conversation({ conversation, style }: IConversationProps) {
   const user = getUser(conversation);
   const color = getUserColor(user._id);
-  const activeId = useActiveConversationId();
+  const activeId = useMatch("/:conversation/*")?.params.conversation;
   const navigate = useNavigate();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const thumb = useMemo(() => toThumb(user), [user.name]);

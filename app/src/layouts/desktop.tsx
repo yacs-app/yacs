@@ -37,18 +37,20 @@ export function DesktopApp(props: PropsWithChildren) {
   const section = pathname.startsWith("/settings") ? "settings" : pathname.startsWith("/discover") ? "discover" : "chats";
   return (
     <LoadingBarContainer props={{ color: colors.primary, height: 2 }}>
-      <main className="flex h-full overflow-hidden bg-surface 2xl:mx-auto 2xl:my-6 2xl:h-[calc(100%-3rem)] 2xl:max-w-[1536px] 2xl:rounded-3xl 2xl:border 2xl:border-line 2xl:shadow-xl">
-        <aside className="flex w-[72px] shrink-0 flex-col items-center gap-2 border-r border-line py-4">
-          <Link to="/" aria-label="YACS home" className="mb-4 grid size-11 place-items-center">
-            <LogoIcon className="size-8" />
-          </Link>
-          <RailLink to="/" label="Chats" active={section === "chats"} icon={<ChatIcon fontSize="small" />} />
-          <RailLink to="/discover" label="Discover" active={section === "discover"} icon={<DiscoverIcon fontSize="small" />} />
-          <div className="flex-1" />
-          <RailLink to="/settings" label="Settings" active={section === "settings"} icon={<SettingsIcon fontSize="small" />} />
-        </aside>
-        <div className="h-full min-w-0 flex-1 overflow-y-auto">{props.children}</div>
-      </main>
+      <div className="h-full 2xl:py-6">
+        <main className="flex h-full overflow-hidden bg-surface 2xl:mx-auto 2xl:max-w-[1536px] 2xl:rounded-3xl 2xl:border 2xl:border-line 2xl:shadow-xl">
+          <aside className="flex w-[72px] shrink-0 flex-col items-center gap-2 border-r border-line py-4">
+            <Link to="/" aria-label="YACS home" className="mb-4 grid size-11 place-items-center">
+              <LogoIcon className="size-8" />
+            </Link>
+            <RailLink to="/" label="Chats" active={section === "chats"} icon={<ChatIcon fontSize="small" />} />
+            <RailLink to="/discover" label="Discover" active={section === "discover"} icon={<DiscoverIcon fontSize="small" />} />
+            <div className="flex-1" />
+            <RailLink to="/settings" label="Settings" active={section === "settings"} icon={<SettingsIcon fontSize="small" />} />
+          </aside>
+          <div className="h-full min-w-0 flex-1 overflow-y-auto">{props.children}</div>
+        </main>
+      </div>
     </LoadingBarContainer>
   );
 }

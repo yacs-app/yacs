@@ -1,6 +1,4 @@
-import { useEffect, useMemo } from "react";
-import styled from "@emotion/styled";
-import { type IConversation } from "../../conversation/types";
+import type { IUser } from "../../user/types";
 import { Wait } from "src/ui";
 import * as callService from "../call-service";
 import { type ICallState, CallStatus } from "../types";
@@ -8,19 +6,6 @@ import { timeConverter } from "../../helpers/timer-converter";
 import { avatarMale as defaultAvatar } from "../../user/assets";
 import { Alert, Button, Divider, Modal } from "src/ui";
 import { useSelector } from "src/store/hooks";
-
-const Container = styled.div`
-  position: absolute;
-  background-color: #fff;
-  width: 300px;
-  &:focus {
-    outline: none;
-  }
-`;
-
-const Content = styled.div`
-  padding: 15px;
-`;
 
 interface IIncomingCallProps {
   call: ICallState;
@@ -85,41 +70,37 @@ function OutgoingCall(props: IOutgoingCallProps) {
 }
 
 interface IProps {
-  conversation: IConversation;
+  user: IUser;
   call: ICallState;
 }
 
-function Call(props: IProps) {
-  const { conversation } = props;
-  const user = conversation.user!;
-  useEffect(() => {}, []);
+function Call({ user, ...props }: IProps) {
   return (
     <>
       <img alt={user.name} className="w-full" src={user.photo?.large ?? defaultAvatar} />
-      <Content>
+      <div className="p-4">
         <div className="text-center">
           <strong>{user.name}</strong>
         </div>
-        <Divider style={{ margin: "10px 0" }} />
+        <Divider className="!my-2.5" />
         {props.call.type === "incoming" ? <IncomingCall call={props.call} /> : <OutgoingCall call={props.call} />}
         {props.call.error && <Alert severity="error">{props.call.error}</Alert>}
-      </Content>
+      </div>
     </>
   );
 }
 
 export function CallScreen() {
-  const [call, conversations] = useSelector(({ call, conversation }) => [call, conversation.data]);
-  const conversation = useMemo(() => {
-    const c = conversations.find((newC) => newC._id === call.conversationId);
-    return c!;
-  }, [call.conversationId]);
-
+  const call = useSelector((state) => state.call);
+  const user = useSelector((state) => state.conversation.data.find((c) => c._id === call.conversationId)?.user);
+  if (!user) {
+    return null;
+  }
   return (
-    <Modal className="flex justify-center items-center" open={call.active}>
-      <Container>
-        <Call conversation={conversation} call={call} />
-      </Container>
+    <Modal className="flex items-center justify-center" open={call.active}>
+      <div className="w-75 overflow-hidden rounded-2xl bg-surface text-ink shadow-xl outline-none">
+        <Call user={user} call={call} />
+      </div>
     </Modal>
   );
 }

@@ -10,6 +10,7 @@ import { type IMessage } from "../message/message-types";
 import { MessageStatus } from "../message/message-types";
 import { getSocket } from "../socket";
 import { messageActions } from "src/message/redux/message-slice";
+import { addOrUpdate } from "src/message/message-service";
 
 async function loadPeer() {
   const { Peer } = await import("peerjs");
@@ -33,7 +34,7 @@ async function incoming(message: IMessage) {
   });
 }
 export function onCall(message: IMessage) {
-  store.dispatch(messageActions.add({ ...message, key: message._id! }));
+  addOrUpdate({ ...message, key: message._id! });
   incoming(message).catch((err) => console.error("Unable to receive call", err));
 }
 

@@ -1,34 +1,25 @@
-import styled from "@emotion/styled";
 import { timeConverter } from "../../helpers/timer-converter";
 import { type IMessage } from "../../message/message-types";
 import { MessageStatus } from "../../message/message-types";
-import { Call as CallIcon } from "src/ui/icons";
+import { Call as CallIcon, PhoneMissed as MissedIcon } from "src/ui/icons";
 
 interface ICallHistoryProps {
   message: IMessage;
 }
 
-const Missed = styled.span`
-  color: red;
-`;
-
-function renderStatus(message: IMessage) {
-  switch (message.status) {
-    case MessageStatus.SENT:
-      return <Missed>Missed</Missed>;
-    case MessageStatus.ACCEPTED:
-      return <div>{timeConverter(message.size)}</div>;
-    default:
-      return null;
+export default function CallHistory({ message }: ICallHistoryProps) {
+  if (message.status === MessageStatus.SENT) {
+    return (
+      <span className="inline-flex items-center gap-2 font-medium text-danger">
+        <MissedIcon fontSize="small" />
+        Missed call
+      </span>
+    );
   }
-}
-
-export default function CallHistory(props: ICallHistoryProps) {
-  const { message } = props;
   return (
-    <div>
-      <CallIcon />
-      <div>{renderStatus(message)}</div>
-    </div>
+    <span className="inline-flex items-center gap-2">
+      <CallIcon fontSize="small" />
+      {message.status === MessageStatus.ACCEPTED ? `Call · ${timeConverter(message.size)}` : "Call"}
+    </span>
   );
 }

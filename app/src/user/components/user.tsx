@@ -5,7 +5,6 @@ import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent 
 import type { IPhoto } from "src/user/types";
 import axios from "axios";
 import { useConnect } from "src/conversation/conversation-hooks";
-import styled from "@emotion/styled";
 import { avatarMale as defaultAvatar } from "../assets";
 import type { UserParams } from "src/route-params";
 
@@ -48,13 +47,6 @@ interface UserDetailProps {
   user: PublicProfile;
 }
 
-const Photo = styled.img`
-  align-self: center;
-  border-radius: 50%;
-  width: 250px;
-  border: 5px solid #fff;
-  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
-`;
 function UserDetail({ user }: UserDetailProps) {
   const [connect, isLoading] = useConnect();
   const navigate = useNavigate();
@@ -67,9 +59,13 @@ function UserDetail({ user }: UserDetailProps) {
     }
   }
   return (
-    <div style={{ height: "100%", padding: "1rem 0" }}>
-      <Center style={{ height: "340px" }}>
-        <Photo alt={user?.name} src={user.photo?.large ?? defaultAvatar} />
+    <div className="h-full py-4">
+      <Center className="h-85">
+        <img
+          className="w-62.5 rounded-full border-5 border-surface shadow-[2px_2px_5px_rgb(0_0_0/0.3)]"
+          alt={user.name}
+          src={user.photo?.large ?? defaultAvatar}
+        />
       </Center>
       <br />
       <Card>
@@ -80,16 +76,16 @@ function UserDetail({ user }: UserDetailProps) {
           </div>
           {user.about && (
             <>
-              <Divider style={{ margin: "0.5rem 0" }} />
+              <Divider className="!my-2" />
               <div>{user.about}</div>
             </>
           )}
-          {user.label && (
+          {Boolean(user.label?.length) && (
             <>
-              <Divider style={{ margin: "0.5rem 0" }} />
-              <div style={{ margin: "0 -0.25rem" }}>
-                {user.label?.map((label) => (
-                  <Chip style={{ margin: "0.25rem" }} label={label} key={label} />
+              <Divider className="!my-2" />
+              <div className="flex flex-wrap gap-2">
+                {user.label!.map((label) => (
+                  <Chip label={label} key={label} />
                 ))}
               </div>
             </>

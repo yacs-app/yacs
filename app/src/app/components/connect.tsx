@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Center, Loading, Alert, AlertTitle } from "src/ui";
 import { useNavigate, useParams } from "react-router";
 import { App } from "../../layouts/app";
@@ -20,7 +20,12 @@ export function Connect() {
   const [accept, , error] = useAcceptCode();
   const history = useNavigate();
   const params = useParams<TokenParams>();
+  const accepted = useRef<string>(undefined);
   useEffect(() => {
+    if (accepted.current === params.token) {
+      return;
+    }
+    accepted.current = params.token;
     accept(params.token!).then((x) => {
       if (!x) return;
       history(`/${x._id}`);

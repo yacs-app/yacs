@@ -5,6 +5,7 @@ import { io } from "../server";
 import { Conversation } from "../conversation/conversation-model";
 import { Message, MessageStatus } from "../message/message-model";
 import { createLogger } from "../libs/logger";
+import { mirrorMessage } from "../envelope/envelope-service";
 
 const logger = createLogger("call/controller");
 
@@ -82,6 +83,7 @@ export async function call(ctx: Context) {
     ctx.throw(422, "Call not possible to receiver found");
   }
   logger.info("Call initiated by user %s to user %s in conversation %s", currentUser.id, user.id, conversation.id);
+  mirrorMessage(conversation, message.attributes, ctx.state.device.id);
   io.to(user.id).emit(CallEvent.MAKE, message);
   ctx.body = message;
 }

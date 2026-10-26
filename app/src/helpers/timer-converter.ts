@@ -1,12 +1,12 @@
+const pad = (value: number) => String(value).padStart(2, "0");
+
 export function timeConverter(totalSec?: number): string {
-  if (!totalSec) {
-    return "0:0";
-  }
-  const hours = Math.floor(totalSec / 3600);
-  const minutes = Math.floor((totalSec - hours * 3600) / 60);
-  const seconds = totalSec - hours * 3600 - minutes * 60;
+  const total = Math.max(0, Math.floor(totalSec ?? 0));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
   if (hours === 0) {
-    return `${minutes}:${seconds}`;
+    return `${minutes}:${pad(seconds)}`;
   }
-  return `${hours}:${minutes}:${seconds}`;
+  return `${hours}:${pad(minutes)}:${pad(seconds)}`;
 }

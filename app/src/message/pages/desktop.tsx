@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Chat, Heading } from "../components/chat";
-import { Center, Alert, AlertTitle } from "src/ui";
+import { ChatNotFound } from "../components/chat-not-found";
+import { NO_MESSAGES } from "../redux/message-slice";
 
 import { useSelector } from "src/store/hooks";
 import { useParams } from "react-router";
@@ -12,7 +13,7 @@ export function ChatPageDesktop() {
 
   const conversation = useSelector((state) => state.conversation.data.find((x) => x._id === params.conversation));
 
-  const messages = useSelector((state) => (conversation ? (state.message[conversation._id] ?? []) : []));
+  const messages = useSelector((state) => (conversation && state.message[conversation._id]) || NO_MESSAGES);
 
   function handleClearSelection() {
     setSelected(new Set());
@@ -42,15 +43,7 @@ export function ChatPageDesktop() {
   }
 
   if (!conversation) {
-    return (
-      <div>
-        <Center>
-          <Alert style={{ textAlign: "left" }} severity="error">
-            <AlertTitle>Chat not found.</AlertTitle>
-          </Alert>
-        </Center>
-      </div>
-    );
+    return <ChatNotFound />;
   }
 
   return (

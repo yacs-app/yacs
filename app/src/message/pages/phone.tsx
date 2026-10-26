@@ -1,7 +1,7 @@
 import { forwardRef, useState } from "react";
 import { Chat, Heading } from "../components/chat";
+import { ChatNotFound } from "../components/chat-not-found";
 import { App } from "../../layouts/app";
-import { Center, Alert, AlertTitle } from "src/ui";
 
 import { useSelector } from "src/store/hooks";
 import { useParams } from "react-router";
@@ -45,11 +45,7 @@ export const ChatPagePhone = forwardRef<HTMLElement>(function ChatPagePhone({}, 
   if (!conversation) {
     return (
       <App ref={ref}>
-        <Center>
-          <Alert style={{ textAlign: "left" }} severity="error">
-            <AlertTitle>Chat not found.</AlertTitle>
-          </Alert>
-        </Center>
+        <ChatNotFound />
       </App>
     );
   }

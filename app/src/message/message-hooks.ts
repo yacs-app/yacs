@@ -1,8 +1,8 @@
 import { MessageEvent } from "@yacs/dto/events";
-import { useSocket, useSocketEvent } from "../socket-listener";
+import { useSocket } from "../socket-listener";
 import type { IMessage } from "./message-types";
 import { useDispatch } from "src/store/hooks";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import scrollTo from "animated-scroll-to";
 import { messageActions } from "./redux/message-slice";
 
@@ -37,6 +37,26 @@ export function useMessage(conversationId: string) {
   return { send, removeAll };
 }
 
-export function useOnMessage(callback: (message: IMessage) => void) {
-  useSocketEvent(MessageEvent.CREATE, callback);
+export function useFreshMessages(conversationId: string, isLoaded: boolean, messages: IMessage[]) {
+  const known = useRef<Set<string> | null>(null);
+  const loadedFor = useRef(conversationId);
+  if (loadedFor.current !== conversationId) {
+    loadedFor.current = conversationId;
+    known.current = null;
+  }
+  const fresh: IMessage[] = [];
+  if (known.current) {
+    for (const message of messages) {
+      if (known.current.has(message.key)) {
+        break;
+      }
+      fresh.push(message);
+    }
+  }
+  useEffect(() => {
+    if (isLoaded || known.current) {
+      known.current = new Set(messages.map((m) => m.key));
+    }
+  });
+  return fresh;
 }

@@ -57,6 +57,7 @@ app.get("/conversations", conversationController.index);
 app.post("/conversations", conversationController.create);
 app.get("/conversations/:conversation/users", conversationController.users);
 app.post("/conversations/:conversation/messages/remove", messageController.removeMessages);
+app.post("/conversations/:conversation/messages/synced", messageController.markSynced);
 app.post("/conversations/accept", conversationController.accept);
 app.put("/conversations/:conversation", conversationController.update);
 app.delete("/conversations/:conversation", conversationController.remove);

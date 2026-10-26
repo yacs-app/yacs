@@ -1,22 +1,10 @@
-import { useState } from "react";
-import { App } from "../../layouts/app";
-import {
-  Center,
-  Loading,
-  Alert,
-  Avatar,
-  CircularProgress,
-  IconButton,
-  List,
-  ListItemAvatar,
-  ListItemText,
-  Time,
-  ListItemButton,
-} from "src/ui";
-import { LocationOn } from "src/ui/icons";
-import { fetchUsers, getLocation, updateLocation } from "../discover.api";
+import { useState, type HTMLProps } from "react";
 import { useAsync } from "react-use";
 import { useNavigate } from "react-router";
+import { App } from "../../layouts/app";
+import { Alert, Avatar, Button, ButtonBase, Loading, Time } from "src/ui";
+import { NearMeOutlined as NearbyIcon, MyLocationRounded as LocationIcon } from "src/ui/icons";
+import { fetchUsers, getLocation, updateLocation } from "../discover.api";
 import { DiscoverFilter } from "./discover-filter";
 import { type IFilter } from "../discover.interfaces";
 import { type IUser } from "../../user/types";
@@ -27,254 +15,147 @@ const defaultFilter: IFilter = {
   label: [],
 };
 
-export default function DiscoverPage() {
-  const [refresh, setRefresh] = useState(0);
-  const [filters, setFilters] = useState<IFilter>(defaultFilter);
-  return (
-    <App header={<Heading onRefresh={() => setRefresh((x) => x + 1)} />}>
-      <div style={{ flex: "1 1 auto", overflow: "auto" }}>
-        <Discover filters={filters} refresh={refresh} />
-      </div>
-      <DiscoverFilter filters={filters} onChange={setFilters} />
-    </App>
-  );
+interface UpdateLocationProps {
+  onUpdated(): void;
 }
 
-interface IHeadingProps {
-  onRefresh(): void;
+interface ResultsProps {
+  filters: IFilter;
+  refresh: number;
 }
-function Heading(props: IHeadingProps) {
+
+interface ProfileProps {
+  user: IUser;
+}
+
+function formatDistance(km: number) {
+  return km < 1 ? `${Math.round(km * 1000)} m` : `${(Math.round(km * 10) / 10).toFixed(1)} km`;
+}
+
+function UpdateLocation({ onUpdated }: UpdateLocationProps) {
   const [loading, setLoading] = useState(false);
-  async function handleUpdateLocation() {
+  const [error, setError] = useState<string>();
+  async function handleUpdate() {
     setLoading(true);
+    setError(undefined);
     try {
-      const loc = await getLocation();
-      await updateLocation(loc.coords);
-      props.onRefresh();
-    } catch (err: any) {
-      alert(err.message);
+      const location = await getLocation();
+      await updateLocation(location.coords);
+      onUpdated();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to update location");
     }
     setLoading(false);
   }
   return (
-    <div style={{ justifyContent: "space-between", display: "flex" }}>
-      <h3>Find near you</h3>
-      <div>
-        <IconButton onClick={handleUpdateLocation} disabled={loading} style={{ color: "inherit" }}>
-          {loading ? <CircularProgress size={18} color="inherit" /> : <LocationOn />}
-        </IconButton>
+    <div className="flex flex-col items-end">
+      <Button variant="outlined" loading={loading} startIcon={<LocationIcon />} onClick={handleUpdate}>
+        Update location
+      </Button>
+      {error && <span className="mt-1 text-xs text-danger">{error}</span>}
+    </div>
+  );
+}
+
+function Profile({ user }: ProfileProps) {
+  const navigate = useNavigate();
+  return (
+    <ButtonBase
+      onClick={() => navigate(`/@/${user._id}`)}
+      className="!flex w-full !justify-start gap-4 !px-5 !py-4 text-left hover:bg-canvas"
+    >
+      <Avatar src={user.photo?.large ?? avatarMale} alt={user.name} className="!size-14 shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-semibold text-ink">{user.name}</span>
+        {user.about && <span className="mt-0.5 block truncate text-sm text-muted">{user.about}</span>}
+        <span className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+          {user.distance !== undefined && <span className="font-medium text-ink">{formatDistance(user.distance)} away</span>}
+          <span aria-hidden>·</span>
+          {user.isOnline ? (
+            <span className="font-medium text-online">Online</span>
+          ) : (
+            <span>
+              Last seen <Time value={user.lastSeen} />
+            </span>
+          )}
+        </span>
+      </span>
+    </ButtonBase>
+  );
+}
+
+function EmptyResults() {
+  return (
+    <div className="flex flex-col items-center px-6 py-14 text-center">
+      <div className="mb-4 grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
+        <NearbyIcon />
+      </div>
+      <h2 className="m-0 text-base font-semibold text-ink">No one nearby yet</h2>
+      <p className="m-0 mt-1.5 max-w-xs text-sm text-muted">Try a wider distance in filters, or check back later.</p>
+    </div>
+  );
+}
+
+function Results({ filters, refresh }: ResultsProps) {
+  const users = useAsync(() => fetchUsers(filters), [refresh, filters]);
+  if (users.loading) {
+    return (
+      <div className="py-14">
+        <Loading />
+      </div>
+    );
+  }
+  if (users.error) {
+    return (
+      <div className="p-5">
+        <Alert severity="error">{users.error.message}</Alert>
+      </div>
+    );
+  }
+  if (!users.value?.length) {
+    return <EmptyResults />;
+  }
+  return (
+    <div className="divide-y divide-line">
+      {users.value.map((user) => (
+        <Profile key={user._id} user={user} />
+      ))}
+    </div>
+  );
+}
+
+function DiscoverContent(props: HTMLProps<HTMLDivElement>) {
+  const [refresh, setRefresh] = useState(0);
+  const [filters, setFilters] = useState<IFilter>(defaultFilter);
+  return (
+    <div {...props}>
+      <div className="mx-auto w-full max-w-2xl px-4 py-6 md:py-10">
+        <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+          <div className="hidden md:block">
+            <h1 className="m-0 text-2xl font-bold tracking-tight text-ink">Discover</h1>
+            <p className="m-0 mt-1 text-sm text-muted">People near you who are open to a chat.</p>
+          </div>
+          <div className="ml-auto flex items-start gap-2">
+            <DiscoverFilter filters={filters} onChange={setFilters} />
+            <UpdateLocation onUpdated={() => setRefresh((x) => x + 1)} />
+          </div>
+        </header>
+        <section className="overflow-hidden rounded-2xl border border-line bg-surface">
+          <Results filters={filters} refresh={refresh} />
+        </section>
       </div>
     </div>
   );
 }
 
-interface IDiscoverProps {
-  filters: IFilter;
-  refresh: number;
+export function DiscoverPageDesktop() {
+  return <DiscoverContent className="h-full overflow-auto bg-canvas" />;
 }
-function Discover({ refresh, filters }: IDiscoverProps) {
-  const user = useAsync(async () => fetchUsers(filters), [refresh, filters]);
-  if (user.loading) {
-    return <Loading />;
-  }
-  if (user.error) {
-    return (
-      <Center>
-        <Alert>{user.error.message}</Alert>
-      </Center>
-    );
-  }
-  if (!user.value!.length) {
-    return <EmptyDiscoverLanding />;
-  }
+
+export default function DiscoverPage() {
   return (
-    <List>
-      {user.value!.map((u) => (
-        <DiscoverProfile key={u._id} user={u} />
-      ))}
-    </List>
-  );
-}
-
-interface IProfileProps {
-  user: IUser;
-}
-
-function DiscoverProfile({ user }: IProfileProps) {
-  const router = useNavigate();
-  function handleProfile() {
-    router(`/@/${user._id}`);
-  }
-  const secondary = (
-    <>
-      <div>{user.about}</div>
-      <div>
-        <strong>
-          {formatDistance(user.distance!)}
-          KM
-        </strong>{" "}
-        away
-      </div>
-      <div>{user.isOnline ? "Online" : <Time value={user.lastSeen} />}</div>
-    </>
-  );
-  return (
-    <ListItemButton component="button" onClick={handleProfile}>
-      <ListItemAvatar style={{ minWidth: 120 }}>
-        <Avatar style={{ height: 100, width: 100 }} alt={user.name} src={user.photo?.large ?? avatarMale} />
-      </ListItemAvatar>
-      <ListItemText primary={user.name} secondary={secondary} slotProps={{ secondary: { component: "div" } }} />
-    </ListItemButton>
-  );
-}
-
-function formatDistance(d: number) {
-  return (Math.round(d * 100) / 100).toFixed(2);
-}
-
-function EmptyDiscoverLanding() {
-  return (
-    <Center
-      style={{
-        padding: "3rem 2rem",
-        textAlign: "center",
-        background: "radial-gradient(ellipse at center, rgba(120, 119, 198, 0.03) 0%, transparent 70%)",
-        minHeight: "60vh",
-        display: "flex",
-        alignItems: "center",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "480px",
-          margin: "0 auto",
-          transform: "translateY(-20px)",
-        }}
-      >
-        <div
-          style={{
-            fontSize: "5rem",
-            marginBottom: "1.5rem",
-            filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.1))",
-            animation: "float 3s ease-in-out infinite",
-          }}
-        >
-          ✨
-        </div>
-
-        <h1
-          style={{
-            fontSize: "2.2rem",
-            fontWeight: "700",
-            margin: "0 0 1.5rem 0",
-            background: "linear-gradient(135deg, #ff6b6b 0%, #ee5a24 25%, #5f27cd 50%, #00d2d3 75%, #ff9ff3 100%)",
-            backgroundSize: "300% 300%",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-            animation: "gradientShift 4s ease infinite",
-            letterSpacing: "-0.02em",
-          }}
-        >
-          Your Vibe Tribe Awaits
-        </h1>
-
-        <p
-          style={{
-            color: "#555",
-            lineHeight: "1.7",
-            marginBottom: "3rem",
-            fontSize: "1.1rem",
-            fontWeight: "400",
-            opacity: "0.8",
-          }}
-        >
-          The radar is quiet for now, but magic happens when you least expect it.
-          <br />
-          <span
-            style={{
-              background: "linear-gradient(45deg, #ff6b6b, #5f27cd)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              fontWeight: "600",
-            }}
-          >
-            Expand your radius or check back soon! ⚡
-          </span>
-        </p>
-
-        <div
-          style={{
-            display: "flex",
-            gap: "2.5rem",
-            justifyContent: "center",
-            marginTop: "3rem",
-          }}
-        >
-          {[
-            { emoji: "🔥", label: "Ignite", color: "#ff6b6b" },
-            { emoji: "💫", label: "Connect", color: "#5f27cd" },
-            { emoji: "⚡", label: "Spark", color: "#00d2d3" },
-          ].map((item, index) => (
-            <div
-              key={item.label}
-              style={{
-                textAlign: "center",
-                animation: `fadeInUp 0.8s ease ${index * 0.2}s both`,
-              }}
-            >
-              <div
-                style={{
-                  fontSize: "2.5rem",
-                  marginBottom: "0.8rem",
-                  transition: "transform 0.3s ease",
-                  cursor: "pointer",
-                  filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.1))",
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.2) rotate(10deg)")}
-                onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1) rotate(0deg)")}
-              >
-                {item.emoji}
-              </div>
-              <div
-                style={{
-                  fontSize: "0.95rem",
-                  color: item.color,
-                  fontWeight: "600",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.5px",
-                }}
-              >
-                {item.label}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <style>{`
-          @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-          }
-
-          @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-          }
-
-          @keyframes fadeInUp {
-            0% {
-              opacity: 0;
-              transform: translateY(30px);
-            }
-            100% {
-              opacity: 1;
-              transform: translateY(0);
-            }
-          }
-        `}</style>
-      </div>
-    </Center>
+    <App title="Discover">
+      <DiscoverContent className="min-h-0 flex-1 overflow-auto bg-canvas" />
+    </App>
   );
 }

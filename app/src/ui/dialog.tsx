@@ -11,11 +11,6 @@ import {
 } from "@mui/material";
 import { useScreen } from "../hooks";
 
-import styled from "@emotion/styled";
-
-const Container = styled.div`
-  padding: 0.5rem 1.5rem;
-`;
 export interface IDialogProps {
   title?: string;
   open: boolean;
@@ -35,8 +30,8 @@ export function Dialog({ children, title, actions, dialogProps, drawerProps, pap
     return (
       <Drawer {...drawerProps} {...props} slotProps={{ paper: paperProps }} title={title} anchor="bottom">
         {title && <DialogTitle>{title}</DialogTitle>}
-        <Container>{children}</Container>
-        {actions && <Container style={{ textAlign: "right" }}>{actions}</Container>}
+        <div className="px-6 py-2">{children}</div>
+        {actions && <div className="px-6 py-2 text-right">{actions}</div>}
       </Drawer>
     );
   }
