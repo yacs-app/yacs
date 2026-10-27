@@ -14,6 +14,7 @@ export interface ICallState {
   active: boolean;
   messageId?: string;
   conversationId?: string;
+  remotePeerId?: string;
   status: CallStatus;
   type: "incoming" | "outgoing";
   duration: number;

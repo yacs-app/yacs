@@ -3,274 +3,275 @@ import { Types, CallStatus, type ICallState } from "./types";
 import type { Peer, MediaConnection } from "peerjs";
 import { peerConfig } from "../config";
 import Axios from "axios";
-import * as timer from "../helpers/timer";
 import * as ringtone from "../helpers/ringtone";
 import { CallEvent } from "@yacs/dto/events";
-import { type IMessage } from "../message/message-types";
-import { MessageStatus } from "../message/message-types";
+import { type IMessage, MessageStatus } from "../message/message-types";
 import { getSocket } from "../socket";
 import { messageActions } from "src/message/redux/message-slice";
 import { addOrUpdate } from "src/message/message-service";
+import { errorMessage } from "src/helpers/request";
 
-async function loadPeer() {
-  const { Peer } = await import("peerjs");
-  return Peer;
+const RING_TIMEOUT = 45000;
+
+export interface IncomingCall extends IMessage {
+  callerPeerId: string;
 }
 
-async function incoming(message: IMessage) {
-  const Peer = await loadPeer();
-  const peer = new Peer(message.conversationId, peerConfig);
-  store.dispatch({
-    type: Types.SET,
-    payload: {
-      peer,
-    },
+interface CallEventPayload {
+  messageId: string;
+  conversationId: string;
+}
+
+let localStream: MediaStream | null = null;
+let remoteAudio: HTMLAudioElement | null = null;
+let ringTimer: ReturnType<typeof setTimeout> | undefined;
+let clockTimer: ReturnType<typeof setInterval> | undefined;
+let duration = 0;
+
+function setCallState(payload: Partial<ICallState>) {
+  store.dispatch({ type: Types.SET, payload });
+}
+
+function isCurrentCall(call: MediaConnection) {
+  return store.getState().call.call === call;
+}
+
+async function createPeer() {
+  const { Peer } = await import("peerjs");
+  const peer = new Peer(peerConfig);
+  await new Promise<void>((resolve, reject) => {
+    peer.once("open", () => resolve());
+    peer.once("error", reject);
   });
   peer.on("error", (err) => {
-    console.log("peer", err);
+    if (store.getState().call.peer === peer) {
+      fail(err);
+    }
   });
-  peer.on("call", (call) => {
-    askAnswer(message, call, peer);
-  });
-}
-export function onCall(message: IMessage) {
-  addOrUpdate({ ...message, key: message._id! });
-  incoming(message).catch((err) => console.error("Unable to receive call", err));
-}
-
-function playStream(stream: MediaStream) {
-  const audio = new Audio();
-  audio.srcObject = stream;
-  audio.play();
+  return peer;
 }
 
 async function getAudioStream() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    return null;
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error("Calls are not supported in this browser");
   }
   try {
     return await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-  } catch (err) {
-    return null;
+  } catch {
+    throw new Error("Microphone permission is required for calls");
   }
 }
 
-function stopAudioTrack(stream: MediaStream) {
-  const tracks = stream.getAudioTracks();
-  if (tracks[0]) {
-    tracks[0].stop();
-  }
+function playStream(stream: MediaStream) {
+  remoteAudio ??= new Audio();
+  remoteAudio.srcObject = stream;
+  remoteAudio.play().catch((err) => setCallState({ error: errorMessage(err) }));
 }
 
-function setCallState(payload: Partial<ICallState>) {
-  store.dispatch({
-    type: Types.SET,
-    payload,
+function attach(call: MediaConnection) {
+  setCallState({ call });
+  call.on("stream", playStream);
+  call.on("close", () => {
+    if (isCurrentCall(call)) {
+      disconnect();
+    }
+  });
+  call.on("error", (err) => {
+    if (isCurrentCall(call)) {
+      fail(err);
+    }
   });
 }
 
-let localStream: MediaStream | null;
+function release(call?: MediaConnection, peer?: Peer) {
+  clearTimeout(ringTimer);
+  ringtone.stop();
+  ringtone.stopDialTone();
+  call?.close();
+  peer?.destroy();
+  localStream?.getTracks().forEach((track) => track.stop());
+  localStream = null;
+  if (remoteAudio) {
+    remoteAudio.pause();
+    remoteAudio.srcObject = null;
+    remoteAudio = null;
+  }
+}
+
+function fail(err: unknown) {
+  const { call, peer } = store.getState().call;
+  setCallState({ call: undefined, peer: undefined, error: errorMessage(err) });
+  release(call, peer);
+  stopClock();
+}
+
+function endCall() {
+  const { call, peer } = store.getState().call;
+  setCallState({ active: false, error: undefined, remotePeerId: undefined, call: undefined, peer: undefined });
+  release(call, peer);
+  const total = stopClock();
+  if (total > 0) {
+    updateDurationHistory(total);
+  }
+  return total;
+}
+
+function notifyDisconnect(messageId: string | undefined, total: number) {
+  if (messageId) {
+    getSocket().emit(CallEvent.DISCONNECT, { messageId, duration: total });
+  }
+}
+
 export async function make(conversationId: string) {
+  if (store.getState().call.active) {
+    return;
+  }
   ringtone.playDialTone();
-  store.dispatch({
-    type: Types.SET,
-    payload: {
-      active: true,
-      conversationId,
-      type: "outgoing",
-      status: CallStatus.CONNECTING,
-    },
+  setCallState({
+    active: true,
+    conversationId,
+    messageId: undefined,
+    type: "outgoing",
+    status: CallStatus.CONNECTING,
+    error: undefined,
+    duration: 0,
   });
   try {
-    const { data: message } = await Axios.post(`/api/conversations/${conversationId}/call`);
-    store.dispatch({
-      type: Types.SET,
-      payload: {
-        messageId: message._id,
-      },
-    });
-    store.dispatch(messageActions.add({ ...message, isAuthor: true, key: message._id }));
-    const Peer = await loadPeer();
-    const peer = new Peer(peerConfig);
-    peer.on("error", (err) => {
-      store.dispatch({
-        type: Types.SET,
-        payload: {
-          error: err.message,
-        },
-      });
-    });
-    await timer.sleep(1000);
     localStream = await getAudioStream();
-    if (!localStream) {
-      setCallState({ error: "Call not supported" });
+    const peer = await createPeer();
+    if (!store.getState().call.active) {
+      peer.destroy();
       return;
     }
-    const call = peer.call(message.conversationId, localStream);
-    call.on("stream", (stream) => {
-      if (stream.active) {
-        playStream(stream);
+    setCallState({ peer });
+    peer.on("call", (call) => {
+      const state = store.getState().call;
+      if (!state.active || state.call || !localStream) {
+        call.close();
+        return;
       }
+      call.answer(localStream);
+      attach(call);
     });
-
-    store.dispatch({
-      type: Types.SET,
-      payload: { call, peer },
-    });
-
-    call.on("close", () => {
-      store.dispatch({
-        type: Types.SET,
-        payload: { active: false },
-      });
-      peer.destroy();
-    });
-  } catch (err: any) {
-    store.dispatch({
-      type: Types.SET,
-      payload: {
-        error: err.message,
-      },
-    });
+    const { data: message } = await Axios.post<IMessage>(`/api/conversations/${conversationId}/call`, { peerId: peer.id });
+    if (!store.getState().call.active) {
+      notifyDisconnect(message._id, 0);
+      return;
+    }
+    setCallState({ messageId: message._id });
+    store.dispatch(messageActions.add({ ...message, isAuthor: true, key: message._id! }));
+    ringTimer = setTimeout(disconnect, RING_TIMEOUT);
+  } catch (err) {
+    fail(err);
   }
 }
 
-function askAnswer(message: IMessage, call: MediaConnection, peer: Peer) {
+export function onCall(message: IncomingCall) {
+  addOrUpdate({ ...message, key: message._id! });
+  if (store.getState().call.active) {
+    notifyDisconnect(message._id, 0);
+    return;
+  }
   ringtone.play();
-  store.dispatch({
-    type: Types.SET,
-    payload: {
-      active: true,
-      conversationId: message.conversationId,
-      messageId: message._id,
-      type: "incoming",
-      status: CallStatus.CONNECTING,
-      call,
-    },
+  setCallState({
+    active: true,
+    conversationId: message.conversationId,
+    messageId: message._id,
+    remotePeerId: message.callerPeerId,
+    type: "incoming",
+    status: CallStatus.CONNECTING,
+    error: undefined,
+    duration: 0,
   });
-
-  call.on("close", () => {
-    store.dispatch({
-      type: Types.SET,
-      payload: {
-        active: false,
-      },
-    });
-    peer.destroy();
-  });
-
-  call.on("stream", (stream) => {
-    if (stream.active) {
-      playStream(stream);
-    }
-  });
+  ringTimer = setTimeout(endCall, RING_TIMEOUT);
 }
 
 export async function answer() {
+  const state = store.getState().call;
+  if (!state.active || state.type !== "incoming" || !state.remotePeerId) {
+    return;
+  }
+  clearTimeout(ringTimer);
   ringtone.stop();
-  const callState = store.getState().call;
-  localStream = await getAudioStream();
-  const call = callState!.call!;
-  call.answer(localStream || undefined);
-  store.dispatch({
-    type: Types.STATUS,
-    payload: CallStatus.CONNECTED,
-  });
-  startClock();
-  updateConnectedHistory();
-  getSocket().emit(CallEvent.ANSWER, { messageId: callState.messageId });
+  try {
+    localStream = await getAudioStream();
+    const peer = await createPeer();
+    setCallState({ peer });
+    attach(peer.call(state.remotePeerId, localStream));
+    setCallState({ status: CallStatus.CONNECTED });
+    startClock();
+    updateConnectedHistory();
+    getSocket().emit(CallEvent.ANSWER, { messageId: state.messageId });
+  } catch (err) {
+    fail(err);
+    notifyDisconnect(state.messageId, 0);
+  }
 }
 
-export function handleAnswer() {
+export function handleAnswer({ messageId }: CallEventPayload) {
+  const state = store.getState().call;
+  if (!state.active || state.messageId !== messageId) {
+    return;
+  }
+  if (state.type === "incoming") {
+    endCall();
+    return;
+  }
+  clearTimeout(ringTimer);
   ringtone.stopDialTone();
-  store.dispatch({
-    type: Types.STATUS,
-    payload: CallStatus.CONNECTED,
-  });
+  setCallState({ status: CallStatus.CONNECTED });
   updateConnectedHistory();
   startClock();
 }
 
-export async function disconnect() {
-  const callState = store.getState().call;
-  ringtone.stop();
-  ringtone.stopDialTone();
-  const call = callState.call;
-  if (call) {
-    call.close();
+export function disconnect() {
+  const { active, messageId } = store.getState().call;
+  if (!active) {
+    return;
   }
-  if (callState.peer) {
-    callState.peer.destroy();
-  }
-  const totalDuration = stopClock();
-  updateDurationHistory(totalDuration);
-  store.dispatch({
-    type: Types.SET,
-    payload: { active: false, error: undefined },
-  });
-  if (localStream) {
-    stopAudioTrack(localStream);
-  }
-  localStream = null;
-  getSocket().emit(CallEvent.DISCONNECT, { messageId: callState.messageId, duration: totalDuration });
+  notifyDisconnect(messageId, endCall());
 }
 
-export function decline() {}
+export function onRemoteDisconnect({ messageId }: CallEventPayload) {
+  const state = store.getState().call;
+  if (!state.active || state.messageId !== messageId) {
+    return;
+  }
+  endCall();
+}
 
 export function cancel() {
   disconnect();
 }
 
-let clockTimeout: NodeJS.Timeout | null = null;
-let duration = 0;
-
 function startClock() {
-  // Clear existing timeout to prevent multiple clocks
-  if (clockTimeout) {
-    clearInterval(clockTimeout);
-  }
-
-  clockTimeout = setInterval(() => {
-    store.dispatch({
-      type: Types.SET,
-      payload: { duration },
-    });
+  clearInterval(clockTimer);
+  duration = 0;
+  clockTimer = setInterval(() => {
     duration += 1;
+    setCallState({ duration });
   }, 1000);
 }
 
 function stopClock() {
-  if (clockTimeout) {
-    clearInterval(clockTimeout);
-    clockTimeout = null;
-  }
-  const totalDuration = duration;
+  clearInterval(clockTimer);
+  clockTimer = undefined;
+  const total = duration;
   duration = 0;
-  store.dispatch({
-    type: Types.SET,
-    payload: { duration },
-  });
-  return totalDuration;
+  setCallState({ duration });
+  return total;
 }
 
-function updateDurationHistory(d: number) {
-  const callState = store.getState().call;
-  store.dispatch(
-    messageActions.update({
-      _id: callState.messageId!,
-      conversationId: callState.conversationId!,
-      size: d,
-    }),
-  );
+function updateDurationHistory(total: number) {
+  const { messageId, conversationId } = store.getState().call;
+  if (messageId && conversationId) {
+    store.dispatch(messageActions.update({ _id: messageId, conversationId, size: total }));
+  }
 }
 
 function updateConnectedHistory() {
-  const callState = store.getState().call;
-  store.dispatch(
-    messageActions.update({
-      _id: callState.messageId!,
-      conversationId: callState.conversationId!,
-      status: MessageStatus.ACCEPTED,
-    } as any),
-  );
+  const { messageId, conversationId } = store.getState().call;
+  if (messageId && conversationId) {
+    store.dispatch(messageActions.update({ _id: messageId, conversationId, status: MessageStatus.ACCEPTED }));
+  }
 }

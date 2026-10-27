@@ -46,7 +46,7 @@ export function listenEvents(socket: Socket) {
   socket.on(MessageEvent.DELETE, onRemoveMessages);
   socket.on(ConversationEvent.DELETE, onRemoveConversation);
   socket.on(ConversationEvent.UPDATE, onConversationUpdate);
-  socket.on(CallEvent.DISCONNECT, callAction.disconnect);
+  socket.on(CallEvent.DISCONNECT, callAction.onRemoteDisconnect);
   socket.on(CallEvent.ANSWER, callAction.handleAnswer);
   socket.on(MessageEvent.READ, onMessageRead);
   startDelivery(socket, onLocalMessage);
