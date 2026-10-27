@@ -1,10 +1,10 @@
-import Axios from "axios";
+import Axios, { AxiosError } from "axios";
 import { ConversationSchema } from "@yacs/dto/conversation";
 import { type IConversation } from "./types";
 import { conversationSchemaToConversation } from "./schema-converter";
 import { store } from "../store";
 import type { IUser } from "../user/types";
-import { request } from "src/helpers/request";
+import { errorMessage, request } from "src/helpers/request";
 import { conversationActions } from "./redux/conversation-slice";
 import { getSocket } from "src/socket";
 import { MessageEvent } from "@yacs/dto/events";
@@ -12,7 +12,8 @@ import { fetchConversations } from "src/app/app.service";
 import * as notify from "./../helpers/notification";
 import { updateConversation } from "./refresh";
 import { updateSeen } from "src/message/message-service";
-import { loadMessages, loadUnreads } from "src/message/message-history";
+import { loadMessages } from "src/message/message-history";
+import { messageActions } from "src/message/redux/message-slice";
 import { deleteConversation } from "src/db/message-db";
 import * as notificationAction from "../notification/notification.action";
 
@@ -24,23 +25,29 @@ export async function acceptCode(code: string) {
   try {
     const { data } = await Axios.post<IConversation>("/api/conversations/accept", { code });
     return data;
-  } catch (err: any) {
-    throw new Error(err.response?.data ?? err.message);
+  } catch (err) {
+    throw new Error(errorMessage(err));
   }
 }
 
+async function showLocalMessages(conversation: IConversation) {
+  const messages = await loadMessages(conversation);
+  store.dispatch(messageActions.load({ conversationId: conversation._id, messages }));
+}
+
 export async function fetch(id: string) {
+  const known = store.getState().conversation.data.find((c) => c._id === id);
+  const local = known && !known.isGroup ? showLocalMessages(known) : undefined;
   try {
     const [data] = await request.get(`/api/conversations/${id}`, ConversationSchema);
     const conversation = conversationSchemaToConversation(data);
     if (!conversation.isGroup) {
-      conversation.messages = await loadMessages(conversation);
-      conversation.unreads = await loadUnreads(conversation);
+      await (local ?? showLocalMessages(conversation));
     }
     return conversation;
-  } catch (err: any) {
-    const data = err.response?.data;
-    throw data ? new Error(typeof data === "string" ? data : (data.message ?? err.message)) : err;
+  } catch (err) {
+    await local;
+    throw err instanceof AxiosError ? new Error(errorMessage(err)) : err;
   }
 }
 
@@ -56,8 +63,8 @@ export async function connect(id: string) {
   try {
     const { data } = await Axios.post<IConversation>(`/api/connect/${id}`);
     return data;
-  } catch (err: any) {
-    throw new Error(err.response?.data ?? err.message);
+  } catch (err) {
+    throw new Error(errorMessage(err));
   }
 }
 
@@ -158,6 +165,6 @@ export function onWakeUp() {
   if (!conversation) {
     return;
   }
-  store.dispatch(notificationAction.clearByRef(conversation._id) as any);
+  store.dispatch(notificationAction.clearByRef(conversation._id));
   updateSeen(conversation);
 }

@@ -12,6 +12,8 @@ import { ErrorBoundary } from "./error-boundary";
 import { StrictMode, type ReactElement } from "react";
 import { listenEvents } from "./socket-events";
 import { getSocket } from "./socket";
+import { startBackgroundSync } from "./app/startup";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./styles/main.css";
 
 const queryClient = new QueryClient({
@@ -50,4 +52,5 @@ export function renderApp(App: typeof AppType, el: HTMLDivElement) {
       </Providers>
     </StrictMode>,
   );
+  startBackgroundSync();
 }

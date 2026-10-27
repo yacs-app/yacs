@@ -3,7 +3,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @theme inline {
-  --font-sans: var(--mui-font-family, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --font-sans: var(--mui-font-family, "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif);
   --color-primary: var(--mui-palette-primary-main);
   --color-primary-dark: var(--mui-palette-primary-dark);
   --color-primary-soft: var(--mui-palette-primary-light);
@@ -42,6 +42,29 @@
 }
 
 @layer components {
+  .message-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 64px;
+  }
+
+  .animate-dots::after {
+    content: "...";
+    display: inline-block;
+    width: 1.1em;
+    text-align: left;
+    animation: dots 1.2s steps(1, end) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .message-row {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 64px;
+    }
+
+    .animate-dots::after {
+      animation: none;
+    }
+  }
+
   .chat-canvas {
     background-color: #eef2f3;
     background-image: radial-gradient(rgb(15 23 42 / 0.06) 1px, transparent 1px);
@@ -85,5 +108,20 @@
   .cropper-canvas img {
     display: block;
     max-width: 100%;
+  }
+}
+
+@keyframes dots {
+  0% {
+    content: "";
+  }
+  25% {
+    content: ".";
+  }
+  50% {
+    content: "..";
+  }
+  75% {
+    content: "...";
   }
 }

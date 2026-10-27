@@ -12,10 +12,10 @@ export function ConversationContainer({ query }: IProps) {
   const createConversation = useCreateConversation();
 
   const filteredConversations = useMemo(() => {
-    if (!query) return conversations;
-    const q = new RegExp(`${query}`, "i");
+    const q = query?.trim().toLowerCase();
+    if (!q) return conversations;
     return conversations.filter((conv) => {
-      return q.test(conv.user?.name ?? "") || q.test(conv.name || "");
+      return (conv.user?.name ?? "").toLowerCase().includes(q) || (conv.name ?? "").toLowerCase().includes(q);
     });
   }, [conversations, query]);
 

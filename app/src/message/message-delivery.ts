@@ -225,8 +225,8 @@ async function applyStatus(conversationId: string, ids: string[], status: Messag
   const changed = await db.updateMessages(ids, (m) =>
     m.conversationId === conversationId && m.userId !== from && status > m.status ? { ...m, status } : undefined,
   );
-  for (const message of changed) {
-    store.dispatch(messageActions.update({ _id: message._id, conversationId, status }));
+  if (changed.length) {
+    store.dispatch(messageActions.setStatus({ conversationId, ids: changed.map((m) => m._id), status }));
   }
   const conversation = findConversation(conversationId);
   if (from === auth.user._id && status >= MessageStatus.SEEN && conversation?.unreads.length) {

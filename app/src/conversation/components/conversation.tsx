@@ -117,18 +117,13 @@ function Conversation({ conversation, style }: IConversationProps) {
               {lastMessage && (
                 <Time
                   value={lastMessage.createdAt}
-                  style={{
-                    flexShrink: 0,
-                    fontSize: 12,
-                    fontWeight: unreads ? 700 : 500,
-                    color: unreads ? "var(--color-primary)" : "var(--color-muted)",
-                  }}
+                  className={classnames("shrink-0 text-xs", unreads ? "font-bold text-primary" : "font-medium text-muted")}
                 />
               )}
             </div>
             <div className="mt-0.5 flex items-center justify-between gap-2">
               {conversation.typing ? (
-                <Wait style={{ color: "var(--color-primary)", fontSize: 13, fontWeight: 500 }}>{conversation.typing}</Wait>
+                <Wait className="text-[13px] font-medium text-primary">{conversation.typing}</Wait>
               ) : (
                 <span className={classnames("truncate text-[13px]", unreads ? "font-medium text-ink" : "text-muted")}>
                   {lastMessage?.text ?? "No messages yet"}

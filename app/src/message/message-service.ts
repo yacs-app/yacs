@@ -1,8 +1,7 @@
 import { MessagesSchema } from "@yacs/dto/message";
-import { request } from "src/helpers/request";
+import { errorMessage, request } from "src/helpers/request";
 import { messageSchemaToMessage } from "src/conversation/schema-converter";
 import type { IMessage, MessageEventPayload } from "./message-types";
-import { dateToJson } from "src/helpers/date";
 import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
 import type { IUser } from "../user/types";
 import { type AppState, store } from "../store";
@@ -27,9 +26,18 @@ import { toStoredMessage } from "src/db/message-db";
 import { deliverMessage, sendStatus } from "./message-delivery";
 import { loadMessages } from "./message-history";
 
-export async function fetchAll(conversation: string, query: any = {}): Promise<IMessage[]> {
-  dateToJson(query);
-  const [messages] = await request.get(`/api/conversations/${conversation}/messages`, MessagesSchema, { params: query });
+interface MessageQuery {
+  before?: Date | string;
+  after?: Date | string;
+}
+
+function toQueryDate(value?: Date | string) {
+  return value instanceof Date ? value.toJSON() : value;
+}
+
+export async function fetchAll(conversation: string, query: MessageQuery = {}): Promise<IMessage[]> {
+  const params = { before: toQueryDate(query.before), after: toQueryDate(query.after) };
+  const [messages] = await request.get(`/api/conversations/${conversation}/messages`, MessagesSchema, { params });
   return messages.data.map(messageSchemaToMessage);
 }
 
@@ -219,13 +227,12 @@ export async function sendImage(conversation: IConversation, file: File) {
     store.dispatch(conversationActions.update({ _id: conversation._id, reply: undefined }));
   }
   try {
-    const { data: message } = await axios.post(`/api/conversations/${conversation._id}/send-file`, formData);
+    const { data: message } = await axios.post<IMessage>(`/api/conversations/${conversation._id}/send-file`, formData);
     store.dispatch(messageActions.updateByKey({ ...message, key }));
     return message;
-  } catch (err: any) {
-    store.dispatch(
-      messageActions.updateByKey({ key, conversationId: conversation._id, _error: err.response?.data ?? err.message }),
-    );
+  } catch (err) {
+    store.dispatch(messageActions.updateByKey({ key, conversationId: conversation._id, _error: errorMessage(err) }));
+    return undefined;
   }
 }
 
@@ -242,15 +249,9 @@ export function updateSeen(conversation: IConversation) {
 }
 
 export function onMessageRead(payload: IMessageReadPayload) {
-  for (const id of payload.messages) {
-    store.dispatch(
-      messageActions.update({
-        conversationId: payload.conversation,
-        _id: id,
-        status: MessageStatus.SEEN,
-      }),
-    );
-  }
+  store.dispatch(
+    messageActions.setStatus({ conversationId: payload.conversation, ids: payload.messages, status: MessageStatus.SEEN }),
+  );
 }
 
 export function fetchNextMessages(conversation: IConversation, messages: IMessage[]) {

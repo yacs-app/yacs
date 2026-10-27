@@ -2,10 +2,13 @@ import { type HTMLProps, forwardRef, useImperativeHandle, useRef } from "react";
 
 interface ILoaderProps extends HTMLProps<HTMLDivElement> {
   onNext(): Promise<void> | void;
+  onBottom?(): void;
   threshold?: number;
 }
+
+const BOTTOM_TOLERANCE = 4;
 export const InfiniteLoader = forwardRef<HTMLDivElement, ILoaderProps>(function InfiniteLoader(
-  { onNext, threshold = 100, children, ...props },
+  { onNext, onBottom, threshold = 100, children, ...props },
   ref,
 ) {
   useImperativeHandle(ref, () => element.current!);
@@ -15,6 +18,9 @@ export const InfiniteLoader = forwardRef<HTMLDivElement, ILoaderProps>(function 
   async function handleScroll() {
     const { scrollHeight: height, scrollTop, offsetHeight } = element.current!;
     const offset = height - (offsetHeight - scrollTop);
+    if (onBottom && Math.abs(scrollTop) < BOTTOM_TOLERANCE) {
+      onBottom();
+    }
     if (!state.current.loading && threshold < offset) {
       state.current.active = true;
     }

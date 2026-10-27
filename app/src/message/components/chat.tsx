@@ -31,6 +31,8 @@ import { fetchConversationThunk } from "src/conversation/redux/thunk";
 import { removeMessages } from "../redux/message-thunk";
 
 const NEAR_BOTTOM = 160;
+const MAX_LOADED_MESSAGES = 300;
+const MESSAGES_KEPT_AT_BOTTOM = 100;
 
 interface HeadingProps {
   selected: Set<string>;
@@ -44,22 +46,18 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const messages = useSelector((state) => state.message[conversation._id] ?? NO_MESSAGES);
+
   const handleCopySelected = React.useCallback(() => {
-    let txt: string = "";
-    for (const id of selected.keys()) {
-      const message = conversation?.messages.find((m) => m._id === id);
-      if (!message) {
-        continue;
-      }
-      if (txt) {
-        txt += "\n";
-      }
-      txt += message.text;
-    }
-    navigator.clipboard.writeText(txt).then(() => {
+    const text = messages
+      .filter((m) => m._id && selected.has(m._id))
+      .reverse()
+      .map((m) => m.text)
+      .join("\n");
+    navigator.clipboard.writeText(text).then(() => {
       onClearSelection();
     });
-  }, [selected, conversation?.messages, onClearSelection]);
+  }, [selected, messages, onClearSelection]);
 
   const handleDetail = React.useCallback(() => {
     navigate(`/${conversation?._id}/details`);
@@ -105,7 +103,7 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
 
   let status: React.ReactNode = null;
   if (conversation.typing) {
-    status = <Wait style={{ color: "var(--color-primary)", fontWeight: 600 }}>{conversation.typing}</Wait>;
+    status = <Wait className="font-semibold text-primary">{conversation.typing}</Wait>;
   } else if (conversation.isGroup) {
     status = "Group";
   } else if (user!.isOnline) {
@@ -169,7 +167,7 @@ export function Chat({ conversation, ...props }: IProps) {
   const loader = useLoadingBar();
   const messages = useSelector((state) => state.message[conversation._id] ?? NO_MESSAGES);
   const [ref, scroll] = useScrollToBottom();
-  const fresh = useFreshMessages(conversation._id, Boolean(conversation.isFetched), messages);
+  const fresh = useFreshMessages(conversation._id, messages !== NO_MESSAGES, messages);
   const freshKeys = new Set(fresh.map((m) => m.key));
 
   async function handleNext() {
@@ -182,6 +180,12 @@ export function Chat({ conversation, ...props }: IProps) {
   function setActiveConversation() {
     dispatch(conversationActions.set({ active: conversation._id }));
     dispatch(notificationAction.clearByRef(conversation._id));
+  }
+
+  function handleBottom() {
+    if (messages.length > MAX_LOADED_MESSAGES && !props.selected.size) {
+      dispatch(messageActions.trim({ conversationId: conversation._id, keep: MESSAGES_KEPT_AT_BOTTOM }));
+    }
   }
 
   function handleSend(message: string) {
@@ -213,13 +217,15 @@ export function Chat({ conversation, ...props }: IProps) {
         ref={ref}
         threshold={30}
         onNext={handleNext}
+        onBottom={handleBottom}
         className="chat-canvas relative flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-none pt-4 pb-3"
       >
         {messages.map((message) => (
           <Message
             key={message.key}
             onSelect={props.onSelect}
-            selected={props.selected}
+            isSelected={Boolean(message._id && props.selected.has(message._id))}
+            hasSelection={props.selected.size > 0}
             message={message}
             animate={freshKeys.has(message.key)}
           />

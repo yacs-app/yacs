@@ -15,7 +15,7 @@ function IncomingCall(props: IIncomingCallProps) {
   if (props.call.status === CallStatus.CONNECTING) {
     return (
       <>
-        <Wait style={{ fontWeight: "bold" }}>Incoming call</Wait>
+        <Wait className="font-bold">Incoming call</Wait>
         <div className="text-right">
           <Button color="primary" onClick={() => callService.answer()}>
             Answer
@@ -47,7 +47,7 @@ function OutgoingCall(props: IOutgoingCallProps) {
   if (props.call.status === CallStatus.CONNECTING) {
     return (
       <>
-        <Wait style={{ fontWeight: "bold" }}>Calling</Wait>
+        <Wait className="font-bold">Calling</Wait>
         <div className="text-right">
           <Button color="secondary" onClick={() => callService.cancel()}>
             Cancel

@@ -1,26 +1,10 @@
-import { useState, useEffect } from "react";
+import classnames from "classnames";
 
 interface IProps {
   children: string;
-  style?: any;
-  speed?: number;
+  className?: string;
 }
-export function Wait(props: IProps) {
-  const [dots, setDots] = useState("");
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (dots.length > 2) {
-        setDots("");
-      } else {
-        setDots(`${dots}.`);
-      }
-    }, props.speed ?? 300);
-    return () => clearInterval(timer);
-  }, [dots]);
-  return (
-    <span style={props.style}>
-      {props.children}
-      {dots}
-    </span>
-  );
+
+export function Wait({ children, className }: IProps) {
+  return <span className={classnames("animate-dots", className)}>{children}</span>;
 }

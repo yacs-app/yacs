@@ -11,7 +11,7 @@ export const colors = {
   line: "#E5E8EC",
 };
 
-export const fontFamily = `"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
+export const fontFamily = `"Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
 
 export const theme = createTheme({
   cssVariables: true,

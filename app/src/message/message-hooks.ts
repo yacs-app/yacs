@@ -2,13 +2,13 @@ import { MessageEvent } from "@yacs/dto/events";
 import { useSocket } from "../socket-listener";
 import type { IMessage } from "./message-types";
 import { useDispatch } from "src/store/hooks";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import scrollTo from "animated-scroll-to";
 import { messageActions } from "./redux/message-slice";
 
 export function useScrollToBottom() {
   const ref = useRef<HTMLDivElement>(null);
-  const timer = useRef<any>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   function scroll() {
     if (timer.current) {
       clearTimeout(timer.current);
@@ -35,6 +35,26 @@ export function useMessage(conversationId: string) {
     dispatch(messageActions.remove({ conversationId, messages: new Set(id) }));
   }
   return { send, removeAll };
+}
+
+export function useMessageSelection(messages: IMessage[]) {
+  const [selected, setSelected] = useState(() => new Set<string>());
+  const toggle = useCallback((id: string, isSelected: boolean) => {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (isSelected) {
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+      return next;
+    });
+  }, []);
+  const clear = useCallback(() => setSelected(new Set()), []);
+  const selectAll = useCallback(() => {
+    setSelected(new Set(messages.filter((m) => m.type !== "info" && m._id).map((m) => m._id!)));
+  }, [messages]);
+  return { selected, toggle, clear, selectAll };
 }
 
 export function useFreshMessages(conversationId: string, isLoaded: boolean, messages: IMessage[]) {

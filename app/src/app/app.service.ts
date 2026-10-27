@@ -1,28 +1,36 @@
 import axios from "axios";
 import { authenticate } from "src/auth/auth-service";
-import { subscribe } from "../service-worker-register";
-import { dateToJson } from "src/helpers/date";
 import type { IConversation } from "src/conversation/types";
 import { ConversationsSchema } from "@yacs/dto/conversation";
 import { request } from "src/helpers/request";
 import { conversationSchemaToConversation } from "src/conversation/schema-converter";
+import { readConversations, readSession, writeConversations, writeSession } from "./session-cache";
 
-export async function fetchConversations(query: any = {}): Promise<IConversation[]> {
-  dateToJson(query);
+export interface ConversationQuery {
+  after?: Date | string;
+}
+
+export async function fetchConversations(query: ConversationQuery = {}): Promise<IConversation[]> {
+  const after = query.after instanceof Date ? query.after.toJSON() : query.after;
   const [conversations] = await request.get("/api/conversations", ConversationsSchema, {
-    params: query,
+    params: { after },
   });
   return conversations.data.map<IConversation>(conversationSchemaToConversation);
 }
 
-export const auth = await authenticate();
+const cachedSession = readSession();
+const cachedConversations = cachedSession && readConversations(cachedSession.user._id);
 
-const notificationSetting = await subscribe(auth.device.notification).catch(() => undefined);
-if (notificationSetting) {
-  auth.user.notificationSetting = notificationSetting;
+export const isStartedFromCache = Boolean(cachedSession && cachedConversations);
+
+export const auth = (isStartedFromCache && cachedSession) || (await authenticate());
+
+export const conversations = (isStartedFromCache && cachedConversations) || (await fetchConversations());
+
+if (!isStartedFromCache) {
+  writeSession(auth);
+  writeConversations(auth.user._id, conversations);
 }
-
-export const conversations = await fetchConversations({});
 
 export async function addConnection(id: string) {
   const { data } = await axios.post(`/api/connect/${id}`);

@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { IMessage, IMessageState } from "../message-types";
+import type { IMessage, IMessageState, MessageStatus } from "../message-types";
 import { fetchConversationThunk } from "src/conversation/redux/thunk";
 import type { IConversation } from "src/conversation/types";
 import { removeMessages } from "./message-thunk";
@@ -7,6 +7,17 @@ import { removeMessages } from "./message-thunk";
 interface MessagesPayload {
   conversationId: string;
   messages: IMessage[];
+}
+
+interface MessageStatusPayload {
+  conversationId: string;
+  ids: string[];
+  status: MessageStatus;
+}
+
+interface TrimMessagesPayload {
+  conversationId: string;
+  keep: number;
 }
 
 interface RemoveMessagesPayload {
@@ -29,6 +40,24 @@ export const messageSlice = createSlice({
       state[conversationId].unshift(action.payload);
     },
 
+    load(state, action: PayloadAction<MessagesPayload>) {
+      const { conversationId, messages } = action.payload;
+      const loaded = new Set(messages.map((m) => m.key));
+      const newest = messages[0] ? new Date(messages[0].createdAt).getTime() : 0;
+      const arrived = (state[conversationId] ?? []).filter(
+        (m) => !loaded.has(m.key) && new Date(m.createdAt).getTime() >= newest,
+      );
+      state[conversationId] = [...arrived, ...messages];
+    },
+
+    trim(state, action: PayloadAction<TrimMessagesPayload>) {
+      const { conversationId, keep } = action.payload;
+      const messages = state[conversationId];
+      if (messages && messages.length > keep) {
+        state[conversationId] = messages.slice(0, keep);
+      }
+    },
+
     append(state, action: PayloadAction<MessagesPayload>) {
       const conversation = action.payload.conversationId;
       (state[conversation] ??= []).push(...action.payload.messages);
@@ -45,6 +74,16 @@ export const messageSlice = createSlice({
       });
       if (message) {
         Object.assign(message, action.payload);
+      }
+    },
+
+    setStatus(state, action: PayloadAction<MessageStatusPayload>) {
+      const { conversationId, status } = action.payload;
+      const ids = new Set(action.payload.ids);
+      for (const message of state[conversationId] ?? []) {
+        if (message._id && ids.has(message._id)) {
+          message.status = status;
+        }
       }
     },
 
@@ -65,7 +104,9 @@ export const messageSlice = createSlice({
 
   extraReducers(builder) {
     builder.addCase(fetchConversationThunk.fulfilled, (state, action: PayloadAction<IConversation>) => {
-      state[action.payload._id] = action.payload.messages;
+      if (action.payload.isGroup) {
+        state[action.payload._id] = action.payload.messages;
+      }
     });
 
     builder.addCase(removeMessages.fulfilled, (state, action) => {

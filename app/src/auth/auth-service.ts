@@ -1,10 +1,11 @@
 import Axios, { AxiosError } from "axios";
 import type { IDevice, IProfile } from "../profile/types";
 import { subMonths } from "date-fns";
+import { clearSessionCache } from "src/app/session-cache";
 
 const GUEST_TOKEN_KEY = "auth:token";
 
-interface IAuthResponse {
+export interface IAuthResponse {
   token: string;
   device: IDevice;
   user: IProfile;
@@ -42,6 +43,7 @@ export async function authenticate(): Promise<IAuthResponse> {
 }
 
 export async function signInWithGoogleUser(credential: string) {
+  clearSessionCache();
   const { data } = await Axios.post<IAuthResponse>("/api/login/google", { token: credential });
   return data;
 }
@@ -51,6 +53,7 @@ function guestToken() {
 }
 
 export async function guest() {
+  clearSessionCache();
   await Axios.post("/api/logout").catch((err) => console.error(err));
   const token = guestToken();
   if (token) {

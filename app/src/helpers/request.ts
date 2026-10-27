@@ -42,3 +42,16 @@ export async function request<Schema extends DescMessage>(
 request.get = function getRequest<Schema extends DescMessage>(url: string, schema: Schema, options: AxiosRequestConfig = {}) {
   return request(schema, { url, method: "GET", ...options });
 };
+
+export function errorMessage(err: unknown): string {
+  if (err instanceof AxiosError) {
+    const data: unknown = err.response?.data;
+    if (typeof data === "string" && data) {
+      return data;
+    }
+    if (data && typeof data === "object" && "message" in data && typeof data.message === "string") {
+      return data.message;
+    }
+  }
+  return err instanceof Error ? err.message : String(err);
+}
