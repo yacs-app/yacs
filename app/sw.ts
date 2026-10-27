@@ -3,7 +3,7 @@
 declare const self: ServiceWorkerGlobalScope;
 import { precacheAndRoute } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";
-import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from "workbox-strategies";
+import { CacheFirst, StaleWhileRevalidate } from "workbox-strategies";
 import { CacheableResponsePlugin } from "workbox-cacheable-response";
 import { ExpirationPlugin } from "workbox-expiration";
 import icon from "./src/assets/logo-512.png";
@@ -12,8 +12,18 @@ import badge from "./src/assets/logo-128.png";
 interface NotificationPayload {
   title: string;
   data?: IMessagePayload;
-  body?: any;
+  body?: string;
 }
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") {
+    void self.skipWaiting();
+  }
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
 
 // Precache and route app shell
 precacheAndRoute(self.__WB_MANIFEST);
@@ -36,24 +46,6 @@ registerRoute(
   }),
 );
 
-// Cache API responses with network-first strategy
-registerRoute(
-  /\/api\/(me|conversations|messages)/,
-  new NetworkFirst({
-    cacheName: "api-cache",
-    plugins: [
-      new CacheableResponsePlugin({
-        statuses: [200],
-      }),
-      new ExpirationPlugin({
-        maxEntries: 50,
-        maxAgeSeconds: 5 * 60, // 5 minutes
-        purgeOnQuotaError: true,
-      }),
-    ],
-  }),
-);
-
 // Cache static assets with stale-while-revalidate
 registerRoute(
   /\.(?:js|css|woff2?|png|jpg|jpeg|gif|svg)$/,
@@ -66,31 +58,6 @@ registerRoute(
       new ExpirationPlugin({
         maxEntries: 200,
         maxAgeSeconds: 7 * 24 * 60 * 60, // 7 days
-        purgeOnQuotaError: true,
-      }),
-    ],
-  }),
-);
-
-// Cache Google Fonts
-registerRoute(
-  /^https:\/\/fonts\.googleapis\.com/,
-  new StaleWhileRevalidate({
-    cacheName: "google-fonts-stylesheets",
-  }),
-);
-
-registerRoute(
-  /^https:\/\/fonts\.gstatic\.com/,
-  new CacheFirst({
-    cacheName: "google-fonts-webfonts",
-    plugins: [
-      new CacheableResponsePlugin({
-        statuses: [0, 200],
-      }),
-      new ExpirationPlugin({
-        maxEntries: 30,
-        maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
         purgeOnQuotaError: true,
       }),
     ],
@@ -151,7 +118,11 @@ async function sendNotification(payload: NotificationPayload) {
   console.log({ data });
 }
 
-async function openURL(data: any) {
+interface NotificationClickData {
+  uri?: string;
+}
+
+async function openURL(data: NotificationClickData) {
   const clientList = await self.clients.matchAll({ includeUncontrolled: true, type: "window" });
   const uri = data.uri || "/";
   for (const client of clientList) {
@@ -161,7 +132,7 @@ async function openURL(data: any) {
     client.postMessage({ type: "redirect", uri });
     return;
   }
-  const url = new URL(uri, location.host).href;
+  const url = new URL(uri, self.location.origin).href;
   self.clients.openWindow(url);
   console.log("opened new window on: ", url);
   return;

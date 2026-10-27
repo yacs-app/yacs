@@ -2,6 +2,7 @@ import type { Peer, MediaConnection } from "peerjs";
 
 export enum CallStatus {
   CONNECTING = "connecting",
+  JOINING = "joining",
   CONNECTED = "connected",
 }
 

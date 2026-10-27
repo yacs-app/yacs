@@ -4,8 +4,9 @@ import User, { type IUserProps } from "../user/User";
 import { Message } from "src/message/message-model";
 import { PendingEnvelope } from "src/envelope/envelope-model";
 import { conversationSchema, type IConversation, type IConversationDoc, type IConversationProps } from "./conversation-schema";
-import { pick } from "lodash-es";
 import { ok } from "assert";
+
+export type ConversationChanges = Partial<Pick<IConversationProps, "name" | "code" | "isPublic">>;
 
 interface UserSummary {
   _id: string;
@@ -192,10 +193,8 @@ export class Conversation {
     return this;
   }
 
-  update(data: Partial<IConversationProps>, attrs = ["name", "code", "isGroup", "userId", "isPublic"]) {
-    for (const k in pick(data, attrs)) {
-      (this.attributes as any)[k] = (data as any)[k];
-    }
+  update(data: ConversationChanges) {
+    this.attributes.set(data);
     return this.save();
   }
 

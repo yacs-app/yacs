@@ -1,10 +1,11 @@
 import pino from "pino";
+import { env } from "./env";
 
-const isDevelopment = process.env.NODE_ENV === "development";
+const isDevelopment = env.optional("NODE_ENV") === "development";
 
 const pinoLogger = pino({
-  level: process.env.LOG_LEVEL || "info",
-  transport: isDevelopment
+  level: env("LOG_LEVEL", "info"),
+  transport: env.bool("LOG_PRETTY", isDevelopment)
     ? {
         target: "pino-pretty",
         options: {

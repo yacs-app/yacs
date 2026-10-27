@@ -7,12 +7,36 @@ import { avatarMale as defaultAvatar } from "../../user/assets";
 import { Alert, Button, Divider, Modal } from "src/ui";
 import { useSelector } from "src/store/hooks";
 
-interface IIncomingCallProps {
+interface CallControlsProps {
   call: ICallState;
 }
 
-function IncomingCall(props: IIncomingCallProps) {
-  if (props.call.status === CallStatus.CONNECTING) {
+function CallControls({ call }: CallControlsProps) {
+  if (call.status === CallStatus.CONNECTED) {
+    return (
+      <>
+        <div className="text-center text-lg font-semibold tabular-nums">{timeConverter(call.duration)}</div>
+        <div className="text-right">
+          <Button color="error" onClick={() => callService.disconnect()}>
+            Hang up
+          </Button>
+        </div>
+      </>
+    );
+  }
+  if (call.status === CallStatus.JOINING) {
+    return (
+      <>
+        <Wait className="font-bold">Connecting</Wait>
+        <div className="text-right">
+          <Button color="error" onClick={() => callService.disconnect()}>
+            Hang up
+          </Button>
+        </div>
+      </>
+    );
+  }
+  if (call.type === "incoming") {
     return (
       <>
         <Wait className="font-bold">Incoming call</Wait>
@@ -20,49 +44,19 @@ function IncomingCall(props: IIncomingCallProps) {
           <Button color="primary" onClick={() => callService.answer()}>
             Answer
           </Button>
-          <Button color="secondary" onClick={() => callService.cancel()}>
-            Cancel
+          <Button color="error" onClick={() => callService.cancel()}>
+            Decline
           </Button>
         </div>
       </>
     );
   }
-
   return (
     <>
-      <div>{timeConverter(props.call.duration)}</div>
+      <Wait className="font-bold">Calling</Wait>
       <div className="text-right">
-        <Button color="secondary" onClick={() => callService.disconnect()}>
-          Disconnect
-        </Button>
-      </div>
-    </>
-  );
-}
-
-interface IOutgoingCallProps {
-  call: ICallState;
-}
-function OutgoingCall(props: IOutgoingCallProps) {
-  if (props.call.status === CallStatus.CONNECTING) {
-    return (
-      <>
-        <Wait className="font-bold">Calling</Wait>
-        <div className="text-right">
-          <Button color="secondary" onClick={() => callService.cancel()}>
-            Cancel
-          </Button>
-        </div>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <div>{timeConverter(props.call.duration)}</div>
-      <div className="text-right">
-        <Button color="secondary" onClick={() => callService.disconnect()}>
-          Disconnect
+        <Button color="error" onClick={() => callService.cancel()}>
+          Cancel
         </Button>
       </div>
     </>
@@ -83,7 +77,7 @@ function Call({ user, ...props }: IProps) {
           <strong>{user.name}</strong>
         </div>
         <Divider className="!my-2.5" />
-        {props.call.type === "incoming" ? <IncomingCall call={props.call} /> : <OutgoingCall call={props.call} />}
+        <CallControls call={props.call} />
         {props.call.error && <Alert severity="error">{props.call.error}</Alert>}
       </div>
     </>

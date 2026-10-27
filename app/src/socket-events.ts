@@ -43,7 +43,7 @@ export function listenEvents(socket: Socket) {
   socket.on(UserEvent.UPDATE, onUpdateUser);
   socket.on(MessageEvent.UPDATE, onMessageUpdate);
   socket.on(MessageEvent.TYPING, onTyping);
-  socket.on(MessageEvent.DELETE, onRemoveMessages);
+  socket.on(MessageEvent.DELETE_ALL, onRemoveMessages);
   socket.on(ConversationEvent.DELETE, onRemoveConversation);
   socket.on(ConversationEvent.UPDATE, onConversationUpdate);
   socket.on(CallEvent.DISCONNECT, callAction.onRemoteDisconnect);

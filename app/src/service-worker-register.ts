@@ -19,11 +19,52 @@ function urlBase64ToUint8Array(base64String: string) {
   return outputArray;
 }
 
-export async function register() {
+const UPDATE_CHECK_INTERVAL = 60 * 60 * 1000;
+const BUSY_RETRY_DELAY = 5000;
+
+export interface UpdateOptions {
+  isBusy(): boolean;
+}
+
+function activate(worker: ServiceWorker | null) {
+  worker?.postMessage({ type: "SKIP_WAITING" });
+}
+
+export async function register({ isBusy }: UpdateOptions) {
   if (!isSupported()) {
     return;
   }
-  await navigator.serviceWorker.register("/sw.js");
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  const registration = await navigator.serviceWorker.register("/sw.js");
+  activate(registration.waiting);
+  registration.addEventListener("updatefound", () => {
+    const worker = registration.installing;
+    worker?.addEventListener("statechange", () => {
+      if (worker.state === "installed" && navigator.serviceWorker.controller) {
+        activate(worker);
+      }
+    });
+  });
+  let reloading = false;
+  function reloadWhenIdle() {
+    if (reloading || !hadController) {
+      return;
+    }
+    if (isBusy()) {
+      setTimeout(reloadWhenIdle, BUSY_RETRY_DELAY);
+      return;
+    }
+    reloading = true;
+    location.reload();
+  }
+  navigator.serviceWorker.addEventListener("controllerchange", reloadWhenIdle);
+  const checkForUpdate = () => registration.update().catch(() => undefined);
+  setInterval(checkForUpdate, UPDATE_CHECK_INTERVAL);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      void checkForUpdate();
+    }
+  });
 }
 
 async function fetchVapidKey() {
@@ -60,5 +101,3 @@ export async function subscribe(isSubscribed: boolean) {
   const { data } = await Axios.post<INotificationSetting>("/api/notification/subscribe", { subscription });
   return data;
 }
-
-register().catch((err) => console.log("Unable to register service worker", err.message));

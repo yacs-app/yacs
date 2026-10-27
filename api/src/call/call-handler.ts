@@ -1,4 +1,6 @@
-import { CallEvent } from "@yacs/dto/events";
+import { createHmac } from "crypto";
+import { CallEvent, type IIceServer, type IIceServersResponse } from "@yacs/dto/events";
+import { turn } from "../config";
 import type { Context } from "../koa";
 import type { SocketContext } from "../libs/socket";
 import { io } from "../server";
@@ -8,6 +10,20 @@ import { createLogger } from "../libs/logger";
 import { mirrorMessage } from "../envelope/envelope-service";
 
 const logger = createLogger("call/controller");
+
+const STUN_SERVERS = ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"];
+
+export function iceServers(ctx: Context) {
+  const servers: IIceServer[] = [{ urls: STUN_SERVERS }];
+  if (turn.urls.length && turn.secret) {
+    const username = `${Math.floor(Date.now() / 1000) + turn.ttl}:${ctx.state.user.id}`;
+    const credential = createHmac("sha1", turn.secret).update(username).digest("base64");
+    servers.push({ urls: turn.urls, username, credential });
+  }
+  const body: IIceServersResponse = { iceServers: servers };
+  ctx.set("Cache-Control", "no-store");
+  ctx.body = body;
+}
 
 interface IAnswerPayload {
   messageId: string;

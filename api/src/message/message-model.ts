@@ -1,19 +1,17 @@
 import { Types, model, type ProjectionType, type QueryFilter } from "mongoose";
 import type { Conversation } from "../conversation/conversation-model";
-import { createLogger } from "../libs/logger";
-import fs from "fs";
+import { removeMedia } from "../libs/media";
 import type User from "../user/User";
 import type { IUserProps } from "../user/User";
-import { paths } from "../config";
 import { type IMessage, type IMessageDoc, type IMessageProps, messageSchema, MessageStatus } from "./message-schema";
 import type { IMessageReadPayload } from "@yacs/dto/events";
-const logger = createLogger("message/model");
 
 export { type IMessage, MessageStatus, type IMessageProps };
-interface IUpdateResponse {
+export type MessageChanges = Partial<Pick<IMessageProps, "status" | "error" | "size">>;
+
+export interface UpdatedMessage extends MessageChanges {
   _id: Types.ObjectId;
   conversationId: Types.ObjectId;
-  [key: string]: any;
 }
 
 export class Message {
@@ -41,8 +39,8 @@ export class Message {
     }
   }
 
-  static async findOne(...args: any[]) {
-    const message = await this.model.findOne(...args);
+  static async findOne(filter: QueryFilter<IMessageDoc>) {
+    const message = await this.model.findOne(filter);
     if (!message) {
       return null;
     }
@@ -86,23 +84,22 @@ export class Message {
     return Conversation.findById(this.attributes.conversationId);
   }
 
-  async update(data: Record<string, any>): Promise<IUpdateResponse | void> {
-    let isDirty = false;
-    for (const d in data) {
-      if (!Object.hasOwn(data, d)) {
-        continue;
-      }
-      if (d === "status" && this.attributes.status && data.status <= this.attributes.status) {
-        continue;
-      }
-      isDirty = true;
-      (this.attributes as any)[d] = data[d];
+  async update(data: MessageChanges): Promise<UpdatedMessage | void> {
+    const changes: MessageChanges = {};
+    if (data.status !== undefined && data.status > (this.attributes.status ?? -1)) {
+      changes.status = this.attributes.status = data.status;
     }
-    if (!isDirty) {
+    if (data.error !== undefined) {
+      changes.error = this.attributes.error = data.error;
+    }
+    if (data.size !== undefined) {
+      changes.size = this.attributes.size = data.size;
+    }
+    if (!Object.keys(changes).length) {
       return;
     }
     await this.attributes.save();
-    return { ...data, _id: this.attributes._id as Types.ObjectId, conversationId: this.attributes.conversationId };
+    return { ...changes, _id: this.attributes._id, conversationId: this.attributes.conversationId };
   }
 
   async getConnectionId(user: User) {
@@ -111,14 +108,7 @@ export class Message {
   }
 
   async delete() {
-    if (this.attributes.file) {
-      try {
-        await fs.promises.unlink(`${paths.public}${this.attributes.file}`);
-        await fs.promises.unlink(`${paths.public}${this.attributes.thumb}`);
-      } catch (err) {
-        logger.error("Failed to delete file %o", err as Error);
-      }
-    }
+    await removeMedia(this.attributes.file, this.attributes.thumb);
     await this.attributes.deleteOne();
     return this;
   }

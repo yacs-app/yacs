@@ -1,6 +1,6 @@
 import type { DataConnection, Peer } from "peerjs";
 import type { IEnvelope, IPeerTarget } from "@yacs/dto/events";
-import { peerConfig } from "src/config";
+import { getPeerOptions } from "./peer-options";
 
 const CONNECT_TIMEOUT = 3000;
 const ACK_TIMEOUT = 3000;
@@ -35,8 +35,8 @@ export async function startPeer(onOpen: PeerOpenHandler, onEnvelope: PeerEnvelop
     return;
   }
   handleEnvelope = onEnvelope;
-  const { Peer } = await import("peerjs");
-  const instance = new Peer(peerConfig);
+  const [{ Peer }, options] = await Promise.all([import("peerjs"), getPeerOptions()]);
+  const instance = new Peer(options);
   peer = instance;
   instance.on("open", onOpen);
   instance.on("disconnected", () => {

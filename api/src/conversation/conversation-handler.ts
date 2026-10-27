@@ -1,6 +1,6 @@
 import type { Context } from "../koa";
 import User from "../user/User";
-import { Conversation } from "./conversation-model";
+import { Conversation, type ConversationChanges } from "./conversation-model";
 import { Message } from "../message/message-model";
 import { io } from "../server";
 import { MessagesSchema } from "@yacs/dto/message";
@@ -17,8 +17,16 @@ import {
   buildConversationWithDetails,
 } from "./conversation-service";
 import { randomId } from "../libs/random";
-import { Types } from "mongoose";
+import { isValidObjectId, Types } from "mongoose";
 import type { IConversation } from "./conversation-schema";
+
+const MAX_CONVERSATION_NAME = 100;
+
+interface ConversationUpdateBody {
+  name?: unknown;
+  code?: unknown;
+  isPublic?: unknown;
+}
 
 interface ConversationReferences {
   userIds: Set<string>;
@@ -190,8 +198,8 @@ export async function accept(ctx: Context): Promise<void> {
     try {
       ctx.body = await acceptHelp(ctx.state.user);
       return;
-    } catch (err: any) {
-      return ctx.throw(422, err.message);
+    } catch (err) {
+      return ctx.throw(422, err instanceof Error ? err.message : String(err));
     }
   }
   const conversation = await Conversation.findByCode(ctx.request.body.code);
@@ -248,25 +256,41 @@ export async function update(ctx: Context): Promise<void> {
   if (!conversation) {
     return ctx.throw(422, "Conversation is not valid");
   }
-  const body = ctx.request.body;
-  if (body.code) {
-    if (await Conversation.model.countDocuments({ code: body.code })) {
-      ctx.throw(422, "This code can't assign, please choose another");
+  const body: ConversationUpdateBody = ctx.request.body ?? {};
+  const isOwner = String(conversation.attributes.userId) === currentUser.id;
+  const changes: ConversationChanges = {};
+  if (typeof body.name === "string" && conversation.isGroup) {
+    changes.name = body.name.trim().slice(0, MAX_CONVERSATION_NAME);
+  }
+  if (typeof body.isPublic === "boolean") {
+    if (!isOwner || !conversation.isGroup) {
+      return ctx.throw(403, "Only the group owner can change visibility");
     }
+    changes.isPublic = body.isPublic;
+  }
+  if (typeof body.code === "string") {
+    if (!isOwner) {
+      return ctx.throw(403, "Only the owner can change the invitation code");
+    }
+    const code = body.code.trim();
+    if (!code || (await Conversation.model.countDocuments({ code, _id: { $ne: conversation._id } }))) {
+      return ctx.throw(422, "This code can't assign, please choose another");
+    }
+    changes.code = code;
   }
   const oldName = conversation.attributes.name;
-  await conversation.update(ctx.request.body);
-  if (body.name && oldName !== body.name) {
+  await conversation.update(changes);
+  if (changes.name && oldName !== changes.name) {
     const info = await Message.create({
       conversationId: conversation._id,
       userId: currentUser._id,
       type: "info",
-      text: `${currentUser.name} has changed group name from ${oldName} to ${body.name}`,
+      text: `${currentUser.name} has changed group name from ${oldName} to ${changes.name}`,
     });
     for await (const user of conversation.getUsers(currentUser)) {
       io.to(user.id).emit(ConversationEvent.UPDATE, {
         _id: conversation.id,
-        name: body.name,
+        name: changes.name,
       });
       io.to(user.id).emit(MessageEvent.CREATE, info);
     }
@@ -332,12 +356,16 @@ export async function addUsers(ctx: Context) {
     _id: ctx.params.conversation,
     usersId: currentUser._id,
   });
-  if (!conversation) {
-    ctx.throw(422, "invalid conversation");
+  if (!conversation?.isGroup) {
+    return ctx.throw(422, "invalid conversation");
   }
+  const memberIds = new Set(conversation.attributes.usersId.map(String));
+  const newIds = (Array.isArray(ctx.request.body) ? ctx.request.body : []).filter(
+    (id: unknown): id is string => typeof id === "string" && isValidObjectId(id) && !memberIds.has(id),
+  );
   const existingUsers = conversation.getUsers(currentUser);
   const allMessages = await conversation.getMessages();
-  const allUsers = User.find({ _id: { $in: ctx.request.body } });
+  const allUsers = User.find({ _id: { $in: newIds } });
   const addingInfo: Message[] = [];
   for await (const user of allUsers) {
     conversation.attributes.usersId.push(user._id);

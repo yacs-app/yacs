@@ -5,13 +5,14 @@ import express from "express";
 import { ExpressPeerServer } from "peer";
 import { WebSocketServer } from "ws";
 import { createLogger } from "./libs/logger";
+import { app as config } from "./config";
 
 const logger = createLogger("server/peer");
 
 const PEER_PATH = "/app";
 
 export const app = new Koa();
-app.proxy = true;
+app.proxy = config.trustProxy;
 export const server = http.createServer(app.callback());
 export const io = new SocketServer(server, { serveClient: false });
 

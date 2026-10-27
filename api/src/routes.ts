@@ -13,7 +13,7 @@ import auth from "./auth/auth-middleware";
 import { discoverRoutes } from "./discover/routes";
 import { labelRoutes } from "./label/label-route";
 import { profileRoutes } from "./profile";
-import { call } from "./call/call-handler";
+import { call, iceServers } from "./call/call-handler";
 import { userRoutes } from "./user/user-router";
 
 const upload = multer();
@@ -62,6 +62,7 @@ app.post("/conversations/accept", conversationController.accept);
 app.put("/conversations/:conversation", conversationController.update);
 app.delete("/conversations/:conversation", conversationController.remove);
 app.post("/conversations/:conversation/call", call);
+app.get("/calls/ice-servers", iceServers);
 
 app.get("/conversations/:conversation", conversationController.find);
 app.post("/conversations/:conversation/send-file", upload.single("file"), messageController.sendFile);

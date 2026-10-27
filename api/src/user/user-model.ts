@@ -2,6 +2,7 @@ import { subDays } from "date-fns";
 import { Types, model, type ProjectionType, type QueryFilter } from "mongoose";
 import { UAParser } from "ua-parser-js";
 import * as jwt from "../libs/jwt";
+import { retention } from "../config";
 import Notification from "./user-notification";
 import type { IDevice } from "./device-schema";
 import { type IUser, type IUserDoc, type IUserProps, schema } from "./user-schema";
@@ -44,7 +45,7 @@ export class User {
   static async cleanup() {
     for await (const user of this.find({
       email: { $exists: false },
-      lastSeen: { $lt: subDays(new Date(), 30) },
+      lastSeen: { $lt: subDays(new Date(), retention.guestDays) },
     })) {
       await user.destroy();
     }

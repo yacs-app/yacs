@@ -1,7 +1,7 @@
 import { store } from "src/store";
 import { authenticate } from "src/auth/auth-service";
 import { Types, UPDATE_USER } from "src/auth/types";
-import { subscribe } from "src/service-worker-register";
+import { register, subscribe } from "src/service-worker-register";
 import { updateConversation } from "src/conversation/refresh";
 import { auth, isStartedFromCache } from "./app.service";
 import { clearSessionCache, writeConversations, writeSession } from "./session-cache";
@@ -50,6 +50,7 @@ async function subscribeNotifications() {
 
 export function startBackgroundSync() {
   persistState();
+  register({ isBusy: () => store.getState().call.active }).catch((err) => console.warn("Unable to register service worker", err));
   if (isStartedFromCache) {
     revalidateSession()
       .then((valid) => (valid ? updateConversation() : undefined))

@@ -1,7 +1,7 @@
 import { store } from "../store/index";
 import { Types, CallStatus, type ICallState } from "./types";
 import type { Peer, MediaConnection } from "peerjs";
-import { peerConfig } from "../config";
+import { getPeerOptions } from "src/peer/peer-options";
 import Axios from "axios";
 import * as ringtone from "../helpers/ringtone";
 import { CallEvent } from "@yacs/dto/events";
@@ -12,6 +12,7 @@ import { addOrUpdate } from "src/message/message-service";
 import { errorMessage } from "src/helpers/request";
 
 const RING_TIMEOUT = 45000;
+const CONNECT_TIMEOUT = 20000;
 
 export interface IncomingCall extends IMessage {
   callerPeerId: string;
@@ -25,6 +26,7 @@ interface CallEventPayload {
 let localStream: MediaStream | null = null;
 let remoteAudio: HTMLAudioElement | null = null;
 let ringTimer: ReturnType<typeof setTimeout> | undefined;
+let connectTimer: ReturnType<typeof setTimeout> | undefined;
 let clockTimer: ReturnType<typeof setInterval> | undefined;
 let duration = 0;
 
@@ -37,8 +39,8 @@ function isCurrentCall(call: MediaConnection) {
 }
 
 async function createPeer() {
-  const { Peer } = await import("peerjs");
-  const peer = new Peer(peerConfig);
+  const [{ Peer }, options] = await Promise.all([import("peerjs"), getPeerOptions()]);
+  const peer = new Peer(options);
   await new Promise<void>((resolve, reject) => {
     peer.once("open", () => resolve());
     peer.once("error", reject);
@@ -46,6 +48,11 @@ async function createPeer() {
   peer.on("error", (err) => {
     if (store.getState().call.peer === peer) {
       fail(err);
+    }
+  });
+  peer.on("disconnected", () => {
+    if (!peer.destroyed && store.getState().call.peer === peer) {
+      peer.reconnect();
     }
   });
   return peer;
@@ -68,9 +75,43 @@ function playStream(stream: MediaStream) {
   remoteAudio.play().catch((err) => setCallState({ error: errorMessage(err) }));
 }
 
+function markConnected() {
+  if (store.getState().call.status === CallStatus.CONNECTED) {
+    return;
+  }
+  clearTimeout(connectTimer);
+  clearTimeout(ringTimer);
+  ringtone.stop();
+  ringtone.stopDialTone();
+  setCallState({ status: CallStatus.CONNECTED });
+  startClock();
+  updateConnectedHistory();
+}
+
+function startJoining() {
+  const { status, messageId } = store.getState().call;
+  if (status === CallStatus.CONNECTED) {
+    return;
+  }
+  clearTimeout(ringTimer);
+  ringtone.stop();
+  ringtone.stopDialTone();
+  setCallState({ status: CallStatus.JOINING });
+  clearTimeout(connectTimer);
+  connectTimer = setTimeout(() => {
+    fail(new Error("Couldn't connect the call. Check your connection and try again."));
+    notifyDisconnect(messageId, 0);
+  }, CONNECT_TIMEOUT);
+}
+
 function attach(call: MediaConnection) {
   setCallState({ call });
-  call.on("stream", playStream);
+  call.on("stream", (stream) => {
+    if (isCurrentCall(call)) {
+      playStream(stream);
+      markConnected();
+    }
+  });
   call.on("close", () => {
     if (isCurrentCall(call)) {
       disconnect();
@@ -85,6 +126,7 @@ function attach(call: MediaConnection) {
 
 function release(call?: MediaConnection, peer?: Peer) {
   clearTimeout(ringTimer);
+  clearTimeout(connectTimer);
   ringtone.stop();
   ringtone.stopDialTone();
   call?.close();
@@ -198,9 +240,7 @@ export async function answer() {
     const peer = await createPeer();
     setCallState({ peer });
     attach(peer.call(state.remotePeerId, localStream));
-    setCallState({ status: CallStatus.CONNECTED });
-    startClock();
-    updateConnectedHistory();
+    startJoining();
     getSocket().emit(CallEvent.ANSWER, { messageId: state.messageId });
   } catch (err) {
     fail(err);
@@ -217,11 +257,7 @@ export function handleAnswer({ messageId }: CallEventPayload) {
     endCall();
     return;
   }
-  clearTimeout(ringTimer);
-  ringtone.stopDialTone();
-  setCallState({ status: CallStatus.CONNECTED });
-  updateConnectedHistory();
-  startClock();
+  startJoining();
 }
 
 export function disconnect() {
@@ -243,6 +279,8 @@ export function onRemoteDisconnect({ messageId }: CallEventPayload) {
 export function cancel() {
   disconnect();
 }
+
+window.addEventListener("pagehide", disconnect);
 
 function startClock() {
   clearInterval(clockTimer);

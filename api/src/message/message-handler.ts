@@ -1,21 +1,21 @@
-import fs from "fs";
+import { isValidObjectId, Types } from "mongoose";
 import { createLogger } from "../libs/logger";
 import type { Context } from "../koa";
-import sharp from "sharp";
-import { paths } from "../config";
 import { Conversation } from "../conversation/conversation-model";
-import { Message, MessageStatus } from "./message-model";
+import { Message, MessageStatus, type MessageChanges } from "./message-model";
+import type { IMessageProps } from "./message-schema";
+import { imageFormat, removeMedia, saveImage } from "../libs/media";
 import { io } from "../server";
 import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
-import type { File } from "@koa/multer";
 import type { User } from "../user/user-model";
 import { onUpdateOnlineStatus } from "../user/user-handler";
-import { v1 as uuid } from "uuid";
 import type { SocketContext } from "../libs/socket";
 import { ResponseError } from "../error";
 import type { IConversation } from "../conversation/conversation-schema";
 import { getConversationDevices, mirrorMessage } from "../envelope/envelope-service";
-import type { Types } from "mongoose";
+
+const CLIENT_MESSAGE_TYPES = new Set(["message", "file"]);
+const MAX_PARENT_TEXT = 500;
 
 interface NotificationMessage {
   id: string;
@@ -23,32 +23,73 @@ interface NotificationMessage {
   conversationId: string | Types.ObjectId;
 }
 
-function toPlainObject(data: any) {
+function toPlainObject(data: unknown): unknown {
   return JSON.parse(JSON.stringify(data));
 }
 
 const logger = createLogger("message/controller");
 
-async function saveMedia(file: File) {
-  try {
-    const ext = file.originalname.split(".").pop();
-    const name = `${uuid()}.${ext}`;
-    const type = file.mimetype.split("/").shift() as any;
-    await fs.promises.writeFile(`${paths.media}/${name}`, new Uint8Array(file.buffer));
-    await sharp(file.buffer).resize(250, 200).toFile(`${paths.media}/thumb/${name}`);
-    return {
-      type,
-      file: `/media/${name}`,
-      thumb: `/media/thumb/${name}`,
-    };
-  } catch (err) {
-    logger.error("Error saving media file %o", err as Error);
-    return {
-      type: "",
-      file: "",
-      thumb: "",
-    };
+interface IncomingParent {
+  _id?: unknown;
+  text?: unknown;
+}
+
+interface IncomingMessage {
+  conversationId?: unknown;
+  text?: unknown;
+  type?: unknown;
+  parent?: IncomingParent;
+  mime?: unknown;
+  size?: unknown;
+}
+
+interface MessageRef {
+  _id?: unknown;
+}
+
+interface IncomingMessageUpdate extends MessageRef {
+  status?: unknown;
+  error?: unknown;
+  label?: unknown;
+  noPersist?: unknown;
+}
+
+interface TypingPayload {
+  conversationId?: unknown;
+  typing?: unknown;
+}
+
+type ClientMessageFields = Pick<IMessageProps, "text" | "type" | "parent" | "mime" | "size">;
+
+function toObjectIds(value: unknown) {
+  return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && isValidObjectId(id)) : [];
+}
+
+function toMessageFields(payload: IncomingMessage): ClientMessageFields {
+  if (typeof payload.text !== "string" || !payload.text.trim()) {
+    throw new ResponseError("Message text is required");
   }
+  const type = typeof payload.type === "string" && CLIENT_MESSAGE_TYPES.has(payload.type) ? payload.type : "message";
+  const parent = payload.parent;
+  return {
+    text: payload.text,
+    type: type as ClientMessageFields["type"],
+    parent:
+      parent && typeof parent._id === "string" && isValidObjectId(parent._id) && typeof parent.text === "string"
+        ? { _id: new Types.ObjectId(parent._id), text: parent.text.slice(0, MAX_PARENT_TEXT) }
+        : undefined,
+    mime: typeof payload.mime === "string" ? payload.mime : undefined,
+    size: typeof payload.size === "number" ? payload.size : undefined,
+  };
+}
+
+async function findMemberMessage(user: User, id: unknown) {
+  if (typeof id !== "string" || !isValidObjectId(id)) {
+    return null;
+  }
+  const message = await Message.findById(id);
+  const conversation = message && (await message.getConversation());
+  return message && conversation?.hasUser(user) ? { message, conversation } : null;
 }
 
 export async function sendFile(ctx: Context) {
@@ -60,17 +101,18 @@ export async function sendFile(ctx: Context) {
   if (!conversation) {
     ctx.throw(422, "Invalid conversation");
   }
-  const file = ctx.request.file;
-  if (!(await isValidImage(file?.buffer))) {
-    ctx.throw(422, "Image file is not valid");
+  const buffer = ctx.request.file?.buffer;
+  const format = await imageFormat(buffer);
+  if (!buffer || !format) {
+    return ctx.throw(422, "Image file is not valid");
   }
-  const media = await saveMedia(file);
+  const media = await saveImage(buffer, format, { width: 250, height: 200 });
   const message = await conversation.addMessage({
     userId: user._id,
     conversationId: conversation._id,
     text: "Photo",
+    type: "image",
     ...media,
-    mime: file.mimetype,
     status: MessageStatus.SENT,
   });
   const mirrored = mirrorMessage(conversation, message, ctx.state.device.id);
@@ -107,40 +149,23 @@ export async function markSynced(ctx: Context): Promise<void> {
 
 export async function removeMessages(ctx: Context): Promise<void> {
   const currentUser = ctx.state.user;
-  const conversation = await Conversation.findById(ctx.params.conversation);
+  const conversation = await Conversation.findOne({ _id: ctx.params.conversation, usersId: currentUser._id });
   if (!conversation) {
     return ctx.throw(422, "Invalid conversation");
   }
-  const messagesWithFile = Message.find({
-    userId: currentUser._id,
-    conversationId: conversation._id,
-    _id: { $in: ctx.request.body },
-    type: "image",
-  });
-  for await (const message of messagesWithFile) {
-    try {
-      await message.delete();
-    } catch (err: any) {
-      logger.error("Error deleting message %s", err.message);
-    }
-  }
-  await Message.model.deleteMany({
-    conversationId: conversation._id,
-    userId: currentUser._id,
-    _id: { $in: ctx.request.body },
-  });
-  const user = await conversation.getUser(ctx.state.user);
-  if (user) {
-    io.to(user.id).emit(MessageEvent.DELETE_ALL, {
-      conversationId: conversation.id,
-      messages: ctx.request.body,
-    });
+  const owned = await Message.model.find(
+    { conversationId: conversation._id, userId: currentUser._id, _id: { $in: toObjectIds(ctx.request.body) } },
+    "_id file thumb",
+  );
+  await removeMedia(...owned.flatMap((message) => [message.file, message.thumb]));
+  await Message.model.deleteMany({ _id: { $in: owned.map((message) => message._id) } });
+  const removed = { conversationId: conversation.id, messages: owned.map((message) => message.id) };
+  for await (const user of conversation.getUsers(currentUser, {}, "_id")) {
+    io.to(user.id).emit(MessageEvent.DELETE_ALL, removed);
   }
   conversation.attributes.messages = await getLatestConversationMessage(conversation);
   await conversation.save();
-  ctx.body = {
-    status: "ok",
-  };
+  ctx.body = { status: "ok", messages: removed.messages };
 }
 
 async function getLatestConversationMessage(conversation: Conversation): Promise<IConversation["messages"]> {
@@ -148,51 +173,25 @@ async function getLatestConversationMessage(conversation: Conversation): Promise
   return messages.map((x) => ({ text: x.text, _id: x.attributes._id, createdAt: x.attributes.createdAt }));
 }
 
-async function isValidImage(file: Buffer) {
-  if (!file) {
-    return false;
-  }
-  try {
-    const meta = await sharp(file).metadata();
-    if (!meta.size) {
-      return false;
-    }
-    if (meta.size > 1024 * 1024 * 1.5) {
-      logger.warn("File size too large");
-      return false;
-    }
-  } catch (err) {
-    return false;
-  }
-  return true;
-}
-
 export async function update(ctx: Context) {
-  const message = await Message.findById(ctx.params.message);
-  if (!message) {
-    ctx.throw(422);
+  const found = await findMemberMessage(ctx.state.user, ctx.params.message);
+  if (!found) {
+    return ctx.throw(422, "Invalid message");
   }
-  const currentUser = ctx.state.user;
-  const conversation = await message.getConversation();
-  if (!conversation || !conversation.hasUser(currentUser)) {
-    ctx.throw(422);
-  }
-  const user = conversation.getUserId(currentUser);
-  if (!user) {
-    return;
-  }
-  const updatedMessage = await message.update(ctx.request.body);
-  if (updatedMessage) {
-    io.to(String(user)).emit(MessageEvent.UPDATE, updatedMessage);
+  const status: unknown = ctx.request.body?.status;
+  const userId = found.conversation.getUserId(ctx.state.user);
+  const updatedMessage = typeof status === "number" ? await found.message.update({ status }) : undefined;
+  if (updatedMessage && userId) {
+    io.to(String(userId)).emit(MessageEvent.UPDATE, updatedMessage);
   }
   ctx.body = { status: "ok" };
 }
 
-export async function onMessage({ socket, user: currentUser, data: payload }: SocketContext<any>) {
-  const conversation = await Conversation.findOne({
-    _id: payload.conversationId || payload.conversation_id,
-    usersId: currentUser._id,
-  });
+export async function onMessage({ socket, user: currentUser, data: payload }: SocketContext<IncomingMessage>) {
+  const conversation =
+    typeof payload?.conversationId === "string" && isValidObjectId(payload.conversationId)
+      ? await Conversation.findOne({ _id: payload.conversationId, usersId: currentUser._id })
+      : null;
   if (!conversation) {
     throw new Error("Invalid conversation");
   }
@@ -203,15 +202,15 @@ export async function onMessage({ socket, user: currentUser, data: payload }: So
   //     }
   // }
   const message = await conversation.addMessage({
-    ...payload,
+    ...toMessageFields(payload),
+    conversationId: conversation._id,
     userId: currentUser._id,
     status: MessageStatus.SENT,
   });
   await conversation.save();
-  const messagePayload = message.toJSON() as any;
-  if (conversation.attributes.isGroup) {
-    messagePayload.user = { _id: currentUser.id, name: currentUser.name };
-  }
+  const messagePayload = conversation.attributes.isGroup
+    ? { ...message.toJSON(), user: { _id: currentUser.id, name: currentUser.name } }
+    : message.toJSON();
   const selfMessage = { ...message.toObject(), isAuthor: true };
   if (mirrorMessage(conversation, message, socket.data.device.id)) {
     for await (const user of conversation.getUsers(currentUser)) {
@@ -246,41 +245,43 @@ export function sendNotification(sender: User, user: User, message: Notification
   logger.info("Notification sent to %s", user?.name);
 }
 
-export async function onDeleteMessage({ user, data: payload }: SocketContext<any>) {
-  const message = await Message.findById(payload._id);
-  const conversation = await Conversation.findOne({
-    _id: message!.attributes.conversationId,
-    usersId: user._id,
-  });
-  if (!conversation) {
+export async function onDeleteMessage({ user, data }: SocketContext<MessageRef>) {
+  const found = await findMemberMessage(user, data?._id);
+  if (!found || String(found.message.userId) !== user.id) {
     return;
   }
-  await message!.delete();
-  for await (const other of conversation.getUsers(user)) {
+  await found.message.delete();
+  for await (const other of found.conversation.getUsers(user)) {
     other.emit(MessageEvent.DELETE_ALL, {
-      messages: [payload._id],
-      conversationId: conversation.id,
+      messages: [found.message.id],
+      conversationId: found.conversation.id,
     });
   }
 }
 
-export async function onUpdateMessage({ device, data: payload, user }: SocketContext<any>) {
-  const { _id, noPersist, ...data } = payload;
-  const message = await Message.findById(_id);
-  if (!message) {
+export async function onUpdateMessage({ device, data, user }: SocketContext<IncomingMessageUpdate>) {
+  const found = await findMemberMessage(user, data?._id);
+  if (!found) {
     throw new ResponseError("Invalid message");
   }
-  const updated = noPersist ? { _id, conversationId: message.attributes.conversationId, ...data } : await message.update(data);
-  if (!updated) {
-    return updated;
+  const { message, conversation } = found;
+  const changes: MessageChanges = {};
+  if (typeof data.status === "number") {
+    changes.status = data.status;
   }
-  let userId = String(message.userId);
-  if (userId === user.id) {
-    const conversation = await message.getConversation();
-    userId = String(conversation?.getUserId(user));
+  if (typeof data.error === "string") {
+    changes.error = data.error;
   }
-  if (userId) {
-    io.to(userId).emit(MessageEvent.UPDATE, updated);
+  const persisted = data.noPersist ? undefined : await message.update(changes);
+  const label = typeof data.label === "string" ? { label: data.label } : undefined;
+  const reference = { _id: message.attributes._id, conversationId: message.attributes.conversationId };
+  if (!persisted && !label) {
+    return reference;
+  }
+  const updated = { ...(persisted ?? reference), ...label };
+  const recipient = String(message.userId) === user.id ? conversation.getUserId(user) : message.userId;
+  if (recipient) {
+    io.to(String(recipient)).emit(MessageEvent.UPDATE, updated);
   }
   if (!user.isOnline) {
     await user.online(device);
@@ -289,20 +290,20 @@ export async function onUpdateMessage({ device, data: payload, user }: SocketCon
   return updated;
 }
 
-export async function onTyping({ user, data: payload }: SocketContext<any>) {
-  const conversation = await Conversation.findById(payload.conversationId);
+export async function onTyping({ user, data }: SocketContext<TypingPayload>) {
+  const conversation =
+    typeof data?.conversationId === "string" && isValidObjectId(data.conversationId)
+      ? await Conversation.findOne({ _id: data.conversationId, usersId: user._id })
+      : null;
   if (!conversation) {
     return;
   }
+  const typing = Boolean(data.typing);
+  const payload = { conversationId: conversation.id, typing: conversation.isGroup && typing ? user.name : typing };
   for (const userId of conversation.attributes.usersId) {
-    const uId = String(userId);
-    if (uId === user.id) {
-      continue;
+    if (String(userId) !== user.id) {
+      io.to(String(userId)).emit(MessageEvent.TYPING, payload);
     }
-    if (conversation.isGroup) {
-      payload.typing = payload.typing ? user.name! : false;
-    }
-    io.to(uId).emit(MessageEvent.TYPING, payload);
   }
 }
 
