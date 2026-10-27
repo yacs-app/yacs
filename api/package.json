@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node --import='./dist/loaders.js' ./dist/index.js",
     "dev": "ebx src/index.ts --import=./src/loaders.ts --watch --run --sourcemap",
-    "build": "ebx src/index.ts --import=./src/loaders.ts --ignore-types --minify"
+    "build": "ebx src/index.ts --import=./src/loaders.ts --minify"
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.16.0",
