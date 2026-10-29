@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
-import { Button } from "src/ui";
-import { ForumOutlined as ForumIcon } from "src/ui/icons";
+import { Button } from "src/components/ui";
+import { ForumOutlined as ForumIcon } from "src/components/icons";
 
 export function ChatNotFound() {
   const navigate = useNavigate();

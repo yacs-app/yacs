@@ -9,7 +9,7 @@ import {
   ListItemIcon,
   ListItemText,
   Tooltip,
-} from "src/ui";
+} from "src/components/ui";
 import {
   TravelExplore as DiscoverIcon,
   AlternateEmail as UsernameIcon,
@@ -17,7 +17,7 @@ import {
   EditOutlined as NewChatIcon,
   GroupAddOutlined as GroupIcon,
   MarkEmailReadOutlined as InvitationIcon,
-} from "src/ui/icons";
+} from "src/components/icons";
 import { AddGroup } from "./groups";
 import { AcceptCode } from "./accept-code";
 import { Connect } from "./connect";

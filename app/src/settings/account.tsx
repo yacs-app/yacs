@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import Axios from "axios";
-import { Alert, Divider, AlertTitle, Button, CircularProgress as Progress } from "src/ui";
+import { Alert, Divider, AlertTitle, Button, CircularProgress as Progress } from "src/components/ui";
 import * as authentication from "../auth/auth-service";
 import type { IProfile } from "../profile/types";
 import { Login } from "./login";

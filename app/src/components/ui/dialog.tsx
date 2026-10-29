@@ -9,7 +9,7 @@ import {
   type DrawerProps,
   type PaperProps,
 } from "@mui/material";
-import { useScreen } from "../hooks";
+import { useScreen } from "../../hooks";
 
 export interface IDialogProps {
   title?: string;

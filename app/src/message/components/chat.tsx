@@ -4,7 +4,7 @@ import type { IConversation } from "../../conversation/types";
 import { Welcome } from "./welcome";
 import { Message } from "./message";
 import { useDispatch, useSelector } from "../../store/hooks";
-import { InfiniteLoader, Wait, IconButton, ButtonBase, Time, Avatar, Tooltip } from "src/ui";
+import { InfiniteLoader, Wait, IconButton, ButtonBase, Time, Avatar, Tooltip } from "src/components/ui";
 import { getUserColor, toThumb } from "src/helpers/name";
 import { isValid } from "date-fns";
 import { useLoadingBar } from "react-top-loading-bar";
@@ -18,7 +18,7 @@ import {
   SelectAll as SelectAllIcon,
   CallOutlined as CallIcon,
   InfoOutlined as InfoIcon,
-} from "src/ui/icons";
+} from "src/components/icons";
 
 import { useConfirm } from "src/components/dialog";
 import { useNavigate } from "react-router";

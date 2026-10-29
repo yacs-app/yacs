@@ -13,9 +13,9 @@ import {
   Accordion as ExpansionPanel,
   AccordionDetails as ExpansionPanelDetails,
   AccordionSummary as ExpansionPanelSummary,
-} from "src/ui";
+} from "src/components/ui";
 
-import { ExpandMore as ExpandMoreIcon } from "src/ui/icons";
+import { ExpandMore as ExpandMoreIcon } from "src/components/icons";
 
 import { SharableText } from "../../helpers/sharable-text";
 

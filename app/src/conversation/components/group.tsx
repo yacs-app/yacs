@@ -17,8 +17,8 @@ import {
   AccordionSummary as ExpansionPanelSummary,
   AccordionDetails as ExpansionPanelDetails,
   Accordion as ExpansionPanel,
-} from "src/ui";
-import { ExpandMore as ExpandMoreIcon } from "src/ui/icons";
+} from "src/components/ui";
+import { ExpandMore as ExpandMoreIcon } from "src/components/icons";
 
 interface IGroupDetailProps {
   conversation: IConversation;

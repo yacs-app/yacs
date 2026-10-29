@@ -1,6 +1,10 @@
 import type { PropsWithChildren, ReactNode } from "react";
-import { ChatBubbleOutlineRounded as ChatIcon, Explore as DiscoverIcon, SettingsOutlined as SettingsIcon } from "src/ui/icons";
-import { Tooltip } from "src/ui";
+import {
+  ChatBubbleOutlineRounded as ChatIcon,
+  Explore as DiscoverIcon,
+  SettingsOutlined as SettingsIcon,
+} from "src/components/icons";
+import { Tooltip } from "src/components/ui";
 import { Link, useLocation } from "react-router";
 import { LoadingBarContainer } from "react-top-loading-bar";
 import classnames from "classnames";

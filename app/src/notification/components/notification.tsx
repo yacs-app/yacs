@@ -1,6 +1,16 @@
 import { useNotification } from "../hooks/notification";
-import { Badge, Divider, IconButton, ListItemButton, ListItemSecondaryAction, ListItemText, Menu, MenuItem, Time } from "src/ui";
-import { Notifications as NotificationsIcon, Close as CloseIcon } from "src/ui/icons";
+import {
+  Badge,
+  Divider,
+  IconButton,
+  ListItemButton,
+  ListItemSecondaryAction,
+  ListItemText,
+  Menu,
+  MenuItem,
+  Time,
+} from "src/components/ui";
+import { Notifications as NotificationsIcon, Close as CloseIcon } from "src/components/icons";
 import type { INotification } from "../types";
 import { useState } from "react";
 

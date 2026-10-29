@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { allowDiscoverable, getLocation, hasPermission } from "../discover.api";
 import { useProfile } from "../../profile/profile.hooks";
 import { useNavigate } from "react-router";
-import { Dialog, Alert, Button, FormLabel, Switch } from "src/ui";
+import { Dialog, Alert, Button, FormLabel, Switch } from "src/components/ui";
 interface IProps {
   onClose(): void;
   open: boolean;

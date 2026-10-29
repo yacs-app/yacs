@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { Accordion, AccordionDetails, AccordionSummary, Button, Card, CardContent, Center, Typography } from "src/ui";
-import { ExpandMore } from "src/ui/icons";
+import { Accordion, AccordionDetails, AccordionSummary, Button, Card, CardContent, Center, Typography } from "src/components/ui";
+import { ExpandMore } from "src/components/icons";
 import { isProduction } from "./config";
 interface IState {
   error?: Error;

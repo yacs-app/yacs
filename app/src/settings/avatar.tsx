@@ -1,8 +1,8 @@
 import { useState, type ChangeEvent } from "react";
 import type { IUser } from "../user/types";
 import { useDispatch } from "src/store/hooks";
-import { Drawer as Dialog, IconButton } from "src/ui";
-import { Close as CloseIcon, PhotoCameraRounded as CameraIcon } from "src/ui/icons";
+import { Drawer as Dialog, IconButton } from "src/components/ui";
+import { Close as CloseIcon, PhotoCameraRounded as CameraIcon } from "src/components/icons";
 import { fileReader } from "../helpers/file-reader";
 import Axios from "axios";
 import avatarPlaceholder from "../../src/user/assets/dummy-profile.png";

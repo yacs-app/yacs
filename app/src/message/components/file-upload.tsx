@@ -2,8 +2,8 @@ import type { ChangeEvent } from "react";
 import type { IConversation } from "../../conversation/types";
 import { useComposerHint } from "./hint";
 import { sendFile } from "../../fileshare/fileshare.service";
-import { Tooltip, IconButton } from "src/ui";
-import { AttachFileRounded as FileIcon, ImageOutlined as ImageIcon } from "src/ui/icons";
+import { Tooltip, IconButton } from "src/components/ui";
+import { AttachFileRounded as FileIcon, ImageOutlined as ImageIcon } from "src/components/icons";
 import { sendImage } from "../message-service";
 
 interface IProps {

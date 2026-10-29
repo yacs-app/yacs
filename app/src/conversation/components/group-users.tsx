@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 
 import { toThumb, getUserColor } from "../../helpers/name";
-import { ListItemButton, Loading } from "src/ui";
+import { ListItemButton, Loading } from "src/components/ui";
 import type { IConversation } from "../types";
 import type { IUser } from "../../user/types";
 import { useDispatch } from "src/store/hooks";
@@ -20,8 +20,8 @@ import {
   Dialog,
   IconButton,
   ListItemAvatar,
-} from "src/ui";
-import { Add as AddIcon, Close as CloseIcon } from "src/ui/icons";
+} from "src/components/ui";
+import { Add as AddIcon, Close as CloseIcon } from "src/components/icons";
 import Axios from "axios";
 import { type IMessage } from "../../message/message-types";
 import { messageActions } from "src/message/redux/message-slice";

@@ -1,5 +1,5 @@
 import { useScreen } from "src/hooks";
-import { Dialog } from "src/ui";
+import { Dialog } from "src/components/ui";
 import { forwardRef, type ReactNode } from "react";
 import { App, type AppProps } from "./app";
 

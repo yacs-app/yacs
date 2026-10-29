@@ -1,6 +1,6 @@
 import { StyledEngineProvider } from "@mui/material/styles";
 import { LazyMotion, MotionConfig } from "framer-motion";
-import { ThemeProvider } from "src/ui";
+import { ThemeProvider } from "src/components/ui";
 import { DialogProvider } from "src/components/dialog";
 import { useMessageListener } from "../hooks/service-worker";
 import { useProfile } from "src/profile/profile.hooks";

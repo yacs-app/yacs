@@ -1,7 +1,7 @@
 import React, { forwardRef, type ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { ArrowBackIosNew as BackIcon } from "src/ui/icons";
-import { IconButton, AppBar, Toolbar } from "src/ui";
+import { ArrowBackIosNew as BackIcon } from "src/components/icons";
+import { IconButton, AppBar, Toolbar } from "src/components/ui";
 import classnames from "classnames";
 
 import { Notification } from "src/notification/components/notification";

@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
 import { createDevice, fetchDevices, type IDevice, removeDevice } from "../device.api";
 import { useAsync } from "react-use";
-import { Loading, Button } from "src/ui";
+import { Loading, Button } from "src/components/ui";
 import { useAsyncPost } from "src/hooks/async";
-import { CircularProgress, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Typography, Alert } from "src/ui";
-import { Close } from "src/ui/icons";
+import {
+  CircularProgress,
+  IconButton,
+  List,
+  ListItem,
+  ListItemSecondaryAction,
+  ListItemText,
+  Typography,
+  Alert,
+} from "src/components/ui";
+import { Close } from "src/components/icons";
 import { useDevice } from "../../profile/profile.hooks";
 import { SharableText } from "../../helpers/sharable-text";
 

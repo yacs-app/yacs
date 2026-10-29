@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSelector, useDispatch } from "src/store/hooks";
 import * as authAction from "../auth/auth-action";
-import { Alert, AlertTitle, Button, Switch } from "src/ui";
+import { Alert, AlertTitle, Button, Switch } from "src/components/ui";
 import * as serviceWorker from "../service-worker-register";
 import imgAllowHint from "../../src/notification/assets/allow-notification-hint.png";
 import { Types, UPDATE_USER } from "../auth/types";

@@ -1,5 +1,5 @@
-import { InputBase } from "src/ui";
-import { SearchRounded as SearchIcon } from "src/ui/icons";
+import { InputBase } from "src/components/ui";
+import { SearchRounded as SearchIcon } from "src/components/icons";
 
 interface SearchFieldProps {
   value?: string;

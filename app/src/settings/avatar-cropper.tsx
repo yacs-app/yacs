@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import Cropper, { type ReactCropperElement } from "react-cropper";
 import "cropperjs/dist/cropper.css";
-import { Button, CircularProgress } from "src/ui";
+import { Button, CircularProgress } from "src/components/ui";
 
 export interface AvatarCropperProps {
   src: string;

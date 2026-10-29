@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, TextField, Button, CircularProgress } from "src/ui";
+import { Alert, TextField, Button, CircularProgress } from "src/components/ui";
 import { useNavigate } from "react-router";
 import { useConnect } from "../conversation-hooks";
 

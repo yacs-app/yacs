@@ -8,14 +8,14 @@ import type { IUser } from "../../user/types";
 import { Group } from "./group";
 import { App } from "src/layouts/app";
 import { ChatNotFound } from "src/message/components/chat-not-found";
-import { Avatar, ButtonBase, Dialog, IconButton, Time } from "src/ui";
+import { Avatar, ButtonBase, Dialog, IconButton, Time } from "src/components/ui";
 import {
   CallOutlined as CallIcon,
   Close as CloseIcon,
   DeleteOutlined as DeleteIcon,
   EventOutlined as EventIcon,
   InfoOutlined as AboutIcon,
-} from "src/ui/icons";
+} from "src/components/icons";
 import { getUserColor, toThumb } from "src/helpers/name";
 import { useConfirm } from "src/components/dialog";
 import { removeConversation } from "../conversation-service";
@@ -171,7 +171,7 @@ const DetailsLayout = forwardRef<HTMLElement, DetailsLayoutProps>(function Detai
   }
   return (
     <section ref={ref} className="h-full overflow-y-auto bg-canvas">
-      <div className="mx-auto w-full max-w-2xl px-4 py-10">
+      <div className="w-full px-4 py-10">
         <h1 className="m-0 mb-6 text-2xl font-bold tracking-tight text-ink">{title}</h1>
         {children}
       </div>

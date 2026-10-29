@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
 import { App } from "src/layouts/app";
-import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent } from "src/ui";
+import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent } from "src/components/ui";
 import type { IPhoto } from "src/user/types";
 import axios from "axios";
 import { useConnect } from "src/conversation/conversation-hooks";

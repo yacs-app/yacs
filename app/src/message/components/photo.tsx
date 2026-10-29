@@ -1,8 +1,13 @@
 import classnames from "classnames";
 import React, { useState, useEffect, useRef } from "react";
 import { useDispatch } from "src/store/hooks";
-import { Share as IconShare, Delete as IconDelete, ArrowBack as IconBack, CloudDownload as IconDownload } from "src/ui/icons";
-import { IconButton } from "src/ui";
+import {
+  Share as IconShare,
+  Delete as IconDelete,
+  ArrowBack as IconBack,
+  CloudDownload as IconDownload,
+} from "src/components/icons";
+import { IconButton } from "src/components/ui";
 import { MessageEvent } from "@yacs/dto/events";
 import { getSocket } from "../../socket";
 import { Image } from "../../db/components/image";

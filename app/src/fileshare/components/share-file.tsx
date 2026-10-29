@@ -7,7 +7,7 @@ import type { Receiver, Sender, TransferProgress } from "@yacs/webshare";
 import { acceptFile, cancelFile, humanFileSize } from "../fileshare.service";
 import type { IMessage } from "../../message/message-types";
 import { MessageStatus } from "../../message/message-types";
-import { Button, LinearProgress as Progress } from "src/ui";
+import { Button, LinearProgress as Progress } from "src/components/ui";
 
 import {
   FileCopyOutlined as FileIcon,
@@ -17,7 +17,7 @@ import {
   Android as AndroidIcon,
   VideoLibrary as VideoIcon,
   Audiotrack as AudioIcon,
-} from "src/ui/icons";
+} from "src/components/icons";
 
 const iconClassName = "size-12.5! shrink-0 fill-primary";
 

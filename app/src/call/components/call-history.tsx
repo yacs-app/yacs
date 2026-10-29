@@ -1,7 +1,7 @@
 import { timeConverter } from "../../helpers/timer-converter";
 import { type IMessage } from "../../message/message-types";
 import { MessageStatus } from "../../message/message-types";
-import { Call as CallIcon, PhoneMissed as MissedIcon } from "src/ui/icons";
+import { Call as CallIcon, PhoneMissed as MissedIcon } from "src/components/icons";
 
 interface ICallHistoryProps {
   message: IMessage;

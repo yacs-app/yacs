@@ -1,5 +1,5 @@
-import { Button, Checkbox, Dialog, FormControlLabel, FormGroup, Slider } from "src/ui";
-import { FilterList as Filter } from "src/ui/icons";
+import { Button, Checkbox, Dialog, FormControlLabel, FormGroup, Slider } from "src/components/ui";
+import { FilterList as Filter } from "src/components/icons";
 import { useState } from "react";
 import { useAsync } from "react-use";
 import { fetchLabels } from "../../profile/profile.api";

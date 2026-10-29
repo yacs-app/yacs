@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from "react";
-import { Button, CircularProgress } from "src/ui";
+import { Button, CircularProgress } from "src/components/ui";
 import {
   LinkRounded as LinkIcon,
   FolderSharedOutlined as FilesIcon,
   ForumOutlined as ChatIcon,
   EditOutlined as NewChatIcon,
-} from "src/ui/icons";
+} from "src/components/icons";
 import LogoIcon from "../../assets/logo.svg?react";
 import { useCreateConversation } from "../conversation-hooks";
 

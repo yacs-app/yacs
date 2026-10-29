@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDispatch } from "src/store/hooks";
 import { UPDATE_USER } from "../auth/types";
-import { Alert, TextField, CircularProgress, Button, Switch } from "src/ui";
+import { Alert, TextField, CircularProgress, Button, Switch } from "src/components/ui";
 import Axios from "axios";
 import { SharableText } from "../helpers/sharable-text";
 import type { IProfile } from "../profile/types";

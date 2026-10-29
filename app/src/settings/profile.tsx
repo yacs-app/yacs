@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
 import * as authAction from "../auth/auth-action";
 import { useDispatch } from "src/store/hooks";
-import { Button, TextField, Snackbar } from "src/ui";
+import { Button, TextField, Snackbar } from "src/components/ui";
 import type { IUser } from "../user/types";
 import { Avatar } from "./avatar";
-import { Tags, type TagsProps } from "src/ui";
+import { Tags, type TagsProps } from "src/components/ui";
 import axios from "axios";
 
 interface ProfileProps {

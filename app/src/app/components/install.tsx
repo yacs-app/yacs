@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Alert } from "src/ui";
+import { Button, Alert } from "src/components/ui";
 import Axios from "axios";
 
 let deferredPrompt: any = null;

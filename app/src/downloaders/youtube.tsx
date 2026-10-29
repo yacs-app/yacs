@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { List, ListItem, ListItemText, Alert, ListItemButton } from "src/ui";
-import { Loading } from "src/ui";
+import { List, ListItem, ListItemText, Alert, ListItemButton } from "src/components/ui";
+import { Loading } from "src/components/ui";
 import Axios from "axios";
 import * as downloadAction from "../download/action";
 

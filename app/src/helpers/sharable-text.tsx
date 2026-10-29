@@ -1,9 +1,9 @@
 import classnames from "classnames";
 import { useRef } from "react";
 import { documentCopy } from "./document-copy";
-import { IconButton } from "src/ui";
+import { IconButton } from "src/components/ui";
 
-import { Share as ShareIcon, FileCopy as CopyIcon } from "src/ui/icons";
+import { Share as ShareIcon, FileCopy as CopyIcon } from "src/components/icons";
 
 interface IProps {
   title: string;

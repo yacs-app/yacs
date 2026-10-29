@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, TextField, Switch, CircularProgress as Progress } from "src/ui";
+import { Button, TextField, Switch, CircularProgress as Progress } from "src/components/ui";
 import { useNavigate } from "react-router";
 import { createConversation } from "../conversation-service";
 

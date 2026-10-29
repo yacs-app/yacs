@@ -10,7 +10,7 @@ import {
   Button,
   AccordionDetails as ExpansionPanelDetails,
   AccordionSummary as ExpansionPanelSummary,
-} from "src/ui";
+} from "src/components/ui";
 import { DiscoverProfileSetting } from "../discover/components/profile-setting";
 import { Devices } from "../device/components/device";
 import {
@@ -21,7 +21,7 @@ import {
   PersonOutlineRounded as UserIcon,
   NotificationsNoneRounded as NotificationIcon,
   ExpandMore as ExpandMoreIcon,
-} from "src/ui/icons";
+} from "src/components/icons";
 import { useSelector } from "src/store/hooks";
 
 interface ISection {

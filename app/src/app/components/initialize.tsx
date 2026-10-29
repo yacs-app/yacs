@@ -1,5 +1,5 @@
 import { type ReactElement, useEffect, useState } from "react";
-import { Center, Loading, Button, Alert } from "src/ui";
+import { Center, Loading, Button, Alert } from "src/components/ui";
 
 interface IProps {
   children: ReactElement;

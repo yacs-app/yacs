@@ -6,14 +6,14 @@ import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
 import { focusInput } from "./composer";
 import { useNavigate } from "react-router";
 import { ShareFile } from "../../fileshare/components/share-file";
-import { Tooltip, ButtonBase, Time, LongPress } from "src/ui";
+import { Tooltip, ButtonBase, Time, LongPress } from "src/components/ui";
 import {
   ErrorOutlined as ErrorIcon,
   Reply as ReplyIcon,
   ScheduleRounded as ScheduleIcon,
   DoneRounded as SentIcon,
   DoneAllRounded as DeliveredIcon,
-} from "src/ui/icons";
+} from "src/components/icons";
 import { useHint } from "./hint";
 import Linkify from "linkify-react";
 import type { IUser } from "../../user/types";

@@ -1,4 +1,4 @@
-import { Button, Dialog, TextField } from "src/ui";
+import { Button, Dialog, TextField } from "src/components/ui";
 import { useState } from "react";
 
 interface IProps {
