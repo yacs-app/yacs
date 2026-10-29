@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { useDispatch } from "react-redux";
-import type { Dispatch } from "../../store";
+import { useDispatch } from "src/store/hooks";
 import type { IConversation } from "../types";
 
 import type { IUser } from "../../user/types";
 import Axios from "axios";
 import { SharableText } from "../../helpers/sharable-text";
-import GroupUsers from "./group-users";
+import { GroupUsers } from "./group-users";
 import { AssignCode } from "../../message/components/welcome";
 import {
   Alert,
@@ -29,7 +28,7 @@ function GroupDetail(props: IGroupDetailProps) {
   const [isUpdating, setUpdating] = useState(false);
   const [success, setSuccess] = useState("");
   const [isPublic, setPublic] = useState(props.conversation.isPublic);
-  const dispatch = useDispatch<Dispatch>();
+  const dispatch = useDispatch();
   const isAdmin = props.conversation.userId === props.user._id;
   async function handleSave(e: any) {
     e.preventDefault();
@@ -82,7 +81,7 @@ interface IGroupProps {
   conversations: IConversation[];
 }
 
-export default function Group(props: IGroupProps) {
+export function Group(props: IGroupProps) {
   const isAdmin = props.user._id === props.conversation.userId;
   return (
     <div style={{ overflowX: "auto", padding: "15px 0" }}>

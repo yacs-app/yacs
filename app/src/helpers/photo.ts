@@ -1,4 +1,4 @@
-export default class Photo {
+export class Photo {
   static async createFromFile(file: File) {
     const reader = new FileReader();
     reader.readAsDataURL(file);

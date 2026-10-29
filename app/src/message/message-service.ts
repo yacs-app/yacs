@@ -18,7 +18,7 @@ import { omit } from "lodash-es";
 import { Socket } from "socket.io-client";
 import { messageActions } from "./redux/message-slice";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
-import Photo from "src/helpers/photo";
+import { Photo } from "src/helpers/photo";
 import axios from "axios";
 import { auth } from "src/app/app.service";
 import { objectId } from "src/helpers/object-id";

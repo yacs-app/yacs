@@ -1,12 +1,11 @@
 import { useMemo } from "react";
-import { connect } from "react-redux";
-import type { AppState } from "../../store";
+import { useSelector } from "src/store/hooks";
 import type { IConversation } from "../types";
 import { App } from "../../layouts/app";
 import { getUserColor, toThumb } from "../../helpers/name";
 import { ListItemAvatar, Avatar, List, ListItemText, ListItemButton } from "src/ui";
 import { sendMessage } from "../../message/message-service";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 interface IConversationProps {
   conversation: IConversation;
@@ -37,13 +36,10 @@ function Conversation({ conversation, onSelect }: IConversationProps) {
   );
 }
 
-interface IProps {
-  conversations: IConversation[];
-}
-
-function Share(props: IProps) {
-  const query = new URL(window.location as any).searchParams;
-  const text = query.get("text");
+export function Share() {
+  const conversations = useSelector((state) => state.conversation.data);
+  const [searchParams] = useSearchParams();
+  const text = searchParams.get("text");
 
   const navigate = useNavigate();
   async function handleSelect(conversation: IConversation) {
@@ -56,18 +52,10 @@ function Share(props: IProps) {
   return (
     <App title="Share">
       <List style={{ flex: "1 1 auto", overflow: "auto" }}>
-        {props.conversations.map((conversation) => (
+        {conversations.map((conversation) => (
           <Conversation onSelect={() => handleSelect(conversation)} key={conversation._id} conversation={conversation} />
         ))}
       </List>
     </App>
   );
 }
-
-function mapState({ conversation }: AppState) {
-  return {
-    conversations: conversation.data,
-  };
-}
-
-export default connect(mapState)(Share);

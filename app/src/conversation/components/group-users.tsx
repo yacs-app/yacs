@@ -4,8 +4,7 @@ import { toThumb, getUserColor } from "../../helpers/name";
 import { ListItemButton, Loading } from "src/ui";
 import type { IConversation } from "../types";
 import type { IUser } from "../../user/types";
-import { useDispatch } from "react-redux";
-import { type Dispatch } from "../../store";
+import { useDispatch } from "src/store/hooks";
 import {
   Avatar,
   List,
@@ -113,11 +112,11 @@ interface IProps {
   conversations: IConversation[];
   user: IUser;
 }
-export default function GroupUsers(props: IProps) {
+export function GroupUsers(props: IProps) {
   const [users, setUsers] = useState<IUser[]>([]);
   const [isOpen, setOpen] = useState(false);
   const [isLoading, setLoading] = useState(true);
-  const dispatch = useDispatch<Dispatch>();
+  const dispatch = useDispatch();
 
   const isAdmin = props.conversation.userId === props.user._id;
   async function handleRemove(user: IUser) {

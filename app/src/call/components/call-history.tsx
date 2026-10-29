@@ -7,7 +7,7 @@ interface ICallHistoryProps {
   message: IMessage;
 }
 
-export default function CallHistory({ message }: ICallHistoryProps) {
+export function CallHistory({ message }: ICallHistoryProps) {
   if (message.status === MessageStatus.SENT) {
     return (
       <span className="inline-flex items-center gap-2 font-medium text-danger">

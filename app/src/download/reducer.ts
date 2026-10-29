@@ -2,7 +2,7 @@ import { type IDownloadState, type DownloadActionTypes, Types } from "./type";
 
 const defaultState: IDownloadState = [];
 
-export default function downloadReducer(state = defaultState, action: DownloadActionTypes): IDownloadState {
+export function downloadReducer(state = defaultState, action: DownloadActionTypes): IDownloadState {
   switch (action.type) {
     case Types.ADD:
       return [...state, action.payload];

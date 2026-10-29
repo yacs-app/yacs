@@ -1,10 +1,10 @@
 import { Route, Routes } from "react-router";
-import Share from "src/conversation/components/share";
+import { Share } from "src/conversation/components/share";
 import { Connect } from "../components/connect";
 import { UserPage } from "src/user/components/user";
 import { DiscoverPageDesktop } from "src/discover/components/discover.page";
 
-import HomePage from "src/home/pages/desktop";
+import { HomePage } from "src/home/pages/desktop";
 import { DesktopApp } from "src/layouts/desktop";
 import { SettingsPageDesktop } from "src/settings/pages/desktop";
 

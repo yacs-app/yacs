@@ -7,7 +7,7 @@ const defaultState: IAuthState = {
   device: auth.device,
 };
 
-export default function authReducer(state: IAuthState = defaultState, action: IAuthAction): IAuthState {
+export function authReducer(state: IAuthState = defaultState, action: IAuthAction): IAuthState {
   switch (action.type) {
     case LOGIN:
       return {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import * as authAction from "../auth/auth-action";
-import { useDispatch } from "react-redux";
+import { useDispatch } from "src/store/hooks";
 import { Button, TextField, Snackbar } from "src/ui";
 import type { IUser } from "../user/types";
 import { Avatar } from "./avatar";
@@ -30,7 +30,7 @@ export function Profile(props: ProfileProps) {
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setProgress(true);
-    await dispatch(authAction.update({ name, about, label: tags }) as any);
+    await dispatch(authAction.update({ name, about, label: tags }));
     setMessage("Updated successfully");
     setProgress(false);
   }

@@ -1,7 +1,5 @@
-import { type TypedUseSelectorHook, useDispatch as useDispatcher, useSelector as selector } from "react-redux";
+import { useDispatch as useReduxDispatch, useSelector as useReduxSelector } from "react-redux";
 import type { AppState, Dispatch } from ".";
 
-export function useDispatch() {
-  return useDispatcher<Dispatch>();
-}
-export const useSelector: TypedUseSelectorHook<AppState> = selector;
+export const useDispatch = useReduxDispatch.withTypes<Dispatch>();
+export const useSelector = useReduxSelector.withTypes<AppState>();

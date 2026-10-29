@@ -1,16 +1,15 @@
 import { useState, type ChangeEvent } from "react";
 import type { IUser } from "../user/types";
-import { useDispatch } from "react-redux";
-import type { Dispatch } from "../store";
+import { useDispatch } from "src/store/hooks";
 import { Drawer as Dialog, IconButton } from "src/ui";
 import { Close as CloseIcon, PhotoCameraRounded as CameraIcon } from "src/ui/icons";
 import { fileReader } from "../helpers/file-reader";
 import Axios from "axios";
 import avatarPlaceholder from "../../src/user/assets/dummy-profile.png";
 import { useConfirm } from "../components/dialog";
-import componentLoader from "../components/component-loader";
+import { componentLoader } from "../components/component-loader";
 
-const AvatarCropper = componentLoader(() => import("./avatar-cropper"));
+const AvatarCropper = componentLoader(() => import("./avatar-cropper").then((module) => module.AvatarCropper));
 
 interface IProps {
   user: IUser;
@@ -21,7 +20,7 @@ export function Avatar({ user }: IProps) {
   const [isRequesting, setRequesting] = useState(false);
   const [isCropping, setIsCropping] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
-  const dispatch = useDispatch<Dispatch>();
+  const dispatch = useDispatch();
   const confirm = useConfirm();
   async function handleFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -79,15 +78,15 @@ export function Avatar({ user }: IProps) {
           aria-label="Change profile photo"
           className="absolute right-1 bottom-1 grid size-7 cursor-pointer place-items-center rounded-full bg-primary text-white ring-2 ring-surface transition-colors hover:bg-primary-dark"
         >
-          <CameraIcon className="!text-[15px]" />
+          <CameraIcon className="text-[15px]!" />
         </label>
         {user.photo && (
           <IconButton
             aria-label="Remove profile photo"
             onClick={handleRemove}
-            className="!absolute top-1 right-1 !size-7 !bg-surface !p-0 !text-muted ring-2 ring-surface shadow-[0_2px_8px_rgb(15_23_42/0.2)] hover:!text-danger"
+            className="absolute! top-1 right-1 size-7! bg-surface! p-0! text-muted! ring-2 ring-surface shadow-[0_2px_8px_rgb(15_23_42/0.2)] hover:text-danger!"
           >
-            <CloseIcon className="!text-[15px]" />
+            <CloseIcon className="text-[15px]!" />
           </IconButton>
         )}
       </div>

@@ -19,7 +19,7 @@ interface IYoutubeInfo {
   quality: string;
   qualityLabel: string;
 }
-function Youtube(props: IProps) {
+export function Youtube(props: IProps) {
   const [isFetching, setFetching] = useState(false);
   const [infos, setInfos] = useState<IYoutubeInfo[]>([]);
   const [title, setTitle] = useState("");
@@ -74,5 +74,3 @@ function Youtube(props: IProps) {
     </List>
   );
 }
-
-export default Youtube;

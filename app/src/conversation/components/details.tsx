@@ -1,12 +1,11 @@
 import { forwardRef, useState, type ReactNode } from "react";
 import { useScreen } from "src/hooks";
 import { useNavigate, useParams } from "react-router";
-import { useSelector } from "react-redux";
+import { useSelector } from "src/store/hooks";
 import { format } from "date-fns";
-import type { AppState } from "../../store";
 import type { IConversation } from "../types";
 import type { IUser } from "../../user/types";
-import Group from "./group";
+import { Group } from "./group";
 import { App } from "src/layouts/app";
 import { ChatNotFound } from "src/message/components/chat-not-found";
 import { Avatar, ButtonBase, Dialog, IconButton, Time } from "src/ui";
@@ -65,7 +64,7 @@ function Action({ icon, label, danger, onClick }: ActionProps) {
   return (
     <ButtonBase
       onClick={onClick}
-      className={`!flex w-full !justify-start gap-4 !px-5 !py-3.5 text-left text-[15px] hover:bg-canvas ${danger ? "!text-danger" : "text-ink"}`}
+      className={`flex! w-full justify-start! gap-4 px-5! py-3.5! text-left text-[15px] hover:bg-canvas ${danger ? "text-danger!" : "text-ink"}`}
     >
       {icon}
       {label}
@@ -110,14 +109,14 @@ function ContactDetails({ conversation, user }: ContactProps) {
         <ButtonBase
           disabled={!photo}
           onClick={() => setViewPhoto(true)}
-          className="!rounded-full"
+          className="rounded-full!"
           aria-label="View profile photo"
         >
           <Avatar
             src={photo ?? user.avatar}
             alt={user.name}
             style={{ backgroundColor: getUserColor(user._id) }}
-            className="!size-32 !text-4xl ring-4 ring-surface shadow-lg"
+            className="size-32! text-4xl! ring-4 ring-surface shadow-lg"
           >
             {toThumb({ name: user.name })}
           </Avatar>
@@ -149,9 +148,9 @@ function ContactDetails({ conversation, user }: ContactProps) {
           fullScreen
           open={viewPhoto}
           onClose={() => setViewPhoto(false)}
-          paperProps={{ className: "!bg-black/90 flex items-center justify-center" }}
+          paperProps={{ className: "bg-black/90! flex items-center justify-center" }}
         >
-          <IconButton onClick={() => setViewPhoto(false)} aria-label="Close photo" className="!fixed right-5 top-5 !text-white">
+          <IconButton onClick={() => setViewPhoto(false)} aria-label="Close photo" className="fixed! right-5 top-5 text-white!">
             <CloseIcon />
           </IconButton>
           <img className="max-h-full max-w-full object-contain" alt={user.name} src={photo} />
@@ -183,9 +182,9 @@ const DetailsLayout = forwardRef<HTMLElement, DetailsLayoutProps>(function Detai
 export const DetailsPage = forwardRef<HTMLElement>(function Details(_props, ref) {
   const params = useParams<ConversationParams>();
   const navigate = useNavigate();
-  const conversations = useSelector<AppState, IConversation[]>((state) => state.conversation.data);
+  const conversations = useSelector((state) => state.conversation.data);
   const conversation = conversations.find((c) => c._id === params.conversation);
-  const user = useSelector<AppState, IUser>((state) => state.auth.user as IUser);
+  const user = useSelector((state) => state.auth.user as IUser);
 
   function handleBack() {
     navigate(`/${params.conversation}`, { replace: true });

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch } from "src/store/hooks";
 import SheetIcon from "../assets/microsoft-excel.svg?react";
 import ExeIcon from "../assets/exe.svg?react";
 
@@ -19,7 +19,7 @@ import {
   Audiotrack as AudioIcon,
 } from "src/ui/icons";
 
-const iconClassName = "!size-12.5 shrink-0 fill-primary";
+const iconClassName = "size-12.5! shrink-0 fill-primary";
 
 function cancellable(message: IMessage) {
   if (message.status !== MessageStatus.CANCELLED && message.status !== MessageStatus.COMPLETED) {
@@ -76,7 +76,7 @@ export function ShareFile({ message }: IProps) {
 
   async function handleAccept() {
     setAccepting(true);
-    await dispatch(acceptFile(message) as any);
+    await dispatch(acceptFile(message));
     setAccepting(false);
   }
 

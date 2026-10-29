@@ -14,7 +14,7 @@ window.addEventListener("appinstalled", async () => {
   await Axios.put("/api/profile", { isInstalled: true });
 });
 
-export default function AppInstall() {
+export function AppInstall() {
   const [deferred, setDeferred] = useState<any>(deferredPrompt);
   useEffect(() => {
     function handleInstall(event: Event) {

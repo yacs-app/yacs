@@ -16,7 +16,7 @@ export function SearchField({ value, onChange, autoFocus }: SearchFieldProps) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search conversations"
-        className="flex-1 !text-sm !text-ink"
+        className="flex-1 text-sm! text-ink!"
         inputProps={{ "aria-label": "Search conversations" }}
       />
     </label>

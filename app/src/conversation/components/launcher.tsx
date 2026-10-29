@@ -46,7 +46,7 @@ interface IProps {
   variant?: "fab" | "icon";
 }
 
-export default function Launcher({ onNewChat, variant = "fab" }: IProps) {
+export function Launcher({ onNewChat, variant = "fab" }: IProps) {
   const [profile] = useProfile();
   const [loading, setLoader] = useState(false);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -88,7 +88,7 @@ export default function Launcher({ onNewChat, variant = "fab" }: IProps) {
 
   const trigger =
     variant === "fab" ? (
-      <Fab color="primary" aria-label="Start a conversation" onClick={open} className="!absolute bottom-6 right-6 z-[100]">
+      <Fab color="primary" aria-label="Start a conversation" onClick={open} className="absolute! bottom-6 right-6 z-[100]">
         <AddIcon />
       </Fab>
     ) : (
@@ -96,7 +96,7 @@ export default function Launcher({ onNewChat, variant = "fab" }: IProps) {
         <IconButton
           aria-label="Start a conversation"
           onClick={open}
-          className="!bg-primary !text-white hover:!bg-primary-dark"
+          className="bg-primary! text-white! hover:bg-primary-dark!"
           size="small"
         >
           <AddIcon fontSize="small" />
@@ -115,7 +115,7 @@ export default function Launcher({ onNewChat, variant = "fab" }: IProps) {
         transformOrigin={
           variant === "fab" ? { vertical: "bottom", horizontal: "right" } : { vertical: "top", horizontal: "right" }
         }
-        slotProps={{ paper: { className: "min-w-60 !mt-2" } }}
+        slotProps={{ paper: { className: "min-w-60 mt-2!" } }}
       >
         <MenuItem disabled={loading} onClick={handleAdd}>
           <ListItemIcon>{loading ? <Progress size={18} /> : <NewChatIcon fontSize="small" />}</ListItemIcon>
@@ -148,7 +148,7 @@ export default function Launcher({ onNewChat, variant = "fab" }: IProps) {
         {isPhone && (
           <MenuItem onClick={choose(() => setWhatsApp(true))}>
             <ListItemIcon>
-              <WhatsAppIcon className="size-[18px] fill-current" />
+              <WhatsAppIcon className="size-4.5 fill-current" />
             </ListItemIcon>
             <ListItemText primary="Invite via WhatsApp" />
           </MenuItem>

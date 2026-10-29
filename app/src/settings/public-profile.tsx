@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch } from "src/store/hooks";
 import { UPDATE_USER } from "../auth/types";
 import { Alert, TextField, CircularProgress, Button, Switch } from "src/ui";
 import Axios from "axios";
-import type { Dispatch } from "../store";
 import { SharableText } from "../helpers/sharable-text";
 import type { IProfile } from "../profile/types";
 
@@ -25,7 +24,7 @@ export function PublicProfile(props: IProps) {
   const [isSending, setSending] = useState(false);
   const [isPublic, setPublic] = useState(props.user.isPublic ?? false);
   const [isSwitching, setSwitching] = useState(false);
-  const dispatch = useDispatch<Dispatch>();
+  const dispatch = useDispatch();
 
   async function handleSubmit(e: any) {
     e.preventDefault();

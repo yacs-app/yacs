@@ -10,7 +10,7 @@ import { theme } from "src/theme";
 import { CallScreen } from "../../call/components/call-screen";
 
 function loadMotionFeatures() {
-  return import("../motion-features").then((module) => module.default);
+  return import("../motion-features").then((module) => module.motionFeatures);
 }
 
 export function App() {

@@ -1,16 +1,14 @@
-import { useDispatch, useSelector } from "react-redux";
-import type { AppState, Dispatch } from "../store";
+import { useDispatch, useSelector } from "src/store/hooks";
 import { UPDATE_USER } from "../auth/types";
 import type { IProfile } from "./types";
-import type { IDevice } from "../device/device.api";
 
 export function useProfile() {
-  const dispatch = useDispatch<Dispatch>();
-  const profile = useSelector<AppState, IProfile>((state) => state.auth.user!);
+  const dispatch = useDispatch();
+  const profile = useSelector((state) => state.auth.user!);
   return [profile, (payload: Partial<IProfile>) => dispatch({ type: UPDATE_USER, payload })] as const;
 }
 
 export function useDevice() {
-  const device = useSelector<AppState, IDevice>((state) => state.auth.device! as any);
+  const device = useSelector((state) => state.auth.device!);
   return [device] as const;
 }

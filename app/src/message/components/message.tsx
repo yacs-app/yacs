@@ -1,7 +1,7 @@
 import { memo, useMemo, useState } from "react";
 import { m, type Transition } from "framer-motion";
 import classnames from "classnames";
-import { useDispatch } from "react-redux";
+import { useDispatch } from "src/store/hooks";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
 import { focusInput } from "./composer";
 import { useNavigate } from "react-router";
@@ -18,7 +18,7 @@ import { useHint } from "./hint";
 import Linkify from "linkify-react";
 import type { IUser } from "../../user/types";
 import { getUserColor } from "../../helpers/name";
-import CallHistory from "../../call/components/call-history";
+import { CallHistory } from "../../call/components/call-history";
 import { type IMessage, MessageStatus } from "../message-types";
 import { Image } from "../../db/components/image";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
@@ -201,7 +201,7 @@ function MessageUser(props: IMessageUserProps) {
   const color = useMemo(() => getUserColor(user._id), []);
   return (
     <div style={{ color }} className="mb-0.5 text-[13px] font-semibold">
-      <ButtonBase className="!-mx-1 !rounded-md !px-1">{props.user.name}</ButtonBase>
+      <ButtonBase className="-mx-1! rounded-md! px-1!">{props.user.name}</ButtonBase>
     </div>
   );
 }

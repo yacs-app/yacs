@@ -19,7 +19,7 @@ function toBlob(element: ReactCropperElement | null, type: string) {
   });
 }
 
-export default function AvatarCropper({ src, saving, onSave, onCancel }: AvatarCropperProps) {
+export function AvatarCropper({ src, saving, onSave, onCancel }: AvatarCropperProps) {
   const cropper = useRef<ReactCropperElement>(null);
 
   async function handleSave() {

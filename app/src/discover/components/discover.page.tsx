@@ -62,9 +62,9 @@ function Profile({ user }: ProfileProps) {
   return (
     <ButtonBase
       onClick={() => navigate(`/@/${user._id}`)}
-      className="!flex w-full !justify-start gap-4 !px-5 !py-4 text-left hover:bg-canvas"
+      className="flex! w-full justify-start! gap-4 px-5! py-4! text-left hover:bg-canvas"
     >
-      <Avatar src={user.photo?.large ?? avatarMale} alt={user.name} className="!size-14 shrink-0" />
+      <Avatar src={user.photo?.large ?? avatarMale} alt={user.name} className="size-14! shrink-0" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-semibold text-ink">{user.name}</span>
         {user.about && <span className="mt-0.5 block truncate text-sm text-muted">{user.about}</span>}
@@ -129,7 +129,7 @@ function DiscoverContent(props: HTMLProps<HTMLDivElement>) {
   const [filters, setFilters] = useState<IFilter>(defaultFilter);
   return (
     <div {...props}>
-      <div className="mx-auto w-full max-w-2xl px-4 py-6 md:py-10">
+      <div className="mx-auto w-full px-4 py-6 md:py-10">
         <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div className="hidden md:block">
             <h1 className="m-0 text-2xl font-bold tracking-tight text-ink">Discover</h1>
@@ -152,7 +152,7 @@ export function DiscoverPageDesktop() {
   return <DiscoverContent className="h-full overflow-auto bg-canvas" />;
 }
 
-export default function DiscoverPage() {
+export function DiscoverPage() {
   return (
     <App title="Discover">
       <DiscoverContent className="min-h-0 flex-1 overflow-auto bg-canvas" />

@@ -76,7 +76,7 @@ function Call({ user, ...props }: IProps) {
         <div className="text-center">
           <strong>{user.name}</strong>
         </div>
-        <Divider className="!my-2.5" />
+        <Divider className="my-2.5!" />
         <CallControls call={props.call} />
         {props.call.error && <Alert severity="error">{props.call.error}</Alert>}
       </div>

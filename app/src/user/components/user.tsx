@@ -76,13 +76,13 @@ function UserDetail({ user }: UserDetailProps) {
           </div>
           {user.about && (
             <>
-              <Divider className="!my-2" />
+              <Divider className="my-2!" />
               <div>{user.about}</div>
             </>
           )}
           {Boolean(user.label?.length) && (
             <>
-              <Divider className="!my-2" />
+              <Divider className="my-2!" />
               <div className="flex flex-wrap gap-2">
                 {user.label!.map((label) => (
                   <Chip label={label} key={label} />

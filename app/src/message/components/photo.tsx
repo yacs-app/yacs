@@ -1,9 +1,8 @@
 import classnames from "classnames";
 import React, { useState, useEffect, useRef } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch } from "src/store/hooks";
 import { Share as IconShare, Delete as IconDelete, ArrowBack as IconBack, CloudDownload as IconDownload } from "src/ui/icons";
 import { IconButton } from "src/ui";
-import type { Dispatch } from "../../store";
 import { MessageEvent } from "@yacs/dto/events";
 import { getSocket } from "../../socket";
 import { Image } from "../../db/components/image";
@@ -33,7 +32,7 @@ function _Photo() {
   const [maxWidth, setMaxWidth] = useState(false);
   const navigate = useNavigate();
 
-  const dispatch = useDispatch<Dispatch>();
+  const dispatch = useDispatch();
   useEffect(() => {
     setPath(searchParams.get("path")!);
   }, [searchParams]);

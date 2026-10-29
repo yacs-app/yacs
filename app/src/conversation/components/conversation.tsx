@@ -2,17 +2,17 @@ import React, { useState, useMemo } from "react";
 import { type IConversation } from "../types";
 import { toThumb, getUserColor } from "../../helpers/name";
 import { useScreen } from "src/hooks";
-import componentLoader from "../../components/component-loader";
+import { componentLoader } from "../../components/component-loader";
 import { Wait, Menu, MenuItem, IconButton, Avatar, Time, LongPress } from "src/ui";
 import { MoreHoriz as MoreIcon } from "src/ui/icons";
-import Launcher from "./launcher";
+import { Launcher } from "./launcher";
 import { List as VirtualList, type RowComponentProps } from "react-window";
 import { useConfirm } from "../../components/dialog";
 import { removeConversation } from "../conversation-service";
 import { useMatch, useNavigate } from "react-router";
 import classnames from "classnames";
 
-const HomePage = componentLoader(() => import("./home"));
+const HomePage = componentLoader(() => import("./home").then((module) => module.Home));
 
 const ROW_HEIGHT = 76;
 
@@ -57,7 +57,7 @@ function ConversationMenu({ conversation, anchor, onClose }: IConversationMenuPr
 
   return (
     <Menu open={Boolean(anchor)} anchorEl={anchor} onClose={onClose}>
-      <MenuItem onClick={handleDelete} className="!text-danger">
+      <MenuItem onClick={handleDelete} className="text-danger!">
         {conversation.isGroup ? "Leave group" : "Delete conversation"}
       </MenuItem>
     </Menu>
@@ -101,7 +101,7 @@ function Conversation({ conversation, style }: IConversationProps) {
           )}
         >
           <div className="relative shrink-0">
-            <Avatar src={user.avatar} style={{ backgroundColor: color }} className="!size-12">
+            <Avatar src={user.avatar} style={{ backgroundColor: color }} className="size-12!">
               {thumb}
             </Avatar>
             {user.isOnline && (
@@ -142,7 +142,7 @@ function Conversation({ conversation, style }: IConversationProps) {
         size="small"
         aria-label="Conversation options"
         onClick={openMenu}
-        className="!absolute right-4 top-1/2 -translate-y-1/2 !bg-surface opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:hidden"
+        className="absolute! right-4 top-1/2 -translate-y-1/2 bg-surface! opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:hidden"
       >
         <MoreIcon fontSize="small" />
       </IconButton>

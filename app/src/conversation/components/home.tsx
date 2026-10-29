@@ -27,7 +27,7 @@ function Feature({ icon, title, body }: FeatureProps) {
   );
 }
 
-export default function Home() {
+export function Home() {
   const createConversation = useCreateConversation();
   const [creating, setCreating] = useState(false);
 
@@ -65,7 +65,7 @@ export default function Home() {
           onClick={handleStart}
           disabled={creating}
           startIcon={creating ? <CircularProgress size={18} color="inherit" /> : <NewChatIcon />}
-          className="!mt-8 !px-7 !py-3"
+          className="mt-8! px-7! py-3!"
         >
           Start a new chat
         </Button>

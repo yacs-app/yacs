@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector, useDispatch } from "src/store/hooks";
 import * as authAction from "../auth/auth-action";
 import { Alert, AlertTitle, Button, Switch } from "src/ui";
 import * as serviceWorker from "../service-worker-register";
 import imgAllowHint from "../../src/notification/assets/allow-notification-hint.png";
 import { Types, UPDATE_USER } from "../auth/types";
-import type { AppState, Dispatch } from "../store";
-import type { IDevice, IProfile } from "../profile/types";
+import type { IProfile } from "../profile/types";
 
 interface RowProps {
   title: string;
@@ -39,10 +38,10 @@ interface IProps {
 }
 
 export function Notifications({ user }: IProps) {
-  const dispatch = useDispatch<Dispatch>();
+  const dispatch = useDispatch();
   const [permission, setPermission] = useState(getDefaultPermission());
   const [isEnabling, setIsEnable] = useState(false);
-  const device = useSelector<AppState, IDevice>((state) => state.auth.device!);
+  const device = useSelector((state) => state.auth.device!);
 
   if (!user) {
     return null;

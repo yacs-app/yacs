@@ -87,7 +87,7 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
         <IconButton onClick={handleCopySelected} title="Copy">
           <CopyIcon />
         </IconButton>
-        <IconButton onClick={handleDeleteSelected} title="Delete" className="!text-danger">
+        <IconButton onClick={handleDeleteSelected} title="Delete" className="text-danger!">
           <DeleteIcon />
         </IconButton>
       </div>
@@ -121,13 +121,13 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
       <ButtonBase
         component="div"
         onClick={handleDetail}
-        className="!flex min-w-0 flex-1 !justify-start gap-3 !rounded-xl !px-2 !py-1.5 text-left"
+        className="flex! min-w-0 flex-1 justify-start! gap-3 rounded-xl! px-2! py-1.5! text-left"
       >
         <span className="relative shrink-0">
           <Avatar
             src={conversation.isGroup ? undefined : user!.avatar}
             style={{ backgroundColor: getUserColor(avatarId) }}
-            className="!size-10"
+            className="size-10!"
           >
             {toThumb({ name })}
           </Avatar>
@@ -142,13 +142,13 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
       </ButtonBase>
       {!conversation.isGroup && (
         <Tooltip title="Voice call">
-          <IconButton onClick={handleCall} aria-label="Voice call" className="!text-muted hover:!text-primary">
+          <IconButton onClick={handleCall} aria-label="Voice call" className="text-muted! hover:text-primary!">
             <CallIcon />
           </IconButton>
         </Tooltip>
       )}
       <Tooltip title="Details">
-        <IconButton onClick={handleDetail} aria-label="Conversation details" className="!text-muted hover:!text-primary">
+        <IconButton onClick={handleDetail} aria-label="Conversation details" className="text-muted! hover:text-primary!">
           <InfoIcon />
         </IconButton>
       </Tooltip>

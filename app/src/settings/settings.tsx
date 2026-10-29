@@ -1,6 +1,5 @@
 import { useState, type HTMLProps, type ReactNode } from "react";
-import { connect } from "react-redux";
-import AppInstall from "../app/components/install";
+import { AppInstall } from "../app/components/install";
 import { Notifications } from "./notifications";
 import { Profile } from "./profile";
 import { Account } from "./account";
@@ -12,7 +11,6 @@ import {
   AccordionDetails as ExpansionPanelDetails,
   AccordionSummary as ExpansionPanelSummary,
 } from "src/ui";
-import type { IProfile } from "../profile/types";
 import { DiscoverProfileSetting } from "../discover/components/profile-setting";
 import { Devices } from "../device/components/device";
 import {
@@ -24,11 +22,7 @@ import {
   NotificationsNoneRounded as NotificationIcon,
   ExpandMore as ExpandMoreIcon,
 } from "src/ui/icons";
-import type { AppState } from "../store";
-
-interface IProps {
-  user?: IProfile;
-}
+import { useSelector } from "src/store/hooks";
 
 interface ISection {
   title: string;
@@ -37,17 +31,18 @@ interface ISection {
   defaultExpanded?: boolean;
 }
 
-function Setting(props: IProps) {
-  if (!props.user) {
+export function SettingScreen() {
+  const user = useSelector((state) => state.auth.user);
+  if (!user) {
     return <Loading />;
   }
   const sections: ISection[] = [
-    { title: "Profile", icon: <UserIcon fontSize="small" />, content: <Profile user={props.user} />, defaultExpanded: true },
-    { title: "Public profile", icon: <PublicIcon fontSize="small" />, content: <PublicProfile user={props.user} /> },
-    { title: "Find people nearby", icon: <NearbyIcon fontSize="small" />, content: <DiscoverProfileSetting user={props.user} /> },
-    { title: "Notifications", icon: <NotificationIcon fontSize="small" />, content: <Notifications user={props.user} /> },
+    { title: "Profile", icon: <UserIcon fontSize="small" />, content: <Profile user={user} />, defaultExpanded: true },
+    { title: "Public profile", icon: <PublicIcon fontSize="small" />, content: <PublicProfile user={user} /> },
+    { title: "Find people nearby", icon: <NearbyIcon fontSize="small" />, content: <DiscoverProfileSetting user={user} /> },
+    { title: "Notifications", icon: <NotificationIcon fontSize="small" />, content: <Notifications user={user} /> },
     { title: "Devices", icon: <DeviceIcon fontSize="small" />, content: <Devices /> },
-    { title: "Account", icon: <AccountIcon fontSize="small" />, content: <Account user={props.user} /> },
+    { title: "Account", icon: <AccountIcon fontSize="small" />, content: <Account user={user} /> },
   ];
   return (
     <>
@@ -65,10 +60,6 @@ function Setting(props: IProps) {
   );
 }
 
-export const SettingScreen = connect((state: AppState) => ({
-  user: state.auth.user,
-}))(Setting);
-
 export function SettingsPage(props: HTMLProps<HTMLDivElement>) {
   const [updating, setUpdating] = useState(false);
   async function handleUpdate() {
@@ -82,7 +73,7 @@ export function SettingsPage(props: HTMLProps<HTMLDivElement>) {
   }
   return (
     <div {...props}>
-      <div className="mx-auto w-full max-w-2xl px-4 py-6 md:py-10">
+      <div className="mx-auto w-full px-4 py-6 md:py-10">
         <header className="mb-6 hidden md:block">
           <h1 className="m-0 text-2xl font-bold tracking-tight text-ink">Settings</h1>
           <p className="m-0 mt-1 text-sm text-muted">Manage your profile, privacy and devices.</p>

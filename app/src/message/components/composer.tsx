@@ -2,7 +2,7 @@ import * as React from "react";
 import { isMobile } from "../../device";
 import type { IConversation } from "../../conversation/types";
 import classnames from "classnames";
-import { useDispatch } from "react-redux";
+import { useDispatch } from "src/store/hooks";
 import { FileUpload } from "./file-upload";
 import { TextareaAutosize, IconButton } from "src/ui";
 import { CloseRounded as CloseIcon, SendRounded as SendIcon, ReplyRounded as ReplyIcon } from "src/ui/icons";
@@ -123,10 +123,10 @@ export function Composer({ conversation, onSend }: IProps) {
           onClick={handleSend}
           aria-label="Send message"
           className={classnames(
-            "!size-11 shrink-0 transition-all",
+            "size-11! shrink-0 transition-all",
             hasText
-              ? "!bg-primary !text-white shadow-[0_6px_16px_-6px_rgb(13_148_136/0.7)] hover:!bg-primary-dark"
-              : "!bg-canvas !text-muted",
+              ? "bg-primary! text-white! shadow-[0_6px_16px_-6px_rgb(13_148_136/0.7)] hover:bg-primary-dark!"
+              : "bg-canvas! text-muted!",
           )}
         >
           <SendIcon fontSize="small" className="translate-x-px" />
