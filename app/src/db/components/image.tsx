@@ -1,13 +1,14 @@
-import { type HTMLAttributes, type ImgHTMLAttributes, useState } from "react";
+import { type HTMLAttributes, useState } from "react";
+import { Image as UiImage, type ImageProps as UiImageProps } from "../../components/ui";
 
-interface IImageProps extends ImgHTMLAttributes<HTMLImageElement> {
+interface IImageProps extends UiImageProps {
   imageId: string;
   onLoaded?(path: string): void;
   container?: HTMLAttributes<HTMLDivElement>;
 }
 
-export function Image({ imageId, container, onLoaded, ...props }: IImageProps) {
-  const [failedSrc, setFailedSrc] = useState<string>();
+export function Image({ imageId, container, onLoaded, onLoad, onError, ...props }: IImageProps) {
+  const [failedSrc, setFailedSrc] = useState<typeof props.src>();
   if (props.src && failedSrc === props.src) {
     return (
       <div {...container}>
@@ -17,11 +18,17 @@ export function Image({ imageId, container, onLoaded, ...props }: IImageProps) {
   }
   return (
     <div {...container}>
-      <img
+      <UiImage
         {...props}
         data-image-id={imageId}
-        onLoad={(e) => onLoaded?.(e.currentTarget.currentSrc)}
-        onError={() => setFailedSrc(props.src)}
+        onLoad={(e) => {
+          onLoaded?.(e.currentTarget.currentSrc);
+          onLoad?.(e);
+        }}
+        onError={(e) => {
+          setFailedSrc(props.src);
+          onError?.(e);
+        }}
       />
     </div>
   );

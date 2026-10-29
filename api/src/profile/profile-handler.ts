@@ -188,11 +188,12 @@ export async function updateAvatar(ctx: Context): Promise<void> {
   if (!buffer || !format) {
     return ctx.throw(422, "Image file is not valid");
   }
-  const previous = ctx.state.user.attributes.photo;
+  const previousThumb = ctx.state.user.attributes.photo?.thumb;
+  const previousLarge = ctx.state.user.attributes.photo?.large;
   const { file, thumb } = await saveImage(buffer, format, { width: 100 });
   ctx.state.user.attributes.photo = { thumb, large: file };
   await ctx.state.user.save();
-  await removeMedia(previous?.thumb, previous?.large);
+  await removeMedia(previousThumb, previousLarge);
   ctx.body = ctx.state.user.attributes.photo;
 }
 

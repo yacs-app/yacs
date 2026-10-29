@@ -2,12 +2,13 @@ import fs from "fs/promises";
 import path from "path";
 import sharp, { type ResizeOptions } from "sharp";
 import { v4 as uuid } from "uuid";
+import { fileURLToPath } from "url";
 import { paths, uploads } from "../config";
 import { createLogger } from "./logger";
 
 const logger = createLogger("libs/media");
 
-const MEDIA_PREFIX = "/_media/";
+const MEDIA_PREFIX = "/_media/img/";
 const IMAGE_EXTENSIONS: Record<string, string> = {
   jpeg: "jpg",
   png: "png",
@@ -15,6 +16,8 @@ const IMAGE_EXTENSIONS: Record<string, string> = {
   gif: "gif",
   avif: "avif",
 };
+
+const mediaDir = path.resolve(fileURLToPath(paths.media));
 
 export interface SavedImage {
   file: string;
@@ -26,8 +29,9 @@ export function mediaFilePath(url?: string) {
   if (!url?.startsWith(MEDIA_PREFIX)) {
     return undefined;
   }
-  const resolved = path.resolve(paths.media, url.slice(MEDIA_PREFIX.length));
-  return resolved.startsWith(paths.media + path.sep) ? resolved : undefined;
+  const clean = url.split("?")[0];
+  const resolved = path.resolve(mediaDir, clean.slice(MEDIA_PREFIX.length));
+  return resolved.startsWith(mediaDir + path.sep) ? resolved : undefined;
 }
 
 export async function removeMedia(...urls: (string | undefined)[]) {
@@ -56,12 +60,11 @@ export async function imageFormat(buffer?: Buffer) {
   }
 }
 
-export async function saveImage(buffer: Buffer, format: string, thumbnail: ResizeOptions): Promise<SavedImage> {
+export async function saveImage(buffer: Buffer, format: string, thumbnail?: ResizeOptions): Promise<SavedImage> {
   const name = `${uuid()}.${IMAGE_EXTENSIONS[format]}`;
-  await fs.mkdir(path.join(paths.media, "thumb"), { recursive: true });
-  await fs.writeFile(path.join(paths.media, name), buffer);
-  await sharp(buffer)
-    .resize(thumbnail)
-    .toFile(path.join(paths.media, "thumb", name));
-  return { file: `${MEDIA_PREFIX}${name}`, thumb: `${MEDIA_PREFIX}thumb/${name}`, mime: `image/${format}` };
+  await fs.mkdir(mediaDir, { recursive: true });
+  await fs.writeFile(path.join(mediaDir, name), buffer);
+  const file = `${MEDIA_PREFIX}${name}`;
+  const width = thumbnail?.width ?? 100;
+  return { file, thumb: `${file}?w=${width}`, mime: `image/${format}` };
 }

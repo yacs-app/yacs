@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
 import { App } from "src/layouts/app";
-import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent } from "src/components/ui";
+import { Alert, Button, Loading, Chip, Divider, Time, Center, Card, CardContent, Image } from "src/components/ui";
 import type { IPhoto } from "src/user/types";
 import axios from "axios";
 import { useConnect } from "src/conversation/conversation-hooks";
@@ -61,7 +61,7 @@ function UserDetail({ user }: UserDetailProps) {
   return (
     <div className="h-full py-4">
       <Center className="h-85">
-        <img
+        <Image
           className="w-62.5 rounded-full border-5 border-surface shadow-[2px_2px_5px_rgb(0_0_0/0.3)]"
           alt={user.name}
           src={user.photo?.large ?? defaultAvatar}

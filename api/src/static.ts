@@ -1,17 +1,19 @@
-import { existsSync } from "fs";
 import path, { sep } from "path";
 import type { ServerResponse } from "http";
 import type { Middleware } from "koa";
 import compose from "koa-compose";
-import mount from "koa-mount";
 import serve from "koa-static";
-import { root, paths } from "./config";
-import { ONE_YEAR } from "./libs/datetime";
+import { root } from "./config";
 
 const clientPath = path.resolve(root, "app/dist");
-const hasClient = existsSync(path.join(clientPath, "index.html"));
 
-const RESERVED_PREFIXES = ["/api", "/socket.io", "/app/", "/_media"];
+const RESERVED_ROOTS = new Set(["/api", "/socket.io", "/app", "/_media"]);
+
+function isReservedPath(pathname: string): boolean {
+  const slash = pathname.indexOf("/", 1);
+  const root = slash === -1 ? pathname : pathname.slice(0, slash);
+  return RESERVED_ROOTS.has(root);
+}
 
 function setClientHeaders(res: ServerResponse, filePath: string) {
   if (filePath.includes(`${sep}_static${sep}`)) {
@@ -26,11 +28,6 @@ function setClientHeaders(res: ServerResponse, filePath: string) {
 }
 
 export function $static(): Middleware {
-  const mediaMiddleware = mount("/_media", serve(paths.media, { maxage: ONE_YEAR, index: false }));
-
-  if (!hasClient) {
-    return mediaMiddleware;
-  }
 
   const clientServe = serve(clientPath, {
     index: "index.html",
@@ -38,7 +35,7 @@ export function $static(): Middleware {
   });
 
   const clientMiddleware: Middleware = async (ctx, next) => {
-    if (RESERVED_PREFIXES.some((prefix) => ctx.path.startsWith(prefix))) {
+    if (isReservedPath(ctx.path)) {
       return next();
     }
     return clientServe(ctx, next);
@@ -52,7 +49,7 @@ export function $static(): Middleware {
     if (!["GET", "HEAD"].includes(ctx.method)) {
       return;
     }
-    if (RESERVED_PREFIXES.some((prefix) => ctx.path.startsWith(prefix))) {
+    if (isReservedPath(ctx.path)) {
       return;
     }
     const ext = path.extname(ctx.path);
@@ -71,7 +68,7 @@ export function $static(): Middleware {
     }
   };
 
-  return compose([mediaMiddleware, fallbackMiddleware, clientMiddleware]);
+  return compose([fallbackMiddleware, clientMiddleware]);
 }
 
 

@@ -8,7 +8,7 @@ import type { IUser } from "../../user/types";
 import { Group } from "./group";
 import { App } from "src/layouts/app";
 import { ChatNotFound } from "src/message/components/chat-not-found";
-import { Avatar, ButtonBase, Dialog, IconButton, Time } from "src/components/ui";
+import { Avatar, ButtonBase, Dialog, IconButton, Image, Time } from "src/components/ui";
 import {
   CallOutlined as CallIcon,
   Close as CloseIcon,
@@ -153,7 +153,7 @@ function ContactDetails({ conversation, user }: ContactProps) {
           <IconButton onClick={() => setViewPhoto(false)} aria-label="Close photo" className="fixed! right-5 top-5 text-white!">
             <CloseIcon />
           </IconButton>
-          <img className="max-h-full max-w-full object-contain" alt={user.name} src={photo} />
+          <Image className="max-h-full max-w-full object-contain" alt={user.name} src={photo} />
         </Dialog>
       )}
     </div>

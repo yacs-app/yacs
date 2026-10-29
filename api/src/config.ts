@@ -1,14 +1,15 @@
 import path from "path";
-import { fileURLToPath, pathToFileURL } from "url";
+import { pathToFileURL } from "url";
 import { env } from "./libs/env";
 
 export const root = path.resolve(process.cwd(), "..");
+export const rootUrl = pathToFileURL(root + path.sep);
 
 function mediaPath(url: URL) {
   if (url.protocol !== "file:") {
     throw new Error(`MEDIA_URL scheme "${url.protocol}" is not supported, use file://`);
   }
-  return fileURLToPath(url);
+  return url;
 }
 
 export const google = {
@@ -43,7 +44,7 @@ export const retention = {
 
 export const paths = {
   public: path.resolve(root, "public"),
-  media: mediaPath(env.url("MEDIA_URL", pathToFileURL(path.resolve(root, "media")).href)),
+  media: mediaPath(env.url("MEDIA_URL", "file://./public/media", rootUrl)),
 };
 
 export const turn = {

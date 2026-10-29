@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSelector, useDispatch } from "src/store/hooks";
 import * as authAction from "../auth/auth-action";
-import { Alert, AlertTitle, Button, Switch } from "src/components/ui";
+import { Alert, AlertTitle, Button, Image, Switch } from "src/components/ui";
 import * as serviceWorker from "../service-worker-register";
 import imgAllowHint from "../../src/notification/assets/allow-notification-hint.png";
 import { Types, UPDATE_USER } from "../auth/types";
@@ -104,7 +104,7 @@ export function Notifications({ user }: IProps) {
         <div>
           <b>How to allow: </b>
         </div>
-        <img src={imgAllowHint} alt="Allow notification hint" />
+        <Image src={imgAllowHint} alt="Allow notification hint" placeholder={false} />
       </div>
     );
   }

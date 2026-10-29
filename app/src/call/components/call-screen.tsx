@@ -4,7 +4,7 @@ import * as callService from "../call-service";
 import { type ICallState, CallStatus } from "../types";
 import { timeConverter } from "../../helpers/timer-converter";
 import { avatarMale as defaultAvatar } from "../../user/assets";
-import { Alert, Button, Divider, Modal } from "src/components/ui";
+import { Alert, Button, Divider, Image, Modal } from "src/components/ui";
 import { useSelector } from "src/store/hooks";
 
 interface CallControlsProps {
@@ -71,7 +71,7 @@ interface IProps {
 function Call({ user, ...props }: IProps) {
   return (
     <>
-      <img alt={user.name} className="w-full" src={user.photo?.large ?? defaultAvatar} />
+      <Image alt={user.name} className="w-full" src={user.photo?.large ?? defaultAvatar} />
       <div className="p-4">
         <div className="text-center">
           <strong>{user.name}</strong>

@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from "react";
 import type { IUser } from "../user/types";
 import { useDispatch } from "src/store/hooks";
-import { Drawer as Dialog, IconButton } from "src/components/ui";
+import { Drawer as Dialog, IconButton, Image } from "src/components/ui";
 import { Close as CloseIcon, PhotoCameraRounded as CameraIcon } from "src/components/icons";
 import { fileReader } from "../helpers/file-reader";
 import Axios from "axios";
@@ -71,7 +71,7 @@ export function Avatar({ user }: IProps) {
       <input type="file" accept="image/*" className="hidden" id="choose-avatar" onChange={handleFile} />
       <div className="relative inline-block size-32 rounded-full bg-surface p-1 shadow-[0_0_0_2px_var(--color-primary-soft),0_12px_28px_-12px_rgb(15_23_42/0.35)]">
         <label htmlFor="choose-avatar" className="block size-full cursor-pointer">
-          <img className="size-full rounded-full object-cover" alt={user.name} src={avatar} />
+          <Image className="size-full rounded-full object-cover" alt={user.name} src={avatar} />
         </label>
         <label
           htmlFor="choose-avatar"

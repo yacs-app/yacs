@@ -175,7 +175,7 @@ function MessageContent({ message }: MessageContentProps) {
       <Image
         onClick={handleOpen}
         alt={message.text}
-        src={message.thumb}
+        src={message.file}
         imageId={message._id ?? message.key}
         width={THUMB_WIDTH}
         height={THUMB_HEIGHT}

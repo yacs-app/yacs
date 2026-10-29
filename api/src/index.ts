@@ -11,6 +11,7 @@ import { createLogger } from "./libs/logger";
 import { $static } from "./static";
 import { healthRoutes } from "./health/health-handler";
 import { cache } from "./libs/cache";
+import image from "./middlewares/image";
 const logger = createLogger("app/startup");
 
 const SHUTDOWN_TIMEOUT = 10_000;
@@ -42,6 +43,7 @@ await initializeDatabase();
 logger.info("Database connected successfully");
 io.use(authSocket());
 app.use($static());
+app.use(image('/_media/img', config.paths.media))
 app.use($peer());
 app.use(healthRoutes.routes());
 app.use(rateLimiter());

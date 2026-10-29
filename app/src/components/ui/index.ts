@@ -21,8 +21,6 @@ export {
   ButtonBase,
   IconButton,
   TextField,
-  // Avatar
-  Avatar,
   // List
   List,
   ListItem,
@@ -73,3 +71,6 @@ export * from "./infinite";
   // variant: "standard",
 };
 export * from "./long-press";
+export * from "./image";
+export * from "./avatar";
+export * from "./cn";
