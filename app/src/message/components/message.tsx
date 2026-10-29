@@ -4,7 +4,6 @@ import classnames from "classnames";
 import { useDispatch } from "src/store/hooks";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
 import { focusInput } from "./composer";
-import { useNavigate } from "react-router";
 import { ShareFile } from "../../fileshare/components/share-file";
 import { Tooltip, ButtonBase, Time, LongPress } from "src/components/ui";
 import {
@@ -21,6 +20,7 @@ import { getUserColor } from "../../helpers/name";
 import { CallHistory } from "../../call/components/call-history";
 import { type IMessage, MessageStatus } from "../message-types";
 import { Image } from "../../db/components/image";
+import { PhotoModal } from "./photo";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 
 const THUMB_WIDTH = 250;
@@ -163,26 +163,30 @@ interface MessageContentProps {
 }
 
 function MessageContent({ message }: MessageContentProps) {
-  const history = useNavigate();
-  function handleOpen() {
-    if (message.status === MessageStatus.SENDING) {
-      return;
-    }
-    history(`/${message.conversationId}/photos/${message._id}?path=${message.file}`);
-  }
+  const [modalOpen, setModalOpen] = useState(false);
+
   if (message.type === "image") {
     return (
-      <Image
-        onClick={handleOpen}
-        alt={message.text}
-        src={message.file}
-        imageId={message._id ?? message.key}
-        width={THUMB_WIDTH}
-        height={THUMB_HEIGHT}
-        loading="lazy"
-        decoding="async"
-        className="aspect-[5/4] h-auto max-w-full bg-black/5 object-cover"
-      />
+      <>
+        <Image
+          onClick={() => setModalOpen(true)}
+          alt={message.text}
+          src={message.file}
+          imageId={message._id ?? message.key}
+          width={THUMB_WIDTH}
+          height={THUMB_HEIGHT}
+          loading="lazy"
+          decoding="async"
+          className="aspect-[5/4] h-auto max-w-full cursor-pointer bg-black/5 object-cover transition-opacity hover:opacity-95"
+        />
+        {modalOpen && (
+          <PhotoModal
+            open={modalOpen}
+            onClose={() => setModalOpen(false)}
+            message={message}
+          />
+        )}
+      </>
     );
   }
 
