@@ -44,7 +44,6 @@ export const retention = {
 export const paths = {
   public: path.resolve(root, "public"),
   media: mediaPath(env.url("MEDIA_URL", pathToFileURL(path.resolve(root, "media")).href)),
-  client: path.resolve(root, env("CLIENT_PATH", "app/dist")),
 };
 
 export const turn = {

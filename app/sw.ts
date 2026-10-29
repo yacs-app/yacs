@@ -30,7 +30,7 @@ precacheAndRoute(self.__WB_MANIFEST);
 
 // Cache media files with long expiration
 registerRoute(
-  /\/media\//,
+  /\/_media\//,
   new CacheFirst({
     cacheName: "media-cache",
     plugins: [

@@ -1,49 +1,77 @@
-import { createReadStream, existsSync } from "fs";
-import path from "path";
+import { existsSync } from "fs";
+import path, { sep } from "path";
 import type { ServerResponse } from "http";
-import type Koa from "koa";
+import type { Middleware } from "koa";
+import compose from "koa-compose";
 import mount from "koa-mount";
 import serve from "koa-static";
-import { paths } from "./config";
+import { root, paths } from "./config";
+import { ONE_YEAR } from "./libs/datetime";
 
-const ONE_YEAR = 365 * 24 * 60 * 60 * 1000;
-const API_PREFIXES = ["/api", "/socket.io", "/app/", "/media/", "/_static/"];
+const clientPath = path.resolve(root, "app/dist");
+const hasClient = existsSync(path.join(clientPath, "index.html"));
+
+const RESERVED_PREFIXES = ["/api", "/socket.io", "/app/", "/_media"];
 
 function setClientHeaders(res: ServerResponse, filePath: string) {
-  if (filePath.includes(`${path.sep}_static${path.sep}`)) {
+  if (filePath.includes(`${sep}_static${sep}`)) {
     res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    return;
+  }
+  if (path.basename(filePath) === "sw.js") {
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     return;
   }
   res.setHeader("Cache-Control", "no-cache");
 }
 
-export function serveMedia(app: Koa) {
-  app.use(mount("/media", serve(paths.media, { maxage: ONE_YEAR, index: false })));
-}
+export function $static(): Middleware {
+  const mediaMiddleware = mount("/_media", serve(paths.media, { maxage: ONE_YEAR, index: false }));
 
-export function serveClient(app: Koa) {
-  if (!existsSync(path.join(paths.client, "index.html"))) {
-    return false;
+  if (!hasClient) {
+    return mediaMiddleware;
   }
-  app.use(serve(paths.client, { index: "index.html", setHeaders: setClientHeaders }));
-  return true;
-}
 
-export function serveClientFallback(app: Koa) {
-  const index = path.join(paths.client, "index.html");
-  app.use(async (ctx, next) => {
+  const clientServe = serve(clientPath, {
+    index: "index.html",
+    setHeaders: setClientHeaders,
+  });
+
+  const clientMiddleware: Middleware = async (ctx, next) => {
+    if (RESERVED_PREFIXES.some((prefix) => ctx.path.startsWith(prefix))) {
+      return next();
+    }
+    return clientServe(ctx, next);
+  };
+
+  const fallbackMiddleware: Middleware = async (ctx, next) => {
     await next();
     if (ctx.body !== undefined || ctx.status !== 404) {
       return;
     }
-    if (!["GET", "HEAD"].includes(ctx.method) || API_PREFIXES.some((prefix) => ctx.path.startsWith(prefix))) {
+    if (!["GET", "HEAD"].includes(ctx.method)) {
+      return;
+    }
+    if (RESERVED_PREFIXES.some((prefix) => ctx.path.startsWith(prefix))) {
+      return;
+    }
+    const ext = path.extname(ctx.path);
+    if (ext && ext !== ".html") {
       return;
     }
     if (!ctx.accepts("html")) {
       return;
     }
-    ctx.type = "html";
-    ctx.set("Cache-Control", "no-cache");
-    ctx.body = createReadStream(index);
-  });
+    const prev = ctx.path;
+    ctx.path = "/index.html";
+    try {
+      await clientServe(ctx, async () => {});
+    } finally {
+      ctx.path = prev;
+    }
+  };
+
+  return compose([mediaMiddleware, fallbackMiddleware, clientMiddleware]);
 }
+
+

@@ -48,7 +48,7 @@ export default defineConfig({
         target: server,
         ws: true,
       },
-      "/media": {
+      "/_media": {
         target: server,
       },
     },

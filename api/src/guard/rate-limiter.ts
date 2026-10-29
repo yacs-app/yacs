@@ -7,7 +7,7 @@ export function rateLimiter(): Middleware {
   if (!rateLimit.enabled) {
     return (_ctx, next) => next();
   }
-  return ratelimit({
+  const limiter = ratelimit({
     driver: "redis",
     db: cache as unknown as ratelimit.MiddlewareOptions["db"],
     duration: rateLimit.windowSeconds * 1000,
@@ -21,4 +21,11 @@ export function rateLimiter(): Middleware {
     max: rateLimit.max,
     disableHeader: false,
   });
+
+  return (ctx, next) => {
+    if (!ctx.path.startsWith("/api")) {
+      return next();
+    }
+    return limiter(ctx, next);
+  };
 }

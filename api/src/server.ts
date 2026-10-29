@@ -1,5 +1,5 @@
 import http from "http";
-import Koa from "koa";
+import Koa, { type Middleware } from "koa";
 import { Server as SocketServer } from "socket.io";
 import express from "express";
 import { ExpressPeerServer } from "peer";
@@ -38,15 +38,15 @@ server.on("upgrade", (req, socket, head) => {
   wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req));
 });
 
-export function servePeer(app: Koa) {
-  app.use(async (ctx, next) => {
+export function servePeer(): Middleware {
+  return async (ctx, next) => {
     if (!ctx.path.startsWith(`${PEER_PATH}/`)) {
       return next();
     }
     ctx.respond = false;
     ctx.res.statusCode = 200;
     peerHost(ctx.req, ctx.res);
-  });
+  };
 }
 
 export function closePeerSockets() {

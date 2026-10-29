@@ -7,7 +7,7 @@ import { createLogger } from "./logger";
 
 const logger = createLogger("libs/media");
 
-const MEDIA_PREFIX = "/media/";
+const MEDIA_PREFIX = "/_media/";
 const IMAGE_EXTENSIONS: Record<string, string> = {
   jpeg: "jpg",
   png: "png",
