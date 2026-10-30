@@ -166,12 +166,8 @@ export class Conversation {
   }
 
   async getUser(currentUser: User) {
-    for (const u of this.attributes.usersId) {
-      if (u.toString() !== currentUser.id) {
-        return User.findById(u);
-      }
-    }
-    return null;
+    const recipientId = this.attributes.usersId.find((id) => !id.equals(currentUser._id));
+    return recipientId ? User.findById(recipientId) : null;
   }
 
   getUsers(currentUser?: User, query?: QueryFilter<IUserProps>, fields?: any) {
