@@ -69,12 +69,14 @@ Use hierarchical naming for loggers:
 ## Migration from console.log
 
 **Before:**
+
 ```typescript
 console.log("User created:", user);
 console.error("Database error:", err);
 ```
 
 **After:**
+
 ```typescript
 const logger = createLogger("service:user");
 

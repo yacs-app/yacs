@@ -26,6 +26,29 @@ type DeleteMessage = [MessageEvent.DELETE, DeletedMessage];
 type DeleteManyMessages = [MessageEvent.DELETE_ALL, DeletedMessages];
 
 type EventEmitterTypes = DeleteMessage | DeleteManyMessages;
+
+export interface UserPayload extends Omit<IUserDoc, "devices" | "password" | "tmpName"> {
+  hasPassword?: boolean;
+  avatar?: string;
+}
+
+export interface LeanUser {
+  _id: Types.ObjectId;
+}
+
+interface UserDevices extends LeanUser {
+  devices: LeanUser[];
+}
+
+export interface UserDevice {
+  userId: string;
+  deviceId: string;
+}
+
+export interface DeviceOwner {
+  user: User;
+  device: IDevice;
+}
 export class User {
   public static readonly model = model<IUserDoc>("User", schema);
 
@@ -52,7 +75,7 @@ export class User {
   }
 
   static async resetStatus() {
-    await User.model.updateMany({ isOnline: true }, { isOnline: false, lastSeen: new Date() });
+    await this.model.updateMany({ isOnline: true }, { isOnline: false, lastSeen: new Date() });
   }
 
   static parseUserAgent(agent: string) {
@@ -64,12 +87,8 @@ export class User {
     };
   }
 
-  static createToken(device: IDevice) {
-    return jwt.sign({ sub: device.id, iat: Date.now() });
-  }
-
   static async create(args: Partial<IUserProps>) {
-    const user = await this.model.create(args as any);
+    const user = await this.model.create(args);
     return new this(user);
   }
 
@@ -89,18 +108,47 @@ export class User {
     return new this(user);
   }
 
-  static async findDeviceById(id: string) {
+  static async findDeviceById(id: string): Promise<DeviceOwner | null> {
     const user = await this.findOne({ "devices._id": id });
-    if (!user) {
-      return [null, user!] as const;
-    }
-    return [user.attributes.devices.id(id), user!] as const;
+    const device = user?.devices.id(id);
+    return user && device ? { user, device } : null;
   }
 
   static async *find(query: QueryFilter<IUserProps>, projection?: ProjectionType<IUserDoc>) {
     for await (const user of this.model.find(query, projection).cursor()) {
       yield new this(user);
     }
+  }
+
+  static async getDevicesOf(ids: Array<string | Types.ObjectId>) {
+    const devices: UserDevice[] = [];
+    for await (const user of this.model
+      .find({ _id: { $in: ids } }, "devices._id")
+      .lean<UserDevices[]>()
+      .cursor()) {
+      for (const device of user.devices) {
+        devices.push({ userId: String(user._id), deviceId: String(device._id) });
+      }
+    }
+    return devices;
+  }
+
+  static async findMapByIds<T extends LeanUser>(ids: Array<string | Types.ObjectId>, projection?: ProjectionType<IUserDoc>) {
+    const users = new Map<string, T>();
+    if (!ids.length) {
+      return users;
+    }
+    for await (const user of this.model
+      .find({ _id: { $in: ids } }, projection)
+      .lean<T[]>()
+      .cursor()) {
+      users.set(String(user._id), user);
+    }
+    return users;
+  }
+
+  static labels(): Promise<string[]> {
+    return this.model.distinct("label");
   }
 
   static near(user: User, distance: number, query: QueryFilter<IUserProps>, projection?: ProjectionType<IUserDoc>) {
@@ -153,15 +201,10 @@ export class User {
   }
 
   async update(data: Partial<IUser>) {
-    if (data.username) {
-      if (await User.model.countDocuments({ username: data.username, _id: { $ne: this._id } })) {
-        throw new Error("Username can't assign");
-      }
+    if (data.username && (await User.model.exists({ username: data.username, _id: { $ne: this._id } }))) {
+      throw new Error("Username can't assign");
     }
-    if (data.name) {
-      data.tmpName = undefined;
-    }
-    await this.attributes.updateOne(data);
+    await this.attributes.updateOne(data.name ? { ...data, tmpName: undefined } : data);
     return this;
   }
 
@@ -193,25 +236,7 @@ export class User {
 
   async *getConnectionsId(): AsyncIterableIterator<Types.ObjectId> {
     const { Conversation } = await import("../conversation/conversation-model");
-    const data = Conversation.model
-      .aggregate()
-      .match({
-        usersId: this._id,
-      })
-      .unwind("usersId")
-      .match({
-        usersId: { $ne: this._id },
-      })
-      .group({
-        _id: "$usersId",
-      })
-      .project({
-        _id: 1,
-      });
-
-    for await (const row of data) {
-      yield row._id as Types.ObjectId;
-    }
+    yield* Conversation.getPeerIds(this._id);
   }
 
   async getConnections() {
@@ -219,21 +244,14 @@ export class User {
     return User.find({ _id: { $in: ids } });
   }
 
-  payload() {
-    const json = this.attributes.toJSON() as any;
-    delete json.devices;
-    if (json.password) {
-      delete json.password;
-      json.hasPassword = true;
-    }
-    if (!this.attributes.name) {
-      json.name = this.attributes.tmpName;
-      delete json.tmpName;
-    }
-    if (json.photo && json.photo.thumb) {
-      json.avatar = json.photo.thumb;
-    }
-    return json;
+  payload(): UserPayload {
+    const { devices, password, tmpName, ...json } = this.attributes.toJSON();
+    return {
+      ...json,
+      name: json.name || tmpName,
+      ...(password && { hasPassword: true }),
+      ...(json.photo?.thumb && { avatar: json.photo.thumb }),
+    };
   }
 
   async destroy() {
@@ -272,13 +290,8 @@ export class User {
     }
     device.deleteOne();
     const { PendingEnvelope } = await import("../envelope/envelope-model");
-    await PendingEnvelope.deleteMany({ deviceId: device._id });
+    await PendingEnvelope.deleteForDevice(device._id);
     return this.save();
-  }
-
-  async createSession(ip: string, userAgent: string) {
-    const device = await this.addDevice(ip, userAgent);
-    return jwt.sign({ sub: device.id, iat: Date.now() });
   }
 
   toJSON() {

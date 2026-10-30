@@ -1,5 +1,4 @@
 import { EnvelopeEvent, type IEnvelope } from "@yacs/dto/events";
-import { Types } from "mongoose";
 import { io } from "../server";
 import User from "../user/User";
 import { createLogger } from "../libs/logger";
@@ -12,27 +11,12 @@ const logger = createLogger("envelope/service");
 
 const RELAY_TIMEOUT = 5000;
 
-interface DeviceOwner {
-  userId: string;
-  deviceId: string;
-}
-
-interface DeviceRef {
-  _id: Types.ObjectId;
-}
-
-interface UserDevices {
-  _id: Types.ObjectId;
-  devices: DeviceRef[];
-}
-
 export function deviceRoom(deviceId: string) {
   return `device:${deviceId}`;
 }
 
-export async function getConversationDevices(conversation: Conversation): Promise<DeviceOwner[]> {
-  const users = await User.model.find({ _id: { $in: conversation.attributes.usersId } }, "devices._id").lean<UserDevices[]>();
-  return users.flatMap((user) => user.devices.map((device) => ({ userId: String(user._id), deviceId: String(device._id) })));
+export function getConversationDevices(conversation: Conversation) {
+  return User.getDevicesOf(conversation.attributes.usersId);
 }
 
 async function relay(deviceId: string, envelope: IEnvelope) {
@@ -48,14 +32,6 @@ async function relay(deviceId: string, envelope: IEnvelope) {
   }
 }
 
-async function enqueue(deviceId: string, envelope: IEnvelope) {
-  await PendingEnvelope.updateOne(
-    { deviceId, envelopeId: envelope.id },
-    { $setOnInsert: { conversationId: envelope.conversationId, envelope } },
-    { upsert: true },
-  );
-}
-
 export async function dispatchEnvelope(envelope: IEnvelope, deviceIds: string[]) {
   const queued: string[] = [];
   await Promise.all(
@@ -63,7 +39,7 @@ export async function dispatchEnvelope(envelope: IEnvelope, deviceIds: string[])
       if (await relay(deviceId, envelope)) {
         return;
       }
-      await enqueue(deviceId, envelope);
+      await PendingEnvelope.enqueue(deviceId, envelope);
       queued.push(deviceId);
     }),
   );

@@ -1,10 +1,10 @@
 import mongoose, { Types, type ProjectionType, type QueryFilter, type QueryOptions, type UpdateQuery } from "mongoose";
 import { createLogger } from "src/libs/logger";
-import User, { type IUserProps } from "../user/User";
-import { Message, type IMessageProps } from "src/message/message-model";
+import User, { type IUserDoc, type IUserProps } from "../user/User";
+import type { UserPayload } from "../user/user-model";
+import { Message, type IMessageDoc, type IMessageProps, type MessageAuthor } from "src/message/message-model";
 import { PendingEnvelope } from "src/envelope/envelope-model";
 import { conversationSchema, type IConversation, type IConversationDoc, type IConversationProps } from "./conversation-schema";
-import { ok } from "assert";
 
 export interface NewMessage extends IMessageProps {
   _id: Types.ObjectId;
@@ -12,25 +12,21 @@ export interface NewMessage extends IMessageProps {
 
 export type ConversationChanges = Partial<Pick<IConversationProps, "name" | "code" | "isPublic">>;
 
-interface UserSummary {
-  _id: string;
-  name: string;
+const logger = createLogger("conversation/model");
+
+interface PeerRow {
+  _id: Types.ObjectId;
 }
 
-const logger = createLogger("conversation/model");
 export class Conversation {
   public static readonly model = mongoose.model<IConversationDoc>("Conversation", conversationSchema);
 
   static async create(attributes: IConversationProps) {
-    return new this(await this.model.create(attributes as any));
+    return new this(await this.model.create(attributes));
   }
 
-  static async findByCode(code: string) {
-    const c = await this.model.findOne({ code });
-    if (!c) {
-      return null;
-    }
-    return new this(c);
+  static findByCode(code: string) {
+    return this.findOne({ code });
   }
 
   static async findOne(query: QueryFilter<IConversationProps>, projection?: ProjectionType<IConversationDoc>) {
@@ -41,9 +37,10 @@ export class Conversation {
       }
       return new this(conversation);
     } catch (err) {
-      ok(err instanceof Error);
-      logger.error("Something wrong with finding doc %o", err);
-      return null;
+      if (err instanceof mongoose.Error.CastError) {
+        return null;
+      }
+      throw err;
     }
   }
 
@@ -70,11 +67,31 @@ export class Conversation {
     return conversation ? new this(conversation) : null;
   }
 
+  static findLean<T>(
+    query: QueryFilter<IConversationProps>,
+    projection?: ProjectionType<IConversationDoc>,
+    options?: QueryOptions,
+  ) {
+    return this.model.find(query, projection, options).lean<T[]>();
+  }
+
+  static async *getPeerIds(userId: Types.ObjectId): AsyncIterableIterator<Types.ObjectId> {
+    const rows = this.model
+      .aggregate<PeerRow>()
+      .match({ usersId: userId })
+      .unwind("usersId")
+      .match({ usersId: { $ne: userId } })
+      .group({ _id: "$usersId" });
+    for await (const row of rows) {
+      yield row._id;
+    }
+  }
+
   static async exists(query: QueryFilter<IConversationProps>) {
     return Boolean(await this.model.exists(query));
   }
 
-  public user?: User;
+  public user?: User | UserPayload;
 
   constructor(
     public readonly attributes: IConversation,
@@ -110,12 +127,13 @@ export class Conversation {
     }
     this.attributes.usersId = accepted.attributes.usersId;
     this.attributes.code = accepted.attributes.code;
-    return Message.model.create({
+    const message = await Message.create({
       userId: user._id,
       conversationId: this._id,
       type: "info",
       text: this.isGroup ? `${user.name} joined` : "Accepted",
     });
+    return message.attributes;
   }
 
   async markSynced(deviceId: Types.ObjectId) {
@@ -128,49 +146,37 @@ export class Conversation {
     return new Set(this.attributes.syncedDevices.map(String));
   }
 
-  async getMessages(user?: User, query: Record<string, any> = {}, take = 20) {
-    const rawMessages = await Message.model
-      .find({ ...query, conversationId: this._id })
-      .sort("-createdAt")
-      .limit(take);
-    if (this.attributes.isGroup) {
-      const users = new Map<string, UserSummary>();
-      for (const localUser of await User.model.find({ _id: rawMessages.map((m) => m.userId) })) {
-        users.set(localUser.id, { _id: String(localUser._id), name: localUser.name || localUser.tmpName! });
-      }
-      return rawMessages.map((message) => {
-        if (user && message.userId.toString() === user.id) {
-          return new Message(message, true);
-        }
-        const m = new Message(message);
-        m.user = users.get(message.userId.toString()) as any;
-        return m;
-      });
-    }
-
-    return rawMessages.map((message) => {
-      if (user && message.userId.toString() === user.id) {
-        return new Message(message, true);
-      }
-      return new Message(message);
+  async getMessages(user?: User, query: QueryFilter<IMessageDoc> = {}, take = 20) {
+    const messages = await Message.findAll({ ...query, conversationId: this._id }, undefined, {
+      sort: "-createdAt",
+      limit: take,
     });
+    const users = new Map<string, MessageAuthor>();
+    if (this.attributes.isGroup) {
+      for await (const localUser of User.find({ _id: messages.map((m) => m.userId) }, "name tmpName")) {
+        users.set(localUser.id, { _id: localUser.id, name: localUser.name! });
+      }
+    }
+    for (const message of messages) {
+      if (user && message.userId.equals(user._id)) {
+        message.isAuthor = true;
+      } else if (this.attributes.isGroup) {
+        message.user = users.get(String(message.userId));
+      }
+    }
+    return messages;
   }
 
   getUserId(currentUser: User) {
-    for (const u of this.attributes.usersId) {
-      if (u.toString() !== currentUser.id) {
-        return u;
-      }
-    }
-    return null;
+    return this.attributes.usersId.find((id) => !id.equals(currentUser._id)) ?? null;
   }
 
   async getUser(currentUser: User) {
-    const recipientId = this.attributes.usersId.find((id) => !id.equals(currentUser._id));
+    const recipientId = this.getUserId(currentUser);
     return recipientId ? User.findById(recipientId) : null;
   }
 
-  getUsers(currentUser?: User, query?: QueryFilter<IUserProps>, fields?: any) {
+  getUsers(currentUser?: User, query?: QueryFilter<IUserProps>, fields?: ProjectionType<IUserDoc>) {
     if (!currentUser) {
       return User.find({ ...query, _id: { $in: this.attributes.usersId } }, fields);
     }
@@ -184,7 +190,7 @@ export class Conversation {
   }
 
   hasUser(user: User) {
-    return !!this.attributes.usersId.find((oldId) => oldId.toString() === user.id);
+    return this.attributes.usersId.some((id) => id.equals(user._id));
   }
 
   async withMessages(user: User) {
@@ -192,18 +198,12 @@ export class Conversation {
   }
 
   async remove(user: User) {
-    if (!this.attributes.usersId.some((id) => id.equals(user._id))) {
+    if (!this.hasUser(user)) {
       throw new Error("Not valid");
     }
-    await Message.model.deleteMany({ conversationId: this.attributes._id });
-    await PendingEnvelope.deleteMany({ conversationId: this.attributes._id });
+    await Message.deleteMany({ conversationId: this._id });
+    await PendingEnvelope.deleteForConversation(this._id);
     await this.attributes.deleteOne();
-    return this;
-  }
-
-  async touch() {
-    this.attributes.updatedAt = new Date();
-    await this.attributes.save();
     return this;
   }
 
@@ -223,7 +223,7 @@ export class Conversation {
   }
 
   async addMessage(payload: NewMessage) {
-    const message = await Message.model.create(payload);
+    const { attributes: message } = await Message.create(payload);
     this.attributes.messages = [{ _id: message._id as Types.ObjectId, text: message.text, createdAt: message.createdAt }];
     await this.save();
     return message;

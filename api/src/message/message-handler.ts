@@ -2,7 +2,7 @@ import { isValidObjectId, Types } from "mongoose";
 import { createLogger } from "../libs/logger";
 import type { Context } from "../koa";
 import { Conversation } from "../conversation/conversation-model";
-import { Message, MessageStatus, type IMessage, type MessageChanges } from "./message-model";
+import { Message, MessageStatus, type MessageChanges } from "./message-model";
 import type { IMessageProps } from "./message-schema";
 import { imageFormat, removeMedia, saveImage } from "../libs/media";
 import { io } from "../server";
@@ -84,30 +84,6 @@ function toMessageFields(payload: IncomingMessage): ClientMessageFields {
   };
 }
 
-interface NewMessageId {
-  kind: "new";
-  _id: Types.ObjectId;
-}
-
-interface ExistingMessage {
-  kind: "existing";
-  message: IMessage;
-}
-
-type MessageIdClaim = NewMessageId | ExistingMessage;
-
-async function claimMessageId(id: unknown, user: User, conversationId: Types.ObjectId): Promise<MessageIdClaim | null> {
-  if (typeof id !== "string" || !isValidObjectId(id)) {
-    return null;
-  }
-  const existing = await Message.model.findById(id);
-  if (!existing) {
-    return { kind: "new", _id: new Types.ObjectId(id) };
-  }
-  const isRetry = String(existing.userId) === user.id && existing.conversationId.equals(conversationId);
-  return isRetry ? { kind: "existing", message: existing } : null;
-}
-
 async function findMemberMessage(user: User, id: unknown) {
   if (typeof id !== "string" || !isValidObjectId(id)) {
     return null;
@@ -126,7 +102,7 @@ export async function sendFile(ctx: Context) {
   if (!conversation) {
     return ctx.throw(422, "Invalid conversation");
   }
-  const claim = await claimMessageId(ctx.request.body?._id, user, conversation._id);
+  const claim = await Message.claimId(ctx.request.body?._id, user._id, conversation._id);
   if (!claim) {
     return ctx.throw(422, "Invalid message id");
   }
@@ -170,7 +146,7 @@ export async function markSynced(ctx: Context): Promise<void> {
   const synced = await conversation.markSynced(ctx.state.device._id);
   const devices = await getConversationDevices(conversation);
   if (devices.every((device) => synced.has(device.deviceId))) {
-    await Message.model.deleteMany({ conversationId: conversation._id, type: { $in: ["message", "info"] } });
+    await Message.deleteMany({ conversationId: conversation._id, type: { $in: ["message", "info"] } });
     await conversation.attributes.updateOne({ $set: { messages: [] } });
   }
   ctx.body = { status: "ok" };
@@ -182,12 +158,12 @@ export async function removeMessages(ctx: Context): Promise<void> {
   if (!conversation) {
     return ctx.throw(422, "Invalid conversation");
   }
-  const owned = await Message.model.find(
+  const owned = await Message.findAll(
     { conversationId: conversation._id, userId: currentUser._id, _id: { $in: toObjectIds(ctx.request.body) } },
     "_id file thumb",
   );
-  await removeMedia(...owned.flatMap((message) => [message.file, message.thumb]));
-  await Message.model.deleteMany({ _id: { $in: owned.map((message) => message._id) } });
+  await removeMedia(...owned.flatMap(({ attributes }) => [attributes.file, attributes.thumb]));
+  await Message.deleteMany({ _id: { $in: owned.map(({ attributes }) => attributes._id) } });
   const removed = { conversationId: conversation.id, messages: owned.map((message) => message.id) };
   for await (const user of conversation.getUsers(currentUser, {}, "_id")) {
     io.to(user.id).emit(MessageEvent.DELETE_ALL, removed);
@@ -224,7 +200,7 @@ export async function onMessage({ socket, user: currentUser, data: payload }: So
   if (!conversation) {
     throw new Error("Invalid conversation");
   }
-  const claim = await claimMessageId(payload._id, currentUser, conversation._id);
+  const claim = await Message.claimId(payload._id, currentUser._id, conversation._id);
   if (!claim) {
     throw new ResponseError("Invalid message id");
   }

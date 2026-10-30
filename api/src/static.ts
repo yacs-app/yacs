@@ -28,7 +28,6 @@ function setClientHeaders(res: ServerResponse, filePath: string) {
 }
 
 export function $static(): Middleware {
-
   const clientServe = serve(clientPath, {
     index: "index.html",
     setHeaders: setClientHeaders,
@@ -70,5 +69,3 @@ export function $static(): Middleware {
 
   return compose([fallbackMiddleware, clientMiddleware]);
 }
-
-

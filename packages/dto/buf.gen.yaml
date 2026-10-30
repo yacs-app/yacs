@@ -3,7 +3,7 @@ inputs:
   - directory: proto
 plugins:
   - local: protoc-gen-es
-    out: src/proto
+    out: lib/proto
     opt:
-      - target=ts
+      - target=js+dts
       - import_extension=js

@@ -21,7 +21,6 @@ import { isValidObjectId, Types } from "mongoose";
 import type { IConversation } from "./conversation-schema";
 import { limits } from "@yacs/dto/limits";
 
-
 interface ConversationUpdateBody {
   name?: unknown;
   code?: unknown;
@@ -42,7 +41,7 @@ export async function index(ctx: Context): Promise<void> {
     queries.updatedAt = { $gt: new Date(ctx.query.after as string) };
   }
 
-  const conversations = await Conversation.model.find(queries, undefined, { sort: "-updatedAt" }).lean<IConversation[]>();
+  const conversations = await Conversation.findLean<IConversation>(queries, undefined, { sort: "-updatedAt" });
 
   // Extract user IDs and conversation IDs for batch operations
   const { userIds, conversationIds } = extractBatchOperationIds(conversations, user);
@@ -77,13 +76,14 @@ function extractBatchOperationIds(conversations: IConversation[], user: User): C
 }
 
 export async function create(ctx: Context) {
-  const conversation = await Conversation.model.create({
+  const conversation = await Conversation.create({
     ...ctx.request.body,
     userId: ctx.state.user._id,
     usersId: [ctx.state.user._id],
     code: await random.uniqId((code) => Conversation.exists({ code })),
   });
-  ctx.body = { ...conversation.toObject(), messages: [] };
+  conversation.messages = [];
+  ctx.body = conversation;
 }
 
 export async function find(ctx: Context): Promise<void> {
@@ -182,7 +182,7 @@ export async function silent(ctx: Context): Promise<void> {
   if (!conversation) {
     return ctx.throw(422);
   }
-  await conversation.silent(ctx.user);
+  await conversation.silent(ctx.state.user);
   ctx.body = {
     status: "ok",
     message: "Conversation has been put on silent",
@@ -225,7 +225,7 @@ async function acceptHelp(user: User) {
   if (!admin) {
     throw new Error("We are not available at this moment, please try later.");
   }
-  const active = await Conversation.model.countDocuments({
+  const active = await Conversation.exists({
     $and: [{ usersId: admin._id }, { usersId: user._id }],
   });
   if (active) {
@@ -273,7 +273,7 @@ export async function update(ctx: Context): Promise<void> {
       return ctx.throw(403, "Only the owner can change the invitation code");
     }
     const code = body.code.trim();
-    if (!code || (await Conversation.model.countDocuments({ code, _id: { $ne: conversation._id } }))) {
+    if (!code || (await Conversation.exists({ code, _id: { $ne: conversation._id } }))) {
       return ctx.throw(422, "This code can't assign, please choose another");
     }
     changes.code = code;
@@ -365,21 +365,19 @@ export async function addUsers(ctx: Context) {
   );
   const existingUsers = conversation.getUsers(currentUser);
   const allMessages = await conversation.getMessages();
-  const allUsers = User.find({ _id: { $in: newIds } });
-  const addingInfo: Message[] = [];
-  for await (const user of allUsers) {
+  const creating: Promise<Message>[] = [];
+  for await (const user of User.find({ _id: { $in: newIds } }, "name tmpName")) {
     conversation.attributes.usersId.push(user._id);
-    addingInfo.push(
-      new Message(
-        await Message.model.create({
-          userId: currentUser._id,
-          conversationId: conversation._id,
-          type: "info",
-          text: `${currentUser.name} added ${user.name}`,
-        }),
-      ),
+    creating.push(
+      Message.create({
+        userId: currentUser._id,
+        conversationId: conversation._id,
+        type: "info",
+        text: `${currentUser.name} added ${user.name}`,
+      }),
     );
   }
+  const addingInfo = await Promise.all(creating);
   await conversation.attributes.save();
   conversation.messages = [...addingInfo, ...allMessages];
   conversation.attributes.usersId.forEach((userId) => {

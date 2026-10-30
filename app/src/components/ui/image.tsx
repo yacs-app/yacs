@@ -123,10 +123,7 @@ interface FileImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src"
 /**
  * Internal component for rendering local File / Blob images directly.
  */
-const FileImage = forwardRef<HTMLImageElement, FileImageProps>(function FileImage(
-  { file, className, ...props },
-  ref,
-) {
+const FileImage = forwardRef<HTMLImageElement, FileImageProps>(function FileImage({ file, className, ...props }, ref) {
   const [url, setUrl] = useState(() => URL.createObjectURL(file));
 
   useEffect(() => {
@@ -151,19 +148,7 @@ interface OptimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 
  * Internal component for on-demand image optimization and progressive blur placeholder.
  */
 const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(function OptimizedImage(
-  {
-    src,
-    alt = "",
-    width,
-    height,
-    quality,
-    placeholder = true,
-    blurRadius = 8,
-    className,
-    style,
-    onLoad,
-    ...rest
-  },
+  { src, alt = "", width, height, quality, placeholder = true, blurRadius = 8, className, style, onLoad, ...rest },
   ref,
 ) {
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -213,11 +198,7 @@ const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(functio
   );
 });
 
-
-export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(
-  { src, ...props },
-  ref,
-) {
+export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image({ src, ...props }, ref) {
   if (!src) return <img ref={ref} src={src} {...props} />;
   if (src instanceof Blob) {
     return <FileImage ref={ref} file={src} {...props} />;

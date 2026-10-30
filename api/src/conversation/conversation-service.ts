@@ -3,7 +3,7 @@ import { mirrorMessage } from "../envelope/envelope-service";
 import User from "../user/User";
 import { io } from "../server";
 import type { Conversation } from "./conversation-model";
-import { Message, MessageStatus } from "../message/message-model";
+import { Message } from "../message/message-model";
 import { Types } from "mongoose";
 import type { IConversation } from "./conversation-schema";
 import { createLogger } from "../libs/logger";
@@ -60,21 +60,8 @@ function toContact(user: User): Contact {
   return { _id: user.id, name: user.name, isOnline, lastSeen, photo, avatar: photo?.thumb };
 }
 
-interface UnreadCountData {
-  _id: Types.ObjectId;
-  unreads: Types.ObjectId[];
-}
-
-export async function batchFetchUsers(userIds: string[]): Promise<Map<string, UserLookupData>> {
-  if (userIds.length === 0) {
-    return new Map();
-  }
-
-  const users = await User.model.find({ _id: { $in: userIds } }, "name tmpName isOnline lastSeen photo").lean<UserLookupData[]>();
-
-  const userMap = new Map<string, UserLookupData>();
-  users.forEach((user) => userMap.set(user._id.toString(), user));
-  return userMap;
+export function batchFetchUsers(userIds: string[]) {
+  return User.findMapByIds<UserLookupData>(userIds, "name tmpName isOnline lastSeen photo");
 }
 
 export async function batchFetchUnreadCounts(
@@ -84,32 +71,7 @@ export async function batchFetchUnreadCounts(
   if (conversationIds.length === 0) {
     return new Map();
   }
-
-  const unreadCounts = await Message.model.aggregate<UnreadCountData>([
-    {
-      $match: {
-        conversationId: { $in: conversationIds },
-        userId: { $ne: userId },
-        status: { $lt: MessageStatus.SEEN },
-      },
-    },
-    {
-      $group: {
-        _id: "$conversationId",
-        unreads: { $push: "$_id" },
-      },
-    },
-  ]);
-
-  const unreadMap = new Map<string, string[]>();
-  unreadCounts.forEach((item) => {
-    unreadMap.set(
-      item._id.toString(),
-      item.unreads.map((id) => id.toString()),
-    );
-  });
-
-  return unreadMap;
+  return Message.getUnreadsByConversation(conversationIds, userId);
 }
 
 export function buildConversationWithDetails(

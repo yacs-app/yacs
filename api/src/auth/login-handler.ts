@@ -15,19 +15,19 @@ export async function loginWithTokenQuery(ctx: Context) {
     logger.warn("Invalid token used for login %s", ctx.params.token);
     ctx.throw(404);
   }
-  const [device, user] = await User.findDeviceById(payload.deviceId);
-  if (!device) {
+  const owner = await User.findDeviceById(payload.deviceId);
+  if (!owner) {
     logger.warn("Device not found for token login %s", payload.deviceId);
     ctx.throw(404);
   }
-  device.ip = ctx.ip;
+  const { user, device } = owner;
   Object.assign(device, {
     ip: ctx.ip,
-    ...User.parseUserAgent(ctx.request.headers["user-agent"]!),
+    ...User.parseUserAgent(ctx.request.headers["user-agent"] ?? ""),
   });
-  await user!.save();
+  await user.save();
   await withSession(ctx, device, user);
-  logger.info("User logged in with token %s", user?.id);
+  logger.info("User logged in with token %s", user.id);
   return ctx.redirect("/");
 }
 

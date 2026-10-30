@@ -6,18 +6,16 @@
   "exports": {
     ".": "./lib/index.js",
     "./events": "./lib/events/index.js",
-    "./message": "./lib/message.js",
-    "./conversation": "./lib/conversation.js",
-    "./user": "./lib/user.js",
-    "./photo": "./lib/photo.js",
-    "./lib/message": "./lib/message.js",
-    "./lib/conversation": "./lib/conversation.js",
+    "./message": "./lib/proto/v1/message_pb.js",
+    "./conversation": "./lib/proto/v1/conversation_pb.js",
+    "./user": "./lib/proto/v1/user_pb.js",
+    "./message-meta": "./lib/message-meta.js",
     "./content-type": "./lib/content-type.js",
     "./limits": "./lib/limits.js"
   },
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc -w",
+    "build": "buf generate && tsc",
+    "dev": "buf generate && tsc -w",
     "generate": "buf generate"
   },
   "devDependencies": {

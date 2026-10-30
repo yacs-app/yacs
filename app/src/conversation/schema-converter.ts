@@ -1,5 +1,6 @@
 import type { Conversation } from "@yacs/dto/conversation";
-import { isMessageType, type Message, type ParentMessage } from "@yacs/dto/message";
+import type { Message, ParentMessage } from "@yacs/dto/message";
+import { isMessageType } from "@yacs/dto/message-meta";
 import type { User } from "@yacs/dto/user";
 import type { IConversation } from "./types";
 import type { IUser } from "../user/types";

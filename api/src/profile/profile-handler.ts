@@ -145,13 +145,13 @@ export async function connect(ctx: Context) {
     usersId: [user._id, ctx.state.user._id],
   });
   logger.info("New conversation created %s between %s and %s", conversation.id, ctx.state.user.id, user.id);
-  const message = await Message.model.create({
+  const message = await Message.create({
     userId: ctx.state.user._id,
     conversationId: conversation._id,
     type: "info",
     text: "New connection",
   });
-  conversation.messages = [new Message(message)];
+  conversation.messages = [message];
   conversation.user = ctx.state.user;
   io.to(user.id).emit(ConversationEvent.CREATE, conversation);
   if (!user.isConnected && user.notification.setting.accept) {
@@ -233,5 +233,5 @@ export async function updateSearchable(ctx: Context) {
 }
 
 export async function getLabels(ctx: Context) {
-  ctx.body = await User.model.distinct("label");
+  ctx.body = await User.labels();
 }

@@ -1,13 +1,34 @@
-import { Types, model, type ProjectionType, type QueryFilter } from "mongoose";
+import { isValidObjectId, Types, model, type ProjectionType, type QueryFilter, type QueryOptions } from "mongoose";
 import type { Conversation } from "../conversation/conversation-model";
 import { removeMedia } from "../libs/media";
 import type User from "../user/User";
-import type { IUserProps } from "../user/User";
 import { type IMessage, type IMessageDoc, type IMessageProps, messageSchema, MessageStatus } from "./message-schema";
 import type { IMessageReadPayload } from "@yacs/dto/events";
 
-export { type IMessage, MessageStatus, type IMessageProps };
+export { type IMessage, type IMessageDoc, MessageStatus, type IMessageProps };
+
+export interface MessageAuthor {
+  _id: string;
+  name: string;
+}
 export type MessageChanges = Partial<Pick<IMessageProps, "status" | "error" | "size">>;
+
+interface UnreadGroup {
+  _id: Types.ObjectId;
+  unreads: Types.ObjectId[];
+}
+
+interface NewMessageId {
+  kind: "new";
+  _id: Types.ObjectId;
+}
+
+interface ExistingMessage {
+  kind: "existing";
+  message: IMessage;
+}
+
+export type MessageIdClaim = NewMessageId | ExistingMessage;
 
 export interface UpdatedMessage extends MessageChanges {
   _id: Types.ObjectId;
@@ -22,7 +43,7 @@ export class Message {
   constructor(
     public readonly attributes: IMessage,
     public isAuthor?: boolean,
-    public user?: IUserProps,
+    public user?: MessageAuthor,
   ) {}
 
   get text() {
@@ -49,6 +70,45 @@ export class Message {
 
   static async findById(id: string | Types.ObjectId) {
     return this.findOne({ _id: id });
+  }
+
+  static async claimId(id: unknown, userId: Types.ObjectId, conversationId: Types.ObjectId): Promise<MessageIdClaim | null> {
+    if (typeof id !== "string" || !isValidObjectId(id)) {
+      return null;
+    }
+    const existing = await this.model.findById(id);
+    if (!existing) {
+      return { kind: "new", _id: new Types.ObjectId(id) };
+    }
+    const isRetry = existing.userId.equals(userId) && existing.conversationId.equals(conversationId);
+    return isRetry ? { kind: "existing", message: existing } : null;
+  }
+
+  static async findAll(
+    filter: QueryFilter<IMessageDoc>,
+    projection?: ProjectionType<IMessageDoc>,
+    options?: QueryOptions<IMessageDoc>,
+  ) {
+    const messages = await this.model.find(filter, projection, options);
+    return messages.map((message) => new this(message));
+  }
+
+  static async deleteMany(filter: QueryFilter<IMessageDoc>) {
+    await this.model.deleteMany(filter);
+  }
+
+  static async getUnreadsByConversation(conversationIds: Types.ObjectId[], userId: Types.ObjectId) {
+    const groups = await this.model.aggregate<UnreadGroup>([
+      {
+        $match: {
+          conversationId: { $in: conversationIds },
+          userId: { $ne: userId },
+          status: { $lt: MessageStatus.SEEN },
+        },
+      },
+      { $group: { _id: "$conversationId", unreads: { $push: "$_id" } } },
+    ]);
+    return new Map(groups.map((group) => [String(group._id), group.unreads.map(String)]));
   }
 
   static async getUnreads(conversation: Conversation, user: User): Promise<string[]> {
@@ -100,11 +160,6 @@ export class Message {
     }
     await this.attributes.save();
     return { ...changes, _id: this.attributes._id, conversationId: this.attributes.conversationId };
-  }
-
-  async getConnectionId(user: User) {
-    const conversation = await this.getConversation();
-    return conversation?.attributes.usersId.find((a) => a.toString() !== user.id);
   }
 
   async delete() {

@@ -97,14 +97,13 @@ export async function onSendEnvelope({ socket, user, data }: SocketContext<IEnve
 }
 
 export async function onSyncEnvelopes({ socket }: SocketContext) {
-  const rows = await PendingEnvelope.find({ deviceId: socket.data.device._id }).sort("createdAt").limit(SYNC_BATCH).lean();
-  return rows.map((row) => row.envelope);
+  return PendingEnvelope.takeForDevice(socket.data.device._id, SYNC_BATCH);
 }
 
 export async function onAckEnvelopes({ socket, data }: SocketContext<IEnvelopeAckPayload>) {
   const ids = Array.isArray(data?.ids) ? data.ids.filter((id) => typeof id === "string") : [];
   if (ids.length) {
-    await PendingEnvelope.deleteMany({ deviceId: socket.data.device._id, envelopeId: { $in: ids } });
+    await PendingEnvelope.ack(socket.data.device._id, ids);
   }
   return { status: "ok" };
 }

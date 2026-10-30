@@ -5,11 +5,5 @@ import { Image } from "./image";
 export type AvatarProps = MuiAvatarProps;
 
 export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(function Avatar(props, ref) {
-  return (
-    <MuiAvatar
-      ref={ref}
-      slots={{ img: Image, ...props.slots }}
-      {...props}
-    />
-  );
+  return <MuiAvatar ref={ref} slots={{ img: Image, ...props.slots }} {...props} />;
 });

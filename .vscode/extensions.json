@@ -1,7 +1,3 @@
 {
-  "recommendations": [
-    "streetsidesoftware.code-spell-checker",
-    "irongeek.vscode-env",
-    "esbenp.prettier-vscode"
-  ]
+  "recommendations": ["streetsidesoftware.code-spell-checker", "irongeek.vscode-env", "esbenp.prettier-vscode"]
 }

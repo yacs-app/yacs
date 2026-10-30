@@ -43,7 +43,7 @@ await initializeDatabase();
 logger.info("Database connected successfully");
 io.use(authSocket());
 app.use($static());
-app.use(image('/_media/img', config.paths.media))
+app.use(image("/_media/img", config.paths.media));
 app.use($peer());
 app.use(healthRoutes.routes());
 app.use(rateLimiter());
