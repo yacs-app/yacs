@@ -50,11 +50,14 @@ export function Profile(props: ProfileProps) {
           onChange={(e) => setName(e.target.value)}
         />
         <TextField
-          label="About your self"
+          label="About yourself"
           fullWidth
           placeholder="Write something about yourself"
           value={about}
           multiline
+          minRows={2}
+          maxRows={6}
+          slotProps={{ htmlInput: { maxLength: 500 } }}
           onChange={(e) => setAbout(e.target.value)}
         />
         <Tags
