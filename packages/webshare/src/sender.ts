@@ -1,6 +1,6 @@
 import { DataConnection, PeerJSOption, Peer } from "peerjs";
 import { EventTypes, ReceiverEvent, type TransferProgress } from "./types.js";
-import { sleep } from "./timer.js";
+import { sleep } from "@yacs/utils/time";
 
 import { getBlock, getBytesPerSecond, getTotal, slice } from "./chunks.js";
 

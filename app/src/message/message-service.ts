@@ -20,11 +20,12 @@ import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { Photo } from "src/helpers/photo";
 import axios from "axios";
 import { auth } from "src/app/app.service";
-import { objectId } from "src/helpers/mongodb";
+import { objectId } from "@yacs/utils/mongodb";
 import { toStoredMessage } from "src/db/message-db";
 import { saveLocalMedia } from "src/db/media-store";
 import { deliverMessage, sendStatus } from "./message-delivery";
 import { loadMessages } from "./message-history";
+import { limits } from "@yacs/dto/limits";
 
 interface MessageQuery {
   before?: Date | string;
@@ -204,7 +205,6 @@ export async function onRemoveMessages(data: RemovedMessages) {
   store.dispatch(messageActions.remove({ conversationId: data.conversationId, messages: data.messages }));
 }
 
-const MAX_IMAGE_DIMENSION = 2560;
 const IMAGE_QUALITY = 92;
 const PASSTHROUGH_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
@@ -213,11 +213,11 @@ async function encodeImage(photo: Photo | null, file: File): Promise<Blob> {
     return file;
   }
   const isSupported = PASSTHROUGH_TYPES.has(file.type);
-  if (isSupported && Math.max(photo.width, photo.height) <= MAX_IMAGE_DIMENSION) {
+  if (isSupported && Math.max(photo.width, photo.height) <= limits.imageDimension) {
     return file;
   }
   const type = isSupported ? file.type : "image/jpeg";
-  return (await photo.compress(MAX_IMAGE_DIMENSION, type).blob(IMAGE_QUALITY)) ?? file;
+  return (await photo.compress(limits.imageDimension, type).blob(IMAGE_QUALITY)) ?? file;
 }
 
 export async function sendImage(conversation: IConversation, file: File) {

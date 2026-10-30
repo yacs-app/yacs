@@ -1,3 +1,4 @@
+export { humanFileSize } from "@yacs/utils/format";
 import { MessageEvent } from "@yacs/dto/events";
 import { type IConversation } from "../conversation/types";
 import { type IMessage, MessageStatus } from "../message/message-types";
@@ -5,20 +6,6 @@ import { sendMessage } from "../message/message-service";
 import { getSocket } from "../socket";
 import { type Dispatch, store } from "../store";
 import { messageActions } from "src/message/redux/message-slice";
-
-export function humanFileSize(bytes: number) {
-  const thresh = 1024;
-  if (Math.abs(bytes) < thresh) {
-    return `${bytes} B`;
-  }
-  const units = ["kB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
-  let u = -1;
-  do {
-    bytes /= thresh;
-    ++u;
-  } while (Math.abs(bytes) >= thresh && u < units.length - 1);
-  return `${bytes.toFixed(1)} ${units[u]}`;
-}
 
 export async function sendFile(conversation: IConversation, file: File) {
   const message = await sendMessage(conversation, {

@@ -16,11 +16,11 @@ import {
   batchFetchUnreadCounts,
   buildConversationWithDetails,
 } from "./conversation-service";
-import { randomId } from "../libs/random";
+import { random } from "@yacs/utils/random";
 import { isValidObjectId, Types } from "mongoose";
 import type { IConversation } from "./conversation-schema";
+import { limits } from "@yacs/dto/limits";
 
-const MAX_CONVERSATION_NAME = 100;
 
 interface ConversationUpdateBody {
   name?: unknown;
@@ -81,7 +81,7 @@ export async function create(ctx: Context) {
     ...ctx.request.body,
     userId: ctx.state.user._id,
     usersId: [ctx.state.user._id],
-    code: await randomId((x) => Conversation.exists({ code: x })),
+    code: await random.uniqId((code) => Conversation.exists({ code })),
   });
   ctx.body = { ...conversation.toObject(), messages: [] };
 }
@@ -260,7 +260,7 @@ export async function update(ctx: Context): Promise<void> {
   const isOwner = String(conversation.attributes.userId) === currentUser.id;
   const changes: ConversationChanges = {};
   if (typeof body.name === "string" && conversation.isGroup) {
-    changes.name = body.name.trim().slice(0, MAX_CONVERSATION_NAME);
+    changes.name = body.name.trim().slice(0, limits.groupNameLength);
   }
   if (typeof body.isPublic === "boolean") {
     if (!isOwner || !conversation.isGroup) {

@@ -12,7 +12,8 @@
     "./photo": "./lib/photo.js",
     "./lib/message": "./lib/message.js",
     "./lib/conversation": "./lib/conversation.js",
-    "./content-type": "./lib/content-type.js"
+    "./content-type": "./lib/content-type.js",
+    "./limits": "./lib/limits.js"
   },
   "scripts": {
     "build": "tsc",

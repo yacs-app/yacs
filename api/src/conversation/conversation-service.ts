@@ -3,7 +3,7 @@ import { mirrorMessage } from "../envelope/envelope-service";
 import User from "../user/User";
 import { io } from "../server";
 import type { Conversation } from "./conversation-model";
-import { Message } from "../message/message-model";
+import { Message, MessageStatus } from "../message/message-model";
 import { Types } from "mongoose";
 import type { IConversation } from "./conversation-schema";
 import { createLogger } from "../libs/logger";
@@ -90,7 +90,7 @@ export async function batchFetchUnreadCounts(
       $match: {
         conversationId: { $in: conversationIds },
         userId: { $ne: userId },
-        status: { $lt: 2 }, // MessageStatus.SEEN = 2
+        status: { $lt: MessageStatus.SEEN },
       },
     },
     {

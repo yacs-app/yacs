@@ -3701,15 +3701,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/uuid@npm:^11.0.0":
-  version: 11.0.0
-  resolution: "@types/uuid@npm:11.0.0"
-  dependencies:
-    uuid: "npm:*"
-  checksum: 10/9f94bd34e5d220c53cc58ea9f48a0061d3bc343e29bc33a17edc705f5e21fedda21553318151f2bc227c2b2b03727bbb536da2b82a61f84d2e1ca38abc5e5c3f
-  languageName: node
-  linkType: hard
-
 "@types/web-push@npm:^3.6.4":
   version: 3.6.4
   resolution: "@types/web-push@npm:3.6.4"
@@ -3961,11 +3952,20 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@yacs/utils@workspace:^, @yacs/utils@workspace:packages/utils":
+  version: 0.0.0-use.local
+  resolution: "@yacs/utils@workspace:packages/utils"
+  dependencies:
+    typescript: "npm:^7.0.2"
+  languageName: unknown
+  linkType: soft
+
 "@yacs/webshare@workspace:^, @yacs/webshare@workspace:packages/webshare":
   version: 0.0.0-use.local
   resolution: "@yacs/webshare@workspace:packages/webshare"
   dependencies:
     "@types/node": "npm:^26.6.6"
+    "@yacs/utils": "workspace:^"
     peerjs: "npm:^1.5.5"
     typescript: "npm:^7.0.2"
     vitest: "npm:^5.0.5"
@@ -4116,10 +4116,10 @@ __metadata:
     "@types/lodash-es": "npm:^4.17.12"
     "@types/node-schedule": "npm:^2.1.8"
     "@types/ua-parser-js": "npm:^0.7.39"
-    "@types/uuid": "npm:^11.0.0"
     "@types/web-push": "npm:^3.6.4"
     "@types/ws": "npm:^8.18.2"
     "@yacs/dto": "workspace:^"
+    "@yacs/utils": "workspace:^"
     date-fns: "npm:^4.4.0"
     dotenv: "npm:^18.0.9"
     ebx: "npm:^0.2.2"
@@ -4144,7 +4144,6 @@ __metadata:
     socket.io: "npm:^4.8.4"
     typescript: "npm:^7.0.2"
     ua-parser-js: "npm:^2.0.10"
-    uuid: "npm:^14.0.3"
     web-push: "npm:^3.6.7"
     ws: "npm:^8.22.0"
     zod: "npm:^4.6.7"
@@ -4175,6 +4174,7 @@ __metadata:
     "@types/react-dom": "npm:^19.3.0"
     "@vitejs/plugin-react": "npm:^6.1.2"
     "@yacs/dto": "workspace:^"
+    "@yacs/utils": "workspace:^"
     "@yacs/webshare": "workspace:^"
     animated-scroll-to: "npm:^2.3.2"
     axios: "npm:^1.21.0"
@@ -10840,15 +10840,6 @@ __metadata:
   version: 1.0.1
   resolution: "utils-merge@npm:1.0.1"
   checksum: 10/5d6949693d58cb2e636a84f3ee1c6e7b2f9c16cb1d42d0ecb386d8c025c69e327205aa1c69e2868cc06a01e5e20681fbba55a4e0ed0cce913d60334024eae798
-  languageName: node
-  linkType: hard
-
-"uuid@npm:*, uuid@npm:^14.0.3":
-  version: 14.0.3
-  resolution: "uuid@npm:14.0.3"
-  bin:
-    uuid: dist-node/bin/uuid
-  checksum: 10/a6ab4e6ef84ff77b574846215c425c915de035395710e09f083f3bc1d4744df63db78598da0d04619a0a60a15a9cce2bc7c1ef10bf302349e761838816d798a7
   languageName: node
   linkType: hard
 

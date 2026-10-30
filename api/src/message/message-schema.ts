@@ -1,16 +1,7 @@
 import { Types, Schema, type HydratedDocument } from "mongoose";
-export enum MessageStatus {
-  SENDING = 0,
-  SENT = 1,
-  DELIVERED = 2,
-  SEEN = 3,
-  ACCEPTED = 4,
-  REJECTED = 5,
-  CANCELLED = 6,
-  PROGRESS = 7,
-  COMPLETED = 8,
-  DECLINED = 9,
-}
+import { MESSAGE_TYPES, MessageStatus, type MessageType } from "@yacs/dto/message";
+
+export { MessageStatus };
 
 export interface IParentMessage {
   _id: Types.ObjectId;
@@ -19,7 +10,7 @@ export interface IParentMessage {
 export interface IMessageProps {
   text: string;
   userId: Types.ObjectId;
-  type: "message" | "info" | "image" | "file" | "call";
+  type: MessageType;
   conversationId: Types.ObjectId;
   status?: MessageStatus;
   thumb?: string;
@@ -43,7 +34,7 @@ export const messageSchema = new Schema<IMessageDoc>(
     userId: { type: Schema.Types.ObjectId, required: true },
     type: {
       type: String,
-      enum: ["message", "info", "image", "file", "call"],
+      enum: [...MESSAGE_TYPES],
       default: "message",
     },
     parent: {

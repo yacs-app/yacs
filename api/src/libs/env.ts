@@ -9,6 +9,8 @@ export function env(name: string, fallback?: string): string {
   return fallback;
 }
 
+type NumberParser = (raw: string) => number;
+
 const TRUE_VALUES = new Set(["true", "1", "yes", "on"]);
 const FALSE_VALUES = new Set(["false", "0", "no", "off"]);
 
@@ -17,7 +19,7 @@ export namespace env {
     return process.env[name]?.trim() || undefined;
   }
 
-  function numeric(name: string, fallback: number | undefined, parse: (raw: string) => number, kind: string) {
+  function numeric(name: string, fallback: number | undefined, parse: NumberParser, kind: string) {
     if (optional(name) === undefined && fallback !== undefined) {
       return fallback;
     }
@@ -70,8 +72,8 @@ export namespace env {
       const normalized = trimmed.startsWith("file://.")
         ? trimmed.slice(7)
         : trimmed.startsWith("file:///.")
-        ? trimmed.slice(8)
-        : trimmed;
+          ? trimmed.slice(8)
+          : trimmed;
       const parsed = new URL(normalized, base);
       urlCache.set(cacheKey, parsed);
       return parsed;

@@ -2,7 +2,7 @@ import type { Socket } from "socket.io-client";
 import { EnvelopeEvent, PeerEvent, type IEnvelope, type IPeerIdentity, type IPeerList } from "@yacs/dto/events";
 import { auth } from "src/app/app.service";
 import { store } from "src/store";
-import { objectId } from "src/helpers/mongodb";
+import { objectId } from "@yacs/utils/mongodb";
 import * as db from "src/db/message-db";
 import { getPeerId, sendToPeer, startPeer } from "src/peer/peer-service";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
@@ -47,6 +47,8 @@ interface ServerError {
 }
 
 export type LocalMessageHandler = (message: IMessage) => void;
+
+type RelayAck = (response: unknown) => void;
 
 type FlushResult = "sent" | "busy" | "failed";
 
@@ -118,7 +120,7 @@ function registerPeer() {
   }
 }
 
-async function handleRelay(envelope: Envelope, ack: (response: unknown) => void) {
+async function handleRelay(envelope: Envelope, ack: RelayAck) {
   try {
     await receive(envelope);
     ack({ status: "ok" });

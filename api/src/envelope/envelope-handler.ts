@@ -20,8 +20,8 @@ import { sendNotification } from "../message/message-handler";
 import { signPeerTicket, verifyPeerTicket } from "../libs/jwt";
 import { PendingEnvelope } from "./envelope-model";
 import { dispatchEnvelope, getConversationDevices } from "./envelope-service";
+import { limits } from "@yacs/dto/limits";
 
-const MAX_ENVELOPE_SIZE = 64 * 1024;
 const SYNC_BATCH = 200;
 const ENVELOPE_KINDS = new Set<EnvelopeKind>(["message", "status", "delete"]);
 
@@ -53,7 +53,7 @@ function validateEnvelope(envelope: IEnvelope) {
   if (!ENVELOPE_KINDS.has(envelope.kind) || typeof envelope.payload !== "object" || !envelope.payload) {
     throw new ResponseError("Invalid envelope");
   }
-  if (JSON.stringify(envelope).length > MAX_ENVELOPE_SIZE) {
+  if (JSON.stringify(envelope).length > limits.envelopeBytes) {
     throw new ResponseError("Envelope is too large");
   }
   if (envelope.kind === "message") {

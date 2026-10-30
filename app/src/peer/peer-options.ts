@@ -1,9 +1,10 @@
 import Axios from "axios";
+import { ONE_HOUR } from "@yacs/utils/time";
 import type { PeerJSOption } from "peerjs";
 import type { IIceServersResponse } from "@yacs/dto/events";
 import { peerConfig } from "src/config";
 
-const ICE_CACHE_TTL = 60 * 60 * 1000;
+const ICE_CACHE_TTL = ONE_HOUR;
 
 interface CachedIceServers {
   expiresAt: number;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { humanFileSize } from "../src/util.js";
+import { humanFileSize } from "@yacs/utils/format";
 
 describe("humanFileSize", () => {
   it("keeps bytes below one kilobyte", () => {

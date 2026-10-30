@@ -5,8 +5,9 @@ import { fileURLToPath } from "url";
 import type { Middleware } from "koa";
 import sharp from "sharp";
 import { z } from "zod";
-import { ONE_DAY, ONE_SECOND } from "../libs/datetime";
+import { ONE_DAY, ONE_SECOND } from "@yacs/utils/time";
 import { daily } from "../libs/scheduler";
+import { random } from "@yacs/utils/random";
 
 const SUPPORTED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif", ".svg"]);
 const THIRTY_DAYS_MS = 30 * ONE_DAY;
@@ -27,7 +28,7 @@ export function cacheKey(file: string, width?: number, quality?: number): string
 }
 
 export function tmpFile(filePath: string): string {
-  return `${filePath}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
+  return `${filePath}.${random.hex(8)}.tmp`;
 }
 
 export interface TransformOptions {

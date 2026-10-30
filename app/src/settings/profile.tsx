@@ -6,6 +6,7 @@ import type { IUser } from "../user/types";
 import { Avatar } from "./avatar";
 import { Tags, type TagsProps } from "src/components/ui";
 import axios from "axios";
+import { limits } from "@yacs/dto/limits";
 
 interface ProfileProps {
   user: IUser;
@@ -47,6 +48,7 @@ export function Profile(props: ProfileProps) {
           type="text"
           placeholder="Enter your name"
           value={name}
+          slotProps={{ htmlInput: { maxLength: limits.nameLength } }}
           onChange={(e) => setName(e.target.value)}
         />
         <TextField
@@ -57,7 +59,7 @@ export function Profile(props: ProfileProps) {
           multiline
           minRows={2}
           maxRows={6}
-          slotProps={{ htmlInput: { maxLength: 500 } }}
+          slotProps={{ htmlInput: { maxLength: limits.aboutLength } }}
           onChange={(e) => setAbout(e.target.value)}
         />
         <Tags

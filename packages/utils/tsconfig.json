@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "incremental": true,
+    "target": "ESNext",
+    "module": "NodeNext",
+    "rootDir": "src",
+    "outDir": "lib",
+    "declaration": true,
+    "declarationMap": true,
+    "skipLibCheck": true,
+    "moduleResolution": "NodeNext",
+    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo",
+    "strict": true,
+    "types": []
+  },
+  "include": ["src/**/*.ts"]
+}

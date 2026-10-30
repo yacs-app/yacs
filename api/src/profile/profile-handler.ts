@@ -12,6 +12,7 @@ import { isValidObjectId, type QueryFilter } from "mongoose";
 import type { IUserProps } from "../user/user-schema";
 import type { IGeoLocation } from "../user/location-schema";
 import { createLogger } from "../libs/logger";
+import { limits } from "@yacs/dto/limits";
 
 const logger = createLogger("profile/controller");
 
@@ -19,10 +20,6 @@ export function profile(ctx: Context) {
   ctx.body = ctx.user;
 }
 
-const MAX_NAME = 60;
-const MAX_ABOUT = 500;
-const MAX_LABELS = 20;
-const MAX_LABEL = 30;
 const USERNAME = /^[a-z0-9_.]{3,30}$/i;
 
 interface ProfileUpdateBody {
@@ -45,19 +42,19 @@ type ProfileChanges = Partial<Pick<IUserProps, "name" | "about" | "label" | "use
 function toProfileChanges(body: ProfileUpdateBody, user: User): ProfileChanges {
   const changes: ProfileChanges = {};
   if (typeof body.name === "string" && body.name.trim()) {
-    changes.name = body.name.trim().slice(0, MAX_NAME);
+    changes.name = body.name.trim().slice(0, limits.nameLength);
   }
   if (typeof body.about === "string") {
-    changes.about = body.about.slice(0, MAX_ABOUT);
+    changes.about = body.about.slice(0, limits.aboutLength);
   }
   if (Array.isArray(body.label)) {
     changes.label = [
       ...new Set(
         body.label
           .filter((label): label is string => typeof label === "string" && Boolean(label.trim()))
-          .map((label) => label.trim().slice(0, MAX_LABEL)),
+          .map((label) => label.trim().slice(0, limits.labelLength)),
       ),
-    ].slice(0, MAX_LABELS);
+    ].slice(0, limits.labelCount);
   }
   if (typeof body.username === "string") {
     const username = body.username.trim();

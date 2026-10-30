@@ -19,6 +19,7 @@
     "@sandstreamdev/react-swipeable-list": "^1.0.2",
     "@tanstack/react-query": "^5.105.0",
     "@yacs/dto": "workspace:^",
+    "@yacs/utils": "workspace:^",
     "@yacs/webshare": "workspace:^",
     "animated-scroll-to": "^2.3.2",
     "axios": "^1.21.0",

@@ -1,3 +1,4 @@
+import { objectId } from "@yacs/utils/mongodb";
 import { Types, type INotification, type IAdd } from "./types";
 import toneFile from "./assets/notification-sound.mp3";
 import * as device from "../device";
@@ -11,7 +12,7 @@ export function add(payload: Omit<INotification, "id" | "createdAt">): IAdd {
     type: Types.ADD,
     payload: {
       ...payload,
-      id: new Date().getTime().toString(),
+      id: objectId(),
       createdAt: new Date(),
     },
   };

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { sleep } from "../../helpers/timer";
+import { sleep } from "@yacs/utils/time";
 import type { IMessage } from "../message-types";
 import { Reply as ReplyIcon } from "src/components/icons";
 import type { TooltipProps } from "src/components/ui";

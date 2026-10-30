@@ -1,14 +1,12 @@
 import type { Conversation } from "@yacs/dto/conversation";
-import type { Message, ParentMessage } from "@yacs/dto/message";
+import { isMessageType, type Message, type ParentMessage } from "@yacs/dto/message";
 import type { User } from "@yacs/dto/user";
 import type { IConversation } from "./types";
 import type { IUser } from "../user/types";
 import type { IMessage, IParentMessage, MessageTypes } from "../message/message-types";
 
-const MESSAGE_TYPES = new Set<string>(["message", "info", "image", "file", "call"]);
-
 function toMessageType(type: string): MessageTypes {
-  return MESSAGE_TYPES.has(type) ? (type as MessageTypes) : "message";
+  return isMessageType(type) ? type : "message";
 }
 
 function parentSchemaToParent(parent: ParentMessage): IParentMessage {

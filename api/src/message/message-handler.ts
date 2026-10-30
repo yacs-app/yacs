@@ -13,9 +13,9 @@ import type { SocketContext } from "../libs/socket";
 import { ResponseError } from "../error";
 import type { IConversation } from "../conversation/conversation-schema";
 import { getConversationDevices, mirrorMessage } from "../envelope/envelope-service";
+import { limits } from "@yacs/dto/limits";
 
 const CLIENT_MESSAGE_TYPES = new Set(["message", "file"]);
-const MAX_PARENT_TEXT = 500;
 
 interface NotificationMessage {
   id: string;
@@ -77,7 +77,7 @@ function toMessageFields(payload: IncomingMessage): ClientMessageFields {
     type: type as ClientMessageFields["type"],
     parent:
       parent && typeof parent._id === "string" && isValidObjectId(parent._id) && typeof parent.text === "string"
-        ? { _id: new Types.ObjectId(parent._id), text: parent.text.slice(0, MAX_PARENT_TEXT) }
+        ? { _id: new Types.ObjectId(parent._id), text: parent.text.slice(0, limits.quoteLength) }
         : undefined,
     mime: typeof payload.mime === "string" ? payload.mime : undefined,
     size: typeof payload.size === "number" ? payload.size : undefined,

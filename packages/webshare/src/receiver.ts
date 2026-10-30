@@ -1,6 +1,6 @@
 import { DataConnection, PeerJSOption, Peer } from "peerjs";
 import { EventTypes, FileEvent, IFileMeta, type TransferProgress } from "./types.js";
-import { sleep } from "./timer.js";
+import { sleep } from "@yacs/utils/time";
 
 const RECONNECT_DELAY = 1000;
 import { getBytesPerSecond, getTotal, isLastInBlock } from "./chunks.js";

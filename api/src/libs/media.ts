@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import sharp, { type ResizeOptions } from "sharp";
-import { v4 as uuid } from "uuid";
+import { random } from "@yacs/utils/random";
 import { fileURLToPath } from "url";
 import { paths, uploads } from "../config";
 import { createLogger } from "./logger";
@@ -61,7 +61,7 @@ export async function imageFormat(buffer?: Buffer) {
 }
 
 export async function saveImage(buffer: Buffer, format: string, thumbnail?: ResizeOptions): Promise<SavedImage> {
-  const name = `${uuid()}.${IMAGE_EXTENSIONS[format]}`;
+  const name = `${random.hex(16)}.${IMAGE_EXTENSIONS[format]}`;
   await fs.mkdir(mediaDir, { recursive: true });
   await fs.writeFile(path.join(mediaDir, name), buffer);
   const file = `${MEDIA_PREFIX}${name}`;

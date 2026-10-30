@@ -1,5 +1,6 @@
 // * Only register a service worker if it's supported */
 import Axios from "axios";
+import { ONE_HOUR } from "@yacs/utils/time";
 import { serviceWorkerEnabled } from "./config";
 import { getClientConfig } from "./client-config";
 import type { INotificationSetting } from "./profile/types";
@@ -19,7 +20,7 @@ function urlBase64ToUint8Array(base64String: string) {
   return outputArray;
 }
 
-const UPDATE_CHECK_INTERVAL = 60 * 60 * 1000;
+const UPDATE_CHECK_INTERVAL = ONE_HOUR;
 const BUSY_RETRY_DELAY = 5000;
 
 export interface UpdateOptions {
