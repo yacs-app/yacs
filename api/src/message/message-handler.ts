@@ -167,12 +167,7 @@ export async function markSynced(ctx: Context): Promise<void> {
   if (!conversation || conversation.isGroup) {
     return ctx.throw(422, "Invalid conversation");
   }
-  const updated = await Conversation.model.findOneAndUpdate(
-    { _id: conversation._id },
-    { $addToSet: { syncedDevices: ctx.state.device._id } },
-    { new: true, projection: "syncedDevices" },
-  );
-  const synced = new Set((updated?.syncedDevices ?? []).map(String));
+  const synced = await conversation.markSynced(ctx.state.device._id);
   const devices = await getConversationDevices(conversation);
   if (devices.every((device) => synced.has(device.deviceId))) {
     await Message.model.deleteMany({ conversationId: conversation._id, type: { $in: ["message", "info"] } });

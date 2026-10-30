@@ -61,6 +61,15 @@ export class Conversation {
     }
   }
 
+  static async findOneAndUpdate(
+    query: QueryFilter<IConversationDoc>,
+    update: UpdateQuery<IConversationDoc>,
+    projection?: ProjectionType<IConversationDoc>,
+  ) {
+    const conversation = await this.model.findOneAndUpdate(query, update, { returnDocument: "after", projection });
+    return conversation ? new this(conversation) : null;
+  }
+
   static async exists(query: QueryFilter<IConversationProps>) {
     return Boolean(await this.model.exists(query));
   }
@@ -95,18 +104,28 @@ export class Conversation {
       filter["usersId.1"] = { $exists: false };
       update.$unset = { code: 1 };
     }
-    const accepted = await Conversation.model.findOneAndUpdate(filter, update, { new: true });
+    const accepted = await Conversation.findOneAndUpdate(filter, update);
     if (!accepted) {
       return null;
     }
-    this.attributes.usersId = accepted.usersId;
-    this.attributes.code = accepted.code;
+    this.attributes.usersId = accepted.attributes.usersId;
+    this.attributes.code = accepted.attributes.code;
     return Message.model.create({
       userId: user._id,
       conversationId: this._id,
       type: "info",
       text: this.isGroup ? `${user.name} joined` : "Accepted",
     });
+  }
+
+  async markSynced(deviceId: Types.ObjectId) {
+    const updated = await Conversation.findOneAndUpdate(
+      { _id: this._id },
+      { $addToSet: { syncedDevices: deviceId } },
+      "syncedDevices",
+    );
+    this.attributes.syncedDevices = updated?.attributes.syncedDevices ?? [];
+    return new Set(this.attributes.syncedDevices.map(String));
   }
 
   async getMessages(user?: User, query: Record<string, any> = {}, take = 20) {
