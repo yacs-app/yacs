@@ -15,6 +15,7 @@ import { updateSeen } from "src/message/message-service";
 import { loadMessages } from "src/message/message-history";
 import { messageActions } from "src/message/redux/message-slice";
 import { deleteConversation } from "src/db/message-db";
+import { deleteConversationMedia } from "src/db/media-store";
 import * as notificationAction from "../notification/notification.action";
 
 export const fetchAll = fetchConversations;
@@ -135,7 +136,7 @@ export function onTyping(payload: ITyping) {
 export async function removeConversation(conversation: IConversation) {
   store.dispatch(conversationActions.remove(conversation));
   await Axios.delete(`/api/conversations/${conversation._id}`);
-  await deleteConversation(conversation._id);
+  await Promise.all([deleteConversation(conversation._id), deleteConversationMedia(conversation._id)]);
 }
 
 export function onNewConversation(payload: IConversation) {
@@ -149,7 +150,9 @@ export function onNewConversation(payload: IConversation) {
 
 export function onRemoveConversation(payload: Pick<IConversation, "_id">) {
   store.dispatch(conversationActions.remove(payload));
-  deleteConversation(payload._id).catch((err) => console.warn("Unable to delete local messages", err));
+  Promise.all([deleteConversation(payload._id), deleteConversationMedia(payload._id)]).catch((err) =>
+    console.warn("Unable to delete local messages", err),
+  );
 }
 
 export function onReconnect() {

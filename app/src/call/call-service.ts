@@ -41,10 +41,15 @@ function isCurrentCall(call: MediaConnection) {
 async function createPeer() {
   const [{ Peer }, options] = await Promise.all([import("peerjs"), getPeerOptions()]);
   const peer = new Peer(options);
-  await new Promise<void>((resolve, reject) => {
-    peer.once("open", () => resolve());
-    peer.once("error", reject);
-  });
+  try {
+    await new Promise<void>((resolve, reject) => {
+      peer.once("open", () => resolve());
+      peer.once("error", reject);
+    });
+  } catch (err) {
+    peer.destroy();
+    throw err;
+  }
   peer.on("error", (err) => {
     if (store.getState().call.peer === peer) {
       fail(err);
@@ -131,8 +136,7 @@ function release(call?: MediaConnection, peer?: Peer) {
   ringtone.stopDialTone();
   call?.close();
   peer?.destroy();
-  localStream?.getTracks().forEach((track) => track.stop());
-  localStream = null;
+  stopLocalStream();
   if (remoteAudio) {
     remoteAudio.pause();
     remoteAudio.srcObject = null;
@@ -158,6 +162,16 @@ function endCall() {
   return total;
 }
 
+function stopLocalStream() {
+  localStream?.getTracks().forEach((track) => track.stop());
+  localStream = null;
+}
+
+function isStillCalling(messageId?: string) {
+  const state = store.getState().call;
+  return state.active && state.messageId === messageId;
+}
+
 function notifyDisconnect(messageId: string | undefined, total: number) {
   if (messageId) {
     getSocket().emit(CallEvent.DISCONNECT, { messageId, duration: total });
@@ -180,9 +194,14 @@ export async function make(conversationId: string) {
   });
   try {
     localStream = await getAudioStream();
+    if (!store.getState().call.active) {
+      stopLocalStream();
+      return;
+    }
     const peer = await createPeer();
     if (!store.getState().call.active) {
       peer.destroy();
+      stopLocalStream();
       return;
     }
     setCallState({ peer });
@@ -201,15 +220,15 @@ export async function make(conversationId: string) {
       return;
     }
     setCallState({ messageId: message._id });
-    store.dispatch(messageActions.add({ ...message, isAuthor: true, key: message._id! }));
+    store.dispatch(messageActions.add({ ...message, isAuthor: true }));
     ringTimer = setTimeout(disconnect, RING_TIMEOUT);
   } catch (err) {
     fail(err);
   }
 }
 
-export function onCall(message: IncomingCall) {
-  addOrUpdate({ ...message, key: message._id! });
+export function onCall({ callerPeerId, ...message }: IncomingCall) {
+  addOrUpdate(message);
   if (store.getState().call.active) {
     notifyDisconnect(message._id, 0);
     return;
@@ -219,7 +238,7 @@ export function onCall(message: IncomingCall) {
     active: true,
     conversationId: message.conversationId,
     messageId: message._id,
-    remotePeerId: message.callerPeerId,
+    remotePeerId: callerPeerId,
     type: "incoming",
     status: CallStatus.CONNECTING,
     error: undefined,
@@ -230,14 +249,24 @@ export function onCall(message: IncomingCall) {
 
 export async function answer() {
   const state = store.getState().call;
-  if (!state.active || state.type !== "incoming" || !state.remotePeerId) {
+  if (!state.active || state.type !== "incoming" || !state.remotePeerId || state.status !== CallStatus.CONNECTING) {
     return;
   }
+  setCallState({ status: CallStatus.JOINING });
   clearTimeout(ringTimer);
   ringtone.stop();
   try {
     localStream = await getAudioStream();
+    if (!isStillCalling(state.messageId)) {
+      stopLocalStream();
+      return;
+    }
     const peer = await createPeer();
+    if (!isStillCalling(state.messageId)) {
+      peer.destroy();
+      stopLocalStream();
+      return;
+    }
     setCallState({ peer });
     attach(peer.call(state.remotePeerId, localStream));
     startJoining();

@@ -11,9 +11,13 @@ export class Photo {
     }
     const i = new Image();
     i.src = dataURL;
-    await new Promise<void>((rs) => {
-      i.onload = () => rs();
+    const decoded = await new Promise<boolean>((resolve) => {
+      i.onload = () => resolve(true);
+      i.onerror = () => resolve(false);
     });
+    if (!decoded) {
+      return null;
+    }
     return new this(i, file.name, file.type, file.size);
   }
 
@@ -91,7 +95,7 @@ export class Photo {
     return new CanvasOutput(canvas, this.type);
   }
 
-  compress(max: number) {
+  compress(max: number, type = this.type) {
     const canvas = document.createElement("canvas");
     let height = this.height;
     let width = this.width;
@@ -107,7 +111,7 @@ export class Photo {
     canvas.height = height;
     canvas.width = width;
     canvas.getContext("2d")?.drawImage(this.image, 0, 0, width, height);
-    return new CanvasOutput(canvas, this.type);
+    return new CanvasOutput(canvas, type);
   }
 
   crop() {

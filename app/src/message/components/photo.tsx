@@ -17,6 +17,7 @@ import { messageActions } from "../redux/message-slice";
 import type { PhotoParams } from "src/route-params";
 import type { IMessage } from "../message-types";
 import { useScreen } from "src/hooks";
+import { useLocalMedia } from "src/db/use-local-media";
 
 function urlFilename(url: string) {
   return url.split("/").pop()?.split("?")[0] || "photo.jpg";
@@ -53,16 +54,14 @@ export function PhotoModal({
   const isPhone = useScreen("mobile");
 
   const rawSrc = message?.file ?? propPath;
-  const imageId = message?._id ?? message?.key ?? propImageId;
+  const imageId = message?._id ?? propImageId;
   const conversationId = message?.conversationId ?? propConversationId;
+  const { source, persist } = useLocalMedia(conversationId, imageId, rawSrc);
 
   const isAuthor = message ? message.isAuthor : true;
   const sharable = typeof navigator !== "undefined" && "share" in navigator;
 
-  const filename =
-    typeof rawSrc === "string"
-      ? urlFilename(rawSrc)
-      : (rawSrc as File)?.name || "photo.jpg";
+  const filename = typeof rawSrc === "string" ? urlFilename(rawSrc) : (rawSrc as File)?.name || "photo.jpg";
 
   async function handleFullscreen() {
     try {
@@ -78,41 +77,31 @@ export function PhotoModal({
     }
   }
 
-  async function handleDownload() {
-    if (!rawSrc) return;
-    if (rawSrc instanceof File) {
-      const url = URL.createObjectURL(rawSrc);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = rawSrc.name || "photo.jpg";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      return;
+  async function currentFile() {
+    if (source instanceof File) {
+      return source;
     }
+    if (source instanceof Blob) {
+      return new File([source], filename, { type: source.type });
+    }
+    return typeof source === "string" ? urlFile(source, filename) : undefined;
+  }
 
-    if (typeof rawSrc === "string") {
-      try {
-        const response = await fetch(rawSrc);
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-      } catch {
-        const a = document.createElement("a");
-        a.href = rawSrc;
-        a.download = filename;
-        a.target = "_blank";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      }
+  async function handleDownload() {
+    const file = await currentFile().catch(() => undefined);
+    const a = document.createElement("a");
+    const url = file ? URL.createObjectURL(file) : typeof source === "string" ? source : undefined;
+    if (!url) return;
+    a.href = url;
+    a.download = file?.name || filename;
+    if (!file) {
+      a.target = "_blank";
+    }
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (file) {
+      URL.revokeObjectURL(url);
     }
   }
 
@@ -125,34 +114,25 @@ export function PhotoModal({
         _id: imageId,
       });
       if (conversationId) {
-        dispatch(messageActions.remove({ conversationId, messages: new Set([imageId]) }));
+        dispatch(messageActions.remove({ conversationId, messages: [imageId] }));
       }
     }
     onClose();
   }
 
   async function handleShare() {
-    if (!navigator.share || !rawSrc) return;
+    if (!navigator.share) return;
     try {
       setSharing(true);
-      let file: File;
-      if (rawSrc instanceof File) {
-        file = rawSrc;
-      } else if (typeof rawSrc === "string") {
-        file = await urlFile(rawSrc, filename);
-      } else {
-        setSharing(false);
-        return;
+      const file = await currentFile();
+      setSharing(false);
+      if (file) {
+        await navigator.share({ title: filename, files: [file] });
       }
+    } catch (err) {
       setSharing(false);
-      await navigator.share({
-        title: filename,
-        files: [file],
-      } as any);
-    } catch (err: any) {
-      setSharing(false);
-      if (err.name !== "AbortError") {
-        alert(err.message);
+      if (!(err instanceof Error) || err.name !== "AbortError") {
+        alert(err instanceof Error ? err.message : String(err));
       }
     }
   }
@@ -186,23 +166,13 @@ export function PhotoModal({
         {/* Top Header */}
         <header className="z-10 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent p-4">
           <div className="flex items-center gap-3">
-            <IconButton
-              onClick={onClose}
-              aria-label="Close photo"
-              className="text-white! hover:bg-white/10!"
-            >
+            <IconButton onClick={onClose} aria-label="Close photo" className="text-white! hover:bg-white/10!">
               <IconClose />
             </IconButton>
-            <div className="text-sm font-medium text-white/90 truncate max-w-xs md:max-w-md">
-              {filename}
-            </div>
+            <div className="text-sm font-medium text-white/90 truncate max-w-xs md:max-w-md">{filename}</div>
           </div>
           <div className="flex items-center gap-1">
-            <IconButton
-              onClick={handleFullscreen}
-              aria-label="Toggle fullscreen"
-              className="text-white! hover:bg-white/10!"
-            >
+            <IconButton onClick={handleFullscreen} aria-label="Toggle fullscreen" className="text-white! hover:bg-white/10!">
               {isFullscreen ? <IconFullscreenExit /> : <IconFullscreen />}
             </IconButton>
           </div>
@@ -210,10 +180,7 @@ export function PhotoModal({
 
         {/* Center Image Viewer */}
         <div
-          className={cn(
-            "flex-1 overflow-auto p-4",
-            maxWidth ? "block" : "flex items-center justify-center"
-          )}
+          className={cn("flex-1 overflow-auto p-4", maxWidth ? "block" : "flex items-center justify-center")}
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               onClose();
@@ -225,11 +192,12 @@ export function PhotoModal({
           }}
         >
           <Image
-            src={rawSrc}
+            src={source}
+            onLoad={persist}
             alt={filename}
             className={cn(
               "object-contain transition-all duration-200 cursor-pointer",
-              maxWidth ? "w-full h-auto" : "max-h-[82vh] max-w-[92vw]"
+              maxWidth ? "w-full h-auto" : "max-h-[82vh] max-w-[92vw]",
             )}
           />
         </div>
@@ -246,19 +214,11 @@ export function PhotoModal({
               <IconShare />
             </IconButton>
           )}
-          <IconButton
-            onClick={handleDownload}
-            aria-label="Download photo"
-            className="text-white! hover:bg-white/10!"
-          >
+          <IconButton onClick={handleDownload} aria-label="Download photo" className="text-white! hover:bg-white/10!">
             <IconDownload />
           </IconButton>
           {isAuthor && imageId && (
-            <IconButton
-              onClick={handleDelete}
-              aria-label="Delete photo"
-              className="text-red-400! hover:bg-red-500/20!"
-            >
+            <IconButton onClick={handleDelete} aria-label="Delete photo" className="text-red-400! hover:bg-red-500/20!">
               <IconDelete />
             </IconButton>
           )}

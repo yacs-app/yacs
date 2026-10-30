@@ -1,10 +1,14 @@
 import mongoose, { Types, type ProjectionType, type QueryFilter, type QueryOptions, type UpdateQuery } from "mongoose";
 import { createLogger } from "src/libs/logger";
 import User, { type IUserProps } from "../user/User";
-import { Message } from "src/message/message-model";
+import { Message, type IMessageProps } from "src/message/message-model";
 import { PendingEnvelope } from "src/envelope/envelope-model";
 import { conversationSchema, type IConversation, type IConversationDoc, type IConversationProps } from "./conversation-schema";
 import { ok } from "assert";
+
+export interface NewMessage extends IMessageProps {
+  _id: Types.ObjectId;
+}
 
 export type ConversationChanges = Partial<Pick<IConversationProps, "name" | "code" | "isPublic">>;
 
@@ -203,7 +207,7 @@ export class Conversation {
     return this;
   }
 
-  async addMessage(payload: any) {
+  async addMessage(payload: NewMessage) {
     const message = await Message.model.create(payload);
     this.attributes.messages = [{ _id: message._id as Types.ObjectId, text: message.text, createdAt: message.createdAt }];
     await this.save();

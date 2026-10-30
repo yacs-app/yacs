@@ -7,7 +7,6 @@ import { type IMessage, MessageStatus } from "src/message/message-types";
 const PAGE_SIZE = 20;
 const MAX_DATE = new Date(8.64e15);
 const TRANSIENT_FIELDS = [
-  "key",
   "isAuthor",
   "sender",
   "receiver",
@@ -88,7 +87,7 @@ function getDB() {
 export function toStoredMessage(message: IMessage, userId: string): StoredMessage {
   return {
     ...omit(message, TRANSIENT_FIELDS),
-    _id: message._id!,
+    _id: message._id,
     userId,
     createdAt: new Date(message.createdAt),
     file: typeof message.file === "string" ? message.file : undefined,
@@ -96,7 +95,7 @@ export function toStoredMessage(message: IMessage, userId: string): StoredMessag
 }
 
 export function fromStoredMessage(message: StoredMessage): IMessage {
-  return { ...message, key: message._id, isAuthor: message.userId === auth.user._id };
+  return { ...message, isAuthor: message.userId === auth.user._id };
 }
 
 export async function getMessage(id: string) {

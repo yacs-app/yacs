@@ -5,6 +5,7 @@ import { register, subscribe } from "src/service-worker-register";
 import { updateConversation } from "src/conversation/refresh";
 import { auth, isStartedFromCache } from "./app.service";
 import { clearSessionCache, writeConversations, writeSession } from "./session-cache";
+import { requestPersistentStorage } from "src/db/media-store";
 
 const PERSIST_DELAY = 1000;
 
@@ -50,6 +51,7 @@ async function subscribeNotifications() {
 
 export function startBackgroundSync() {
   persistState();
+  requestPersistentStorage().catch(() => undefined);
   register({ isBusy: () => store.getState().call.active }).catch((err) => console.warn("Unable to register service worker", err));
   if (isStartedFromCache) {
     revalidateSession()

@@ -30,7 +30,6 @@ export function userSchemaToUser(user: User): IUser {
 
 export function messageSchemaToMessage(message: Message): IMessage {
   return {
-    key: message.id,
     _id: message.id,
     text: message.text,
     status: message.status,

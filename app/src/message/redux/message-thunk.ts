@@ -5,17 +5,17 @@ import { removeLocalMessages } from "../message-delivery";
 
 interface RemoveMessageProps {
   conversationId: string;
-  id: Set<string>;
+  ids: string[];
 }
 export const removeMessages = createAsyncThunk(
   "message/remove-async",
-  async ({ conversationId, id }: RemoveMessageProps, { getState }) => {
+  async ({ conversationId, ids }: RemoveMessageProps, { getState }) => {
     const conversation = (getState() as AppState).conversation.data.find((c) => c._id === conversationId);
     if (!conversation || conversation.isGroup) {
-      await axios.post(`/api/conversations/${conversationId}/messages/remove`, [...id]);
+      await axios.post(`/api/conversations/${conversationId}/messages/remove`, ids);
       return;
     }
-    const removed = await removeLocalMessages(conversationId, [...id]);
+    const removed = await removeLocalMessages(conversationId, ids);
     const serverIds = removed.filter((m) => m.type !== "message").map((m) => m._id);
     if (serverIds.length) {
       await axios.post(`/api/conversations/${conversationId}/messages/remove`, serverIds);

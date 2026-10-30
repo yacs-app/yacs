@@ -1,6 +1,8 @@
 import Router from "@koa/router";
 import bodyParser from "koa-bodyparser";
 import multer from "@koa/multer";
+import type { Middleware } from "koa";
+import { uploads } from "./config";
 
 import * as homeController from "./home/home-handler";
 import * as conversationController from "./conversation/conversation-handler";
@@ -16,7 +18,25 @@ import { profileRoutes } from "./profile";
 import { call, iceServers } from "./call/call-handler";
 import { userRoutes } from "./user/user-router";
 
-const upload = multer();
+const upload = multer({ limits: { fileSize: uploads.maxImageKb * 1024, files: 1 } });
+
+function isTooLarge(err: unknown) {
+  return err instanceof Error && "code" in err && err.code === "LIMIT_FILE_SIZE";
+}
+
+function singleUpload(field: string): Middleware {
+  const handler = upload.single(field);
+  return async (ctx, next) => {
+    try {
+      await handler(ctx, next);
+    } catch (err) {
+      if (isTooLarge(err)) {
+        return ctx.throw(413, `Image must be smaller than ${Math.round(uploads.maxImageKb / 1024)} MB`);
+      }
+      throw err;
+    }
+  };
+}
 
 const app = new Router({
   prefix: "/api",
@@ -43,7 +63,7 @@ app.post("/connect/:user", profileController.connect);
 app.delete("/account", profileController.destroy);
 app.get("/profile", profileController.profile);
 app.put("/profile", profileController.update);
-app.put("/profile/avatar", upload.single("photo"), profileController.updateAvatar);
+app.put("/profile/avatar", singleUpload("photo"), profileController.updateAvatar);
 app.delete("/profile/avatar", profileController.removeAvatar);
 app.post("/notification/subscribe", profileController.subscribeNotification);
 app.post("/profile/notifications/subscribe", profileController.subscribeNotification);
@@ -65,7 +85,7 @@ app.post("/conversations/:conversation/call", call);
 app.get("/calls/ice-servers", iceServers);
 
 app.get("/conversations/:conversation", conversationController.find);
-app.post("/conversations/:conversation/send-file", upload.single("file"), messageController.sendFile);
+app.post("/conversations/:conversation/send-file", singleUpload("file"), messageController.sendFile);
 app.get("/conversations/:conversation/messages", conversationController.messages);
 app.post("/conversations/:conversation/users", conversationController.addUsers);
 app.delete("/conversations/:conversation/users/:user", conversationController.removeUser);

@@ -1,5 +1,5 @@
 import type { IMessage } from "./message-types";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import scrollTo from "animated-scroll-to";
 
 export function useScrollToBottom() {
@@ -20,26 +20,6 @@ export function useScrollToBottom() {
   return [ref, scroll] as const;
 }
 
-export function useMessageSelection(messages: IMessage[]) {
-  const [selected, setSelected] = useState(() => new Set<string>());
-  const toggle = useCallback((id: string, isSelected: boolean) => {
-    setSelected((current) => {
-      const next = new Set(current);
-      if (isSelected) {
-        next.add(id);
-      } else {
-        next.delete(id);
-      }
-      return next;
-    });
-  }, []);
-  const clear = useCallback(() => setSelected(new Set()), []);
-  const selectAll = useCallback(() => {
-    setSelected(new Set(messages.filter((m) => m.type !== "info" && m._id).map((m) => m._id!)));
-  }, [messages]);
-  return { selected, toggle, clear, selectAll };
-}
-
 export function useFreshMessages(conversationId: string, isLoaded: boolean, messages: IMessage[]) {
   const known = useRef<Set<string> | null>(null);
   const loadedFor = useRef(conversationId);
@@ -50,7 +30,7 @@ export function useFreshMessages(conversationId: string, isLoaded: boolean, mess
   const fresh: IMessage[] = [];
   if (known.current) {
     for (const message of messages) {
-      if (known.current.has(message.key)) {
+      if (known.current.has(message._id)) {
         break;
       }
       fresh.push(message);
@@ -58,7 +38,7 @@ export function useFreshMessages(conversationId: string, isLoaded: boolean, mess
   }
   useEffect(() => {
     if (isLoaded || known.current) {
-      known.current = new Set(messages.map((m) => m.key));
+      known.current = new Set(messages.map((m) => m._id));
     }
   });
   return fresh;

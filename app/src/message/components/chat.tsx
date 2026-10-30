@@ -29,35 +29,42 @@ import { messageActions, NO_MESSAGES } from "../redux/message-slice";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { fetchConversationThunk } from "src/conversation/redux/thunk";
 import { removeMessages } from "../redux/message-thunk";
+import { selectHasSelection, selectionActions, selectSelectedIds } from "../redux/selection-slice";
 
 const NEAR_BOTTOM = 160;
 const MAX_LOADED_MESSAGES = 300;
 const MESSAGES_KEPT_AT_BOTTOM = 100;
 
 interface HeadingProps {
-  selected: Set<string>;
-  onClearSelection: () => void;
   conversation: IConversation;
-  onSelectAll(): void;
 }
 
-export function Heading({ selected, onClearSelection, onSelectAll, conversation }: HeadingProps) {
+export function Heading({ conversation }: HeadingProps) {
   const confirm = useConfirm();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const messages = useSelector((state) => state.message[conversation._id] ?? NO_MESSAGES);
+  const selectedIds = useSelector(selectSelectedIds);
+
+  const handleClearSelection = React.useCallback(() => {
+    dispatch(selectionActions.clear());
+  }, [dispatch]);
+
+  const handleSelectAll = React.useCallback(() => {
+    const ids = messages.filter((m) => m.type !== "info" && m._id).map((m) => m._id!);
+    dispatch(selectionActions.selectAll({ conversationId: conversation._id, ids }));
+  }, [dispatch, messages, conversation._id]);
 
   const handleCopySelected = React.useCallback(() => {
+    const selected = new Set(selectedIds);
     const text = messages
       .filter((m) => m._id && selected.has(m._id))
       .reverse()
       .map((m) => m.text)
       .join("\n");
-    navigator.clipboard.writeText(text).then(() => {
-      onClearSelection();
-    });
-  }, [selected, messages, onClearSelection]);
+    navigator.clipboard.writeText(text).then(handleClearSelection);
+  }, [selectedIds, messages, handleClearSelection]);
 
   const handleDetail = React.useCallback(() => {
     navigate(`/${conversation?._id}/details`);
@@ -65,23 +72,23 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
 
   const handleDeleteSelected = React.useCallback(async () => {
     confirm("Only your messages will be deleted, sure to continue?", async () => {
-      await dispatch(removeMessages({ conversationId: conversation._id, id: selected }));
-      onClearSelection();
+      await dispatch(removeMessages({ conversationId: conversation._id, ids: selectedIds }));
+      handleClearSelection();
     });
-  }, [confirm, dispatch, conversation._id, selected, onClearSelection]);
+  }, [confirm, dispatch, conversation._id, selectedIds, handleClearSelection]);
 
   const handleCall = React.useCallback(() => {
     call.make(conversation?._id);
   }, [conversation?._id]);
 
-  if (selected.size) {
+  if (selectedIds.length) {
     return (
       <div className="flex items-center gap-1">
-        <IconButton onClick={onClearSelection} aria-label="Clear selection">
+        <IconButton onClick={handleClearSelection} aria-label="Clear selection">
           <CloseIcon />
         </IconButton>
-        <span className="flex-1 font-semibold">{selected.size} selected</span>
-        <IconButton onClick={onSelectAll} title="Select all">
+        <span className="flex-1 font-semibold">{selectedIds.length} selected</span>
+        <IconButton onClick={handleSelectAll} title="Select all">
           <SelectAllIcon />
         </IconButton>
         <IconButton onClick={handleCopySelected} title="Copy">
@@ -158,17 +165,16 @@ export function Heading({ selected, onClearSelection, onSelectAll, conversation 
 
 interface IProps {
   conversation: IConversation;
-  onSelect: (id: string, selected: boolean) => void;
-  selected: Set<string>;
 }
 
-export function Chat({ conversation, ...props }: IProps) {
+export function Chat({ conversation }: IProps) {
   const dispatch = useDispatch();
+  const hasSelection = useSelector(selectHasSelection);
   const loader = useLoadingBar();
   const messages = useSelector((state) => state.message[conversation._id] ?? NO_MESSAGES);
   const [ref, scroll] = useScrollToBottom();
   const fresh = useFreshMessages(conversation._id, messages !== NO_MESSAGES, messages);
-  const freshKeys = new Set(fresh.map((m) => m.key));
+  const freshIds = new Set(fresh.map((m) => m._id));
 
   async function handleNext() {
     loader.start();
@@ -183,7 +189,7 @@ export function Chat({ conversation, ...props }: IProps) {
   }
 
   function handleBottom() {
-    if (messages.length > MAX_LOADED_MESSAGES && !props.selected.size) {
+    if (messages.length > MAX_LOADED_MESSAGES && !hasSelection) {
       dispatch(messageActions.trim({ conversationId: conversation._id, keep: MESSAGES_KEPT_AT_BOTTOM }));
     }
   }
@@ -200,7 +206,7 @@ export function Chat({ conversation, ...props }: IProps) {
     if (isNearBottom || fresh.some((m) => m.isAuthor)) {
       scroll();
     }
-  }, [fresh[0]?.key]);
+  }, [fresh[0]?._id]);
 
   useEffect(() => {
     dispatch(fetchConversationThunk(conversation._id));
@@ -208,6 +214,7 @@ export function Chat({ conversation, ...props }: IProps) {
     updateSeen(conversation);
     return () => {
       dispatch(conversationActions.set({ active: undefined }));
+      dispatch(selectionActions.clear());
     };
   }, [conversation._id]);
 
@@ -221,14 +228,7 @@ export function Chat({ conversation, ...props }: IProps) {
         className="chat-canvas relative flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-none pt-4 pb-3"
       >
         {messages.map((message) => (
-          <Message
-            key={message.key}
-            onSelect={props.onSelect}
-            isSelected={Boolean(message._id && props.selected.has(message._id))}
-            hasSelection={props.selected.size > 0}
-            message={message}
-            animate={freshKeys.has(message.key)}
-          />
+          <Message key={message._id} message={message} animate={freshIds.has(message._id)} />
         ))}
         {!conversation.isGroup && !conversation.user && <Welcome conversation={conversation} />}
       </InfiniteLoader>

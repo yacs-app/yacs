@@ -1,7 +1,7 @@
 import { MessagesSchema } from "@yacs/dto/message";
 import { errorMessage, request } from "src/helpers/request";
 import { messageSchemaToMessage } from "src/conversation/schema-converter";
-import type { IMessage, MessageEventPayload } from "./message-types";
+import type { IMessage } from "./message-types";
 import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
 import type { IUser } from "../user/types";
 import { type AppState, store } from "../store";
@@ -12,7 +12,6 @@ import { notificationBell } from "../notification/notification.service";
 import * as notificationAction from "../notification/notification.action";
 import * as notify from "src/helpers/notification";
 import { type IConversation } from "../conversation/types";
-import shortid from "shortid";
 import { omit } from "lodash-es";
 
 import { Socket } from "socket.io-client";
@@ -21,8 +20,9 @@ import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { Photo } from "src/helpers/photo";
 import axios from "axios";
 import { auth } from "src/app/app.service";
-import { objectId } from "src/helpers/object-id";
+import { objectId } from "src/helpers/mongodb";
 import { toStoredMessage } from "src/db/message-db";
+import { saveLocalMedia } from "src/db/media-store";
 import { deliverMessage, sendStatus } from "./message-delivery";
 import { loadMessages } from "./message-history";
 
@@ -43,8 +43,8 @@ export async function fetchAll(conversation: string, query: MessageQuery = {}): 
 
 export function sendRequest(socket: Socket, payload: IMessage) {
   return new Promise<IMessage>((resolve) => {
-    socket.emit(MessageEvent.CREATE, omit(payload, "key", "status", "createdAt", "isAuthor"), (data: MessageEventPayload) => {
-      resolve({ ...data, key: payload.key });
+    socket.emit(MessageEvent.CREATE, omit(payload, "status", "createdAt", "isAuthor"), (data: IMessage) => {
+      resolve(data);
     });
   });
 }
@@ -58,7 +58,7 @@ export function update(message: Partial<IMessage>) {
 }
 
 export function add(message: IMessage) {
-  store.dispatch(messageActions.add({ ...message, key: message._id! }));
+  store.dispatch(messageActions.add(message));
 }
 
 function isDirect(conversationId: string) {
@@ -105,7 +105,7 @@ export async function onMessage(message: IMessage, user?: IUser) {
 
   const state = store.getState();
   const isRead = state.conversation.active === message.conversationId;
-  store.dispatch(messageActions.add({ ...message, key: message._id!, isRead }));
+  store.dispatch(messageActions.add({ ...message, isRead }));
   if (user) {
     store.dispatch(conversationActions.update({ _id: message.conversationId, user }));
   }
@@ -159,7 +159,6 @@ export async function sendMessage(conversation: IConversation, data: AtLeast<IMe
   }
   const id = objectId();
   const message: IMessage = {
-    key: id,
     _id: id,
     userId: auth.user._id,
     type: "message",
@@ -180,9 +179,8 @@ export async function sendMessage(conversation: IConversation, data: AtLeast<IMe
 
 async function sendServerMessage(conversation: IConversation, data: AtLeast<IMessage, "text">) {
   const socket = getSocket();
-  const key = shortid();
   const payload: IMessage = {
-    key,
+    _id: objectId(),
     type: "message",
     isAuthor: true,
     conversationId: conversation._id,
@@ -193,7 +191,7 @@ async function sendServerMessage(conversation: IConversation, data: AtLeast<IMes
   };
   store.dispatch(messageActions.add(payload));
   const message = await sendRequest(socket, payload);
-  store.dispatch(messageActions.updateByKey({ ...message, key, status: MessageStatus.SENT }));
+  store.dispatch(messageActions.update({ ...message, _id: payload._id, status: MessageStatus.SENT }));
   return message;
 }
 
@@ -203,18 +201,36 @@ interface RemovedMessages {
 }
 
 export async function onRemoveMessages(data: RemovedMessages) {
-  store.dispatch(messageActions.remove({ conversationId: data.conversationId, messages: new Set(data.messages) }));
+  store.dispatch(messageActions.remove({ conversationId: data.conversationId, messages: data.messages }));
+}
+
+const MAX_IMAGE_DIMENSION = 2560;
+const IMAGE_QUALITY = 92;
+const PASSTHROUGH_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+
+async function encodeImage(photo: Photo | null, file: File): Promise<Blob> {
+  if (!photo) {
+    return file;
+  }
+  const isSupported = PASSTHROUGH_TYPES.has(file.type);
+  if (isSupported && Math.max(photo.width, photo.height) <= MAX_IMAGE_DIMENSION) {
+    return file;
+  }
+  const type = isSupported ? file.type : "image/jpeg";
+  return (await photo.compress(MAX_IMAGE_DIMENSION, type).blob(IMAGE_QUALITY)) ?? file;
 }
 
 export async function sendImage(conversation: IConversation, file: File) {
   const photo = await Photo.createFromFile(file);
   const formData = new FormData();
-  const blob = (await photo?.compress(1024).blob(80))!;
-  formData.append("file", blob, photo?.name);
-  const key = new Date().getTime().toString();
+  const blob = await encodeImage(photo, file);
+  const _id = objectId();
+  formData.append("_id", _id);
+  formData.append("file", blob, photo?.name ?? file.name);
+  await saveLocalMedia(conversation._id, _id, blob);
   const payload: IMessage = {
-    key,
-    text: photo!.name!,
+    _id,
+    text: photo?.name ?? file.name,
     type: "image",
     isAuthor: true,
     conversationId: conversation._id,
@@ -228,10 +244,10 @@ export async function sendImage(conversation: IConversation, file: File) {
   }
   try {
     const { data: message } = await axios.post<IMessage>(`/api/conversations/${conversation._id}/send-file`, formData);
-    store.dispatch(messageActions.updateByKey({ ...message, key }));
+    store.dispatch(messageActions.update({ ...message, _id }));
     return message;
   } catch (err) {
-    store.dispatch(messageActions.updateByKey({ key, conversationId: conversation._id, _error: errorMessage(err) }));
+    store.dispatch(messageActions.update({ _id, conversationId: conversation._id, _error: errorMessage(err) }));
     return undefined;
   }
 }

@@ -1,7 +1,8 @@
 import { memo, useMemo, useState } from "react";
 import { m, type Transition } from "framer-motion";
 import classnames from "classnames";
-import { useDispatch } from "src/store/hooks";
+import { useDispatch, useSelector } from "src/store/hooks";
+import { selectHasSelection, selectIsSelected, selectionActions } from "../redux/selection-slice";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
 import { focusInput } from "./composer";
 import { ShareFile } from "../../fileshare/components/share-file";
@@ -172,20 +173,15 @@ function MessageContent({ message }: MessageContentProps) {
           onClick={() => setModalOpen(true)}
           alt={message.text}
           src={message.file}
-          imageId={message._id ?? message.key}
+          imageId={message._id}
+          conversationId={message.conversationId}
           width={THUMB_WIDTH}
           height={THUMB_HEIGHT}
           loading="lazy"
           decoding="async"
-          className="aspect-[5/4] h-auto max-w-full cursor-pointer bg-black/5 object-cover transition-opacity hover:opacity-95"
+          className="aspect-5/4 h-auto max-w-full cursor-pointer bg-black/5 object-cover transition-opacity hover:opacity-95"
         />
-        {modalOpen && (
-          <PhotoModal
-            open={modalOpen}
-            onClose={() => setModalOpen(false)}
-            message={message}
-          />
-        )}
+        {modalOpen && <PhotoModal open={modalOpen} onClose={() => setModalOpen(false)} message={message} />}
       </>
     );
   }
@@ -227,16 +223,15 @@ function useSelectable(message: IMessage) {
 
 interface IMessageProps {
   message: IMessage;
-  isSelected: boolean;
-  hasSelection: boolean;
-  onSelect: (id: string, is: boolean) => void;
   animate?: boolean;
 }
 
-export const Message = memo<IMessageProps>(function Message({ message, isSelected, hasSelection, onSelect, animate = false }) {
+export const Message = memo<IMessageProps>(function Message({ message, animate = false }) {
   const [isEntering, setEntering] = useState(animate);
   const [isAnimated] = useState(animate);
   const dispatch = useDispatch();
+  const isSelected = useSelector((state) => selectIsSelected(state, message._id));
+  const hasSelection = useSelector(selectHasSelection);
   const label = useMemo(() => renderMessageStatus(message), [message.label, message.status, message._error]);
   const isSelectable = useSelectable(message);
   const hint = useHint(message);
@@ -250,7 +245,7 @@ export const Message = memo<IMessageProps>(function Message({ message, isSelecte
     if (!isSelectable) {
       return;
     }
-    onSelect(message._id!, !isSelected);
+    dispatch(selectionActions.toggle({ conversationId: message.conversationId, id: message._id! }));
     hint?.close();
   }
 
@@ -291,10 +286,10 @@ export const Message = memo<IMessageProps>(function Message({ message, isSelecte
       <LongPress onLongPress={handleSelect} disabled={!isSelectable}>
         <div
           style={{ userSelect: "none" }}
-          id={message._id ?? message.key}
+          id={message._id}
           onDoubleClick={handleSelect}
           onClick={hasSelection ? handleSelect : undefined}
-          className={itemClassName(message, Boolean(isSelected))}
+          className={itemClassName(message, isSelected)}
         >
           {hint.open ? (
             <Tooltip arrow title={hint.title} open placement={hint.placement}>

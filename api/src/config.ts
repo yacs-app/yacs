@@ -35,7 +35,7 @@ export const rateLimit = {
 };
 
 export const uploads = {
-  maxImageKb: env.int("MAX_IMAGE_KB", 1536),
+  maxImageKb: env.int("MAX_IMAGE_KB", 10 * 1024),
 };
 
 export const retention = {

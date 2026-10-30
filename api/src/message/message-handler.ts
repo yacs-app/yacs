@@ -2,7 +2,7 @@ import { isValidObjectId, Types } from "mongoose";
 import { createLogger } from "../libs/logger";
 import type { Context } from "../koa";
 import { Conversation } from "../conversation/conversation-model";
-import { Message, MessageStatus, type MessageChanges } from "./message-model";
+import { Message, MessageStatus, type IMessage, type MessageChanges } from "./message-model";
 import type { IMessageProps } from "./message-schema";
 import { imageFormat, removeMedia, saveImage } from "../libs/media";
 import { io } from "../server";
@@ -35,6 +35,7 @@ interface IncomingParent {
 }
 
 interface IncomingMessage {
+  _id: unknown;
   conversationId?: unknown;
   text?: unknown;
   type?: unknown;
@@ -83,6 +84,30 @@ function toMessageFields(payload: IncomingMessage): ClientMessageFields {
   };
 }
 
+interface NewMessageId {
+  kind: "new";
+  _id: Types.ObjectId;
+}
+
+interface ExistingMessage {
+  kind: "existing";
+  message: IMessage;
+}
+
+type MessageIdClaim = NewMessageId | ExistingMessage;
+
+async function claimMessageId(id: unknown, user: User, conversationId: Types.ObjectId): Promise<MessageIdClaim | null> {
+  if (typeof id !== "string" || !isValidObjectId(id)) {
+    return null;
+  }
+  const existing = await Message.model.findById(id);
+  if (!existing) {
+    return { kind: "new", _id: new Types.ObjectId(id) };
+  }
+  const isRetry = String(existing.userId) === user.id && existing.conversationId.equals(conversationId);
+  return isRetry ? { kind: "existing", message: existing } : null;
+}
+
 async function findMemberMessage(user: User, id: unknown) {
   if (typeof id !== "string" || !isValidObjectId(id)) {
     return null;
@@ -99,7 +124,15 @@ export async function sendFile(ctx: Context) {
     _id: ctx.params.conversation,
   });
   if (!conversation) {
-    ctx.throw(422, "Invalid conversation");
+    return ctx.throw(422, "Invalid conversation");
+  }
+  const claim = await claimMessageId(ctx.request.body?._id, user, conversation._id);
+  if (!claim) {
+    return ctx.throw(422, "Invalid message id");
+  }
+  if (claim.kind === "existing") {
+    ctx.body = claim.message;
+    return;
   }
   const buffer = ctx.request.file?.buffer;
   const format = await imageFormat(buffer);
@@ -108,6 +141,7 @@ export async function sendFile(ctx: Context) {
   }
   const media = await saveImage(buffer, format, { width: 250, height: 200 });
   const message = await conversation.addMessage({
+    _id: claim._id,
     userId: user._id,
     conversationId: conversation._id,
     text: "Photo",
@@ -195,13 +229,15 @@ export async function onMessage({ socket, user: currentUser, data: payload }: So
   if (!conversation) {
     throw new Error("Invalid conversation");
   }
-  // if (!conversation.isGroup) {
-  //     const recipient = await conversation.getUser(currentUser);
-  //     if (recipient) {
-  //         await currentUser.can.sendMessage(conversation, recipient);
-  //     }
-  // }
+  const claim = await claimMessageId(payload._id, currentUser, conversation._id);
+  if (!claim) {
+    throw new ResponseError("Invalid message id");
+  }
+  if (claim.kind === "existing") {
+    return { ...claim.message.toObject(), isAuthor: true };
+  }
   const message = await conversation.addMessage({
+    _id: claim._id,
     ...toMessageFields(payload),
     conversationId: conversation._id,
     userId: currentUser._id,

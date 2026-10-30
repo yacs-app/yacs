@@ -2,7 +2,7 @@ import type { Socket } from "socket.io-client";
 import { EnvelopeEvent, PeerEvent, type IEnvelope, type IPeerIdentity, type IPeerList } from "@yacs/dto/events";
 import { auth } from "src/app/app.service";
 import { store } from "src/store";
-import { objectId } from "src/helpers/object-id";
+import { objectId } from "src/helpers/mongodb";
 import * as db from "src/db/message-db";
 import { getPeerId, sendToPeer, startPeer } from "src/peer/peer-service";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
@@ -240,7 +240,7 @@ async function applyStatus(conversationId: string, ids: string[], status: Messag
 async function applyDelete(conversationId: string, ids: string[], from: string) {
   const deleted = await db.deleteMessages(ids, (m) => m.conversationId === conversationId && m.userId === from);
   if (deleted.length) {
-    store.dispatch(messageActions.remove({ conversationId, messages: new Set(deleted.map((m) => m._id)) }));
+    store.dispatch(messageActions.remove({ conversationId, messages: deleted.map((m) => m._id) }));
   }
   return deleted;
 }

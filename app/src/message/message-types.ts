@@ -19,11 +19,8 @@ export interface IParentMessage {
   text: string;
 }
 
-export type MessageEventPayload = Omit<IMessage, "key">;
-
 export interface IMessage {
-  key: string;
-  _id?: string;
+  _id: string;
   userId?: string;
   text: string;
   status: MessageStatus;
