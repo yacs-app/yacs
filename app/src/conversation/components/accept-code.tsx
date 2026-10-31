@@ -34,9 +34,6 @@ export function AcceptCode(props: IProps) {
         style={{ width: "100%" }}
         placeholder="Enter your invitation code"
       />
-      <div style={{ paddingTop: 10, color: "#666", fontSize: "0.9em" }}>
-        Type <strong>Help</strong> to talk to the developer.
-      </div>
       {error && (
         <Alert style={{ marginTop: 10 }} severity="error">
           {error}

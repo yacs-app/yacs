@@ -70,6 +70,10 @@ function moveConversationToTop(state: ConversationDraft, index: number) {
   rebuildConversationMap(state);
 }
 
+function withDefaults(conversation: AtLeast<IConversation, "_id">): IConversation {
+  return { ...conversation, messages: conversation.messages ?? [], unreads: conversation.unreads ?? [] } as IConversation;
+}
+
 export const conversationSlice = createSlice({
   name: "conversation",
   initialState,
@@ -92,7 +96,7 @@ export const conversationSlice = createSlice({
       // Optimized: Use Map for O(1) lookup
       const existingIndex = findConversationIndex(state, action.payload._id);
       if (existingIndex === -1) {
-        state.data.unshift(action.payload);
+        state.data.unshift(withDefaults(action.payload));
         updateConversationMap(state, action.payload._id, 0);
         // Shift all other indices in map
         rebuildConversationMap(state);
@@ -105,7 +109,7 @@ export const conversationSlice = createSlice({
       if (existingIndex !== -1) {
         Object.assign(state.data[existingIndex], action.payload);
       } else {
-        state.data.unshift(action.payload as IConversation);
+        state.data.unshift(withDefaults(action.payload));
         rebuildConversationMap(state);
       }
     },

@@ -1,5 +1,5 @@
-import React, { forwardRef, type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { forwardRef, type ReactNode } from "react";
+import { useSafeBack } from "src/hooks";
 import { ArrowBackIosNew as BackIcon } from "src/components/icons";
 import { IconButton, AppBar, Toolbar } from "src/components/ui";
 import classnames from "classnames";
@@ -9,31 +9,19 @@ import { LoadingBarContainer } from "react-top-loading-bar";
 import { colors } from "src/theme";
 
 export interface AppProps {
-  children: React.ReactNode;
+  children: ReactNode;
   title?: string;
-  header?: React.ReactNode;
+  header?: ReactNode;
   className?: string;
   onBack?: () => void;
   action?: ReactNode;
 }
 
-interface RouterHistoryState {
-  idx?: number;
-}
-
 export const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
-  const navigate = useNavigate();
-  function handleBack() {
-    const state: RouterHistoryState | null = window.history.state;
-    if ((state?.idx ?? 0) > 0) {
-      navigate(-1);
-    } else {
-      navigate("/", { replace: true });
-    }
-  }
+  const back = useSafeBack();
   const {
     action = (
-      <IconButton onClick={props.onBack ?? handleBack} className="mr-1" aria-label="back">
+      <IconButton onClick={props.onBack ?? (() => back())} className="mr-1" aria-label="back">
         <BackIcon fontSize="small" />
       </IconButton>
     ),
@@ -41,7 +29,7 @@ export const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
 
   return (
     <LoadingBarContainer props={{ color: colors.primary, height: 2 }}>
-      <section className={classnames("absolute inset-0 z-[100] flex flex-col bg-surface", props.className)} ref={ref}>
+      <section className={classnames("absolute inset-0 z-100 flex flex-col bg-surface", props.className)} ref={ref}>
         <AppBar position="static">
           <Toolbar className="min-h-14 gap-1 px-2">
             {action}

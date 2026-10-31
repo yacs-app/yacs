@@ -13,6 +13,7 @@ import { StrictMode, type ReactElement } from "react";
 import { listenEvents } from "./socket-events";
 import { getSocket } from "./socket";
 import { startBackgroundSync } from "./app/startup";
+import { syncViewportToCss } from "./hooks/viewport";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./styles/main.css";
 
@@ -44,6 +45,7 @@ function Providers({ children }: ProvidersProps) {
 
 export function renderApp(App: typeof AppType, el: HTMLDivElement) {
   listenEvents(getSocket());
+  syncViewportToCss();
   const root = createRoot(el);
   root.render(
     <StrictMode>

@@ -12,11 +12,11 @@ import {
 import { IconButton, Image, cn } from "src/components/ui";
 import { MessageEvent } from "@yacs/dto/events";
 import { getSocket } from "../../socket";
-import { useNavigate, useParams, useSearchParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import { messageActions } from "../redux/message-slice";
 import type { PhotoParams } from "src/route-params";
 import type { IMessage } from "../message-types";
-import { useScreen } from "src/hooks";
+import { useSafeBack, useScreen } from "src/hooks";
 import { useLocalMedia } from "src/db/use-local-media";
 
 function urlFilename(url: string) {
@@ -231,13 +231,13 @@ export function PhotoModal({
 function _Photo() {
   const params = useParams<PhotoParams>();
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
+  const back = useSafeBack();
   const path = searchParams.get("path") || "";
 
   return (
     <PhotoModal
       open={true}
-      onClose={() => navigate(-1)}
+      onClose={() => back(`/${params.conversation}`)}
       path={path}
       imageId={params.photo}
       conversationId={params.conversation}

@@ -1,5 +1,5 @@
 import { forwardRef, useState, type ReactNode } from "react";
-import { useScreen } from "src/hooks";
+import { useSafeBack, useScreen } from "src/hooks";
 import { useNavigate, useParams } from "react-router";
 import { useSelector } from "src/store/hooks";
 import { format } from "date-fns";
@@ -181,13 +181,13 @@ const DetailsLayout = forwardRef<HTMLElement, DetailsLayoutProps>(function Detai
 
 export const DetailsPage = forwardRef<HTMLElement>(function Details(_props, ref) {
   const params = useParams<ConversationParams>();
-  const navigate = useNavigate();
+  const back = useSafeBack();
   const conversations = useSelector((state) => state.conversation.data);
   const conversation = conversations.find((c) => c._id === params.conversation);
   const user = useSelector((state) => state.auth.user as IUser);
 
   function handleBack() {
-    navigate(`/${params.conversation}`, { replace: true });
+    back(`/${params.conversation}`);
   }
 
   if (!conversation) {

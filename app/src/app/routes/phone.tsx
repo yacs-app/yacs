@@ -63,9 +63,7 @@ export function PhoneRoutes() {
           <Route path="/~/:token" element={<Connect />} />
           <Route path="/share" element={<Share />} />
           <Route path="/settings" element={<Settings className="shadow" key={location.pathname} {...animation} />} />
-          <Route path="/discover" element={<DiscoverPage />} />
-          <Route path="/connect/:user" element={<Connect />} />
-          <Route
+          <Route path="/discover" element={<DiscoverPage />} />          <Route
             path="/:conversation/*"
             element={
               <>

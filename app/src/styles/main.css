@@ -39,6 +39,18 @@
     width: 100%;
     height: 100%;
   }
+  [data-keyboard-viewport],
+  [data-keyboard-viewport] body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  [data-keyboard-viewport] #app {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    height: var(--viewport-height);
+    transform: translateY(var(--viewport-top));
+  }
 }
 
 @layer components {

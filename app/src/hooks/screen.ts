@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 const breakpoints = {
   mobile: 768,
@@ -6,20 +6,28 @@ const breakpoints = {
 };
 
 export type Breakpoint = keyof typeof breakpoints;
+
+const queries = new Map<Breakpoint, MediaQueryList>();
+
+function getQuery(type: Breakpoint) {
+  let query = queries.get(type);
+  if (!query) {
+    query = window.matchMedia(`(max-width: ${breakpoints[type]}px)`);
+    queries.set(type, query);
+  }
+  return query;
+}
+
 export function useScreen(type: Breakpoint) {
-  const [screen, setScreen] = useState(false);
-  useEffect(() => {
-    const mediaWatcher = window.matchMedia(`(max-width: ${breakpoints[type]}px)`);
-    setScreen(mediaWatcher.matches);
-    function updateScreen(e: MediaQueryListEvent) {
-      setScreen(e.matches);
-    }
-    mediaWatcher.addEventListener("change", updateScreen);
-    return function cleanup() {
-      mediaWatcher.removeEventListener("change", updateScreen);
-    };
-  }, []);
-  return screen;
+  const query = getQuery(type);
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    [query],
+  );
+  return useSyncExternalStore(subscribe, () => query.matches);
 }
 
 export function useVisibilityFn(callback: (is: boolean) => void) {

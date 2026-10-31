@@ -21,25 +21,9 @@ import {
 import { AddGroup } from "./groups";
 import { AcceptCode } from "./accept-code";
 import { Connect } from "./connect";
-import WhatsAppIcon from "../assets/whatsapp.svg?react";
-import { WhatsApp } from "./whatsapp";
 import { DiscoverPermission } from "../../discover/components/permission";
 import { useNavigate } from "react-router";
 import { useProfile } from "../../profile/profile.hooks";
-import { useScreen } from "src/hooks";
-
-export function getPlatform() {
-  if (!window.navigator?.userAgent) {
-    return false;
-  }
-  const platforms = ["Android", "iOS"];
-  for (const platform of platforms) {
-    if (navigator.userAgent.includes(platform)) {
-      return true;
-    }
-  }
-  return false;
-}
 
 interface IProps {
   onNewChat(): any;
@@ -53,10 +37,8 @@ export function Launcher({ onNewChat, variant = "fab" }: IProps) {
   const [addGroup, setAddGroup] = useState(false);
   const [username, setUsername] = useState(false);
   const [invitation, setInvitation] = useState(false);
-  const [whatsApp, setWhatsApp] = useState(false);
   const [discoverPermission, setDiscoverPermission] = useState(false);
   const router = useNavigate();
-  const isPhone = useScreen("mobile");
 
   function close() {
     return setAnchor(null);
@@ -145,14 +127,6 @@ export function Launcher({ onNewChat, variant = "fab" }: IProps) {
           </ListItemIcon>
           <ListItemText primary="Find people nearby" />
         </MenuItem>
-        {isPhone && (
-          <MenuItem onClick={choose(() => setWhatsApp(true))}>
-            <ListItemIcon>
-              <WhatsAppIcon className="size-4.5 fill-current" />
-            </ListItemIcon>
-            <ListItemText primary="Invite via WhatsApp" />
-          </MenuItem>
-        )}
       </Menu>
       <Dialog title="Let's get the party started" fullWidth open={addGroup} onClose={() => setAddGroup(false)}>
         <AddGroup onClose={() => setAddGroup(false)} />
@@ -163,7 +137,6 @@ export function Launcher({ onNewChat, variant = "fab" }: IProps) {
       <Dialog title="Oh! you have friends?" fullWidth open={username} onClose={() => setUsername(false)}>
         <Connect onClose={() => setUsername(false)} />
       </Dialog>
-      <WhatsApp open={whatsApp} onClose={() => setWhatsApp(false)} />
       <DiscoverPermission open={discoverPermission} onClose={() => setDiscoverPermission(false)} />
     </>
   );

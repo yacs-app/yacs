@@ -21,13 +21,20 @@ export function Connect() {
   const history = useNavigate();
   const params = useParams<TokenParams>();
   const accepted = useRef<string>(undefined);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   useEffect(() => {
     if (accepted.current === params.token) {
       return;
     }
     accepted.current = params.token;
     accept(params.token!).then((x) => {
-      if (!x) return;
+      if (!x || !mounted.current) return;
       history(`/${x._id}`, { replace: true });
     });
   }, [params.token]);
