@@ -28,7 +28,7 @@ export function Connect() {
     accepted.current = params.token;
     accept(params.token!).then((x) => {
       if (!x) return;
-      history(`/${x._id}`);
+      history(`/${x._id}`, { replace: true });
     });
   }, [params.token]);
   return <App title="Let's connect">{error ? renderError(error) : <Loading />}</App>;

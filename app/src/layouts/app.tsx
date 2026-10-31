@@ -17,10 +17,15 @@ export interface AppProps {
   action?: ReactNode;
 }
 
+interface RouterHistoryState {
+  idx?: number;
+}
+
 export const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
   const navigate = useNavigate();
   function handleBack() {
-    if (window.history.length > 2) {
+    const state: RouterHistoryState | null = window.history.state;
+    if ((state?.idx ?? 0) > 0) {
       navigate(-1);
     } else {
       navigate("/", { replace: true });
@@ -28,7 +33,7 @@ export const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
   }
   const {
     action = (
-      <IconButton onClick={props.onBack ?? handleBack} edge="start" className="mr-1" aria-label="back">
+      <IconButton onClick={props.onBack ?? handleBack} className="mr-1" aria-label="back">
         <BackIcon fontSize="small" />
       </IconButton>
     ),
