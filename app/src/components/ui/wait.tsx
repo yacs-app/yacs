@@ -1,4 +1,4 @@
-import classnames from "classnames";
+import { cn } from "./cn";
 
 interface IProps {
   children: string;
@@ -6,5 +6,5 @@ interface IProps {
 }
 
 export function Wait({ children, className }: IProps) {
-  return <span className={classnames("animate-dots", className)}>{children}</span>;
+  return <span className={cn("animate-dots", className)}>{children}</span>;
 }

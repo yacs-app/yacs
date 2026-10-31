@@ -59,6 +59,7 @@ export function PhoneRoutes() {
       <ConversationPagePhone />
       <Animated>
         <Switch key={key} location={location}>
+          <Route index element={null} />
           <Route path="/@/:user" element={<User />} />
           <Route path="/~/:token" element={<Connect />} />
           <Route path="/share" element={<Share />} />

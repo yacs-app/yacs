@@ -1,8 +1,7 @@
 import { forwardRef, type ReactNode } from "react";
 import { useSafeBack } from "src/hooks";
 import { ArrowBackIosNew as BackIcon } from "src/components/icons";
-import { IconButton, AppBar, Toolbar } from "src/components/ui";
-import classnames from "classnames";
+import { IconButton, AppBar, Toolbar, cn } from "src/components/ui";
 
 import { Notification } from "src/notification/components/notification";
 import { LoadingBarContainer } from "react-top-loading-bar";
@@ -29,7 +28,7 @@ export const App = forwardRef<HTMLElement, AppProps>(function App(props, ref) {
 
   return (
     <LoadingBarContainer props={{ color: colors.primary, height: 2 }}>
-      <section className={classnames("absolute inset-0 z-100 flex flex-col bg-surface", props.className)} ref={ref}>
+      <section className={cn("absolute inset-0 z-100 flex flex-col bg-surface", props.className)} ref={ref}>
         <AppBar position="static">
           <Toolbar className="min-h-14 gap-1 px-2">
             {action}

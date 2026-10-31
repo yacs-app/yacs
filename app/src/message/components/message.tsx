@@ -1,12 +1,11 @@
 import { memo, useMemo, useState } from "react";
 import { m, type Transition } from "framer-motion";
-import classnames from "classnames";
 import { useDispatch, useSelector } from "src/store/hooks";
 import { selectHasSelection, selectIsSelected, selectionActions } from "../redux/selection-slice";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
 import { focusInput } from "./composer";
 import { ShareFile } from "../../fileshare/components/share-file";
-import { Tooltip, ButtonBase, Time, LongPress } from "src/components/ui";
+import { Tooltip, ButtonBase, Time, LongPress, cn } from "src/components/ui";
 import {
   ErrorOutlined as ErrorIcon,
   Reply as ReplyIcon,
@@ -38,8 +37,8 @@ function bubbleOrigin(message: IMessage) {
 }
 
 function itemClassName(message: IMessage, isSelected: boolean) {
-  return classnames(
-    "relative whitespace-pre-wrap wrap-break-word px-4 transition-colors duration-200 [&.highlight]:bg-primary/12",
+  return cn(
+    "relative overflow-x-clip whitespace-pre-wrap wrap-break-word px-4 transition-colors duration-200 [&.highlight]:bg-primary/12",
     message.type === "info" ? "py-2.5 text-center" : "py-[3px]",
     { "text-right": message.isAuthor && message.type !== "info", "bg-primary/12": isSelected },
   );
@@ -49,15 +48,17 @@ function bubbleClassName(message: IMessage) {
   if (message.type === "info") {
     return "inline-block rounded-full bg-slate-900/6 px-3 py-1 text-xs font-medium text-muted";
   }
-  const isOwnText = message.isAuthor && message.type !== "file";
-  return classnames(
-    "inline-block max-w-[min(75%,560px)] rounded-[18px] text-[14.5px] leading-[1.45] transition-opacity duration-300",
+  const isMissedCall = message.type === "call" && message.status === MessageStatus.SENT;
+  const isOwnText = message.isAuthor && message.type !== "file" && !isMissedCall;
+  return cn(
+    "inline-block max-w-full rounded-[18px] text-[14.5px] leading-[1.45] transition-opacity duration-300",
     message.status === MessageStatus.SENDING && "opacity-70",
     message.type === "image" ? "p-1 [&_img]:block [&_img]:rounded-[14px]" : "px-3.5 py-[9px]",
     isOwnText ? "bg-linear-135 from-teal-500 to-primary text-white [&_a]:text-inherit" : "bg-surface text-ink",
     message.isAuthor
       ? "rounded-br-md text-left shadow-[0_4px_12px_-6px_rgb(13_148_136/0.6)]"
       : "rounded-bl-md shadow-[0_1px_2px_rgb(15_23_42/0.06),0_0_0_1px_rgb(15_23_42/0.04)]",
+    isMissedCall && "bg-red-50 text-red-900 shadow-none ring-1 ring-red-200",
   );
 }
 interface AlertErrorProps {
@@ -255,7 +256,7 @@ export const Message = memo<IMessageProps>(function Message({ message, animate =
       {message.parent && (
         <div
           onClick={() => handleFocusMessage(message.parent?._id)}
-          className={classnames(
+          className={cn(
             "mb-1.5 line-clamp-2 cursor-pointer rounded-[10px] border-l-3 px-2.5 py-1.5 text-[13px] transition-colors",
             message.isAuthor && message.type !== "file"
               ? "border-primary-dark bg-surface/95 text-muted shadow-sm hover:bg-surface"
@@ -269,43 +270,41 @@ export const Message = memo<IMessageProps>(function Message({ message, animate =
     </div>
   );
 
+  const anchoredBubble = hint.open ? (
+    <Tooltip arrow title={hint.title} open placement={hint.placement}>
+      {bubble}
+    </Tooltip>
+  ) : (
+    bubble
+  );
+
   const content = (
-    <SwipeableListItem
-      blockSwipe={!isSelectable}
-      threshold={0.1}
-      scrollStartThreshold={100}
-      swipeRight={{
-        content: (
-          <div>
-            Reply <ReplyIcon />
-          </div>
-        ),
-        action: handleReply,
-      }}
-    >
-      <LongPress onLongPress={handleSelect} disabled={!isSelectable}>
-        <div
-          style={{ userSelect: "none" }}
-          id={message._id}
-          onDoubleClick={handleSelect}
-          onClick={hasSelection ? handleSelect : undefined}
-          className={itemClassName(message, isSelected)}
+    <LongPress onLongPress={handleSelect} disabled={!isSelectable}>
+      <div
+        style={{ userSelect: "none" }}
+        id={message._id}
+        onDoubleClick={handleSelect}
+        onClick={hasSelection ? handleSelect : undefined}
+        className={itemClassName(message, isSelected)}
+      >
+        <SwipeableListItem
+          blockSwipe={!isSelectable}
+          threshold={0.25}
+          scrollStartThreshold={100}
+          swipeRight={{
+            content: <ReplyIcon fontSize="small" />,
+            action: handleReply,
+          }}
         >
-          {hint.open ? (
-            <Tooltip arrow title={hint.title} open placement={hint.placement}>
-              {bubble}
-            </Tooltip>
-          ) : (
-            bubble
-          )}
-          <div className="mx-1 mt-1 mb-1.5 text-[11px] font-medium text-muted">
-            <Time value={message.createdAt} />
-            {label && message.type !== "info" && <span> {label}</span>}
-            {message.label && <div>{message.label}</div>}
-          </div>
+          {anchoredBubble}
+        </SwipeableListItem>
+        <div className="mx-1 mt-1 mb-1.5 text-[11px] font-medium text-muted">
+          <Time value={message.createdAt} />
+          {label && message.type !== "info" && <span> {label}</span>}
+          {message.label && <div>{message.label}</div>}
         </div>
-      </LongPress>
-    </SwipeableListItem>
+      </div>
+    </LongPress>
   );
 
   if (!isAnimated) {
@@ -317,7 +316,7 @@ export const Message = memo<IMessageProps>(function Message({ message, animate =
       animate={{ height: "auto", opacity: 1 }}
       transition={growTransition}
       onAnimationComplete={() => setEntering(false)}
-      className={classnames("message-row shrink-0", { "overflow-hidden": isEntering })}
+      className={cn("message-row shrink-0", { "overflow-hidden": isEntering })}
     >
       <m.div
         initial={{ y: 14, scale: 0.92 }}

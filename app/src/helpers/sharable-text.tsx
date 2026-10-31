@@ -1,7 +1,6 @@
-import classnames from "classnames";
 import { useRef } from "react";
 import { documentCopy } from "./document-copy";
-import { IconButton } from "src/components/ui";
+import { IconButton, cn } from "src/components/ui";
 
 import { Share as ShareIcon, FileCopy as CopyIcon } from "src/components/icons";
 
@@ -38,7 +37,7 @@ export function SharableText(props: IProps) {
 
   return (
     <div
-      className={classnames(
+      className={cn(
         "flex items-center rounded-[20px] border border-dashed border-current pr-1.25 pl-2.5 text-primary [&_.MuiSvgIcon-root]:text-[1em] [&_button]:p-1.25!",
         props.className,
       )}

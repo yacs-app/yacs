@@ -3,14 +3,13 @@ import { type IConversation } from "../types";
 import { toThumb, getUserColor } from "../../helpers/name";
 import { useScreen } from "src/hooks";
 import { componentLoader } from "../../components/component-loader";
-import { Wait, Menu, MenuItem, IconButton, Avatar, Time, LongPress } from "src/components/ui";
+import { Wait, Menu, MenuItem, IconButton, Avatar, Time, LongPress, cn } from "src/components/ui";
 import { MoreHoriz as MoreIcon } from "src/components/icons";
 import { Launcher } from "./launcher";
 import { List as VirtualList, type RowComponentProps } from "react-window";
 import { useConfirm } from "../../components/dialog";
 import { removeConversation } from "../conversation-service";
 import { useMatch, useNavigate } from "react-router";
-import classnames from "classnames";
 
 const HomePage = componentLoader(() => import("./home").then((module) => module.Home));
 
@@ -95,7 +94,7 @@ function Conversation({ conversation, style }: IConversationProps) {
           tabIndex={0}
           onKeyDown={(e) => e.key === "Enter" && navigate(`/${conversation._id}`)}
           aria-current={isActive ? "true" : undefined}
-          className={classnames(
+          className={cn(
             "flex h-full cursor-pointer select-none items-center gap-3 rounded-2xl px-3 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary",
             isActive ? "bg-primary-soft/70" : "hover:bg-canvas",
           )}
@@ -117,7 +116,7 @@ function Conversation({ conversation, style }: IConversationProps) {
               {lastMessage && (
                 <Time
                   value={lastMessage.createdAt}
-                  className={classnames("shrink-0 text-xs", unreads ? "font-bold text-primary" : "font-medium text-muted")}
+                  className={cn("shrink-0 text-xs", unreads ? "font-bold text-primary" : "font-medium text-muted")}
                 />
               )}
             </div>
@@ -125,7 +124,7 @@ function Conversation({ conversation, style }: IConversationProps) {
               {conversation.typing ? (
                 <Wait className="text-[13px] font-medium text-primary">{conversation.typing}</Wait>
               ) : (
-                <span className={classnames("truncate text-[13px]", unreads ? "font-medium text-ink" : "text-muted")}>
+                <span className={cn("truncate text-[13px]", unreads ? "font-medium text-ink" : "text-muted")}>
                   {lastMessage?.text ?? "No messages yet"}
                 </span>
               )}

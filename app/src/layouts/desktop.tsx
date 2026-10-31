@@ -4,10 +4,9 @@ import {
   Explore as DiscoverIcon,
   SettingsOutlined as SettingsIcon,
 } from "src/components/icons";
-import { Tooltip } from "src/components/ui";
+import { Tooltip, cn } from "src/components/ui";
 import { Link, useLocation } from "react-router";
 import { LoadingBarContainer } from "react-top-loading-bar";
-import classnames from "classnames";
 import { colors } from "src/theme";
 import LogoIcon from "../assets/logo.svg?react";
 
@@ -25,7 +24,7 @@ function RailLink({ to, label, active, icon }: RailLinkProps) {
         to={to}
         aria-label={label}
         aria-current={active ? "page" : undefined}
-        className={classnames(
+        className={cn(
           "grid size-11 place-items-center rounded-2xl transition-colors",
           active ? "bg-primary-soft text-primary-dark" : "text-muted hover:bg-canvas hover:text-ink",
         )}

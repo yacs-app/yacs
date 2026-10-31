@@ -27,8 +27,9 @@ export interface IDialogProps {
 export function Dialog({ children, title, actions, dialogProps, drawerProps, paperProps, ...props }: IDialogProps) {
   const isPhone = useScreen("mobile");
   if (isPhone) {
+    const { fullWidth: _fullWidth, fullScreen: _fullScreen, ...drawer } = props;
     return (
-      <Drawer {...drawerProps} {...props} slotProps={{ paper: paperProps }} title={title} anchor="bottom">
+      <Drawer {...drawerProps} {...drawer} slotProps={{ paper: paperProps }} title={title} anchor="bottom">
         {title && <DialogTitle>{title}</DialogTitle>}
         <div className="px-6 py-2">{children}</div>
         {actions && <div className="px-6 py-2 text-right">{actions}</div>}

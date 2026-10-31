@@ -12,15 +12,13 @@ import {
 } from "src/components/ui";
 import {
   TravelExplore as DiscoverIcon,
-  AlternateEmail as UsernameIcon,
   Add as AddIcon,
   EditOutlined as NewChatIcon,
   GroupAddOutlined as GroupIcon,
-  MarkEmailReadOutlined as InvitationIcon,
+  PersonSearchOutlined as ConnectIcon,
 } from "src/components/icons";
 import { AddGroup } from "./groups";
-import { AcceptCode } from "./accept-code";
-import { Connect } from "./connect";
+import { ConnectForm } from "./connect-form";
 import { DiscoverPermission } from "../../discover/components/permission";
 import { useNavigate } from "react-router";
 import { useProfile } from "../../profile/profile.hooks";
@@ -35,8 +33,7 @@ export function Launcher({ onNewChat, variant = "fab" }: IProps) {
   const [loading, setLoader] = useState(false);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [addGroup, setAddGroup] = useState(false);
-  const [username, setUsername] = useState(false);
-  const [invitation, setInvitation] = useState(false);
+  const [connect, setConnect] = useState(false);
   const [discoverPermission, setDiscoverPermission] = useState(false);
   const router = useNavigate();
 
@@ -109,17 +106,11 @@ export function Launcher({ onNewChat, variant = "fab" }: IProps) {
           </ListItemIcon>
           <ListItemText primary="New group" />
         </MenuItem>
-        <MenuItem onClick={choose(() => setInvitation(true))}>
+        <MenuItem onClick={choose(() => setConnect(true))}>
           <ListItemIcon>
-            <InvitationIcon fontSize="small" />
+            <ConnectIcon fontSize="small" />
           </ListItemIcon>
-          <ListItemText primary="Accept invitation" />
-        </MenuItem>
-        <MenuItem onClick={choose(() => setUsername(true))}>
-          <ListItemIcon>
-            <UsernameIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText primary="Add by username" />
+          <ListItemText primary="Connect" secondary="@username or invite code" />
         </MenuItem>
         <MenuItem onClick={choose(handleDiscover)}>
           <ListItemIcon>
@@ -131,11 +122,8 @@ export function Launcher({ onNewChat, variant = "fab" }: IProps) {
       <Dialog title="Let's get the party started" fullWidth open={addGroup} onClose={() => setAddGroup(false)}>
         <AddGroup onClose={() => setAddGroup(false)} />
       </Dialog>
-      <Dialog title="Seems like people liked your vibe!" fullWidth open={invitation} onClose={() => setInvitation(false)}>
-        <AcceptCode onClose={() => setInvitation(false)} />
-      </Dialog>
-      <Dialog title="Oh! you have friends?" fullWidth open={username} onClose={() => setUsername(false)}>
-        <Connect onClose={() => setUsername(false)} />
+      <Dialog title="Connect" fullWidth open={connect} onClose={() => setConnect(false)}>
+        <ConnectForm onClose={() => setConnect(false)} />
       </Dialog>
       <DiscoverPermission open={discoverPermission} onClose={() => setDiscoverPermission(false)} />
     </>

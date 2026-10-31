@@ -1,4 +1,4 @@
-import classnames, { type Value as ClassValue } from "classnames";
+import classnames, { type Argument as ClassValue } from "classnames";
 import { twMerge } from "tailwind-merge";
 
 export type { ClassValue };

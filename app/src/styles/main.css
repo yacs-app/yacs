@@ -86,22 +86,26 @@
   /* react-swipeable-list */
   .swipeable-list-item {
     position: relative;
-    overflow: hidden;
-    flex-shrink: 0;
-    width: 100%;
+    display: inline-block;
+    max-width: min(75%, 560px);
+    vertical-align: top;
   }
   .swipeable-list-item__content-right {
     position: absolute;
+    inset-block: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
     opacity: 0;
-    padding-left: 15px;
-    bottom: 25px;
     color: var(--color-primary);
-    font-weight: 600;
+    pointer-events: none;
+  }
+  .swipeable-list-item__content--return {
+    transition: transform 0.25s ease-out;
   }
   .swipeable-list-item__content-right--return {
-    transition:
-      transform 0.3s,
-      opacity 0.3s;
+    transition: opacity 0.25s ease-out;
   }
 
   .notification-menu .MuiMenu-paper {

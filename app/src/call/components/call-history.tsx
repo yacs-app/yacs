@@ -10,8 +10,8 @@ interface ICallHistoryProps {
 export function CallHistory({ message }: ICallHistoryProps) {
   if (message.status === MessageStatus.SENT) {
     return (
-      <span className="inline-flex items-center gap-2 font-medium text-danger">
-        <MissedIcon fontSize="small" />
+      <span className="inline-flex items-center gap-2 font-medium">
+        <MissedIcon fontSize="small" className="text-danger" />
         Missed call
       </span>
     );
