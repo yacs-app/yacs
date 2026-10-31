@@ -1,29 +1,9 @@
+import classnames from "classnames";
 import { useRef } from "react";
-import styled from "@emotion/styled";
 import { documentCopy } from "./document-copy";
-import { IconButton } from "@yacs/ui";
+import { IconButton } from "src/components/ui";
 
-import { Share as ShareIcon, FileCopy as CopyIcon } from "@yacs/ui/icons";
-import { text } from "src/styles/css";
-
-const Code = styled.div`
-  padding-left: 10px;
-  padding-right: 5px;
-  border: 1px dashed currentColor;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  > span {
-    overflow-x: auto;
-    flex: 1;
-  }
-  button {
-    padding: 5px;
-    .MuiSvgIcon-root {
-      font-size: 1em;
-    }
-  }
-`;
+import { Share as ShareIcon, FileCopy as CopyIcon } from "src/components/icons";
 
 interface IProps {
   title: string;
@@ -35,17 +15,17 @@ interface IProps {
 
 export function SharableText(props: IProps) {
   const container = useRef<HTMLElement>(null);
-  const handleCopy = () => {
+  function handleCopy() {
     if (!container.current || !documentCopy(container.current)) {
       return;
     }
     if (props.onCopy) {
       props.onCopy();
     }
-  };
+  }
 
   const share = "share" in navigator;
-  const handleShare = async () => {
+  async function handleShare() {
     const shareData = {
       title: props.title,
       text: props.text,
@@ -54,11 +34,16 @@ export function SharableText(props: IProps) {
     if (navigator.share) {
       await navigator.share(shareData).catch((_) => {});
     }
-  };
+  }
 
   return (
-    <Code css={text("primary")} className={props.className}>
-      <span ref={container} onClick={handleCopy}>
+    <div
+      className={classnames(
+        "flex items-center rounded-[20px] border border-dashed border-current pr-1.25 pl-2.5 text-primary [&_.MuiSvgIcon-root]:text-[1em] [&_button]:p-1.25!",
+        props.className,
+      )}
+    >
+      <span ref={container} onClick={handleCopy} className="flex-1 overflow-x-auto">
         {props.url ?? props.text}
       </span>
       {share ? (
@@ -70,6 +55,6 @@ export function SharableText(props: IProps) {
           <CopyIcon />
         </IconButton>
       )}
-    </Code>
+    </div>
   );
 }

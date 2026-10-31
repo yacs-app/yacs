@@ -7,7 +7,7 @@ const defaultState: ICallState = {
   duration: 0,
 };
 
-export default function callReducer(state = defaultState, action: CallAction): ICallState {
+export function callReducer(state = defaultState, action: CallAction): ICallState {
   switch (action.type) {
     case Types.SET:
       return {

@@ -1,30 +1,49 @@
-import { model, type ObjectId } from "mongoose";
+import { isValidObjectId, Types, model, type ProjectionType, type QueryFilter, type QueryOptions } from "mongoose";
 import type { Conversation } from "../conversation/conversation-model";
-import { createLogger } from "../libs/logger";
-import fs from "fs";
+import { removeMedia } from "../libs/media";
 import type User from "../user/User";
-import type { IUserProps } from "../user/User";
-import { paths } from "../config";
-import { type IMessage, type IMessageProps, messageSchema, MessageStatus } from "./message-schema";
+import { type IMessage, type IMessageDoc, type IMessageProps, messageSchema, MessageStatus } from "./message-schema";
 import type { IMessageReadPayload } from "@yacs/dto/events";
-const logger = createLogger("message/model");
 
-export { type IMessage, MessageStatus, type IMessageProps };
-interface IUpdateResponse {
-  _id: ObjectId;
-  conversationId: ObjectId;
-  [key: string]: any;
+export { type IMessage, type IMessageDoc, MessageStatus, type IMessageProps };
+
+export interface MessageAuthor {
+  _id: string;
+  name: string;
+}
+export type MessageChanges = Partial<Pick<IMessageProps, "status" | "error" | "size">>;
+
+interface UnreadGroup {
+  _id: Types.ObjectId;
+  unreads: Types.ObjectId[];
+}
+
+interface NewMessageId {
+  kind: "new";
+  _id: Types.ObjectId;
+}
+
+interface ExistingMessage {
+  kind: "existing";
+  message: IMessage;
+}
+
+export type MessageIdClaim = NewMessageId | ExistingMessage;
+
+export interface UpdatedMessage extends MessageChanges {
+  _id: Types.ObjectId;
+  conversationId: Types.ObjectId;
 }
 
 export class Message {
-  public static readonly model = model<IMessage>("Message", messageSchema);
+  public static readonly model = model<IMessageDoc>("Message", messageSchema);
 
   static status = MessageStatus;
 
   constructor(
     public readonly attributes: IMessage,
     public isAuthor?: boolean,
-    public user?: IUserProps,
+    public user?: MessageAuthor,
   ) {}
 
   get text() {
@@ -35,22 +54,61 @@ export class Message {
     return new this(await this.model.create(props));
   }
 
-  static async *find(...args: [any, any?]) {
+  static async *find(...args: [QueryFilter<IMessageDoc>, ProjectionType<IMessageDoc>?]) {
     for await (const message of this.model.find(...args)) {
       yield new this(message);
     }
   }
 
-  static async findOne(...args: any[]) {
-    const message = await this.model.findOne(...args);
+  static async findOne(filter: QueryFilter<IMessageDoc>) {
+    const message = await this.model.findOne(filter);
     if (!message) {
       return null;
     }
     return new this(message);
   }
 
-  static async findById(id: string | ObjectId) {
+  static async findById(id: string | Types.ObjectId) {
     return this.findOne({ _id: id });
+  }
+
+  static async claimId(id: unknown, userId: Types.ObjectId, conversationId: Types.ObjectId): Promise<MessageIdClaim | null> {
+    if (typeof id !== "string" || !isValidObjectId(id)) {
+      return null;
+    }
+    const existing = await this.model.findById(id);
+    if (!existing) {
+      return { kind: "new", _id: new Types.ObjectId(id) };
+    }
+    const isRetry = existing.userId.equals(userId) && existing.conversationId.equals(conversationId);
+    return isRetry ? { kind: "existing", message: existing } : null;
+  }
+
+  static async findAll(
+    filter: QueryFilter<IMessageDoc>,
+    projection?: ProjectionType<IMessageDoc>,
+    options?: QueryOptions<IMessageDoc>,
+  ) {
+    const messages = await this.model.find(filter, projection, options);
+    return messages.map((message) => new this(message));
+  }
+
+  static async deleteMany(filter: QueryFilter<IMessageDoc>) {
+    await this.model.deleteMany(filter);
+  }
+
+  static async getUnreadsByConversation(conversationIds: Types.ObjectId[], userId: Types.ObjectId) {
+    const groups = await this.model.aggregate<UnreadGroup>([
+      {
+        $match: {
+          conversationId: { $in: conversationIds },
+          userId: { $ne: userId },
+          status: { $lt: MessageStatus.SEEN },
+        },
+      },
+      { $group: { _id: "$conversationId", unreads: { $push: "$_id" } } },
+    ]);
+    return new Map(groups.map((group) => [String(group._id), group.unreads.map(String)]));
   }
 
   static async getUnreads(conversation: Conversation, user: User): Promise<string[]> {
@@ -86,40 +144,26 @@ export class Message {
     return Conversation.findById(this.attributes.conversationId);
   }
 
-  async update(data: Record<string, any>): Promise<IUpdateResponse | void> {
-    let isDirty = false;
-    for (const d in data) {
-      // eslint-disable-next-line no-prototype-builtins
-      if (!data.hasOwnProperty(d)) {
-        continue;
-      }
-      if (d === "status" && this.attributes.status && data.status <= this.attributes.status) {
-        continue;
-      }
-      isDirty = true;
-      (this.attributes as any)[d] = data[d];
+  async update(data: MessageChanges): Promise<UpdatedMessage | void> {
+    const changes: MessageChanges = {};
+    if (data.status !== undefined && data.status > (this.attributes.status ?? -1)) {
+      changes.status = this.attributes.status = data.status;
     }
-    if (!isDirty) {
+    if (data.error !== undefined) {
+      changes.error = this.attributes.error = data.error;
+    }
+    if (data.size !== undefined) {
+      changes.size = this.attributes.size = data.size;
+    }
+    if (!Object.keys(changes).length) {
       return;
     }
     await this.attributes.save();
-    return { ...data, _id: this.attributes._id as ObjectId, conversationId: this.attributes.conversationId };
-  }
-
-  async getConnectionId(user: User) {
-    const conversation = await this.getConversation();
-    return conversation?.attributes.usersId.find((a) => a.toString() !== user.id);
+    return { ...changes, _id: this.attributes._id, conversationId: this.attributes.conversationId };
   }
 
   async delete() {
-    if (this.attributes.file) {
-      try {
-        await fs.promises.unlink(`${paths.public}${this.attributes.file}`);
-        await fs.promises.unlink(`${paths.public}${this.attributes.thumb}`);
-      } catch (err) {
-        logger.error("Failed to delete file %o", err as Error);
-      }
-    }
+    await removeMedia(this.attributes.file, this.attributes.thumb);
     await this.attributes.deleteOne();
     return this;
   }

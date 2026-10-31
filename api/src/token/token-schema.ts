@@ -1,13 +1,12 @@
-import mongoose, { Schema, type Document } from "mongoose";
+import mongoose, { Schema, type HydratedDocument } from "mongoose";
 
-import { v1 as uuid } from "uuid";
+import { random } from "@yacs/utils/random";
 import { daily } from "../libs/scheduler";
 
 export type Payload = Record<string, string>;
 
 function randomID() {
-  const token = uuid();
-  return token.substring(0, token.indexOf("-"));
+  return random.token();
 }
 
 interface ITokenProps {
@@ -71,7 +70,7 @@ export class Token {
     return payload;
   }
 
-  constructor(public attributes: ITokenProps & Document) {}
+  constructor(public attributes: HydratedDocument<ITokenProps>) {}
 
   get id() {
     return this.attributes.id;

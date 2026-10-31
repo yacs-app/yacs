@@ -6,21 +6,24 @@
   "exports": {
     ".": "./lib/index.js",
     "./events": "./lib/events/index.js",
-    "./message": "./lib/message.js",
-    "./conversation": "./lib/conversation.js",
-    "./user": "./lib/user.js",
-    "./photo": "./lib/photo.js",
-    "./lib/message": "./lib/message.js",
-    "./lib/conversation": "./lib/conversation.js"
+    "./proto/*": "./lib/proto/v1/*_pb.js",
+    "./message-meta": "./lib/message-meta.js",
+    "./content-type": "./lib/content-type.js",
+    "./limits": "./lib/limits.js"
   },
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc -w"
-  },
-  "dependencies": {
-    "protobufjs": "^7.4.0"
+    "build": "buf generate && tsc",
+    "dev": "tsc -w",
+    "dev:proto": "nodemon --watch proto --ext proto --exec \"buf generate\"",
+    "lint": "buf lint && buf format --diff --exit-code"
   },
   "devDependencies": {
-    "typescript": "^5.7.2"
+    "@bufbuild/buf": "^1.75.0",
+    "@bufbuild/protoc-gen-es": "^2.16.0",
+    "nodemon": "^3.1.14",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.16.0"
   }
 }

@@ -1,16 +1,9 @@
-import { Box, Button, Checkbox, Dialog, Fab, FormControlLabel, FormGroup, Slider } from "@yacs/ui";
-import { FilterList as Filter } from "@yacs/ui/icons";
+import { Button, Checkbox, Dialog, FormControlLabel, FormGroup, Slider } from "src/components/ui";
+import { FilterList as Filter } from "src/components/icons";
 import { useState } from "react";
 import { useAsync } from "react-use";
-import styled from "@emotion/styled";
 import { fetchLabels } from "../../profile/profile.api";
 import type { IFilter } from "../discover.interfaces";
-
-const Container = styled.div`
-  position: absolute;
-  bottom: 1rem;
-  right: 1rem;
-`;
 
 interface IFilterProps {
   filters: IFilter;
@@ -18,33 +11,29 @@ interface IFilterProps {
 }
 export function DiscoverFilter(props: IFilterProps) {
   const [isSelecting, setSelecting] = useState(false);
-  const handleChange = (arg: any) => {
+  function handleChange(arg: any) {
     props.onChange(arg);
     setSelecting(false);
-  };
+  }
   return (
-    <Container>
-      <Fab color="primary" onClick={() => setSelecting(true)}>
-        <Filter />
-      </Fab>
+    <>
+      <Button variant="outlined" startIcon={<Filter />} onClick={() => setSelecting(true)}>
+        Filters{props.filters.label.length > 0 && ` (${props.filters.label.length})`}
+      </Button>
       <Dialog title="Set your desire match" fullWidth open={isSelecting} onClose={() => setSelecting(false)}>
         <Filters {...props} onChange={handleChange} />
       </Dialog>
-    </Container>
+    </>
   );
 }
-
-const FilterContainer = styled.div`
-  padding: 0;
-`;
 
 function Filters(props: IFilterProps) {
   const labels = useAsync(fetchLabels, []);
   const [selected, setSelected] = useState(props.filters.label);
   const [distance, setDistance] = useState(props.filters.distance);
-  const handleCheck = (checked: boolean, label: string) => {
+  function handleCheck(checked: boolean, label: string) {
     setSelected((x) => (checked ? [...x, label] : x.filter((y) => y !== label)));
-  };
+  }
   const marks = [
     {
       value: 0.5,
@@ -56,9 +45,9 @@ function Filters(props: IFilterProps) {
     },
   ];
   return (
-    <FilterContainer>
+    <div>
       <FormGroup>
-        <Box py={2} pt={3} px={2}>
+        <div className="px-4 pt-6 pb-4">
           <Slider
             onChange={(_, v) => setDistance(v as number)}
             marks={marks}
@@ -68,11 +57,11 @@ function Filters(props: IFilterProps) {
             max={100}
             valueLabelDisplay="on"
             getAriaValueText={(v) => `${v}KM`}
-            style={{ marginTop: "0.4rem" }}
+            className="mt-1.5"
           />
-        </Box>
+        </div>
       </FormGroup>
-      <FormGroup style={{ maxHeight: 240 }}>
+      <FormGroup className="max-h-60 flex-nowrap! overflow-y-auto">
         {labels.value?.map((label) => (
           <FormControlLabel
             checked={selected.includes(label)}
@@ -86,6 +75,6 @@ function Filters(props: IFilterProps) {
       <div className="text-right">
         <Button onClick={() => props.onChange({ label: selected, distance })}>Apply</Button>
       </div>
-    </FilterContainer>
+    </div>
   );
 }

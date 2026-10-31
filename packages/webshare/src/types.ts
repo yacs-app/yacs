@@ -28,3 +28,8 @@ interface ICancel {
 export type FileEvent = IStart | IEnd | ICancel;
 
 export type ReceiverEvent = number | EventTypes.CANCEL | EventTypes.COMPLETED;
+
+export interface TransferProgress<T> {
+  file: T;
+  bytes: number;
+}

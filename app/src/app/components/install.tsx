@@ -1,31 +1,34 @@
 import { useEffect, useState } from "react";
-import { Button, Alert } from "@yacs/ui";
-import { EventEmitter } from "events";
+import { Button, Alert } from "src/components/ui";
 import Axios from "axios";
 
 let deferredPrompt: any = null;
-const evt = new EventEmitter();
+const installEvents = new EventTarget();
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  evt.emit("install", e);
+  installEvents.dispatchEvent(new CustomEvent("install", { detail: e }));
 });
 
 window.addEventListener("appinstalled", async () => {
   await Axios.put("/api/profile", { isInstalled: true });
 });
 
-export default function AppInstall() {
+export function AppInstall() {
   const [deferred, setDeferred] = useState<any>(deferredPrompt);
   useEffect(() => {
-    evt.on("install", (e) => setDeferred(e));
+    function handleInstall(event: Event) {
+      setDeferred((event as CustomEvent).detail);
+    }
+    installEvents.addEventListener("install", handleInstall);
+    return () => installEvents.removeEventListener("install", handleInstall);
   }, []);
 
-  const handleInstall = async () => {
+  async function handleInstall() {
     if (await deferred.prompt()) {
       setDeferred(null);
     }
-  };
+  }
 
   if (!deferred) {
     return null;

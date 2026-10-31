@@ -1,4 +1,4 @@
-export const toThumb = (user: any) => {
+export function toThumb(user: any) {
   if (!user) {
     return "U";
   }
@@ -10,28 +10,28 @@ export const toThumb = (user: any) => {
     return chunks[0][0].toUpperCase();
   }
   return (chunks[0][0] || "") + (chunks[chunks.length - 1][0] || "");
-};
+}
 
 export const colors = [
-  "607D8B",
-  "6D4C41",
-  "2E7D32",
-  "AD1457",
-  "283593",
-  "827717",
-  "6A1B9A",
-  "BF360C",
-  "347474",
-  "35495e",
-  "ee8572",
-  "192965",
-  "3282b8",
-  "9d2503",
-  "2c786c",
-  "4a69bb",
+  "0EA5E9",
+  "6366F1",
+  "8B5CF6",
+  "D946EF",
+  "EC4899",
+  "F43F5E",
+  "F97316",
+  "F59E0B",
+  "84CC16",
+  "22C55E",
+  "10B981",
+  "14B8A6",
+  "06B6D4",
+  "3B82F6",
+  "A855F7",
+  "64748B",
 ];
 const colorsId = new Map<string, string>();
-export const getUserColor = (id?: string) => {
+export function getUserColor(id?: string) {
   if (!id) {
     return `#${colors[0]}`;
   }
@@ -41,4 +41,4 @@ export const getUserColor = (id?: string) => {
   const c = `#${colors[parseInt(id[id.length - 1], 16)]}`;
   colorsId.set(id, c);
   return c;
-};
+}

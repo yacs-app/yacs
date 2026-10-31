@@ -1,3 +1,7 @@
+export interface IPhoto {
+  thumb: string;
+  large: string;
+}
 export interface IUser {
   _id: string;
   name: string;
@@ -5,7 +9,7 @@ export interface IUser {
   lastSeen: Date;
   avatar?: string;
   about?: string;
-  photo?: { thumb: string; large: string };
+  photo?: IPhoto;
   label?: string[];
   distance?: number;
 }

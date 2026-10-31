@@ -15,13 +15,13 @@ export async function createConnection(currentUser: User, user: User) {
     userId: currentUser._id,
     usersId: [user._id, currentUser._id],
   });
-  const message = await Message.model.create({
+  const message = await Message.create({
     userId: currentUser._id,
     conversationId: conversation._id,
     type: "info",
     text: "New connection",
   });
-  conversation.messages = [new Message(message)];
+  conversation.messages = [message];
   conversation.user = currentUser;
   io.to(user.id).emit(ConversationEvent.CREATE, conversation);
   if (!user.isConnected && user.notification.setting.accept) {

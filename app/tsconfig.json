@@ -5,19 +5,21 @@
     "module": "ESNext",
     "allowJs": false,
     "jsx": "react-jsx",
-    "jsxImportSource": "@emotion/react",
     "strict": true,
     "noImplicitReturns": true,
     "esModuleInterop": true,
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
     "allowSyntheticDefaultImports": true,
     "moduleResolution": "Bundler",
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "baseUrl": "."
+    "types": ["node", "google.accounts"],
+    "paths": {
+      "src/*": ["./src/*"]
+    }
   }
 }

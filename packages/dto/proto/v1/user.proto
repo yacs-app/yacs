@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package yacs.v1;
+
+message Photo {
+  string thumb = 1;
+  string large = 2;
+}
+
+message User {
+  string id = 1;
+  string name = 2;
+  bool is_online = 3;
+  bool is_guest = 4;
+  string last_seen = 5;
+  bool is_public = 6;
+  Photo photo = 7;
+  optional string about = 8;
+  repeated string label = 9;
+}
+
+message Users {
+  repeated User data = 1;
+}

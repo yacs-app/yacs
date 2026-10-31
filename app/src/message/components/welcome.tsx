@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { IConversation } from "../../conversation/types";
 import Axios from "axios";
+import { QRCodeSVG } from "qrcode.react";
 
 import {
   Center,
@@ -12,9 +13,9 @@ import {
   Accordion as ExpansionPanel,
   AccordionDetails as ExpansionPanelDetails,
   AccordionSummary as ExpansionPanelSummary,
-} from "@yacs/ui";
+} from "src/components/ui";
 
-import { ExpandMore as ExpandMoreIcon } from "@yacs/ui/icons";
+import { ExpandMore as ExpandMoreIcon } from "src/components/icons";
 
 import { SharableText } from "../../helpers/sharable-text";
 
@@ -22,12 +23,12 @@ interface IProps {
   conversation: IConversation;
 }
 
-export const AssignCode = ({ conversation }: IProps) => {
+export function AssignCode({ conversation }: IProps) {
   const [code, setCode] = useState(conversation.code);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState<false | string>(false);
   const [error, setError] = useState<false | string>(false);
-  const handleSave = async (e: any) => {
+  async function handleSave(e: any) {
     e.preventDefault();
     if (!code) {
       return;
@@ -47,7 +48,7 @@ export const AssignCode = ({ conversation }: IProps) => {
       setError(err.response?.data ?? err.message);
     }
     setLoading(false);
-  };
+  }
   return (
     <div style={{ flex: 1 }}>
       <form style={{ display: "flex", justifyContent: "space-between" }} onSubmit={handleSave}>
@@ -72,13 +73,13 @@ export const AssignCode = ({ conversation }: IProps) => {
       {error && <Alert severity="error">{error}</Alert>}
     </div>
   );
-};
+}
 
-const ShareCode = ({ conversation }: IProps) => {
+function ShareCode({ conversation }: IProps) {
   const [copied, setCopied] = useState(false);
-  const handleCopy = () => {
+  function handleCopy() {
     setCopied(true);
-  };
+  }
   const url = new URL(`/~/${conversation?.code}`, location.href);
 
   return (
@@ -87,10 +88,14 @@ const ShareCode = ({ conversation }: IProps) => {
         <p style={{ color: "#666" }}>Share this link to your friend / stranger to start conversation.</p>
         <SharableText onCopy={handleCopy} title="YACS Chat" text="Let's chat" url={url.href} />
         {copied && <Alert style={{ marginTop: 10 }}>Link has been copied to your clipboard</Alert>}
+        <p className="mt-4 text-sm text-muted">or scan this QR code</p>
+        <div className="mt-2 inline-block rounded-xl border border-black/10 bg-white p-3">
+          <QRCodeSVG value={url.href} size={168} marginSize={1} title="QR code to connect" />
+        </div>
       </div>
     </Center>
   );
-};
+}
 
 export function Welcome(props: IProps) {
   const [mode, setMode] = useState("link");

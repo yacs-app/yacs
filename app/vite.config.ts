@@ -1,35 +1,20 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { resolve } from "path";
-import { nodePolyfills } from "vite-plugin-node-polyfills";
 import svg from "vite-plugin-svgr";
 import svgo from "@svgr/plugin-svgo";
 import svgJSX from "@svgr/plugin-jsx";
 import { VitePWA } from "vite-plugin-pwa";
-import { manifest } from "./src/manifest";
+import { manifest } from "./src/manifest.ts";
 import { checker } from "vite-plugin-checker";
+import tailwindcss from "@tailwindcss/vite";
 
 const server = "http://localhost:3000";
 
 export default defineConfig({
   build: {
     target: "es2022",
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          // Vendor chunk for large libraries
-          vendor: ["react", "react-dom", "@reduxjs/toolkit", "redux"],
-          // UI chunk for MUI components
-          ui: ["@mui/material", "@mui/styles", "@emotion/react", "@emotion/styled"],
-          // Socket.io and real-time features
-          realtime: ["socket.io-client", "peerjs"],
-          // Media and file handling
-          media: ["cropperjs", "react-cropper", "protobufjs"],
-          // Utilities
-          utils: ["lodash-es", "moment", "axios", "classnames"],
-        },
-      },
-    },
+    assetsDir: "_static",
     // Enable minification and compression
     minify: "terser",
     terserOptions: {
@@ -59,6 +44,13 @@ export default defineConfig({
         target: server,
         ws: true,
       },
+      "/app/peerjs": {
+        target: server,
+        ws: true,
+      },
+      "/_media": {
+        target: server,
+      },
     },
   },
   resolve: {
@@ -67,55 +59,19 @@ export default defineConfig({
     },
   },
   plugins: [
+    tailwindcss(),
     react(),
-    nodePolyfills({
-      globals: {
-        Buffer: false,
-        process: false,
-        global: false,
-      },
-    }),
     VitePWA({
+      strategies: "injectManifest",
+      srcDir: ".",
+      filename: "sw.ts",
       injectRegister: false,
       manifest,
       injectManifest: {
-        swSrc: "./service-worker.ts",
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff2}"],
       },
-      // PWA optimization settings
-      workbox: {
-        // Cache all static assets
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
-        // Maximum cache size (50MB)
-        maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
-        // Runtime caching for API calls
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/api\./,
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "api-cache",
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 5 * 60, // 5 minutes
-              },
-            },
-          },
-          {
-            urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp)$/,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "images-cache",
-              expiration: {
-                maxEntries: 200,
-                maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
-              },
-            },
-          },
-        ],
-      },
-      // Development settings
       devOptions: {
-        enabled: false, // Disable in development for faster builds
+        enabled: false,
       },
     }),
     svg({

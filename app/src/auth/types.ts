@@ -1,6 +1,11 @@
 import type { IDevice, IProfile } from "../profile/types";
 import type { Action } from "redux";
 
+export interface IAuthSession {
+  user: IProfile;
+  device: IDevice;
+}
+
 export enum Types {
   UPDATE_DEVICE = "@@auth/device/update",
 }
@@ -19,7 +24,7 @@ export interface IAuthState {
 
 export interface ILoginAction extends Action {
   type: typeof LOGIN;
-  payload: { user: IProfile; device: IDevice };
+  payload: IAuthSession;
 }
 
 interface ILogout {

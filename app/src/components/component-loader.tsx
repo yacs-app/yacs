@@ -1,14 +1,12 @@
-import React, { Suspense, type ComponentType } from "react";
-import { Loading } from "@yacs/ui";
+import { lazy, Suspense, type ComponentType } from "react";
+import { Loading } from "src/components/ui";
 
-type ComponentLoaderCallback<T> = () => Promise<{ default: ComponentType<T> }>;
-
-export default function componentLoader<T extends object>(callback: ComponentLoaderCallback<T>) {
-  const LazyComponent = React.lazy(callback);
-  return function Component(props: T) {
+export function componentLoader<P extends object>(load: () => Promise<ComponentType<P>>) {
+  const LazyComponent = lazy(() => load().then((component) => ({ default: component })));
+  return function Component(props: P) {
     return (
       <Suspense fallback={<Loading />}>
-        <LazyComponent {...(props as any)} />
+        <LazyComponent {...props} />
       </Suspense>
     );
   };

@@ -1,54 +1,51 @@
-import { type HTMLAttributes, type ImgHTMLAttributes, useState } from "react";
-import styled from "@emotion/styled";
+import { type HTMLAttributes, useState } from "react";
+import { Image as UiImage, type ImageProps as UiImageProps } from "../../components/ui";
+import { useLocalMedia } from "../use-local-media";
 
-interface IImageProps extends ImgHTMLAttributes<HTMLImageElement> {
+interface IImageProps extends UiImageProps {
   imageId: string;
+  conversationId?: string;
   onLoaded?(path: string): void;
   container?: HTMLAttributes<HTMLDivElement>;
 }
 
-export function Image({ imageId, container, onLoaded, ...props }: IImageProps) {
-  const [err, setError] = useState<string>();
-  if (err) {
+export function Image({ imageId, conversationId, container, onLoaded, onLoad, onError, src: remote, ...props }: IImageProps) {
+  const { source: src, persist } = useLocalMedia(conversationId, imageId, remote);
+  const [failedSrc, setFailedSrc] = useState<typeof src>();
+  if (src && failedSrc === src) {
     return (
       <div {...container}>
-        <Error message={err} />
+        <ImageError />
       </div>
     );
   }
   return (
     <div {...container}>
-      <img
+      <UiImage
         {...props}
-        onError={() => {
-          setError("Image not found");
+        src={src}
+        data-image-id={imageId}
+        onLoad={(e) => {
+          persist();
+          onLoaded?.(e.currentTarget.currentSrc);
+          onLoad?.(e);
+        }}
+        onError={(e) => {
+          setFailedSrc(src);
+          onError?.(e);
         }}
       />
     </div>
   );
 }
 
-const Container = styled.div`
-  height: 250px;
-  width: 250px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
-
-const ErrorContainer = styled.div`
-  color: #b00020;
-`;
-
-function Error({ message }: { message: string }) {
+function ImageError() {
   return (
-    <Container>
-      <div className="text-center">
-        <ErrorContainer>{message}</ErrorContainer>
-        <div>
-          <small> This image might have been deleted or not synced with this device</small>
-        </div>
+    <div className="flex size-62.5 items-center justify-center text-center">
+      <div>
+        <div className="text-danger">Image not found</div>
+        <small className="text-muted">This image might have been deleted or not synced with this device</small>
       </div>
-    </Container>
+    </div>
   );
 }

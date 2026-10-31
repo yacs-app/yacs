@@ -1,28 +1,30 @@
-import { Schema, type Document, type ObjectId } from "mongoose";
+import { Types, Schema, type HydratedDocument } from "mongoose";
 
 interface IConversationMessage {
-  _id: ObjectId;
+  _id: Types.ObjectId;
   text: string;
   createdAt: Date;
 }
 export interface IConversationProps {
-  userId: ObjectId;
-  usersId: ObjectId[];
+  userId: Types.ObjectId;
+  usersId: Types.ObjectId[];
   name?: string;
   code?: string;
   isGroup?: boolean;
   isPublic?: boolean;
   option?: Record<string, string>;
   messages?: IConversationMessage[];
+  syncedDevices?: Types.ObjectId[];
 }
 
-export interface IConversation extends Document, IConversationProps {
-  _id: ObjectId;
+export interface IConversationDoc extends IConversationProps {
+  _id: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
+export type IConversation = HydratedDocument<IConversationDoc>;
 
-export const conversationSchema = new Schema<IConversation>(
+export const conversationSchema = new Schema<IConversationDoc>(
   {
     userId: Schema.Types.ObjectId,
     name: String,
@@ -32,6 +34,7 @@ export const conversationSchema = new Schema<IConversation>(
     isPublic: Boolean,
     option: Object,
     messages: [{ _id: Schema.Types.ObjectId, text: String, createdAt: Date }],
+    syncedDevices: [Schema.Types.ObjectId],
   },
   {
     timestamps: true,

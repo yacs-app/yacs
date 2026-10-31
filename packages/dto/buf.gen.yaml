@@ -1,0 +1,11 @@
+version: v2
+clean: true
+inputs:
+  - directory: proto
+plugins:
+  - local: protoc-gen-es
+    out: lib/proto
+    opt:
+      - target=js+dts
+      - import_extension=js
+      - json_types=true

@@ -1,7 +1,7 @@
 import type { Context } from "../koa";
 import User from "../user/User";
 import * as config from "../config";
-import moment from "moment";
+import { subDays } from "date-fns";
 import { OAuth2Client } from "google-auth-library";
 import { Token } from "../token/token-schema";
 import { authenticate, withSession } from "./auth-service";
@@ -15,26 +15,30 @@ export async function loginWithTokenQuery(ctx: Context) {
     logger.warn("Invalid token used for login %s", ctx.params.token);
     ctx.throw(404);
   }
-  const [device, user] = await User.findDeviceById(payload.deviceId);
-  if (!device) {
+  const owner = await User.findDeviceById(payload.deviceId);
+  if (!owner) {
     logger.warn("Device not found for token login %s", payload.deviceId);
     ctx.throw(404);
   }
-  device.ip = ctx.ip;
+  const { user, device } = owner;
   Object.assign(device, {
     ip: ctx.ip,
-    ...User.parseUserAgent(ctx.request.headers["user-agent"]!),
+    ...User.parseUserAgent(ctx.request.headers["user-agent"] ?? ""),
   });
-  await user!.save();
+  await user.save();
   await withSession(ctx, device, user);
-  logger.info("User logged in with token %s", user?.id);
+  logger.info("User logged in with token %s", user.id);
   return ctx.redirect("/");
 }
 
 export async function loginWithGoogle(ctx: Context) {
-  const client = new OAuth2Client(config.google.clientId);
+  const clientId = config.google.clientId;
+  if (!clientId) {
+    ctx.throw(503, "Google login is not configured");
+  }
+  const client = new OAuth2Client(clientId);
   const ticket = await client.verifyIdToken({
-    audience: config.google.clientId,
+    audience: clientId,
     idToken: ctx.request.body.token,
   });
   const payload = ticket.getPayload();
@@ -68,7 +72,7 @@ export async function loginWithGoogle(ctx: Context) {
 
 export async function logout(ctx: Context) {
   ctx.cookies.set(config.session.key, "", {
-    expires: moment().subtract(1, "day").toDate(),
+    expires: subDays(new Date(), 1),
   });
   await ctx.state.user.removeDevice(ctx.state.device._id);
   logger.info("User logged out %s", ctx.state.user.id);

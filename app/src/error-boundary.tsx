@@ -1,80 +1,54 @@
-import { css } from "@emotion/react";
-import { Component, type ReactNode } from "react";
-import { Accordion, AccordionDetails, AccordionSummary, Button, Card, CardContent, Center, Typography } from "@yacs/ui";
-import { ExpandMore } from "@yacs/ui/icons";
+import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Accordion, AccordionDetails, AccordionSummary, Button, Card, CardContent, Center, Typography } from "src/components/ui";
+import { ExpandMore } from "src/components/icons";
 import { isProduction } from "./config";
 interface IState {
-  hasError: boolean;
   error?: Error;
 }
 interface IProps {
   children: ReactNode;
 }
 export class ErrorBoundary extends Component<IProps, IState> {
-  state: IState = { hasError: false };
+  state: IState = {};
 
-  static getDerivedStateFromError(error: Error) {
-    console.error({ error });
-    // Update state so the next render will show the fallback UI.
-    return { hasError: true };
+  static getDerivedStateFromError(error: Error): IState {
+    return { error };
   }
 
-  componentDidCatch(error: Error, errorInfo: any) {
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error({ error, errorInfo });
-    if (!isProduction) {
-      throw error;
-    }
-    // You can also log the error to an error reporting service
-    this.setState({ error });
   }
 
   render() {
-    if (this.state.hasError && this.state.error) {
-      return (
-        <Center>
-          <div
-            css={css`
-              width: 100%;
-            `}
-          >
-            <Card>
-              <CardContent>
-                <Center
-                  css={css`
-                    height: 200px;
-                  `}
-                >
-                  <div>
-                    <h3>{this.state.error.message}</h3>
-                    <Button onClick={() => window.location.reload()}>Try again</Button>
-                  </div>
-                </Center>
-              </CardContent>
-            </Card>
+    const { error } = this.state;
+    if (!error) {
+      return this.props.children;
+    }
+    return (
+      <Center>
+        <div className="w-full">
+          <Card>
+            <CardContent>
+              <Center className="h-50">
+                <div>
+                  <h3>{error.message}</h3>
+                  <Button onClick={() => window.location.reload()}>Try again</Button>
+                </div>
+              </Center>
+            </CardContent>
+          </Card>
+          {!isProduction && (
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMore />}>
                 <Typography>Logs</Typography>
               </AccordionSummary>
-              <AccordionDetails
-                css={css`
-                  background: #f1f1f1;
-                  overflow: auto;
-                `}
-              >
-                <pre
-                  css={css`
-                    max-width: 100%;
-                    word-wrap: break-word;
-                  `}
-                >
-                  {this.state.error.stack}
-                </pre>
+              <AccordionDetails className="overflow-auto bg-canvas">
+                <pre className="max-w-full whitespace-pre-wrap wrap-break-word">{error.stack}</pre>
               </AccordionDetails>
             </Accordion>
-          </div>
-        </Center>
-      );
-    }
-    return this.props.children;
+          )}
+        </div>
+      </Center>
+    );
   }
 }

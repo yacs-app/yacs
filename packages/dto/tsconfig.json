@@ -3,14 +3,14 @@
     "incremental": true,
     "target": "ESNext",
     "module": "NodeNext",
+    "rootDir": "src",
     "outDir": "lib",
-    "experimentalDecorators": true,
     "declaration": true,
     "declarationMap": true,
-    "emitDecoratorMetadata": true,
     "skipLibCheck": true,
     "moduleResolution": "NodeNext",
-    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
+    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo",
+    "strict": true
   },
   "include": ["src/**/*.ts"]
 }

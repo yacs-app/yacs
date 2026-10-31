@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, TextField, Button, CircularProgress } from "@yacs/ui";
+import { Alert, TextField, Button, CircularProgress } from "src/components/ui";
 import { useNavigate } from "react-router";
 import { useConnect } from "../conversation-hooks";
 
@@ -12,7 +12,7 @@ export function Connect(props: IProps) {
   const [username, setUsername] = useState("");
   const history = useNavigate();
   const [connectUser] = useConnect();
-  const handleConnect = async (e: any) => {
+  async function handleConnect(e: any) {
     e.preventDefault();
     setConnecting(true);
     try {
@@ -24,7 +24,7 @@ export function Connect(props: IProps) {
       setError(err.response?.data ?? err.message);
       setConnecting(false);
     }
-  };
+  }
 
   return (
     <form onSubmit={handleConnect} autoComplete="off">

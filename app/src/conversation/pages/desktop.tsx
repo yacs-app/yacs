@@ -1,16 +1,22 @@
 import { ConversationContainer } from "../components/conversation.container";
 import { useState } from "react";
-import { TextField } from "@yacs/ui";
-import { flex, padding } from "src/styles/css";
+import { Launcher } from "../components/launcher";
+import { SearchField } from "../components/search-field";
+import { useCreateConversation } from "../conversation-hooks";
 
-export default function ConversationPageDesktop() {
+export function ConversationPageDesktop() {
   const [query, setQuery] = useState("");
+  const createConversation = useCreateConversation();
   return (
-    <div css={[flex("column"), { height: "100%" }]}>
-      <div css={[padding()]}>
-        <TextField placeholder="Search here..." fullWidth value={query} onChange={(e) => setQuery(e.target.value)} />
+    <div className="flex h-full flex-col">
+      <header className="flex items-center justify-between px-5 pb-3 pt-5">
+        <h1 className="m-0 text-2xl font-bold tracking-tight text-ink">Chats</h1>
+        <Launcher variant="icon" onNewChat={createConversation} />
+      </header>
+      <div className="px-4 pb-2">
+        <SearchField value={query} onChange={setQuery} />
       </div>
-      <div css={flex.flex(1)}>
+      <div className="min-h-0 flex-1">
         <ConversationContainer query={query} />
       </div>
     </div>

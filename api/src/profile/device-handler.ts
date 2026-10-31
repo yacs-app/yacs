@@ -1,4 +1,4 @@
-import moment from "moment";
+import { addHours } from "date-fns";
 import type { Context } from "../koa";
 import type { IDevice } from "../user/User";
 import { Token } from "../token/token-schema";
@@ -26,6 +26,6 @@ export async function remove(ctx: Context) {
 
 export async function create(ctx: Context) {
   const device = await ctx.state.user.addDevice("");
-  const token = await Token.create({ deviceId: device.id }, moment().add(2, "hours").toDate());
+  const token = await Token.create({ deviceId: device.id }, addHours(new Date(), 2));
   ctx.body = { device: toDevice(device), token: token.id };
 }

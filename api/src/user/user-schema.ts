@@ -1,7 +1,17 @@
-import { Schema, type Types, type Document, type ObjectId } from "mongoose";
+import { Schema, type Types, type HydratedDocument } from "mongoose";
 
-import { deviceSchema, type IDevice } from "./device-schema";
+import { deviceSchema, type IDevice, type IDeviceDoc } from "./device-schema";
 import { type IGeoLocation, locationSchema } from "./location-schema";
+
+export interface IPhoto {
+  thumb: string;
+  large: string;
+}
+
+export interface IDiscoverSetting {
+  enabled: boolean;
+  updatedAt: Date;
+}
 
 export interface INotificationSetting {
   message: boolean;
@@ -19,23 +29,21 @@ export interface IUserProps {
   isOnline: boolean;
   lastSeen: Date;
   notificationSetting?: INotificationSetting;
-  devices: Types.DocumentArray<IDevice>;
+  devices: Types.DocumentArray<IDeviceDoc, IDevice>;
   isPublic: boolean;
-  photo?: { thumb: string; large: string };
+  photo?: IPhoto;
   location?: IGeoLocation;
-  discover: {
-    enabled: boolean;
-    updatedAt: Date;
-  };
+  discover: IDiscoverSetting;
   label: string[];
 }
 
-export interface IUser extends Document, IUserProps {
-  _id: ObjectId;
+export interface IUserDoc extends IUserProps {
+  _id: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
-export const schema = new Schema<IUser>(
+export type IUser = HydratedDocument<IUserDoc>;
+export const schema = new Schema<IUserDoc>(
   {
     name: String,
     tmpName: String,

@@ -1,10 +1,10 @@
-import Axios from "axios";
-import { Conversation } from "@yacs/dto/conversation";
+import Axios, { AxiosError } from "axios";
+import { ConversationSchema } from "@yacs/dto/proto/conversation";
 import { type IConversation } from "./types";
 import { conversationSchemaToConversation } from "./schema-converter";
 import { store } from "../store";
 import type { IUser } from "../user/types";
-import { request } from "src/helpers/request";
+import { errorMessage, request } from "src/helpers/request";
 import { conversationActions } from "./redux/conversation-slice";
 import { getSocket } from "src/socket";
 import { MessageEvent } from "@yacs/dto/events";
@@ -12,12 +12,11 @@ import { fetchConversations } from "src/app/app.service";
 import * as notify from "./../helpers/notification";
 import { updateConversation } from "./refresh";
 import { updateSeen } from "src/message/message-service";
+import { loadMessages } from "src/message/message-history";
+import { messageActions } from "src/message/redux/message-slice";
+import { deleteConversation } from "src/db/message-db";
+import { deleteConversationMedia } from "src/db/media-store";
 import * as notificationAction from "../notification/notification.action";
-
-function bufferToString(buff: ArrayBuffer) {
-  const decoder = new TextDecoder();
-  return decoder.decode(buff);
-}
 
 export const fetchAll = fetchConversations;
 
@@ -27,17 +26,29 @@ export async function acceptCode(code: string) {
   try {
     const { data } = await Axios.post<IConversation>("/api/conversations/accept", { code });
     return data;
-  } catch (err: any) {
-    throw new Error(err.response?.data ?? err.message);
+  } catch (err) {
+    throw new Error(errorMessage(err));
   }
 }
 
+async function showLocalMessages(conversation: IConversation) {
+  const messages = await loadMessages(conversation);
+  store.dispatch(messageActions.load({ conversationId: conversation._id, messages }));
+}
+
 export async function fetch(id: string) {
+  const known = store.getState().conversation.data.find((c) => c._id === id);
+  const local = known && !known.isGroup ? showLocalMessages(known) : undefined;
   try {
-    const [conversation] = await request.get<Conversation>(`/api/conversations/${id}`, Conversation);
-    return conversationSchemaToConversation(conversation);
-  } catch (err: any) {
-    throw err.response ? new Error(bufferToString(err.response.data)) : err;
+    const [data] = await request.get(`/api/conversations/${id}`, ConversationSchema);
+    const conversation = conversationSchemaToConversation(data);
+    if (!conversation.isGroup) {
+      await (local ?? showLocalMessages(conversation));
+    }
+    return conversation;
+  } catch (err) {
+    await local;
+    throw err instanceof AxiosError ? new Error(errorMessage(err)) : err;
   }
 }
 
@@ -53,8 +64,8 @@ export async function connect(id: string) {
   try {
     const { data } = await Axios.post<IConversation>(`/api/connect/${id}`);
     return data;
-  } catch (err: any) {
-    throw new Error(err.response?.data ?? err.message);
+  } catch (err) {
+    throw new Error(errorMessage(err));
   }
 }
 
@@ -70,7 +81,12 @@ interface ITyping {
 }
 
 const conversationTimers: Map<string, Timeout> = new Map();
-const conversationTyping: Map<string, { timer?: any; status: boolean }> = new Map();
+interface TypingState {
+  timer?: ReturnType<typeof setTimeout>;
+  status: boolean;
+}
+
+const conversationTyping = new Map<string, TypingState>();
 
 export function sendTyping(conversationId: string, status: boolean) {
   if (conversationTyping.has(conversationId)) {
@@ -120,6 +136,7 @@ export function onTyping(payload: ITyping) {
 export async function removeConversation(conversation: IConversation) {
   store.dispatch(conversationActions.remove(conversation));
   await Axios.delete(`/api/conversations/${conversation._id}`);
+  await Promise.all([deleteConversation(conversation._id), deleteConversationMedia(conversation._id)]);
 }
 
 export function onNewConversation(payload: IConversation) {
@@ -133,6 +150,9 @@ export function onNewConversation(payload: IConversation) {
 
 export function onRemoveConversation(payload: Pick<IConversation, "_id">) {
   store.dispatch(conversationActions.remove(payload));
+  Promise.all([deleteConversation(payload._id), deleteConversationMedia(payload._id)]).catch((err) =>
+    console.warn("Unable to delete local messages", err),
+  );
 }
 
 export function onReconnect() {
@@ -148,6 +168,6 @@ export function onWakeUp() {
   if (!conversation) {
     return;
   }
-  store.dispatch(notificationAction.clearByRef(conversation._id) as any);
+  store.dispatch(notificationAction.clearByRef(conversation._id));
   updateSeen(conversation);
 }

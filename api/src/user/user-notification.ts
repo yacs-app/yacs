@@ -1,9 +1,9 @@
-import * as config from "../config";
+import { vapidKeys } from "../libs/keys";
 import type { IDevice, INotificationSetting } from "./User";
 import type User from "./User";
 import webPush, { type PushSubscription, type SendResult } from "web-push";
 
-webPush.setVapidDetails("mailto:adil.sudo@gmail.com", config.webPush.publicKey!, config.webPush.privateKey!);
+webPush.setVapidDetails("mailto:adil.sudo@gmail.com", vapidKeys.publicKey, vapidKeys.privateKey);
 
 export default class Notification {
   static defaultSetting: INotificationSetting = {

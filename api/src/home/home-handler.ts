@@ -5,6 +5,7 @@ import * as jwt from "../libs/jwt";
 import * as config from "../config";
 import { authenticate, setSession } from "../auth/auth-service";
 import { createLogger } from "../libs/logger";
+import { vapidKeys } from "../libs/keys";
 
 const logger = createLogger("home/controller");
 
@@ -58,4 +59,15 @@ export async function init(ctx: Context) {
   const [tokenA, device] = await authenticate(ctx, user);
   logger.info("New guest user created %s", user.id);
   ctx.body = { user: user.payload(), token: tokenA, device: { _id: device.id, notification: false } };
+}
+
+interface ClientConfig {
+  vapidPublicKey: string;
+  googleClientId: string;
+}
+
+export function clientConfig(ctx: Context) {
+  const body: ClientConfig = { vapidPublicKey: vapidKeys.publicKey, googleClientId: config.google.clientId ?? "" };
+  ctx.set("Cache-Control", "no-cache");
+  ctx.body = body;
 }

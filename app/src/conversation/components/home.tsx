@@ -1,86 +1,75 @@
-import styled from "@emotion/styled";
+import { useState, type ReactNode } from "react";
+import { Button, CircularProgress } from "src/components/ui";
+import {
+  LinkRounded as LinkIcon,
+  FolderSharedOutlined as FilesIcon,
+  ForumOutlined as ChatIcon,
+  EditOutlined as NewChatIcon,
+} from "src/components/icons";
 import LogoIcon from "../../assets/logo.svg?react";
-import ShareFileIcon from "../../assets/files-and-folders.svg?react";
-import ChatIcon from "../assets/chat-icon.svg?react";
-import ConnectIcon from "../../assets/link.svg?react";
+import { useCreateConversation } from "../conversation-hooks";
 
-const Container = styled.div`
-  color: #444;
-  flex: 1 1 auto;
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  overflow: auto;
-  background: #fff;
-  height: 100%;
-  flex-direction: column;
-  padding: 30px 0;
-`;
+interface FeatureProps {
+  icon: ReactNode;
+  title: string;
+  body: string;
+}
 
-const Content = styled.div`
-  width: 200px;
-`;
-
-const Logo = styled(LogoIcon)`
-  --size: 56px;
-  height: var(--size);
-  width: var(--size);
-`;
-
-const Brand = styled.span`
-  font-weight: 400;
-  font-size: 2.2em;
-  color: teal;
-  margin-left: 10px;
-  transform: scaleY(1.4);
-`;
-
-const Story = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 40px;
-  > div {
-    font-weight: bold;
-  }
-`;
-
-export default function Home() {
+function Feature({ icon, title, body }: FeatureProps) {
   return (
-    <Container>
-      <Content>
-        <div className="row center middle">
-          <Logo />
-          <Brand>YACS</Brand>
+    <li className="flex items-start gap-4 rounded-2xl border border-line bg-surface p-4 text-left">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-dark">{icon}</span>
+      <span>
+        <span className="block font-semibold text-ink">{title}</span>
+        <span className="mt-0.5 block text-[13px] leading-relaxed text-muted">{body}</span>
+      </span>
+    </li>
+  );
+}
+
+export function Home() {
+  const createConversation = useCreateConversation();
+  const [creating, setCreating] = useState(false);
+
+  async function handleStart() {
+    setCreating(true);
+    try {
+      await createConversation();
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  return (
+    <div className="flex h-full flex-1 flex-col items-center justify-center overflow-auto bg-canvas px-6 pb-28 pt-10 md:pb-10">
+      <div className="w-full max-w-md text-center">
+        <div className="mx-auto grid size-20 place-items-center rounded-3xl bg-surface shadow-[0_12px_32px_-12px_rgb(13_148_136/0.45)] ring-1 ring-line">
+          <LogoIcon className="size-11" />
         </div>
-        <div className="text-center">
-          <small>Yet another chatting software.</small>
-        </div>
-        <div>
-          <Story>
-            <div>Connect</div>
-            <ConnectIcon height={100} />
-          </Story>
-          <Story>
-            <ShareFileIcon height={100} />
-            <div>Share files</div>
-          </Story>
-          <Story>
-            <div>And chat</div>
-            <ChatIcon height={100} />
-          </Story>
-        </div>
-      </Content>
-      <div
-        style={{
-          width: "100%",
-          textAlign: "right",
-          paddingRight: 80,
-          marginTop: 40,
-        }}
-      >
-        Let&apos;s start with taping on little plus button sitting in the corner.
+        <h1 className="mb-2 mt-6 text-[28px] font-bold leading-tight tracking-tight text-ink">Talk to anyone, privately.</h1>
+        <p className="m-0 text-[15px] leading-relaxed text-muted">
+          Chat, call and share files without ever swapping phone numbers. Start a conversation and send the link.
+        </p>
+        <ul className="m-0 mt-8 flex list-none flex-col gap-3 p-0">
+          <Feature
+            icon={<LinkIcon />}
+            title="Connect with a link"
+            body="Every chat gets a shareable invite — no contacts needed."
+          />
+          <Feature icon={<FilesIcon />} title="Share large files" body="Send files directly, device to device." />
+          <Feature icon={<ChatIcon />} title="Chat in real time" body="Typing indicators, read receipts, replies and calls." />
+        </ul>
+        <Button
+          variant="contained"
+          size="large"
+          onClick={handleStart}
+          disabled={creating}
+          startIcon={creating ? <CircularProgress size={18} color="inherit" /> : <NewChatIcon />}
+          className="mt-8! px-7! py-3!"
+        >
+          Start a new chat
+        </Button>
       </div>
-    </Container>
+    </div>
   );
 }

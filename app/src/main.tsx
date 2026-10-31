@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import type { App as AppType } from "./app/components/app";
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router";
-import { QueryClient, QueryClientProvider } from "react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { store } from "./store";
 
@@ -10,10 +10,11 @@ import { Initialize } from "./app/components/initialize";
 import { SocketProvider } from "./socket-listener";
 import { ErrorBoundary } from "./error-boundary";
 import { StrictMode, type ReactElement } from "react";
-import { Global } from "./styles/global";
 import { listenEvents } from "./socket-events";
 import { getSocket } from "./socket";
-import "./styles/main.scss";
+import { startBackgroundSync } from "./app/startup";
+import "@fontsource-variable/plus-jakarta-sans";
+import "./styles/main.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,10 +22,13 @@ const queryClient = new QueryClient({
   },
 });
 
-function Providers({ children }: { children: ReactElement }) {
+interface ProvidersProps {
+  children: ReactElement;
+}
+
+function Providers({ children }: ProvidersProps) {
   return (
     <ErrorBoundary>
-      <Global />
       <QueryClientProvider client={queryClient}>
         <Provider store={store}>
           <SocketProvider>
@@ -48,4 +52,5 @@ export function renderApp(App: typeof AppType, el: HTMLDivElement) {
       </Providers>
     </StrictMode>,
   );
+  startBackgroundSync();
 }

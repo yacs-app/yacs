@@ -1,10 +1,23 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, type Draft, type PayloadAction } from "@reduxjs/toolkit";
 import { conversations } from "src/app/app.service";
 import type { IConversation, IConversationState } from "../types";
 import { messageActions } from "src/message/redux/message-slice";
 import { fetchConversationThunk } from "./thunk";
 import type { IMessage } from "src/message/message-types";
 import { truncate } from "src/helpers/string";
+
+interface IndexedConversation extends IConversation {
+  index: number;
+}
+
+interface ConversationActivity {
+  messages: Pick<IMessage, "createdAt">[];
+  updatedAt: Date;
+}
+
+function activityTime(conversation: ConversationActivity) {
+  return new Date(conversation.messages[0]?.createdAt ?? conversation.updatedAt).getTime();
+}
 
 // Performance optimization: Create lookup objects for O(1) operations
 interface OptimizedConversationState extends IConversationState {
@@ -23,27 +36,29 @@ const initialState: OptimizedConversationState = {
 };
 
 // Helper functions for object map maintenance (compatible with WritableDraft)
-function rebuildConversationMap(state: any) {
+type ConversationDraft = Draft<OptimizedConversationState>;
+
+function rebuildConversationMap(state: ConversationDraft) {
   state.conversationMap = {};
-  state.data.forEach((conv: any, index: number) => {
+  state.data.forEach((conv, index) => {
     state.conversationMap[conv._id] = index;
   });
 }
 
-function updateConversationMap(state: any, id: string, index: number) {
+function updateConversationMap(state: ConversationDraft, id: string, index: number) {
   state.conversationMap[id] = index;
 }
 
-function removeFromConversationMap(state: any, id: string) {
+function removeFromConversationMap(state: ConversationDraft, id: string) {
   delete state.conversationMap[id];
 }
 
 // Fast conversation lookup by ID (O(1) instead of O(n))
-function findConversationIndex(state: any, id: string): number {
+function findConversationIndex(state: ConversationDraft, id: string): number {
   return state.conversationMap[id] ?? -1;
 }
 
-function moveConversationToTop(state: any, index: number) {
+function moveConversationToTop(state: ConversationDraft, index: number) {
   if (index === 0) return; // Already at top
 
   const conversation = state.data[index];
@@ -105,7 +120,7 @@ export const conversationSlice = createSlice({
       }
     },
 
-    update(state, action: PayloadAction<Partial<IConversation & { index: number }>>) {
+    update(state, action: PayloadAction<Partial<IndexedConversation>>) {
       const { payload } = action;
       // Optimized: Use provided index or fast lookup
       const index = payload.index ?? findConversationIndex(state, payload._id!);
@@ -124,6 +139,32 @@ export const conversationSlice = createSlice({
           Object.assign(conversation.user, action.payload);
         }
       });
+    },
+
+    refreshAll(state, action: PayloadAction<IConversation[]>) {
+      const existing = new Map(state.data.map((conversation) => [conversation._id, conversation]));
+      state.data = action.payload.map((server) => {
+        const local = existing.get(server._id);
+        if (!local) {
+          return server;
+        }
+        const localMessages = server.isGroup ? {} : { messages: local.messages, unreads: local.unreads };
+        return {
+          ...server,
+          ...localMessages,
+          typing: local.typing,
+          reply: local.reply,
+          isFetched: local.isFetched,
+          isFetching: local.isFetching,
+        };
+      });
+      state.data.sort((a, b) => activityTime(b) - activityTime(a));
+      rebuildConversationMap(state);
+    },
+
+    sortByActivity(state) {
+      state.data.sort((a, b) => activityTime(b) - activityTime(a));
+      rebuildConversationMap(state);
     },
 
     addReply(state, action: PayloadAction<IMessage>) {
@@ -170,8 +211,18 @@ export const conversationSlice = createSlice({
     builder.addCase(fetchConversationThunk.fulfilled, (state, action) => {
       // Optimized: Use fast lookup with safety check
       const index = findConversationIndex(state, action.meta.arg);
+      if (index === -1) {
+        return;
+      }
+      const { messages, unreads, ...details } = action.payload;
+      const local = action.payload.isGroup ? { messages, unreads } : {};
+      Object.assign(state.data[index], { ...details, ...local, isFetching: false, isFetched: true });
+    });
+
+    builder.addCase(fetchConversationThunk.rejected, (state, action) => {
+      const index = findConversationIndex(state, action.meta.arg);
       if (index !== -1) {
-        Object.assign(state.data[index], { ...action.payload, isFetching: false, isFetched: true });
+        state.data[index].isFetching = false;
       }
     });
   },

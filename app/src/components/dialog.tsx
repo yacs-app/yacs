@@ -12,7 +12,11 @@ interface AlertDialogProps {
 }
 const DialogContext = createContext<[AlertDialogProps, Dispatch<SetStateAction<AlertDialogProps>>]>([] as any);
 
-export function DialogProvider({ children }: { children: ReactNode }) {
+interface DialogProviderProps {
+  children: ReactNode;
+}
+
+export function DialogProvider({ children }: DialogProviderProps) {
   const [state, setState] = useState<AlertDialogProps>(() => ({ open: false }));
   return (
     <DialogContext.Provider value={[state, setState]}>
@@ -46,7 +50,7 @@ export function useConfirm(title = "Confirmation") {
 
   return (message: string, callback?: () => Promise<void>) => {
     return new Promise<any>((resolve) => {
-      const onConfirm = async () => {
+      async function onConfirm() {
         if (callback) {
           try {
             setContext((x) => ({ ...x, loading: true }));
@@ -60,11 +64,11 @@ export function useConfirm(title = "Confirmation") {
         }
         setContext({ open: false });
         resolve(true);
-      };
-      const onCancel = () => {
+      }
+      function onCancel() {
         setContext({ open: false });
         resolve(false);
-      };
+      }
       setContext({ open: true, type: "confirm", title, message, onConfirm, onCancel });
     });
   };
@@ -74,10 +78,10 @@ export function useAlert() {
   const [, setContext] = useContext(DialogContext);
   return (message: string, title = "Confirmation") => {
     return new Promise<boolean>((resolve) => {
-      const onConfirm = () => {
+      function onConfirm() {
         setContext({ open: false });
         resolve(true);
-      };
+      }
       setContext({ open: true, type: "alert", title, message, onConfirm });
     });
   };

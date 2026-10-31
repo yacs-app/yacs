@@ -1,31 +1,59 @@
 import path from "path";
+import { pathToFileURL } from "url";
+import { env } from "./libs/env";
 
 export const root = path.resolve(process.cwd(), "..");
+export const rootUrl = pathToFileURL(root + path.sep);
+
+function mediaPath(url: URL) {
+  if (url.protocol !== "file:") {
+    throw new Error(`MEDIA_URL scheme "${url.protocol}" is not supported, use file://`);
+  }
+  return url;
+}
 
 export const google = {
-  clientId: process.env.GOOGLE_AUTH_CLIENT,
+  clientId: env.optional("GOOGLE_AUTH_CLIENT"),
 };
 
 export const session = {
   key: "YACSSESSION",
-} as const;
-
-export const app = {
-  port: process.env.PORT || 3000,
-  privateKey: process.env.PRIVATE_KEY!,
+  secure: env.bool("COOKIE_SECURE", false),
+  days: env.int("SESSION_DAYS", 30),
 };
 
-export const webPush = {
-  publicKey: process.env.WEBPUSH_PUBLIC_KEY,
-  privateKey: process.env.WEBPUSH_PRIVATE_KEY,
+export const app = {
+  port: env.int("PORT", 3000),
+  key: env("APP_KEY"),
+  trustProxy: env.bool("TRUST_PROXY", true),
+};
+
+export const rateLimit = {
+  enabled: env.bool("RATE_LIMIT_ENABLED", true),
+  max: env.int("RATE_LIMIT_MAX", 100),
+  windowSeconds: env.int("RATE_LIMIT_WINDOW_SECONDS", 60),
+};
+
+export const uploads = {
+  maxImageKb: env.int("MAX_IMAGE_KB", 10 * 1024),
+};
+
+export const retention = {
+  guestDays: env.int("GUEST_RETENTION_DAYS", 30),
 };
 
 export const paths = {
   public: path.resolve(root, "public"),
-  media: path.resolve(root, process.env.MEDIA_PATH ?? "media"),
+  media: mediaPath(env.url("MEDIA_URL", "file://./public/media", rootUrl)),
+};
+
+export const turn = {
+  urls: env.strings("TURN_URLS"),
+  secret: env.optional("TURN_SECRET"),
+  ttl: env.int("TURN_TTL_SECONDS", 24 * 60 * 60),
 };
 
 export const database = {
-  redis: process.env.REDIS_HOST ?? "redis://localhost",
-  mongo: process.env.MONGO_DB ?? "mongodb://127.0.0.1/yacs",
+  redis: env("CACHE_URL", "redis://localhost"),
+  mongo: env("DB_URL", "mongodb://127.0.0.1/yacs"),
 };

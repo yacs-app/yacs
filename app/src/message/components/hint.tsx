@@ -1,15 +1,21 @@
 import { useState, useEffect, useMemo } from "react";
-import { sleep } from "../../helpers/timer";
+import { sleep } from "@yacs/utils/time";
 import type { IMessage } from "../message-types";
-import { Reply as ReplyIcon } from "@yacs/ui/icons";
-import type { TooltipProps } from "@yacs/ui";
+import { Reply as ReplyIcon } from "src/components/icons";
+import type { TooltipProps } from "src/components/ui";
 
 const REPLY_HINT = "hint:reply";
 const SELECT_HINT = "hint:select";
 const FILE_HINT = "hint:file";
 const IMAGE_HINT = "hint:image";
 
-(window as any).clearHint = () => {
+declare global {
+  interface Window {
+    clearHint(): void;
+  }
+}
+
+window.clearHint = () => {
   [REPLY_HINT, SELECT_HINT, FILE_HINT, IMAGE_HINT].forEach((h) => localStorage.removeItem(h));
 };
 
@@ -17,10 +23,14 @@ let hasReplyHint = localStorage.getItem(REPLY_HINT) === "1";
 let hasSelectHint = localStorage.getItem(SELECT_HINT) === "1";
 let hasFiletHint = localStorage.getItem(FILE_HINT) === "1";
 
-export const useHint = (message: IMessage, _effect: any[] = []) => {
+function placement(message: IMessage): TooltipProps["placement"] {
+  return message.isAuthor ? "top-end" : "top-start";
+}
+
+export function useHint(message: IMessage) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    let timer: any = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     if (message.type === "info") {
       return;
     }
@@ -51,20 +61,20 @@ export const useHint = (message: IMessage, _effect: any[] = []) => {
   return {
     open,
     title: message.isAuthor ? (
-      "Double tap to select message"
+      "Press and hold to select"
     ) : (
       <>
         <ReplyIcon style={{ fontSize: "1.3em" }} /> Swipe right to reply
       </>
     ),
-    placement: message.isAuthor ? "top-end" : "top-start",
+    placement: placement(message),
     close() {
       setOpen(false);
     },
   };
-};
+}
 
-export const useComposerHint = () => {
+export function useComposerHint() {
   const [open, setOpen] = useState(false);
   const wakeUp = useMemo(
     () => async () => {
@@ -92,4 +102,4 @@ export const useComposerHint = () => {
       setOpen(false);
     },
   } as Omit<TooltipProps, "children">;
-};
+}

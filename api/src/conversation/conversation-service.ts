@@ -1,20 +1,28 @@
-import { MessageEvent } from "@yacs/dto/events";
+import { ConversationEvent, MessageEvent } from "@yacs/dto/events";
+import { mirrorMessage } from "../envelope/envelope-service";
 import User from "../user/User";
 import { io } from "../server";
-import { Conversation as ConversationSchema } from "@yacs/dto/conversation";
 import type { Conversation } from "./conversation-model";
 import { Message } from "../message/message-model";
-import { toPlainObject } from "../libs/object";
-import { Types, type ObjectId } from "mongoose";
+import { Types } from "mongoose";
 import type { IConversation } from "./conversation-schema";
 import { createLogger } from "../libs/logger";
+import type { IPhoto } from "../user/user-schema";
 
 const logger = createLogger("conversation/service");
 
 export async function acceptConversation(conversation: Conversation, currentUser: User) {
   const message = await conversation.accept(currentUser);
+  if (!message) {
+    return null;
+  }
+  const mirrored = mirrorMessage(conversation, message);
   for await (const user of conversation.getUsers(currentUser)) {
-    io.to(user.id).emit(MessageEvent.CREATE, message, currentUser);
+    if (mirrored) {
+      io.to(user.id).emit(ConversationEvent.UPDATE, { _id: conversation.id, user: toContact(currentUser) });
+    } else {
+      io.to(user.id).emit(MessageEvent.CREATE, message, currentUser);
+    }
     if (!user?.isConnected && user.notification.setting.accept) {
       user.notification.send({
         title: `${user.name}`,
@@ -29,65 +37,41 @@ export async function acceptConversation(conversation: Conversation, currentUser
   return conversation;
 }
 
-export function buildConversationResponse(conversation: Conversation) {
-  return ConversationSchema.encode(toPlainObject(conversation)).finish();
-}
-
 interface UserLookupData {
   _id: Types.ObjectId;
   name?: string;
   tmpName?: string;
   isOnline: boolean;
-  photo?: { thumb: string; large: string };
+  lastSeen?: Date;
+  photo?: IPhoto;
 }
 
-interface UnreadCountData {
-  _id: Types.ObjectId;
-  unreads: Types.ObjectId[];
+interface Contact {
+  _id: string;
+  name?: string;
+  isOnline: boolean;
+  lastSeen?: Date;
+  photo?: IPhoto;
+  avatar?: string;
 }
 
-export async function batchFetchUsers(userIds: string[]): Promise<Map<string, UserLookupData>> {
-  if (userIds.length === 0) {
-    return new Map();
-  }
-
-  const users = await User.model.find({ _id: { $in: userIds } }, "name tmpName isOnline photo").lean<UserLookupData[]>();
-
-  const userMap = new Map<string, UserLookupData>();
-  users.forEach((user) => userMap.set(user._id.toString(), user));
-  return userMap;
+function toContact(user: User): Contact {
+  const { photo, lastSeen, isOnline } = user.attributes;
+  return { _id: user.id, name: user.name, isOnline, lastSeen, photo, avatar: photo?.thumb };
 }
 
-export async function batchFetchUnreadCounts(conversationIds: ObjectId[], userId: ObjectId): Promise<Map<string, string[]>> {
+export function batchFetchUsers(userIds: string[]) {
+  return User.findMapByIds<UserLookupData>(userIds, "name tmpName isOnline lastSeen photo");
+}
+
+export async function batchFetchUnreadCounts(
+  conversationIds: Types.ObjectId[],
+  userId: Types.ObjectId,
+): Promise<Map<string, string[]>> {
   if (conversationIds.length === 0) {
     return new Map();
   }
-
-  const unreadCounts = await Message.model.aggregate<UnreadCountData>([
-    {
-      $match: {
-        conversationId: { $in: conversationIds },
-        userId: { $ne: userId },
-        status: { $lt: 2 }, // MessageStatus.SEEN = 2
-      },
-    },
-    {
-      $group: {
-        _id: "$conversationId",
-        unreads: { $push: "$_id" },
-      },
-    },
-  ]);
-
-  const unreadMap = new Map<string, string[]>();
-  unreadCounts.forEach((item) => {
-    unreadMap.set(
-      item._id.toString(),
-      item.unreads.map((id) => id.toString()),
-    );
-  });
-
-  return unreadMap;
+  return Message.getUnreadsByConversation(conversationIds, userId);
 }
 
 export function buildConversationWithDetails(
@@ -125,6 +109,7 @@ export function buildConversationWithDetails(
           _id: userData._id.toString(),
           name: userData.name || userData.tmpName,
           isOnline: userData.isOnline,
+          lastSeen: userData.lastSeen?.toISOString(),
           photo: userData.photo,
         };
       }

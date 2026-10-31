@@ -1,5 +1,5 @@
-import { useScreen } from "@yacs/hooks";
-import { Dialog } from "@yacs/ui";
+import { useScreen } from "src/hooks";
+import { Dialog } from "src/components/ui";
 import { forwardRef, type ReactNode } from "react";
 import { App, type AppProps } from "./app";
 

@@ -1,101 +1,29 @@
 import React, { useState, useMemo } from "react";
 import { type IConversation } from "../types";
 import { toThumb, getUserColor } from "../../helpers/name";
-import { useDispatch } from "src/store/hooks";
-import { useScreen } from "@yacs/hooks";
-import componentLoader from "../../components/component-loader";
-import {
-  Wait,
-  Badge,
-  Menu,
-  MenuItem,
-  IconButton,
-  Avatar,
-  ListItemAvatar,
-  List,
-  ListItemText,
-  Time,
-  ListItemButton,
-} from "@yacs/ui";
-import { MoreVert as MoreVertIcon } from "@yacs/ui/icons";
-import Launcher from "./launcher";
-import { FixedSizeList } from "react-window";
-import AutoSizer from "react-virtualized-auto-sizer";
-import type { IMessage } from "../../message/message-types";
+import { useScreen } from "src/hooks";
+import { componentLoader } from "../../components/component-loader";
+import { Wait, Menu, MenuItem, IconButton, Avatar, Time, LongPress } from "src/components/ui";
+import { MoreHoriz as MoreIcon } from "src/components/icons";
+import { Launcher } from "./launcher";
+import { List as VirtualList, type RowComponentProps } from "react-window";
 import { useConfirm } from "../../components/dialog";
-import { css } from "@emotion/react";
-import { conversationsClass } from "../styles/conversation.style";
-import { useActiveConversationId } from "../conversation-hooks";
-import { background } from "src/styles/css";
-import { useNavigate } from "react-router";
-import { conversationActions } from "../redux/conversation-slice";
+import { removeConversation } from "../conversation-service";
+import { useMatch, useNavigate } from "react-router";
+import classnames from "classnames";
 
-const HomePage = componentLoader(() => import("./home"));
+const HomePage = componentLoader(() => import("./home").then((module) => module.Home));
 
-const styles: Record<string, React.CSSProperties> = {
-  message: {
-    display: "block",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-  },
-};
+const ROW_HEIGHT = 76;
 
-const renderMessage = (messages: IMessage[], typing: false | string) => {
-  if (!messages.length) {
-    return "No messages";
-  }
-  const message = messages[0];
-  return (
-    <>
-      <span style={styles.message}>{message.text}</span>
-      <span
-        className="row space-between"
-        style={{
-          textAlign: "right",
-          flexDirection: "row-reverse",
-          fontSize: "0.85em",
-          paddingRight: 10,
-        }}
-      >
-        <Time style={{ fontWeight: "bold" }} value={message.createdAt} />
-        {typing && <Wait style={{ color: "green" }}>{typing}</Wait>}
-      </span>
-    </>
-  );
-};
-
-const ConversationAction = ({ conversation }: { conversation: IConversation }) => {
-  const [el, setEl] = useState<any>(null);
-  const dispatch = useDispatch();
-  const confirm = useConfirm();
-  const handleDelete = async () => {
-    const message = conversation.isGroup
-      ? "Are you sure to leave the conversation?"
-      : "Conversation will be deleted along with messages from both ends, are you sure ?";
-    confirm(message, async () => {
-      dispatch(conversationActions.remove(conversation));
-    });
-  };
-
-  return (
-    <div style={{ position: "absolute", right: "1rem", zIndex: 100, top: "0.5rem" }}>
-      <Menu open={Boolean(el)} anchorEl={el} onClose={() => setEl(null)}>
-        <MenuItem onClick={handleDelete}>{conversation.isGroup ? "Leave" : "Delete"}</MenuItem>
-      </Menu>
-      <IconButton onClick={(e) => setEl(e.target)}>
-        <MoreVertIcon />
-      </IconButton>
-    </div>
-  );
-};
-
-interface IConversationProps {
-  style?: React.CSSProperties;
-  index: number;
-  conversation: IConversation;
+interface IConversationUser {
+  _id: string;
+  name?: string;
+  avatar?: string;
+  isOnline?: boolean;
 }
-function getUser(conversation: IConversation) {
+
+function getUser(conversation: IConversation): IConversationUser {
   if (conversation.isGroup) {
     return { _id: conversation._id, name: conversation.name, avatar: undefined };
   }
@@ -104,66 +32,124 @@ function getUser(conversation: IConversation) {
   }
   return {
     _id: "0000",
-    name: "Not Connected",
+    name: "Not connected yet",
     isOnline: false,
   };
 }
 
-const Conversation = ({ conversation, style }: IConversationProps) => {
-  const user = getUser(conversation);
-  const color = getUserColor(user._id);
-  const activeId = useActiveConversationId();
-  const navigate = useNavigate();
-  const message = useMemo(() => renderMessage(conversation.messages, conversation.typing), [conversation]);
-  const thumb = useMemo(() => toThumb(user), [user.name]);
-  const primary = (
-    <span
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        paddingRight: 25,
-      }}
-    >
-      {user.name}
-      <Badge badgeContent={conversation.unreads?.length} color="error" anchorOrigin={{ horizontal: "left", vertical: "top" }} />
-    </span>
-  );
+interface IConversationMenuProps {
+  conversation: IConversation;
+  anchor: HTMLElement | null;
+  onClose: () => void;
+}
 
-  const handleSelect = () => {
-    navigate(`/${conversation._id}`);
-  };
+function ConversationMenu({ conversation, anchor, onClose }: IConversationMenuProps) {
+  const confirm = useConfirm();
+  async function handleDelete() {
+    onClose();
+    const message = conversation.isGroup
+      ? "Are you sure to leave the conversation?"
+      : "Conversation will be deleted along with messages from both ends, are you sure ?";
+    confirm(message, async () => {
+      await removeConversation(conversation);
+    });
+  }
 
   return (
-    <div style={style}>
-      <ListItemButton css={[activeId === conversation._id && background("gray", "50%")]} onClick={handleSelect}>
-        <ListItemAvatar>
-          {user.isOnline ? (
-            <Badge
-              overlap="circular"
-              anchorOrigin={{
-                vertical: "bottom",
-                horizontal: "right",
-              }}
-              variant="dot"
-              color="success"
-            >
-              <Avatar src={user.avatar} style={{ backgroundColor: color }}>
-                {thumb}
-              </Avatar>
-            </Badge>
-          ) : (
-            <Avatar src={user.avatar} style={{ backgroundColor: color }}>
+    <Menu open={Boolean(anchor)} anchorEl={anchor} onClose={onClose}>
+      <MenuItem onClick={handleDelete} className="text-danger!">
+        {conversation.isGroup ? "Leave group" : "Delete conversation"}
+      </MenuItem>
+    </Menu>
+  );
+}
+
+interface IConversationProps {
+  style?: React.CSSProperties;
+  index: number;
+  conversation: IConversation;
+}
+
+function Conversation({ conversation, style }: IConversationProps) {
+  const user = getUser(conversation);
+  const color = getUserColor(user._id);
+  const activeId = useMatch("/:conversation/*")?.params.conversation;
+  const navigate = useNavigate();
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const thumb = useMemo(() => toThumb(user), [user.name]);
+  const lastMessage = conversation.messages[0];
+  const unreads = conversation.unreads?.length ?? 0;
+  const isActive = activeId === conversation._id;
+
+  function openMenu(e: React.MouseEvent<HTMLElement>) {
+    e.preventDefault();
+    setMenuAnchor(e.currentTarget);
+  }
+
+  return (
+    <div style={style} className="group relative px-2 py-0.5">
+      <LongPress onLongPress={setMenuAnchor}>
+        <div
+          onClick={() => navigate(`/${conversation._id}`)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Enter" && navigate(`/${conversation._id}`)}
+          aria-current={isActive ? "true" : undefined}
+          className={classnames(
+            "flex h-full cursor-pointer select-none items-center gap-3 rounded-2xl px-3 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary",
+            isActive ? "bg-primary-soft/70" : "hover:bg-canvas",
+          )}
+        >
+          <div className="relative shrink-0">
+            <Avatar src={user.avatar} style={{ backgroundColor: color }} className="size-12!">
               {thumb}
             </Avatar>
-          )}
-        </ListItemAvatar>
-        <ListItemText primary={primary} secondary={message} />
-      </ListItemButton>
-      <ConversationAction conversation={conversation} />
+            {user.isOnline && (
+              <span
+                className="absolute bottom-0 right-0 size-3.5 rounded-full border-2 border-surface bg-online"
+                aria-label="online"
+              />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="truncate text-[15px] font-semibold text-ink">{user.name}</span>
+              {lastMessage && (
+                <Time
+                  value={lastMessage.createdAt}
+                  className={classnames("shrink-0 text-xs", unreads ? "font-bold text-primary" : "font-medium text-muted")}
+                />
+              )}
+            </div>
+            <div className="mt-0.5 flex items-center justify-between gap-2">
+              {conversation.typing ? (
+                <Wait className="text-[13px] font-medium text-primary">{conversation.typing}</Wait>
+              ) : (
+                <span className={classnames("truncate text-[13px]", unreads ? "font-medium text-ink" : "text-muted")}>
+                  {lastMessage?.text ?? "No messages yet"}
+                </span>
+              )}
+              {unreads > 0 && (
+                <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-white">
+                  {unreads > 99 ? "99+" : unreads}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </LongPress>
+      <IconButton
+        size="small"
+        aria-label="Conversation options"
+        onClick={openMenu}
+        className="absolute! right-4 top-1/2 -translate-y-1/2 bg-surface! opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:hidden"
+      >
+        <MoreIcon fontSize="small" />
+      </IconButton>
+      <ConversationMenu conversation={conversation} anchor={menuAnchor} onClose={() => setMenuAnchor(null)} />
     </div>
   );
-};
+}
 
 interface IProps {
   conversations: IConversation[];
@@ -171,41 +157,43 @@ interface IProps {
   length: number;
 }
 
+interface IConversationRowProps {
+  conversations: IConversation[];
+}
+
+function ConversationRow({ index, style, conversations }: RowComponentProps<IConversationRowProps>) {
+  return <Conversation index={index} conversation={conversations[index]} style={style} />;
+}
+
 export function ConversationList({ conversations, length, onAdd }: IProps) {
   const isPhone = useScreen("mobile");
   if (length === 0) {
+    if (!isPhone) {
+      return <p className="px-6 py-10 text-center text-sm text-muted">No conversations yet.</p>;
+    }
     return (
       <>
-        {isPhone && <HomePage />}
+        <HomePage />
         <Launcher onNewChat={onAdd} />
       </>
     );
   }
 
+  if (!conversations.length) {
+    return <p className="px-6 py-10 text-center text-sm text-muted">No matches.</p>;
+  }
+
   return (
-    <div
-      className="conversations"
-      css={[
-        conversationsClass,
-        css`
-          padding-top: 8px;
-          height: 100%;
-        `,
-      ]}
-    >
-      <AutoSizer>
-        {({ width, height }) => (
-          <List disablePadding>
-            <FixedSizeList height={height! - 84} width={width!} itemCount={conversations.length} itemSize={84}>
-              {({ index, style }) => {
-                const c = conversations[index];
-                return <Conversation index={index} conversation={c} key={c._id} style={style} />;
-              }}
-            </FixedSizeList>
-          </List>
-        )}
-      </AutoSizer>
-      <Launcher onNewChat={onAdd} />
+    <div className="relative h-full">
+      <VirtualList
+        className="pb-24"
+        style={{ height: "100%" }}
+        rowCount={conversations.length}
+        rowHeight={ROW_HEIGHT}
+        rowProps={{ conversations }}
+        rowComponent={ConversationRow}
+      />
+      {isPhone && <Launcher onNewChat={onAdd} />}
     </div>
   );
 }

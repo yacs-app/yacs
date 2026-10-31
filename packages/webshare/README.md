@@ -1,108 +1,35 @@
-# webshare
+# @yacs/webshare
 
-### share files in web using peer to peer connection.
-#### Peer connection is being handled in this library, if you intended to use existing connection, contribute to this library.
+Peer-to-peer file transfer over a PeerJS data connection. `Sender` and `Receiver` are `EventTarget`s, so they work the same in browsers and Node.
 
+```ts
+import { Sender, Receiver } from "@yacs/webshare";
 
-### This is built on top of typescript, and commonjs module is compulsory.
+const sender = new Sender(peerConfig, file, transferId);
+sender.addEventListener("progress", ({ detail }) => console.log(detail.bytes, "/", detail.file.size));
+sender.addEventListener("completed", () => console.log("sent"));
 
-```js
-import { Sender, Receiver, humanFileSize } from "webshare";
+const receiver = new Receiver(peerConfig, transferId);
+receiver.addEventListener("incoming", ({ detail }) => console.log("receiving", detail.name));
+receiver.addEventListener("completed", ({ detail: file }) => receiver.download(file));
+```
 
-const labelInfo = document.getElementById("label:info")!;
-const labelError = document.getElementById("label:error")!;
-const btnSend = document.getElementById("btn:send")!;
-const btnReceive = document.getElementById("btn:receive")!;
-const input = document.getElementById("input:file") as HTMLInputElement;
-const labelProgress = document.getElementById("label:progress")!;
-const labelRate = document.getElementById("label:rate")!;
+Either side can stop a transfer with `cancel()`; the other side receives a `cancelled` event.
 
+| Event                                             | Sender `detail`         | Receiver `detail`            |
+| ------------------------------------------------- | ----------------------- | ---------------------------- |
+| `open`                                            | peer id                 | peer id                      |
+| `connected`                                       | `DataConnection`        | `DataConnection`             |
+| `incoming`                                        | —                       | `IFileMeta`                  |
+| `progress`                                        | `{ file: File, bytes }` | `{ file: IFileMeta, bytes }` |
+| `transferrate`                                    | bytes per second        | bytes per second             |
+| `completed`                                       | `File`                  | received `File`              |
+| `error`                                           | `Error`                 | `Error`                      |
+| `cancelled`, `close`, `disconnected`, `reconnect` | no detail               | no detail                    |
 
-const peerConfig = {
-    host: "192.168.43.155",
-    port: 4112
-};
+## Development
 
-let file: File;
-input.addEventListener("change", (e) => {
-    if (!input.files) {
-        return;
-    }
-    file = input.files[0];
-    sendfile(input.files[0]);
-});
-
-
-const generateId = () => (new Date()).getTime().toString();
-let sender: Sender;
-const sendfile = (file: File) => {
-    const id = "sender";
-    sender = new Sender(peerConfig, file, id);
-    sender.on("open", (id) => {
-        labelInfo.innerText = `Connection opened at ${id}`
-    });
-    sender.on("connected", connection => {
-        labelInfo.innerText = `Connection with connection id ${connection.label}`;
-    });
-    sender.on("disconnected", () => {
-        labelInfo.innerText = `Disconnected`;
-    });
-    sender.on("error", err => {
-        labelError.innerText = err.message;
-    });
-    sender.on("transferrate", rate => {
-        labelRate.innerText = humanFileSize(rate);
-    });
-    sender.on("progress", (f, byte) => {
-        labelProgress.innerText = `${humanFileSize(byte)} / ${humanFileSize(f.size)}`;
-    })
-    sender.on("completed", () => {
-        labelInfo.innerText = "File has been sent successfully";
-    })
-}
-
-let receiver: Receiver;
-const receiveFile = () => {
-    const id = prompt("Enter connection id");
-    if (!id) {
-        labelError.innerText = "Connection id is required";
-        return;
-    }
-    receiver = new Receiver(peerConfig, id);
-    receiver.on("open", rId => {
-        labelInfo.innerText = `Receiver is open on ${rId}`;
-    });
-    receiver.on("connected", connection => {
-        labelInfo.innerText = `Receiver is connected ${connection.label}`;
-        labelError.innerText = "";
-    });
-    receiver.on("disconnected", () => {
-        labelError.innerText = `Connection disconnected`;
-    });
-    receiver.on("close", () => {
-        labelError.innerText = "Closed connection";
-    })
-    receiver.on("error", err => {
-        labelError.innerText = err.message;
-    });
-    receiver.on("progress", (f, byte) => {
-        labelProgress.innerText = `${humanFileSize(byte)} / ${humanFileSize(f.size)}`;
-    })
-    receiver.on("completed", file => {
-        console.log(file)
-        receiver.download(file);
-    });
-    receiver.on("transferrate", byte => {
-        labelRate.innerText = humanFileSize(byte);
-    });
-}
-
-const handleClose = () => {
-    receiver && receiver.close();
-    sender && sender.close();
-}
-
-btnReceive.addEventListener("click", receiveFile);
-document.getElementById("btn:close")!.addEventListener("click", handleClose);
-
-``
+```sh
+yarn test        # vitest, runs the real protocol against an in-memory PeerJS fake
+yarn typecheck   # source and tests
+```

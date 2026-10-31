@@ -1,34 +1,15 @@
-import * as config from "../config";
 import Axios, { AxiosError } from "axios";
 import type { IDevice, IProfile } from "../profile/types";
-import moment from "moment";
+import { subMonths } from "date-fns";
+import { clearSessionCache } from "src/app/session-cache";
 
 const GUEST_TOKEN_KEY = "auth:token";
 
-let isInit = false;
-async function initialize() {
-  if (isInit) {
-    return Promise.resolve(gapi);
-  }
-  isInit = true;
-
-  await new Promise<void>((resolve) => {
-    gapi.load("client", () => resolve());
-  });
-  await gapi.client.init({
-    clientId: config.google.clientId,
-    scope: "email",
-  });
-  return gapi;
-}
-
-interface IAuthResponse {
+export interface IAuthResponse {
   token: string;
   device: IDevice;
   user: IProfile;
 }
-
-export const isSupported = () => true;
 
 async function guestInitialize() {
   const { data } = await Axios.get<IAuthResponse>("/api/init");
@@ -38,7 +19,7 @@ async function guestInitialize() {
 
 function transformDiscover(discover: IProfile["discover"]): IProfile["discover"] {
   if (!discover) {
-    return { enabled: false, updatedAt: moment().subtract(1, "month").toDate() };
+    return { enabled: false, updatedAt: subMonths(new Date(), 1) };
   }
   discover.updatedAt = new Date(discover.updatedAt);
   return discover;
@@ -49,7 +30,7 @@ function transformAuth(response: IAuthResponse) {
   return response;
 }
 
-export const authenticate = async (): Promise<IAuthResponse> => {
+export async function authenticate(): Promise<IAuthResponse> {
   try {
     const { data } = await Axios.get<IAuthResponse>("/api/me");
     return transformAuth(data);
@@ -59,71 +40,11 @@ export const authenticate = async (): Promise<IAuthResponse> => {
     }
     throw err;
   }
-
-  // const saved = await tryWithSavedCredential();
-  // if (saved) {
-  //     return saved;
-  // }
-};
-
-async function saveCredential({ id, name }: { name: string; id: string }) {
-  try {
-    const cred = await navigator.credentials.create({
-      federated: {
-        id,
-        name,
-        provider: "https://accounts.google.com",
-      },
-    });
-    if (!cred) {
-      return false;
-    }
-    await navigator.credentials.store(cred);
-    return true;
-  } catch (err) {
-    return false;
-  }
 }
 
-// seems unused!
-export const tryWithSavedCredential = async () => {
-  try {
-    const cred = await navigator.credentials.get({ federated: { providers: ["https://accounts.google.com"] } });
-    if (!cred) {
-      return false;
-    }
-    await initialize();
-    const auth2 = gapi.auth2.getAuthInstance();
-    if (!auth2.isSignedIn.get()) {
-      return false;
-    }
-    const googleUser = auth2.currentUser.get();
-    const email = googleUser.getBasicProfile().getEmail();
-
-    if (email !== cred.id) {
-      return false;
-    }
-
-    return signInWithGoogleUser(googleUser);
-  } catch (err) {
-    return false;
-  }
-};
-
-export const signInWithGoogleUser = async (token: gapi.auth2.GoogleUser | string) => {
-  const { data } = await Axios.post<IAuthResponse>("/api/login/google", { token });
-  return data;
-};
-
-export async function signin(user: IProfile) {
-  await initialize();
-  const googleAuth = gapi.auth2.getAuthInstance();
-  const googleUser = await googleAuth.signIn();
-  const data = await signInWithGoogleUser(googleUser);
-  await saveCredential({ id: data.user.email!, name: data.user.name });
-  if (user._id === data.user._id) {
-    localStorage.removeItem(GUEST_TOKEN_KEY);
-  }
+export async function signInWithGoogleUser(credential: string) {
+  clearSessionCache();
+  const { data } = await Axios.post<IAuthResponse>("/api/login/google", { token: credential });
   return data;
 }
 
@@ -131,19 +52,11 @@ function guestToken() {
   return localStorage.getItem(GUEST_TOKEN_KEY);
 }
 
-export const guest = async () => {
-  await preventSilentAccess();
+export async function guest() {
+  clearSessionCache();
   await Axios.post("/api/logout").catch((err) => console.error(err));
   const token = guestToken();
   if (token) {
     await Axios.post("/api/login/token", { token }).catch((err) => console.error(err));
-  }
-};
-
-async function preventSilentAccess() {
-  try {
-    return await navigator.credentials.preventSilentAccess();
-  } catch (err) {
-    return false;
   }
 }

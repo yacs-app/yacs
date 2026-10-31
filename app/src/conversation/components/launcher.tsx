@@ -1,24 +1,32 @@
-import { useState } from "react";
-import { Dialog, ButtonBase, CircularProgress as Progress, Fab } from "@yacs/ui";
+import { useState, type MouseEvent } from "react";
 import {
-  Public as TravelExplore,
-  PersonAdd as UsernameIcon,
+  Dialog,
+  CircularProgress as Progress,
+  Fab,
+  IconButton,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+  Tooltip,
+} from "src/components/ui";
+import {
+  TravelExplore as DiscoverIcon,
+  AlternateEmail as UsernameIcon,
   Add as AddIcon,
-  Chat as ChatIcon,
-  GroupAdd as GroupIcon,
-  InsertInvitation as InvitationIcon,
-} from "@yacs/ui/icons";
-import styled from "@emotion/styled";
+  EditOutlined as NewChatIcon,
+  GroupAddOutlined as GroupIcon,
+  MarkEmailReadOutlined as InvitationIcon,
+} from "src/components/icons";
 import { AddGroup } from "./groups";
 import { AcceptCode } from "./accept-code";
 import { Connect } from "./connect";
 import WhatsAppIcon from "../assets/whatsapp.svg?react";
-import classnames from "classnames";
 import { WhatsApp } from "./whatsapp";
 import { DiscoverPermission } from "../../discover/components/permission";
 import { useNavigate } from "react-router";
 import { useProfile } from "../../profile/profile.hooks";
-import { useScreen } from "@yacs/hooks";
+import { useScreen } from "src/hooks";
 
 export function getPlatform() {
   if (!window.navigator?.userAgent) {
@@ -33,62 +41,15 @@ export function getPlatform() {
   return false;
 }
 
-const Container = styled.div`
-  position: absolute;
-  z-index: 100;
-  bottom: 30px;
-  right: 30px;
-  .launcher-btn {
-    transition: transform 0.3s ease-out;
-  }
-  &.open {
-    .launcher-btn {
-      transform: rotate(45deg);
-    }
-    .launcher-options {
-      transform: scaleY(1);
-      button {
-        margin: 2px 0;
-      }
-    }
-  }
-`;
-
-const Action = styled.div`
-  position: absolute;
-  bottom: 60px;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  text-align: right;
-  white-space: nowrap;
-  align-items: flex-end;
-  transition: transform 0.15s ease-out;
-  transform: scaleY(0);
-  transform-origin: bottom;
-  button {
-    transition: margin 0.15s ease-out;
-    margin: -12px 0;
-    padding: 6px 10px;
-    background: rgb(96, 125, 139);
-    border-radius: 12px;
-    color: #fff;
-    box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
-  }
-`;
-
 interface IProps {
   onNewChat(): any;
+  variant?: "fab" | "icon";
 }
 
-const styles = {
-  icon: { height: 14, fill: "#fff" },
-};
-
-export default function Launcher(props: IProps) {
+export function Launcher({ onNewChat, variant = "fab" }: IProps) {
   const [profile] = useProfile();
   const [loading, setLoader] = useState(false);
-  const [actionOpen, setActionOpen] = useState(false);
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [addGroup, setAddGroup] = useState(false);
   const [username, setUsername] = useState(false);
   const [invitation, setInvitation] = useState(false);
@@ -96,88 +57,114 @@ export default function Launcher(props: IProps) {
   const [discoverPermission, setDiscoverPermission] = useState(false);
   const router = useNavigate();
   const isPhone = useScreen("mobile");
-  const handleAdd = async () => {
-    setLoader(true);
-    await props.onNewChat();
-    setLoader(false);
-    setActionOpen(false);
-  };
 
-  const handleDiscover = () => {
+  function close() {
+    return setAnchor(null);
+  }
+  function open(e: MouseEvent<HTMLElement>) {
+    return setAnchor(e.currentTarget);
+  }
+  function choose(action: () => void) {
+    return () => {
+      close();
+      action();
+    };
+  }
+
+  async function handleAdd() {
+    setLoader(true);
+    await onNewChat();
+    setLoader(false);
+    close();
+  }
+
+  function handleDiscover() {
     if (profile.discover.enabled) {
       router("/discover");
     } else {
       setDiscoverPermission(true);
     }
-  };
-  return (
-    <Container className={classnames({ open: actionOpen })}>
-      <Action className="launcher-options">
-        <ButtonBase disabled={loading} onClick={handleAdd}>
-          New chat&nbsp;
-          {!loading ? <ChatIcon style={styles.icon} /> : <Progress color="inherit" size={styles.icon.height} />}
-        </ButtonBase>
-        <ButtonBase onClick={() => setAddGroup(true)}>
-          New group <GroupIcon style={styles.icon} />
-        </ButtonBase>
-        <ButtonBase onClick={() => setInvitation(true)}>
-          Accept invitation <InvitationIcon style={styles.icon} />
-        </ButtonBase>
-        <ButtonBase onClick={() => setUsername(true)}>
-          Username <UsernameIcon style={styles.icon} />
-        </ButtonBase>
-        <ButtonBase onClick={handleDiscover}>
-          Find near you <TravelExplore style={styles.icon} />
-        </ButtonBase>
+  }
 
-        {isPhone && (
-          <ButtonBase onClick={() => setWhatsApp(true)}>
-            WhatsApp &nbsp;
-            <WhatsAppIcon style={{ ...styles.icon, marginRight: 3 }} />
-          </ButtonBase>
-        )}
-      </Action>
-      <Fab color="primary" className="launcher-btn" aria-label="add" onClick={() => setActionOpen(!actionOpen)}>
+  const trigger =
+    variant === "fab" ? (
+      <Fab color="primary" aria-label="Start a conversation" onClick={open} className="absolute! bottom-6 right-6 z-[100]">
         <AddIcon />
       </Fab>
+    ) : (
+      <Tooltip title="Start a conversation">
+        <IconButton
+          aria-label="Start a conversation"
+          onClick={open}
+          className="bg-primary! text-white! hover:bg-primary-dark!"
+          size="small"
+        >
+          <AddIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    );
+
+  return (
+    <>
+      {trigger}
+      <Menu
+        anchorEl={anchor}
+        open={Boolean(anchor)}
+        onClose={close}
+        anchorOrigin={variant === "fab" ? { vertical: "top", horizontal: "right" } : { vertical: "bottom", horizontal: "right" }}
+        transformOrigin={
+          variant === "fab" ? { vertical: "bottom", horizontal: "right" } : { vertical: "top", horizontal: "right" }
+        }
+        slotProps={{ paper: { className: "min-w-60 mt-2!" } }}
+      >
+        <MenuItem disabled={loading} onClick={handleAdd}>
+          <ListItemIcon>{loading ? <Progress size={18} /> : <NewChatIcon fontSize="small" />}</ListItemIcon>
+          <ListItemText primary="New chat" secondary="Share a link to connect" />
+        </MenuItem>
+        <MenuItem onClick={choose(() => setAddGroup(true))}>
+          <ListItemIcon>
+            <GroupIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="New group" />
+        </MenuItem>
+        <MenuItem onClick={choose(() => setInvitation(true))}>
+          <ListItemIcon>
+            <InvitationIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Accept invitation" />
+        </MenuItem>
+        <MenuItem onClick={choose(() => setUsername(true))}>
+          <ListItemIcon>
+            <UsernameIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Add by username" />
+        </MenuItem>
+        <MenuItem onClick={choose(handleDiscover)}>
+          <ListItemIcon>
+            <DiscoverIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Find people nearby" />
+        </MenuItem>
+        {isPhone && (
+          <MenuItem onClick={choose(() => setWhatsApp(true))}>
+            <ListItemIcon>
+              <WhatsAppIcon className="size-4.5 fill-current" />
+            </ListItemIcon>
+            <ListItemText primary="Invite via WhatsApp" />
+          </MenuItem>
+        )}
+      </Menu>
       <Dialog title="Let's get the party started" fullWidth open={addGroup} onClose={() => setAddGroup(false)}>
-        <AddGroup
-          onClose={() => {
-            setActionOpen(false);
-            setAddGroup(false);
-          }}
-        />
+        <AddGroup onClose={() => setAddGroup(false)} />
       </Dialog>
       <Dialog title="Seems like people liked your vibe!" fullWidth open={invitation} onClose={() => setInvitation(false)}>
-        <AcceptCode
-          onClose={() => {
-            setActionOpen(false);
-            setInvitation(false);
-          }}
-        />
+        <AcceptCode onClose={() => setInvitation(false)} />
       </Dialog>
       <Dialog title="Oh! you have friends?" fullWidth open={username} onClose={() => setUsername(false)}>
-        <Connect
-          onClose={() => {
-            setActionOpen(false);
-            setUsername(false);
-          }}
-        />
+        <Connect onClose={() => setUsername(false)} />
       </Dialog>
-      <WhatsApp
-        open={whatsApp}
-        onClose={() => {
-          setActionOpen(false);
-          setWhatsApp(false);
-        }}
-      />
-      <DiscoverPermission
-        open={discoverPermission}
-        onClose={() => {
-          setActionOpen(false);
-          setDiscoverPermission(false);
-        }}
-      />
-    </Container>
+      <WhatsApp open={whatsApp} onClose={() => setWhatsApp(false)} />
+      <DiscoverPermission open={discoverPermission} onClose={() => setDiscoverPermission(false)} />
+    </>
   );
 }

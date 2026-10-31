@@ -8,11 +8,11 @@ interface ScheduleOption {
 }
 function useSchedule({ updatedAt, interval }: ScheduleOption, cb: () => any) {
   const timer = useRef<any>(null);
-  const clearTimer = () => {
+  function clearTimer() {
     if (timer.current) {
       clearTimeout(timer.current);
     }
-  };
+  }
   useEffect(() => {
     clearTimer();
     const diff = Date.now() - updatedAt.getTime();
@@ -30,7 +30,7 @@ interface IUpdateLocationProps {
 }
 export function UpdateLocation({ interval: seconds }: IUpdateLocationProps) {
   const [{ discover }, updateProfile] = useProfile();
-  const handleUpdateLocation = async () => {
+  async function handleUpdateLocation() {
     try {
       await updateLocation((await getLocation()).coords);
       updateProfile({ discover: { ...discover, updatedAt: new Date() } });
@@ -42,7 +42,7 @@ export function UpdateLocation({ interval: seconds }: IUpdateLocationProps) {
       }
       throw err;
     }
-  };
+  }
   useSchedule({ updatedAt: discover.updatedAt, interval: seconds * 1000 }, handleUpdateLocation);
   return null;
 }

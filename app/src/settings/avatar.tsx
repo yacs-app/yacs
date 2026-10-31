@@ -1,88 +1,46 @@
-import { useState, useRef } from "react";
+import { useState, type ChangeEvent } from "react";
 import type { IUser } from "../user/types";
-import { useDispatch } from "react-redux";
-import type { Dispatch } from "../store";
-import { Drawer as Dialog, Button, IconButton, CircularProgress } from "@yacs/ui";
-import { Close as CloseIcon } from "@yacs/ui/icons";
-import Cropper from "react-cropper";
+import { useDispatch } from "src/store/hooks";
+import { Drawer as Dialog, IconButton, Image } from "src/components/ui";
+import { Close as CloseIcon, PhotoCameraRounded as CameraIcon } from "src/components/icons";
 import { fileReader } from "../helpers/file-reader";
-import styled from "@emotion/styled";
-import "cropperjs/dist/cropper.css";
 import Axios from "axios";
 import avatarPlaceholder from "../../src/user/assets/dummy-profile.png";
 import { useConfirm } from "../components/dialog";
+import { componentLoader } from "../components/component-loader";
 
-const Actions = styled.div`
-  position: fixed;
-  bottom: 10px;
-  text-align: right;
-  width: 100%;
-  right: 50px;
-`;
-
-const AvatarPhoto = styled.img`
-  width: 100%;
-  border-radius: 50%;
-`;
-
-const AvatarContainer = styled.div`
-  position: relative;
-  background: #fff;
-  padding: 5px;
-  border-radius: 50%;
-  display: inline-block;
-  width: 250px;
-  height: 250px;
-  box-shadow: 2px 2px 5px #00000045;
-  .btn-remove {
-    position: absolute;
-    bottom: -10px;
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
-    background: #fff;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-`;
+const AvatarCropper = componentLoader(() => import("./avatar-cropper").then((module) => module.AvatarCropper));
 
 interface IProps {
   user: IUser;
 }
 
-const getCropperBlob = (element: any | undefined, type: string, quality?: number) => {
-  if (!element) {
-    throw new Error("Something went wrong");
-  }
-  const cropper: Cropper = element.cropper;
-  return new Promise<Blob | null>((resolve) => {
-    const canvas = cropper.getCroppedCanvas({ height: 400, width: 400 });
-    canvas.toBlob(resolve, type, quality);
-  });
-};
-
 export function Avatar({ user }: IProps) {
   const avatar = user.photo?.large ?? avatarPlaceholder;
-  const [isContainerReady, setContainerReady] = useState(false);
   const [isRequesting, setRequesting] = useState(false);
-  const cropper = useRef<HTMLImageElement>(null);
   const [isCropping, setIsCropping] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
-  const dispatch = useDispatch<Dispatch>();
+  const dispatch = useDispatch();
   const confirm = useConfirm();
-  const handleFile = async (e: any) => {
-    setImageUrl(await fileReader(e.target.files[0]).url());
+  async function handleFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) {
+      return;
+    }
+    setImageUrl(await fileReader(file).url());
     setIsCropping(true);
-  };
+  }
 
-  const handleCancel = () => {
+  function handleCancel() {
     setIsCropping(false);
-  };
+  }
 
-  const handleCrop = async () => {
+  async function handleSave(image: Blob) {
     setRequesting(true);
     try {
-      const image = await getCropperBlob(cropper.current, "image/jpeg");
       const form = new FormData();
-      form.append("photo", image!, "photo.jpg");
+      form.append("photo", image, "photo.jpg");
       const { data: newAvatar } = await Axios.put("/api/profile/avatar", form);
       dispatch({
         type: "@@auth/user/update",
@@ -94,9 +52,9 @@ export function Avatar({ user }: IProps) {
       alert(message);
     }
     setRequesting(false);
-  };
+  }
 
-  const handleRemove = async () => {
+  async function handleRemove() {
     confirm("Are you sure remove profile photo", async () => {
       await Axios.delete("/api/profile/avatar").catch((err) => {
         throw err.response?.data ? new Error(err.response.data.message ?? err.response.data) : err;
@@ -106,50 +64,34 @@ export function Avatar({ user }: IProps) {
         payload: { photo: undefined },
       });
     });
-  };
+  }
 
   return (
     <div>
       <input type="file" accept="image/*" className="hidden" id="choose-avatar" onChange={handleFile} />
-      <AvatarContainer>
-        <label htmlFor="choose-avatar">
-          <AvatarPhoto alt={user.name} src={avatar} />
+      <div className="relative inline-block size-32 rounded-full bg-surface p-1 shadow-[0_0_0_2px_var(--color-primary-soft),0_12px_28px_-12px_rgb(15_23_42/0.35)]">
+        <label htmlFor="choose-avatar" className="block size-full cursor-pointer">
+          <Image className="size-full rounded-full object-cover" alt={user.name} src={avatar} />
         </label>
-        <IconButton size="small" className="btn-remove" onClick={handleRemove}>
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </AvatarContainer>
-      <Dialog
-        anchor="bottom"
-        open={isCropping}
-        SlideProps={{ onEntered: () => setContainerReady(true), onExited: () => setContainerReady(false) }}
-        onClose={() => setIsCropping(false)}
-      >
-        <div style={{ height: 500, width: "100%" }}>
-          {isContainerReady && (
-            <>
-              <Cropper
-                style={{ height: "100%" }}
-                dragMode="move"
-                cropBoxResizable={false}
-                cropBoxMovable={false}
-                aspectRatio={1}
-                ref={cropper}
-                src={imageUrl}
-              />
-              <Actions>
-                <Button onClick={handleCrop} variant="contained" color="primary">
-                  Save
-                  {isRequesting && <CircularProgress color="inherit" style={{ marginLeft: 4 }} size={14} />}
-                </Button>
-                &nbsp;&nbsp;
-                <Button onClick={handleCancel} variant="contained" color="secondary">
-                  Cancel
-                </Button>
-              </Actions>
-            </>
-          )}
-        </div>
+        <label
+          htmlFor="choose-avatar"
+          aria-label="Change profile photo"
+          className="absolute right-1 bottom-1 grid size-7 cursor-pointer place-items-center rounded-full bg-primary text-white ring-2 ring-surface transition-colors hover:bg-primary-dark"
+        >
+          <CameraIcon className="text-[15px]!" />
+        </label>
+        {user.photo && (
+          <IconButton
+            aria-label="Remove profile photo"
+            onClick={handleRemove}
+            className="absolute! top-1 right-1 size-7! bg-surface! p-0! text-muted! ring-2 ring-surface shadow-[0_2px_8px_rgb(15_23_42/0.2)] hover:text-danger!"
+          >
+            <CloseIcon className="text-[15px]!" />
+          </IconButton>
+        )}
+      </div>
+      <Dialog anchor="bottom" open={isCropping} onClose={handleCancel}>
+        {isCropping && <AvatarCropper src={imageUrl} saving={isRequesting} onSave={handleSave} onCancel={handleCancel} />}
       </Dialog>
     </div>
   );

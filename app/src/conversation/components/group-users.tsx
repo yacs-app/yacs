@@ -1,11 +1,10 @@
 import { useMemo, useState, useEffect } from "react";
 
 import { toThumb, getUserColor } from "../../helpers/name";
-import { ListItemButton, Loading } from "@yacs/ui";
+import { ListItemButton, Loading } from "src/components/ui";
 import type { IConversation } from "../types";
 import type { IUser } from "../../user/types";
-import { useDispatch } from "react-redux";
-import { type Dispatch } from "../../store";
+import { useDispatch } from "src/store/hooks";
 import {
   Avatar,
   List,
@@ -21,8 +20,8 @@ import {
   Dialog,
   IconButton,
   ListItemAvatar,
-} from "@yacs/ui";
-import { Add as AddIcon, Close as CloseIcon } from "@yacs/ui/icons";
+} from "src/components/ui";
+import { Add as AddIcon, Close as CloseIcon } from "src/components/icons";
 import Axios from "axios";
 import { type IMessage } from "../../message/message-types";
 import { messageActions } from "src/message/redux/message-slice";
@@ -48,19 +47,19 @@ function UserSelection(props: IUserSelectionProps) {
   const [isLoading, setLoading] = useState(false);
   const [users, setUsers] = useState(originalUsers);
   const [selected, setSelected] = useState<string[]>([]);
-  const handleSearch = (e: any) => {
+  function handleSearch(e: any) {
     setUsers(originalUsers.filter((user) => new RegExp(`${e.target.value}`, "i").test(user.name)));
-  };
+  }
 
-  const handleSelect = (id: string) => {
+  function handleSelect(id: string) {
     if (selected.includes(id)) {
       setSelected(selected.filter((u) => u !== id));
     } else {
       setSelected([id, ...selected]);
     }
-  };
+  }
 
-  const handleAdd = async () => {
+  async function handleAdd() {
     if (!selected.length) {
       return;
     }
@@ -68,7 +67,7 @@ function UserSelection(props: IUserSelectionProps) {
     await props.onAdd(selected);
     setLoading(false);
     props.onClose();
-  };
+  }
 
   return (
     <>
@@ -89,7 +88,7 @@ function UserSelection(props: IUserSelectionProps) {
                   onClick={() => handleSelect(user._id)}
                   checked={selected.includes(user._id)}
                   edge="end"
-                  inputProps={{ "aria-labelledby": user._id }}
+                  slotProps={{ input: { "aria-labelledby": user._id } }}
                 />
               </ListItemSecondaryAction>
             </ListItemButton>
@@ -113,14 +112,14 @@ interface IProps {
   conversations: IConversation[];
   user: IUser;
 }
-export default function GroupUsers(props: IProps) {
+export function GroupUsers(props: IProps) {
   const [users, setUsers] = useState<IUser[]>([]);
   const [isOpen, setOpen] = useState(false);
   const [isLoading, setLoading] = useState(true);
-  const dispatch = useDispatch<Dispatch>();
+  const dispatch = useDispatch();
 
   const isAdmin = props.conversation.userId === props.user._id;
-  const handleRemove = async (user: IUser) => {
+  async function handleRemove(user: IUser) {
     if (!confirm("Are you sure to remove")) {
       return;
     }
@@ -128,27 +127,27 @@ export default function GroupUsers(props: IProps) {
       dispatch(messageActions.add(data));
     });
     setUsers(users.filter((u) => user._id !== u._id));
-  };
-  const fetchUsers = async () => {
+  }
+  async function fetchUsers() {
     setLoading(true);
     const { data } = await Axios.get(`/api/conversations/${props.conversation._id}/users`);
     setUsers(data);
     setLoading(false);
-  };
+  }
   useEffect(() => {
     fetchUsers();
   }, []);
 
-  const handleAdd = async (allUsers: string[]) => {
+  async function handleAdd(allUsers: string[]) {
     const { data } = await Axios.post<IMessage[]>(`/api/conversations/${props.conversation._id}/users`, allUsers);
     data.forEach((message) => {
       dispatch(messageActions.add(message));
     });
     fetchUsers();
-  };
+  }
   return (
     <div style={{ flex: 1 }}>
-      <div className="row space-between middle">
+      <div className="flex justify-between items-center">
         <span style={{ padding: "5px 0" }}>
           Total users
           {users.length}

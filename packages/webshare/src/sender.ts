@@ -1,26 +1,47 @@
-import { EventEmitter } from "events";
 import { DataConnection, PeerJSOption, Peer } from "peerjs";
-import { EventTypes, ReceiverEvent } from "./types.js";
-import { sleep } from "./timer.js";
+import { EventTypes, ReceiverEvent, type TransferProgress } from "./types.js";
+import { sleep } from "@yacs/utils/time";
 
 import { getBlock, getBytesPerSecond, getTotal, slice } from "./chunks.js";
 
-interface Sender {
-  on(event: "open", listener: (id: string) => void): this;
-  on(event: "close", listener: () => void): this;
-  on(event: "disconnected", listener: () => void): this;
-  on(event: "connected", listener: (connection: DataConnection) => void): this;
-  on(event: "error", listener: (error: Error) => void): this;
-
-  on(event: "transferrate", listener: (bytes: number) => void): this;
-  on(event: "progress", listener: (file: File, bytes: number) => void): this;
-  on(event: "completed", listener: (file: File) => void): this;
-  on(event: "cancelled", listener: () => void): this;
+export interface SenderEventMap {
+  open: CustomEvent<string>;
+  close: Event;
+  disconnected: Event;
+  connected: CustomEvent<DataConnection>;
+  error: CustomEvent<Error>;
+  transferrate: CustomEvent<number>;
+  progress: CustomEvent<TransferProgress<File>>;
+  completed: CustomEvent<File>;
+  cancelled: Event;
 }
 
-export { Sender };
+type SenderListener<Type extends keyof SenderEventMap> = (event: SenderEventMap[Type]) => void;
 
-class Sender extends EventEmitter {
+export interface Sender {
+  addEventListener<Type extends keyof SenderEventMap>(
+    type: Type,
+    listener: SenderListener<Type>,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject | null,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener<Type extends keyof SenderEventMap>(
+    type: Type,
+    listener: SenderListener<Type>,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject | null,
+    options?: boolean | EventListenerOptions,
+  ): void;
+}
+
+export class Sender extends EventTarget {
   peer: Peer;
 
   connection?: DataConnection;
@@ -47,12 +68,12 @@ class Sender extends EventEmitter {
     const peer = new Peer(id!, peerConfig);
     this.peer = peer;
     peer.on("close", () => {
-      this.emit("close");
+      this.dispatchEvent(new Event("close"));
     });
 
     peer.on("error", (err) => {
       if (this.isActive) {
-        this.emit("error", err);
+        this.dispatchEvent(new CustomEvent("error", { detail: err }));
       }
     });
 
@@ -61,12 +82,11 @@ class Sender extends EventEmitter {
     });
 
     peer.on("open", (id) => {
-      this.emit("open", id);
+      this.dispatchEvent(new CustomEvent("open", { detail: id }));
     });
 
     peer.on("connection", (connection) => {
       if (this.isConnected) {
-        console.log("Already connected, rejecting");
         connection.close();
         return;
       }
@@ -82,13 +102,13 @@ class Sender extends EventEmitter {
     this.connection = connection;
     connection.on("open", () => {
       this.isConnected = true;
-      this.emit("connected", connection);
+      this.dispatchEvent(new CustomEvent("connected", { detail: connection }));
       this.connected();
     });
 
     connection.on("close", () => {
       this.isConnected = false;
-      this.emit("disconnected");
+      this.dispatchEvent(new Event("disconnected"));
       sleep(1000).then(() => {
         this.peer.destroy();
       });
@@ -97,7 +117,7 @@ class Sender extends EventEmitter {
     connection.on("error", (err) => {
       this.isConnected = false;
       if (this.isActive) {
-        this.emit("error", err);
+        this.dispatchEvent(new CustomEvent("error", { detail: err }));
       }
     });
   }
@@ -128,7 +148,7 @@ class Sender extends EventEmitter {
     data = Number(data);
     if (data === EventTypes.CANCEL) {
       this.isCancelled = true;
-      this.emit("cancelled");
+      this.dispatchEvent(new Event("cancelled"));
       return;
     }
     if (data === EventTypes.COMPLETED) {
@@ -142,7 +162,7 @@ class Sender extends EventEmitter {
   async sendChunks(index: number) {
     const time = new Date().getTime();
     if (this.currentTime) {
-      this.emit("transferrate", getBytesPerSecond(this.currentTime, time));
+      this.dispatchEvent(new CustomEvent("transferrate", { detail: getBytesPerSecond(this.currentTime, time) }));
     }
     this.currentTime = time;
     const block = await this.getChunks(...getBlock(index));
@@ -150,25 +170,15 @@ class Sender extends EventEmitter {
       this.connection!.send(chunks);
     }
     this.bytesSent += block.byteLength;
-    this.emit("progress", this.file, this.bytesSent);
+    this.dispatchEvent(new CustomEvent("progress", { detail: { file: this.file, bytes: this.bytesSent } }));
   }
 
   handleSent() {
-    this.emit("completed", this.file);
+    this.dispatchEvent(new CustomEvent("completed", { detail: this.file }));
   }
 
-  async getChunks(from: number, to: number) {
-    const reader = new FileReader();
-    const buffers = new Promise<ArrayBuffer>((resolve, reject) => {
-      reader.onload = () => {
-        resolve(reader.result as ArrayBuffer);
-      };
-      reader.onerror = () => {
-        reject(reader.error);
-      };
-    });
-    reader.readAsArrayBuffer(this.file.slice(from, Math.min(to, this.file.size)));
-    return buffers;
+  getChunks(from: number, to: number) {
+    return this.file.slice(from, Math.min(to, this.file.size)).arrayBuffer();
   }
 
   cancel() {
@@ -182,7 +192,7 @@ class Sender extends EventEmitter {
     } else {
       this.close();
     }
-    this.emit("cancelled");
+    this.dispatchEvent(new Event("cancelled"));
     return this;
   }
 

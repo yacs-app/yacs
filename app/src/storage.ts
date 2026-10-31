@@ -35,7 +35,7 @@ function has(key: string) {
   return key in data;
 }
 
-export default {
+export const storage = {
   set,
   get,
   add,

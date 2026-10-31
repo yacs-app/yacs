@@ -1,23 +1,36 @@
 import type { Context } from "../koa";
 import User from "../user/User";
-import { Conversation } from "./conversation-model";
+import { Conversation, type ConversationChanges } from "./conversation-model";
 import { Message } from "../message/message-model";
 import { io } from "../server";
-import { Messages } from "@yacs/dto/message";
-import { Conversations, Conversation as ConversationSchema } from "@yacs/dto/conversation";
+import { MessagesSchema } from "@yacs/dto/proto/message";
+import { respond } from "../libs/proto";
+import { conversationInit, messageInit } from "./conversation-wire";
+import { ConversationsSchema, ConversationSchema } from "@yacs/dto/proto/conversation";
 import { toArray } from "src/libs/iterator";
 import { ConversationEvent, MessageEvent } from "@yacs/dto/events";
 import { toPlainObject } from "src/libs/object";
 import {
   acceptConversation,
-  buildConversationResponse,
   batchFetchUsers,
   batchFetchUnreadCounts,
   buildConversationWithDetails,
 } from "./conversation-service";
-import { randomId } from "../libs/random";
-import { type ObjectId } from "mongoose";
+import { random } from "@yacs/utils/random";
+import { isValidObjectId, Types } from "mongoose";
 import type { IConversation } from "./conversation-schema";
+import { limits } from "@yacs/dto/limits";
+
+interface ConversationUpdateBody {
+  name?: unknown;
+  code?: unknown;
+  isPublic?: unknown;
+}
+
+interface ConversationReferences {
+  userIds: Set<string>;
+  conversationIds: Types.ObjectId[];
+}
 
 export async function index(ctx: Context): Promise<void> {
   const user = ctx.state.user;
@@ -28,7 +41,7 @@ export async function index(ctx: Context): Promise<void> {
     queries.updatedAt = { $gt: new Date(ctx.query.after as string) };
   }
 
-  const conversations = await Conversation.model.find(queries, undefined, { sort: "-updatedAt" }).lean<IConversation[]>();
+  const conversations = await Conversation.findLean<IConversation>(queries, undefined, { sort: "-updatedAt" });
 
   // Extract user IDs and conversation IDs for batch operations
   const { userIds, conversationIds } = extractBatchOperationIds(conversations, user);
@@ -42,22 +55,12 @@ export async function index(ctx: Context): Promise<void> {
   // Build the response data with proper typing
   const data = conversations.map((conversation) => buildConversationWithDetails(conversation, user, userMap, unreadMap));
 
-  const error = Conversations.verify({ data });
-  if (error) {
-    ctx.throw({
-      message: error,
-    });
-  }
-  const response = Conversations.encode({ data }).finish();
-  ctx.body = response;
+  respond(ctx, ConversationsSchema, { data: toPlainObject(data).map(conversationInit) });
 }
 
-function extractBatchOperationIds(
-  conversations: IConversation[],
-  user: User,
-): { userIds: Set<string>; conversationIds: ObjectId[] } {
+function extractBatchOperationIds(conversations: IConversation[], user: User): ConversationReferences {
   const userIds = new Set<string>();
-  const conversationIds: ObjectId[] = [];
+  const conversationIds: Types.ObjectId[] = [];
 
   conversations.forEach((conversation) => {
     conversationIds.push(conversation._id);
@@ -73,13 +76,14 @@ function extractBatchOperationIds(
 }
 
 export async function create(ctx: Context) {
-  const conversation = await Conversation.model.create({
+  const conversation = await Conversation.create({
     ...ctx.request.body,
     userId: ctx.state.user._id,
     usersId: [ctx.state.user._id],
-    code: await randomId((x) => Conversation.exists({ code: x })),
+    code: await random.uniqId((code) => Conversation.exists({ code })),
   });
-  ctx.body = { ...conversation.toObject(), messages: [] };
+  conversation.messages = [];
+  ctx.body = conversation;
 }
 
 export async function find(ctx: Context): Promise<void> {
@@ -107,12 +111,12 @@ export async function find(ctx: Context): Promise<void> {
         io.to(user.id).emit(MessageEvent.CREATE, info);
       }
     }
-    ctx.body = ConversationSchema.encode(toPlainObject(conversation)).finish();
+    respond(ctx, ConversationSchema, conversationInit(toPlainObject(conversation)));
     return;
   }
   const user = await conversation.getUser(ctx.state.user);
   conversation.user = user?.payload();
-  ctx.body = buildConversationResponse(conversation);
+  respond(ctx, ConversationSchema, conversationInit(toPlainObject(conversation)));
 }
 
 export async function messages(ctx: Context): Promise<void> {
@@ -130,7 +134,10 @@ export async function messages(ctx: Context): Promise<void> {
   if (ctx.query.after) {
     queries.createdAt = { $gt: ctx.query.after };
   }
-  ctx.body = Messages.encode({ data: toPlainObject(await conversation.getMessages(ctx.state.user, queries)) }).finish();
+  const limit = Math.min(Number(ctx.query.limit) || 20, 200);
+  respond(ctx, MessagesSchema, {
+    data: toPlainObject(await conversation.getMessages(ctx.state.user, queries, limit)).map(messageInit),
+  });
 }
 
 export async function remove(ctx: Context): Promise<void> {
@@ -148,7 +155,9 @@ export async function remove(ctx: Context): Promise<void> {
   }
   const user = await conversation.getUser(ctx.state.user);
   await conversation.remove(ctx.state.user);
-  io.to(user?.id).emit(ConversationEvent.DELETE, { _id: conversation.id });
+  if (user) {
+    io.to(user.id).emit(ConversationEvent.DELETE, { _id: conversation.id });
+  }
   ctx.body = {
     status: "ok",
     message: "Conversation has been removed successfully",
@@ -173,7 +182,7 @@ export async function silent(ctx: Context): Promise<void> {
   if (!conversation) {
     return ctx.throw(422);
   }
-  await conversation.silent(ctx.user);
+  await conversation.silent(ctx.state.user);
   ctx.body = {
     status: "ok",
     message: "Conversation has been put on silent",
@@ -189,8 +198,8 @@ export async function accept(ctx: Context): Promise<void> {
     try {
       ctx.body = await acceptHelp(ctx.state.user);
       return;
-    } catch (err: any) {
-      return ctx.throw(422, err.message);
+    } catch (err) {
+      return ctx.throw(422, err instanceof Error ? err.message : String(err));
     }
   }
   const conversation = await Conversation.findByCode(ctx.request.body.code);
@@ -204,7 +213,11 @@ export async function accept(ctx: Context): Promise<void> {
     ctx.throw(422, "Your friend/stranger has been deactivated, Invitation can't be accepted");
   }
   conversation.user = user;
-  ctx.body = await acceptConversation(conversation, currentUser);
+  const accepted = await acceptConversation(conversation, currentUser);
+  if (!accepted) {
+    return ctx.throw(422, "Invitation code is not valid or expired");
+  }
+  ctx.body = accepted;
 }
 
 async function acceptHelp(user: User) {
@@ -212,7 +225,7 @@ async function acceptHelp(user: User) {
   if (!admin) {
     throw new Error("We are not available at this moment, please try later.");
   }
-  const active = await Conversation.model.countDocuments({
+  const active = await Conversation.exists({
     $and: [{ usersId: admin._id }, { usersId: user._id }],
   });
   if (active) {
@@ -225,6 +238,9 @@ async function acceptHelp(user: User) {
   });
 
   const message = await conversation.accept(admin);
+  if (!message) {
+    throw new Error("It seems you already have active with the developer.");
+  }
   conversation.messages = [new Message(message)];
   io.to(admin.id).emit(ConversationEvent.CREATE, { ...conversation.toJSON(), user });
   conversation.user = admin;
@@ -240,25 +256,41 @@ export async function update(ctx: Context): Promise<void> {
   if (!conversation) {
     return ctx.throw(422, "Conversation is not valid");
   }
-  const body = ctx.request.body;
-  if (body.code) {
-    if (await Conversation.model.countDocuments({ code: body.code })) {
-      ctx.throw(422, "This code can't assign, please choose another");
+  const body: ConversationUpdateBody = ctx.request.body ?? {};
+  const isOwner = String(conversation.attributes.userId) === currentUser.id;
+  const changes: ConversationChanges = {};
+  if (typeof body.name === "string" && conversation.isGroup) {
+    changes.name = body.name.trim().slice(0, limits.groupNameLength);
+  }
+  if (typeof body.isPublic === "boolean") {
+    if (!isOwner || !conversation.isGroup) {
+      return ctx.throw(403, "Only the group owner can change visibility");
     }
+    changes.isPublic = body.isPublic;
+  }
+  if (typeof body.code === "string") {
+    if (!isOwner) {
+      return ctx.throw(403, "Only the owner can change the invitation code");
+    }
+    const code = body.code.trim();
+    if (!code || (await Conversation.exists({ code, _id: { $ne: conversation._id } }))) {
+      return ctx.throw(422, "This code can't assign, please choose another");
+    }
+    changes.code = code;
   }
   const oldName = conversation.attributes.name;
-  await conversation.update(ctx.request.body);
-  if (body.name && oldName !== body.name) {
+  await conversation.update(changes);
+  if (changes.name && oldName !== changes.name) {
     const info = await Message.create({
       conversationId: conversation._id,
       userId: currentUser._id,
       type: "info",
-      text: `${currentUser.name} has changed group name from ${oldName} to ${body.name}`,
+      text: `${currentUser.name} has changed group name from ${oldName} to ${changes.name}`,
     });
     for await (const user of conversation.getUsers(currentUser)) {
       io.to(user.id).emit(ConversationEvent.UPDATE, {
         _id: conversation.id,
-        name: body.name,
+        name: changes.name,
       });
       io.to(user.id).emit(MessageEvent.CREATE, info);
     }
@@ -282,7 +314,10 @@ export async function connect(ctx: Context) {
   if (!conversation) {
     ctx.throw(422, "Invalid conversation");
   }
-  const message = await conversation?.accept(user);
+  const message = await conversation.accept(user);
+  if (!message) {
+    return ctx.throw(422, "User is already in this conversation");
+  }
   conversation.messages = [new Message(message)];
   conversation.user = ctx.state.user;
   io.to(user.id).emit(ConversationEvent.CREATE, conversation);
@@ -321,26 +356,28 @@ export async function addUsers(ctx: Context) {
     _id: ctx.params.conversation,
     usersId: currentUser._id,
   });
-  if (!conversation) {
-    ctx.throw(422, "invalid conversation");
+  if (!conversation?.isGroup) {
+    return ctx.throw(422, "invalid conversation");
   }
+  const memberIds = new Set(conversation.attributes.usersId.map(String));
+  const newIds = (Array.isArray(ctx.request.body) ? ctx.request.body : []).filter(
+    (id: unknown): id is string => typeof id === "string" && isValidObjectId(id) && !memberIds.has(id),
+  );
   const existingUsers = conversation.getUsers(currentUser);
   const allMessages = await conversation.getMessages();
-  const allUsers = User.find({ _id: { $in: ctx.request.body } });
-  const addingInfo: Message[] = [];
-  for await (const user of allUsers) {
+  const creating: Promise<Message>[] = [];
+  for await (const user of User.find({ _id: { $in: newIds } }, "name tmpName")) {
     conversation.attributes.usersId.push(user._id);
-    addingInfo.push(
-      new Message(
-        await Message.model.create({
-          userId: currentUser._id,
-          conversationId: conversation._id,
-          type: "info",
-          text: `${currentUser.name} added ${user.name}`,
-        }),
-      ),
+    creating.push(
+      Message.create({
+        userId: currentUser._id,
+        conversationId: conversation._id,
+        type: "info",
+        text: `${currentUser.name} added ${user.name}`,
+      }),
     );
   }
+  const addingInfo = await Promise.all(creating);
   await conversation.attributes.save();
   conversation.messages = [...addingInfo, ...allMessages];
   conversation.attributes.usersId.forEach((userId) => {

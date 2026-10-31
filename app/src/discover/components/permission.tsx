@@ -2,14 +2,7 @@ import { useEffect, useState } from "react";
 import { allowDiscoverable, getLocation, hasPermission } from "../discover.api";
 import { useProfile } from "../../profile/profile.hooks";
 import { useNavigate } from "react-router";
-import { Dialog, Alert, Button, CircularProgress, FormLabel, Switch } from "@yacs/ui";
-import styled from "@emotion/styled";
-
-const FormGroup = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-`;
+import { Dialog, Alert, Button, FormLabel, Switch } from "src/components/ui";
 interface IProps {
   onClose(): void;
   open: boolean;
@@ -25,7 +18,7 @@ export function DiscoverPermission(props: IProps) {
     hasPermission().then(setLocationPermission);
   }, []);
 
-  const handleSubmit = async () => {
+  async function handleSubmit() {
     setError(undefined);
     if (!locationPermission) {
       setError("Please allow location");
@@ -47,7 +40,7 @@ export function DiscoverPermission(props: IProps) {
       setError(err.message);
       setLoading(false);
     }
-  };
+  }
   return (
     <Dialog
       title="Accept permission"
@@ -58,24 +51,21 @@ export function DiscoverPermission(props: IProps) {
           <Button onClick={props.onClose} color="secondary">
             Cancel
           </Button>
-          <Button onClick={handleSubmit} color="primary" disabled={isLoading}>
+          <Button onClick={handleSubmit} color="primary" loading={isLoading}>
             Save
-            {isLoading && <CircularProgress style={{ marginLeft: "0.25rem" }} size={16} thickness={5} />}
           </Button>
         </>
       }
     >
-      <FormGroup>
+      <div className="flex items-center justify-between">
         <FormLabel htmlFor="discover-permission">Allow others to find you</FormLabel>
         <Switch checked={isDiscoverable} onChange={(e) => setDiscoverable(e.target.checked)} id="discover-permission" />
-      </FormGroup>
-      <FormGroup>
+      </div>
+      <div className="flex items-center justify-between">
         <FormLabel htmlFor="location-permission">Allow location permission</FormLabel>
         <Switch checked={locationPermission} onChange={(e) => setLocationPermission(e.target.checked)} id="location-permission" />
-      </FormGroup>
-      <small style={{ color: "#444", padding: "1rem 0", display: "block" }}>
-        Don&apos;t worry! you can disable anytime in profile setting.
-      </small>
+      </div>
+      <small className="block py-4 text-muted">Don&apos;t worry! you can disable anytime in profile setting.</small>
       {error && <Alert severity="error">{error}</Alert>}
     </Dialog>
   );

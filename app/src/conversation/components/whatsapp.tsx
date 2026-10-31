@@ -1,4 +1,4 @@
-import { Button, Dialog, TextField } from "@yacs/ui";
+import { Button, Dialog, TextField } from "src/components/ui";
 import { useState } from "react";
 
 interface IProps {
@@ -25,7 +25,7 @@ export function WhatsApp(props: IProps) {
           placeholder="Enter number"
           value={phone}
         />
-        <div className="text-right mt-5">
+        <div className="text-right mt-1">
           <span>Enter phone number to connect to WhatsApp</span>
         </div>
         <div className="text-right" style={{ paddingTop: "1rem" }}>
