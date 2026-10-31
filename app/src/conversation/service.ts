@@ -1,4 +1,4 @@
-import Axios, { AxiosError } from "axios";
+import axios, { AxiosError } from "axios";
 import { ConversationSchema } from "@yacs/dto/proto/conversation";
 import { type IConversation } from "./types";
 import { conversationSchemaToConversation } from "./schema-converter";
@@ -8,27 +8,23 @@ import { errorMessage, request } from "src/helpers/request";
 import { conversationActions } from "./redux/conversation-slice";
 import { getSocket } from "src/socket";
 import { MessageEvent } from "@yacs/dto/events";
-import { fetchConversations } from "src/app/app.service";
+import { fetchConversations } from "src/app/service";
 import * as notify from "./../helpers/notification";
 import { updateConversation } from "./refresh";
-import { updateSeen } from "src/message/message-service";
-import { loadMessages } from "src/message/message-history";
+import { updateSeen } from "src/message/service";
+import { loadMessages } from "src/message/history";
 import { messageActions } from "src/message/redux/message-slice";
 import { deleteConversation } from "src/db/message-db";
 import { deleteConversationMedia } from "src/db/media-store";
-import * as notificationAction from "../notification/notification.action";
+import * as notificationAction from "../notification/action";
 
 export const fetchAll = fetchConversations;
 
 export const typingTimeout = 5;
 
 export async function acceptCode(code: string) {
-  try {
-    const { data } = await Axios.post<IConversation>("/api/conversations/accept", { code });
-    return data;
-  } catch (err) {
-    throw new Error(errorMessage(err));
-  }
+  const { data } = await axios.post<IConversation>("/api/conversations/accept", { code });
+  return data;
 }
 
 async function showLocalMessages(conversation: IConversation) {
@@ -61,16 +57,12 @@ export function onConversationUpdate(payload: Partial<IConversation>) {
 }
 
 export async function connect(id: string) {
-  try {
-    const { data } = await Axios.post<IConversation>(`/api/connect/${id}`);
-    return data;
-  } catch (err) {
-    throw new Error(errorMessage(err));
-  }
+  const { data } = await axios.post<IConversation>(`/api/connect/${id}`);
+  return data;
 }
 
 export async function createConversation(props: Partial<IConversation>) {
-  const { data } = await Axios.post<IConversation>("/api/conversations", props);
+  const { data } = await axios.post<IConversation>("/api/conversations", props);
   return data;
 }
 
@@ -135,7 +127,7 @@ export function onTyping(payload: ITyping) {
 
 export async function removeConversation(conversation: IConversation) {
   store.dispatch(conversationActions.remove(conversation));
-  await Axios.delete(`/api/conversations/${conversation._id}`);
+  await axios.delete(`/api/conversations/${conversation._id}`);
   await Promise.all([deleteConversation(conversation._id), deleteConversationMedia(conversation._id)]);
 }
 

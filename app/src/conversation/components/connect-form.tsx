@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
+import { useMutation } from "@tanstack/react-query";
 import { Alert, Button, TextField } from "src/components/ui";
+import { errorMessage } from "src/helpers/request";
 import { useDispatch } from "src/store/hooks";
-import { acceptCode, connect } from "../conversation-service";
+import { acceptCode, connect } from "../service";
 import { conversationActions } from "../redux/conversation-slice";
 
 interface ConnectTarget {
@@ -35,29 +37,24 @@ interface ConnectFormProps {
 
 export function ConnectForm({ onClose }: ConnectFormProps) {
   const [input, setInput] = useState("");
-  const [isLoading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const target = parseTarget(input);
-
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!target || isLoading) {
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    try {
-      const conversation = target.kind === "username" ? await connect(target.value) : await acceptCode(target.value);
+  const submit = useMutation({
+    mutationFn: (t: ConnectTarget) => (t.kind === "username" ? connect(t.value) : acceptCode(t.value)),
+    onSuccess: (conversation) => {
       dispatch(conversationActions.addOrUpdate(conversation));
       onClose();
       navigate(`/${conversation._id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLoading(false);
+    },
+  });
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!target || submit.isPending) {
+      return;
     }
+    submit.mutate(target);
   }
 
   return (
@@ -73,20 +70,20 @@ export function ConnectForm({ onClose }: ConnectFormProps) {
         value={input}
         onChange={(e) => {
           setInput(e.target.value);
-          setError(null);
+          if (submit.isError) submit.reset();
         }}
         helperText={helperText(target)}
       />
-      {error && (
+      {submit.error && (
         <Alert className="mt-3" severity="error">
-          {error}
+          {errorMessage(submit.error)}
         </Alert>
       )}
       <div className="mt-4 text-right">
         <Button onClick={onClose} color="secondary">
           Cancel
         </Button>
-        <Button loading={isLoading} type="submit" color="primary" disabled={!target}>
+        <Button loading={submit.isPending} type="submit" color="primary" disabled={!target}>
           {target?.kind === "code" ? "Join" : "Connect"}
         </Button>
       </div>

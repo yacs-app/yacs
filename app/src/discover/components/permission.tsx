@@ -1,24 +1,37 @@
 import { useEffect, useState } from "react";
-import { allowDiscoverable, getLocation, hasPermission } from "../discover.api";
-import { useProfile } from "../../profile/profile.hooks";
+import { useMutation } from "@tanstack/react-query";
+import { allowDiscoverable, getLocation, hasPermission } from "../api";
+import { useProfile } from "../../profile/hooks";
 import { useNavigate } from "react-router";
 import { Dialog, Alert, Button, FormLabel, Switch } from "src/components/ui";
+import { useError } from "src/hooks";
 interface IProps {
   onClose(): void;
   open: boolean;
 }
 export function DiscoverPermission(props: IProps) {
-  const [isLoading, setLoading] = useState(false);
   const [profile, updateProfile] = useProfile();
   const [locationPermission, setLocationPermission] = useState(false);
   const [isDiscoverable, setDiscoverable] = useState(() => profile.discover.enabled);
-  const [error, setError] = useState<string>();
-  const router = useNavigate();
+  const [error, setError] = useError();
+  const navigate = useNavigate();
+  const allow = useMutation({
+    mutationFn: async () => {
+      const position = await getLocation();
+      await allowDiscoverable(position.coords);
+    },
+    onSuccess: () => {
+      updateProfile({ discover: { enabled: true, updatedAt: new Date() } });
+      props.onClose();
+      navigate("/discover");
+    },
+    onError: setError,
+  });
   useEffect(() => {
     hasPermission().then(setLocationPermission);
   }, []);
 
-  async function handleSubmit() {
+  function handleSubmit() {
     setError(undefined);
     if (!locationPermission) {
       setError("Please allow location");
@@ -28,18 +41,7 @@ export function DiscoverPermission(props: IProps) {
       setError("Please allow others to find you");
       return;
     }
-    try {
-      setLoading(true);
-      const position = await getLocation();
-      await allowDiscoverable(position.coords);
-      updateProfile({ discover: { enabled: true, updatedAt: new Date() } });
-      setLoading(false);
-      props.onClose();
-      router("/discover");
-    } catch (err: any) {
-      setError(err.message);
-      setLoading(false);
-    }
+    allow.mutate();
   }
   return (
     <Dialog
@@ -51,7 +53,7 @@ export function DiscoverPermission(props: IProps) {
           <Button onClick={props.onClose} color="secondary">
             Cancel
           </Button>
-          <Button onClick={handleSubmit} color="primary" loading={isLoading}>
+          <Button onClick={handleSubmit} color="primary" loading={allow.isPending}>
             Save
           </Button>
         </>

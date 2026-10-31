@@ -1,5 +1,5 @@
 import io, { Socket } from "socket.io-client";
-import { auth } from "./app/app.service";
+import { auth } from "./app/service";
 
 let socket: Socket | null = null;
 

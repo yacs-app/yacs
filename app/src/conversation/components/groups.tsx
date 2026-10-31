@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, TextField, Switch, CircularProgress as Progress } from "src/components/ui";
 import { useNavigate } from "react-router";
-import { createConversation } from "../conversation-service";
+import { createConversation } from "../service";
 
 interface IProps {
   onClose(): void;
@@ -10,7 +10,7 @@ export function AddGroup(props: IProps) {
   const [isPublic, setPublic] = useState(false);
   const [name, setName] = useState("");
   const [progress, setProgress] = useState(false);
-  const history = useNavigate();
+  const navigate = useNavigate();
 
   async function handleAdd(e: any) {
     e.preventDefault();
@@ -18,7 +18,7 @@ export function AddGroup(props: IProps) {
     const conversation = await createConversation({ isGroup: true, isPublic, name });
     setProgress(false);
     props.onClose();
-    history(`/${conversation._id}`);
+    navigate(`/${conversation._id}`);
   }
 
   return (

@@ -1,14 +1,14 @@
 import { store } from "../store/index";
 import { Types, CallStatus, type ICallState } from "./types";
 import type { Peer, MediaConnection } from "peerjs";
-import { getPeerOptions } from "src/peer/peer-options";
-import Axios from "axios";
+import { getPeerOptions } from "src/peer/options";
+import axios from "axios";
 import * as ringtone from "../helpers/ringtone";
 import { CallEvent } from "@yacs/dto/events";
-import { type IMessage, MessageStatus } from "../message/message-types";
+import { type IMessage, MessageStatus } from "../message/types";
 import { getSocket } from "../socket";
 import { messageActions } from "src/message/redux/message-slice";
-import { addOrUpdate } from "src/message/message-service";
+import { addOrUpdate } from "src/message/service";
 import { errorMessage } from "src/helpers/request";
 
 const RING_TIMEOUT = 45000;
@@ -214,7 +214,7 @@ export async function make(conversationId: string) {
       call.answer(localStream);
       attach(call);
     });
-    const { data: message } = await Axios.post<IMessage>(`/api/conversations/${conversationId}/call`, { peerId: peer.id });
+    const { data: message } = await axios.post<IMessage>(`/api/conversations/${conversationId}/call`, { peerId: peer.id });
     if (!store.getState().call.active) {
       notifyDisconnect(message._id, 0);
       return;

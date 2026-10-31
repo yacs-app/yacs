@@ -1,10 +1,9 @@
 import type { IUser } from "../../user/types";
-import { Wait } from "src/components/ui";
-import * as callService from "../call-service";
+import * as callService from "../service";
 import { type ICallState, CallStatus } from "../types";
 import { timeConverter } from "../../helpers/timer-converter";
 import { avatarMale as defaultAvatar } from "../../user/assets";
-import { Alert, Button, Divider, Image, Modal } from "src/components/ui";
+import { Alert, Button, Divider, Image, Modal, Wait } from "src/components/ui";
 import { useSelector } from "src/store/hooks";
 
 interface CallControlsProps {

@@ -1,9 +1,9 @@
 import type { Dispatch } from "redux";
-import Axios from "axios";
+import axios from "axios";
 import { LOGIN, AUTHENTICATING, UPDATE_USER } from "./types";
 import type { IProfile, INotificationSetting } from "../profile/types";
 import * as serviceWorker from "../service-worker-register";
-import * as authentication from "./auth-service";
+import * as authentication from "./service";
 
 export function login() {
   return async (dispatch: Dispatch) => {
@@ -29,7 +29,7 @@ export function login() {
 
 export function update(user: Partial<IProfile>) {
   return async (dispatch: Dispatch) => {
-    await Axios.put<IProfile>("/api/profile", user);
+    await axios.put<IProfile>("/api/profile", user);
     dispatch({
       type: UPDATE_USER,
       payload: user,
@@ -45,6 +45,6 @@ export function updateNotificationSetting(setting: Partial<INotificationSetting>
         notificationSetting,
       },
     });
-    await Axios.post("/api/profile/notifications/setting", setting);
+    await axios.post("/api/profile/notifications/setting", setting);
   };
 }

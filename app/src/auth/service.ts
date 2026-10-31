@@ -1,4 +1,4 @@
-import Axios, { AxiosError } from "axios";
+import axios, { AxiosError } from "axios";
 import type { IDevice, IProfile } from "../profile/types";
 import { subMonths } from "date-fns";
 import { clearSessionCache } from "src/app/session-cache";
@@ -12,7 +12,7 @@ export interface IAuthResponse {
 }
 
 async function guestInitialize() {
-  const { data } = await Axios.get<IAuthResponse>("/api/init");
+  const { data } = await axios.get<IAuthResponse>("/api/init");
   localStorage.setItem(GUEST_TOKEN_KEY, data.token);
   return data;
 }
@@ -32,7 +32,7 @@ function transformAuth(response: IAuthResponse) {
 
 export async function authenticate(): Promise<IAuthResponse> {
   try {
-    const { data } = await Axios.get<IAuthResponse>("/api/me");
+    const { data } = await axios.get<IAuthResponse>("/api/me");
     return transformAuth(data);
   } catch (err) {
     if (err instanceof AxiosError && err.response?.status === 401) {
@@ -44,7 +44,7 @@ export async function authenticate(): Promise<IAuthResponse> {
 
 export async function signInWithGoogleUser(credential: string) {
   clearSessionCache();
-  const { data } = await Axios.post<IAuthResponse>("/api/login/google", { token: credential });
+  const { data } = await axios.post<IAuthResponse>("/api/login/google", { token: credential });
   return data;
 }
 
@@ -54,9 +54,9 @@ function guestToken() {
 
 export async function guest() {
   clearSessionCache();
-  await Axios.post("/api/logout").catch((err) => console.error(err));
+  await axios.post("/api/logout").catch((err) => console.error(err));
   const token = guestToken();
   if (token) {
-    await Axios.post("/api/login/token", { token }).catch((err) => console.error(err));
+    await axios.post("/api/login/token", { token }).catch((err) => console.error(err));
   }
 }

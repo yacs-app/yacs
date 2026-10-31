@@ -4,7 +4,7 @@ import type { IConversation } from "../types";
 import { App } from "../../layouts/app";
 import { getUserColor, toThumb } from "../../helpers/name";
 import { ListItemAvatar, Avatar, List, ListItemText, ListItemButton } from "src/components/ui";
-import { sendMessage } from "../../message/message-service";
+import { sendMessage } from "../../message/service";
 import { useNavigate, useSearchParams } from "react-router";
 
 interface IConversationProps {

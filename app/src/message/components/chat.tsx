@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Composer } from "./composer";
 import type { IConversation } from "../../conversation/types";
 import { Welcome } from "./welcome";
@@ -9,8 +9,7 @@ import { getUserColor, toThumb } from "src/helpers/name";
 import { isValid } from "date-fns";
 import { useLoadingBar } from "react-top-loading-bar";
 
-import { useEffect } from "react";
-import * as notificationAction from "../../notification/notification.action";
+import * as notificationAction from "../../notification/action";
 import {
   Close as CloseIcon,
   Delete as DeleteIcon,
@@ -22,9 +21,9 @@ import {
 
 import { useConfirm } from "src/components/dialog";
 import { useNavigate } from "react-router";
-import { fetchNextMessages, sendMessage, updateSeen } from "../message-service";
-import { useFreshMessages, useScrollToBottom } from "../message-hooks";
-import * as call from "../../call/call-service";
+import { fetchNextMessages, sendMessage, updateSeen } from "../service";
+import { useFreshMessages, useScrollToBottom } from "../hooks";
+import * as call from "../../call/service";
 import { messageActions, NO_MESSAGES } from "../redux/message-slice";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { fetchConversationThunk } from "src/conversation/redux/thunk";

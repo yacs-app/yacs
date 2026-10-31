@@ -1,6 +1,6 @@
 import type { DataConnection, Peer } from "peerjs";
 import type { IEnvelope, IPeerTarget } from "@yacs/dto/events";
-import { getPeerOptions } from "./peer-options";
+import { getPeerOptions } from "./options";
 
 const CONNECT_TIMEOUT = 3000;
 const ACK_TIMEOUT = 3000;

@@ -1,7 +1,7 @@
 import axios from "axios";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { AppState } from "src/store";
-import { removeLocalMessages } from "../message-delivery";
+import { removeLocalMessages } from "../delivery";
 
 interface RemoveMessageProps {
   conversationId: string;

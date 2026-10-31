@@ -41,8 +41,8 @@ export function DesktopApp(props: PropsWithChildren) {
   return (
     <LoadingBarContainer props={{ color: colors.primary, height: 2 }}>
       <div className="h-full 2xl:py-6">
-        <main className="flex h-full overflow-hidden bg-surface 2xl:mx-auto 2xl:max-w-[1536px] 2xl:rounded-3xl 2xl:border 2xl:border-line 2xl:shadow-xl">
-          <aside className="flex w-[72px] shrink-0 flex-col items-center gap-2 border-r border-line py-4">
+        <main className="flex h-full overflow-hidden bg-surface 2xl:mx-auto 2xl:max-w-384 2xl:rounded-3xl 2xl:border 2xl:border-line 2xl:shadow-xl">
+          <aside className="flex w-18 shrink-0 flex-col items-center gap-2 border-r border-line py-4">
             <Link to="/" aria-label="YACS home" className="mb-4 grid size-11 place-items-center">
               <LogoIcon className="size-8" />
             </Link>

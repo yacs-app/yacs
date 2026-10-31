@@ -1,14 +1,18 @@
 import { useState, type HTMLProps } from "react";
 import { useAsync } from "react-use";
 import { useNavigate } from "react-router";
+import { useMutation } from "@tanstack/react-query";
+import { errorMessage } from "src/helpers/request";
 import { App } from "../../layouts/app";
-import { Alert, Avatar, Button, ButtonBase, Loading, Time } from "src/components/ui";
+import { Alert, Avatar, Button, ButtonBase, Loading } from "src/components/ui";
+import { Presence } from "src/components/profile";
+import { EmptyState } from "src/components/empty-state";
+import { getUserColor, toThumb } from "src/helpers/name";
 import { NearMeOutlined as NearbyIcon, MyLocationRounded as LocationIcon } from "src/components/icons";
-import { fetchUsers, getLocation, updateLocation } from "../discover.api";
+import { fetchUsers, getLocation, updateLocation } from "../api";
 import { DiscoverFilter } from "./discover-filter";
-import { type IFilter } from "../discover.interfaces";
+import { type IFilter } from "../types";
 import { type IUser } from "../../user/types";
-import { avatarMale } from "../../user/assets";
 
 const defaultFilter: IFilter = {
   distance: 0.5,
@@ -33,26 +37,19 @@ function formatDistance(km: number) {
 }
 
 function UpdateLocation({ onUpdated }: UpdateLocationProps) {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string>();
-  async function handleUpdate() {
-    setLoading(true);
-    setError(undefined);
-    try {
+  const update = useMutation({
+    mutationFn: async () => {
       const location = await getLocation();
       await updateLocation(location.coords);
-      onUpdated();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to update location");
-    }
-    setLoading(false);
-  }
+    },
+    onSuccess: onUpdated,
+  });
   return (
     <div className="flex flex-col items-end">
-      <Button variant="outlined" loading={loading} startIcon={<LocationIcon />} onClick={handleUpdate}>
+      <Button variant="outlined" loading={update.isPending} startIcon={<LocationIcon />} onClick={() => update.mutate()}>
         Update location
       </Button>
-      {error && <span className="mt-1 text-xs text-danger">{error}</span>}
+      {update.error && <span className="mt-1 text-xs text-danger">{errorMessage(update.error)}</span>}
     </div>
   );
 }
@@ -64,20 +61,27 @@ function Profile({ user }: ProfileProps) {
       onClick={() => navigate(`/@/${user._id}`)}
       className="flex! w-full justify-start! gap-4 px-5! py-4! text-left hover:bg-canvas"
     >
-      <Avatar src={user.photo?.large ?? avatarMale} alt={user.name} className="size-14! shrink-0" />
+      <Avatar
+        src={user.photo?.large}
+        alt={user.name}
+        style={{ backgroundColor: getUserColor(user._id) }}
+        className="size-14! shrink-0"
+      >
+        {toThumb({ name: user.name })}
+      </Avatar>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-semibold text-ink">{user.name}</span>
         {user.about && <span className="mt-0.5 block truncate text-sm text-muted">{user.about}</span>}
         <span className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-          {user.distance !== undefined && <span className="font-medium text-ink">{formatDistance(user.distance)} away</span>}
-          <span aria-hidden>·</span>
-          {user.isOnline ? (
-            <span className="font-medium text-online">Online</span>
-          ) : (
-            <span>
-              Last seen <Time value={user.lastSeen} />
-            </span>
+          {user.distance !== undefined && (
+            <>
+              <span className="font-medium text-ink">{formatDistance(user.distance)} away</span>
+              <span aria-hidden>·</span>
+            </>
           )}
+          <span>
+            <Presence user={user} />
+          </span>
         </span>
       </span>
     </ButtonBase>
@@ -86,13 +90,11 @@ function Profile({ user }: ProfileProps) {
 
 function EmptyResults() {
   return (
-    <div className="flex flex-col items-center px-6 py-14 text-center">
-      <div className="mb-4 grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
-        <NearbyIcon />
-      </div>
-      <h2 className="m-0 text-base font-semibold text-ink">No one nearby yet</h2>
-      <p className="m-0 mt-1.5 max-w-xs text-sm text-muted">Try a wider distance in filters, or check back later.</p>
-    </div>
+    <EmptyState
+      icon={<NearbyIcon />}
+      title="No one nearby yet"
+      description="Try a wider distance in filters, or check back later."
+    />
   );
 }
 
@@ -108,7 +110,7 @@ function Results({ filters, refresh }: ResultsProps) {
   if (users.error) {
     return (
       <div className="p-5">
-        <Alert severity="error">{users.error.message}</Alert>
+        <Alert severity="error">{errorMessage(users.error)}</Alert>
       </div>
     );
   }

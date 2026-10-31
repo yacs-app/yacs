@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { useDispatch } from "src/store/hooks";
 import { UPDATE_USER } from "../auth/types";
 import { Alert, TextField, CircularProgress, Button, Switch } from "src/components/ui";
-import Axios from "axios";
+import axios from "axios";
 import { SharableText } from "../helpers/sharable-text";
 import type { IProfile } from "../profile/types";
+import { errorMessage } from "src/helpers/request";
 
 interface IProps {
   user: IProfile;
@@ -17,52 +19,51 @@ export function filterUsername(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9\-\_\$\.]+/, "-");
 }
 
+interface ProfileUpdate {
+  username?: string;
+  isPublic: boolean;
+}
+
+function useUpdateProfile() {
+  const dispatch = useDispatch();
+  return useMutation({
+    mutationFn: (payload: ProfileUpdate) => axios.put(`/api/profile`, payload),
+    onSuccess: (_, payload) => {
+      dispatch({ type: UPDATE_USER, payload });
+    },
+  });
+}
+
 export function PublicProfile(props: IProps) {
   const [username, setUsername] = useState(props.user.username);
   const [success, setSuccess] = useState("");
-  const [error, setError] = useState("");
-  const [isSending, setSending] = useState(false);
   const [isPublic, setPublic] = useState(props.user.isPublic ?? false);
-  const [isSwitching, setSwitching] = useState(false);
-  const dispatch = useDispatch();
+  const save = useUpdateProfile();
+  const toggle = useUpdateProfile();
+  const error = save.error ?? toggle.error;
 
-  async function handleSubmit(e: any) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!username) {
       return;
     }
-    setSending(true);
-    try {
-      await Axios.put(`/api/profile`, { username, isPublic });
-      dispatch({
-        type: UPDATE_USER,
-        payload: { username, isPublic },
-      });
-      setSuccess("Profile has been updated");
-      setError("");
-    } catch (err: any) {
-      setError(err.response?.data ?? err.message);
-      setSuccess("");
-    }
-    setSending(false);
+    setSuccess("");
+    save.mutate({ username, isPublic }, { onSuccess: () => setSuccess("Profile has been updated") });
   }
 
-  async function handleSwitch() {
+  function handleSwitch() {
     if (props.user.username) {
-      setSwitching(true);
-      try {
-        await Axios.put(`/api/profile`, { isPublic: !isPublic });
-        setSuccess(`Public profile has been ${!isPublic ? "activated" : "deactivated"}.`);
-        dispatch({
-          type: UPDATE_USER,
-          payload: { isPublic: !isPublic },
-        });
-      } catch (err: any) {
-        setError(err.response?.data ?? err.message);
-      }
-      setSwitching(false);
+      toggle.mutate(
+        { isPublic: !isPublic },
+        { onSuccess: () => setSuccess(`Public profile has been ${!isPublic ? "activated" : "deactivated"}.`) },
+      );
     }
     setPublic(!isPublic);
+  }
+
+  function dismissError() {
+    save.reset();
+    toggle.reset();
   }
 
   return (
@@ -70,7 +71,7 @@ export function PublicProfile(props: IProps) {
       <div className="flex items-center justify-between">
         <span>Allow anyone to connect to you by your username.</span>
         <span className="flex items-center" style={{ flexShrink: 0 }}>
-          {isSwitching && <CircularProgress color="secondary" size={16} thickness={4} />}
+          {toggle.isPending && <CircularProgress color="secondary" size={16} thickness={4} />}
           <Switch checked={isPublic} onChange={handleSwitch} />
         </span>
       </div>
@@ -97,7 +98,7 @@ export function PublicProfile(props: IProps) {
           <div style={{ textAlign: "right" }}>
             <Button type="submit" disabled={!username} color="primary">
               Save
-              {isSending && <CircularProgress size={14} thickness={4} />}
+              {save.isPending && <CircularProgress size={14} thickness={4} />}
             </Button>
           </div>
           {props.user.username && (
@@ -117,8 +118,8 @@ export function PublicProfile(props: IProps) {
         </Alert>
       )}
       {error && (
-        <Alert severity="error" onClose={() => setError("")}>
-          {error}
+        <Alert severity="error" onClose={dismissError}>
+          {errorMessage(error)}
         </Alert>
       )}
     </form>

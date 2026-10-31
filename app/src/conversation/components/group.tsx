@@ -3,7 +3,7 @@ import { useDispatch } from "src/store/hooks";
 import type { IConversation } from "../types";
 
 import type { IUser } from "../../user/types";
-import Axios from "axios";
+import axios from "axios";
 import { SharableText } from "../../helpers/sharable-text";
 import { GroupUsers } from "./group-users";
 import { AssignCode } from "../../message/components/welcome";
@@ -34,7 +34,7 @@ function GroupDetail(props: IGroupDetailProps) {
     e.preventDefault();
     setUpdating(true);
     const name = e.target.elements.name.value;
-    await Axios.put(`/api/conversations/${props.conversation._id}`, { name, isPublic });
+    await axios.put(`/api/conversations/${props.conversation._id}`, { name, isPublic });
     dispatch({
       type: "@@conversation/update",
       payload: { _id: props.conversation._id, name, isPublic },

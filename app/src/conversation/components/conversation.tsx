@@ -8,7 +8,7 @@ import { MoreHoriz as MoreIcon } from "src/components/icons";
 import { Launcher } from "./launcher";
 import { List as VirtualList, type RowComponentProps } from "react-window";
 import { useConfirm } from "../../components/dialog";
-import { removeConversation } from "../conversation-service";
+import { removeConversation } from "../service";
 import { useMatch, useNavigate } from "react-router";
 
 const HomePage = componentLoader(() => import("./home").then((module) => module.Home));

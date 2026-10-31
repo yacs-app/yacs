@@ -1,4 +1,4 @@
-import { useNotification } from "../hooks/notification";
+import { useNotification } from "../hooks";
 import {
   Badge,
   Divider,

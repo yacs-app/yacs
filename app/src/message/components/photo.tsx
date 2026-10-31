@@ -15,7 +15,7 @@ import { getSocket } from "../../socket";
 import { useParams, useSearchParams } from "react-router";
 import { messageActions } from "../redux/message-slice";
 import type { PhotoParams } from "src/route-params";
-import type { IMessage } from "../message-types";
+import type { IMessage } from "../types";
 import { useSafeBack, useScreen } from "src/hooks";
 import { useLocalMedia } from "src/db/use-local-media";
 
@@ -164,7 +164,7 @@ export function PhotoModal({
     >
       <div ref={containerRef} className="relative flex size-full flex-col justify-between">
         {/* Top Header */}
-        <header className="z-10 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent p-4">
+        <header className="z-10 flex items-center justify-between bg-linear-to-b from-black/60 to-transparent p-4">
           <div className="flex items-center gap-3">
             <IconButton onClick={onClose} aria-label="Close photo" className="text-white! hover:bg-white/10!">
               <IconClose />
@@ -203,7 +203,7 @@ export function PhotoModal({
         </div>
 
         {/* Bottom Actions Toolbar */}
-        <footer className="z-10 flex items-center justify-end gap-2 bg-gradient-to-t from-black/80 to-transparent p-4">
+        <footer className="z-10 flex items-center justify-end gap-2 bg-linear-to-t from-black/80 to-transparent p-4">
           {sharable && (
             <IconButton
               disabled={sharing}

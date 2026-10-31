@@ -1,7 +1,8 @@
 import { useState, useMemo } from "react";
-import Axios from "axios";
+import axios from "axios";
+import { errorMessage } from "src/helpers/request";
 import { Alert, Divider, AlertTitle, Button, CircularProgress as Progress } from "src/components/ui";
-import * as authentication from "../auth/auth-service";
+import * as authentication from "../auth/service";
 import type { IProfile } from "../profile/types";
 import { Login } from "./login";
 
@@ -57,13 +58,13 @@ export function Account(props: IProps) {
           return;
         }
         setPending(true);
-        await Axios.delete("/api/account");
+        await axios.delete("/api/account");
         setPending(false);
         alert("Account has been deleted successfully along with all messages and conversations");
         window.close();
-      } catch (err: any) {
+      } catch (err) {
         setPending(false);
-        alert(err.response?.data ?? err.message);
+        alert(errorMessage(err));
       }
     },
     [],

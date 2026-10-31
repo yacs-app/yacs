@@ -1,6 +1,6 @@
 import { useDispatch, useSelector } from "src/store/hooks";
-import type { INotification, NotificationState } from "../types";
-import * as action from "../notification.action";
+import type { INotification, NotificationState } from "./types";
+import * as action from "./action";
 
 export function useNotification() {
   const notifications = useSelector((x) => x.notifications);

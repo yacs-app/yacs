@@ -53,5 +53,8 @@ export function errorMessage(err: unknown): string {
       return data.message;
     }
   }
-  return err instanceof Error ? err.message : String(err);
+  if (err && typeof err === "object" && "message" in err && typeof err.message === "string") {
+    return err.message;
+  }
+  return String(err);
 }

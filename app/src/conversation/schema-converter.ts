@@ -4,7 +4,7 @@ import { isMessageType } from "@yacs/dto/message-meta";
 import type { User } from "@yacs/dto/proto/user";
 import type { IConversation } from "./types";
 import type { IUser } from "../user/types";
-import type { IMessage, IParentMessage, MessageTypes } from "../message/message-types";
+import type { IMessage, IParentMessage, MessageTypes } from "../message/types";
 
 function toMessageType(type: string): MessageTypes {
   return isMessageType(type) ? type : "message";

@@ -2,8 +2,8 @@ import { Button, Checkbox, Dialog, FormControlLabel, FormGroup, Slider } from "s
 import { FilterList as Filter } from "src/components/icons";
 import { useState } from "react";
 import { useAsync } from "react-use";
-import { fetchLabels } from "../../profile/profile.api";
-import type { IFilter } from "../discover.interfaces";
+import { fetchLabels } from "../../profile/api";
+import type { IFilter } from "../types";
 
 interface IFilterProps {
   filters: IFilter;

@@ -1,19 +1,11 @@
 import { store } from "../store";
-import * as conversationService from "./conversation-service";
+import * as conversationService from "./service";
 import { conversationActions } from "./redux/conversation-slice";
-import { syncHistory } from "src/message/message-history";
+import { syncHistory } from "src/message/history";
+import { once } from "src/helpers/once";
 
-let refreshing: Promise<void> | undefined;
-
-async function refresh() {
+export const updateConversation = once(async () => {
   const conversations = await conversationService.fetchAll();
   store.dispatch(conversationActions.refreshAll(conversations));
   await syncHistory();
-}
-
-export function updateConversation() {
-  refreshing ??= refresh().finally(() => {
-    refreshing = undefined;
-  });
-  return refreshing;
-}
+});

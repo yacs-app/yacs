@@ -23,6 +23,8 @@ export function LongPress({ children, onLongPress, delay = 500, moveThreshold = 
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const origin = useRef({ x: 0, y: 0 });
   const fired = useRef(false);
+  const pressed = useRef(false);
+  const moved = useRef(false);
 
   function cancel() {
     clearTimeout(timer.current);
@@ -38,11 +40,13 @@ export function LongPress({ children, onLongPress, delay = 500, moveThreshold = 
     onPointerDown(e: PointerEvent<HTMLElement>) {
       child.onPointerDown?.(e);
       fired.current = false;
+      moved.current = false;
+      pressed.current = true;
+      origin.current = { x: e.clientX, y: e.clientY };
       if (disabled || (e.pointerType === "mouse" && e.button !== 0)) {
         return;
       }
       const target = e.currentTarget;
-      origin.current = { x: e.clientX, y: e.clientY };
       cancel();
       timer.current = setTimeout(() => {
         timer.current = undefined;
@@ -52,16 +56,19 @@ export function LongPress({ children, onLongPress, delay = 500, moveThreshold = 
     },
     onPointerMove(e: PointerEvent<HTMLElement>) {
       child.onPointerMove?.(e);
-      if (timer.current && Math.hypot(e.clientX - origin.current.x, e.clientY - origin.current.y) > moveThreshold) {
+      if (pressed.current && Math.hypot(e.clientX - origin.current.x, e.clientY - origin.current.y) > moveThreshold) {
+        moved.current = true;
         cancel();
       }
     },
     onPointerUp(e: PointerEvent<HTMLElement>) {
       child.onPointerUp?.(e);
+      pressed.current = false;
       cancel();
     },
     onPointerCancel(e: PointerEvent<HTMLElement>) {
       child.onPointerCancel?.(e);
+      pressed.current = false;
       cancel();
     },
     onPointerLeave(e: PointerEvent<HTMLElement>) {
@@ -91,8 +98,9 @@ export function LongPress({ children, onLongPress, delay = 500, moveThreshold = 
     },
     onClickCapture(e: MouseEvent<HTMLElement>) {
       child.onClickCapture?.(e);
-      if (fired.current) {
+      if (fired.current || moved.current) {
         fired.current = false;
+        moved.current = false;
         e.preventDefault();
         e.stopPropagation();
       }

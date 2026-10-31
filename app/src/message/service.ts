@@ -1,15 +1,15 @@
 import { MessagesSchema } from "@yacs/dto/proto/message";
 import { errorMessage, request } from "src/helpers/request";
 import { messageSchemaToMessage } from "src/conversation/schema-converter";
-import type { IMessage } from "./message-types";
+import type { IMessage } from "./types";
 import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
 import type { IUser } from "../user/types";
 import { type AppState, store } from "../store";
-import { MessageStatus } from "./message-types";
+import { MessageStatus } from "./types";
 import * as device from "../device";
 import { getSocket } from "../socket";
-import { notificationBell } from "../notification/notification.service";
-import * as notificationAction from "../notification/notification.action";
+import { notificationBell } from "../notification/service";
+import * as notificationAction from "../notification/action";
 import * as notify from "src/helpers/notification";
 import { type IConversation } from "../conversation/types";
 import { omit } from "lodash-es";
@@ -19,12 +19,12 @@ import { messageActions } from "./redux/message-slice";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { Photo } from "src/helpers/photo";
 import axios from "axios";
-import { auth } from "src/app/app.service";
+import { auth } from "src/app/service";
 import { objectId } from "@yacs/utils/mongodb";
 import { toStoredMessage } from "src/db/message-db";
 import { saveLocalMedia } from "src/db/media-store";
-import { deliverMessage, sendStatus } from "./message-delivery";
-import { loadMessages } from "./message-history";
+import { deliverMessage, sendStatus } from "./delivery";
+import { loadMessages } from "./history";
 import { limits } from "@yacs/dto/limits";
 
 interface MessageQuery {

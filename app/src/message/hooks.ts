@@ -1,4 +1,4 @@
-import type { IMessage } from "./message-types";
+import type { IMessage } from "./types";
 import { useEffect, useRef } from "react";
 import scrollTo from "animated-scroll-to";
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { sleep } from "@yacs/utils/time";
-import type { IMessage } from "../message-types";
+import type { IMessage } from "../types";
 import { Reply as ReplyIcon } from "src/components/icons";
 import type { TooltipProps } from "src/components/ui";
 

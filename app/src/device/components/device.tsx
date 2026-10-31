@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { createDevice, fetchDevices, type IDevice, removeDevice } from "../device.api";
+import { createDevice, fetchDevices, type IDevice, removeDevice } from "../api";
 import { useAsync } from "react-use";
 import { Loading, Button } from "src/components/ui";
-import { useAsyncPost } from "src/hooks/async";
+import { useMutation } from "@tanstack/react-query";
+import { errorMessage } from "src/helpers/request";
 import {
   CircularProgress,
   IconButton,
@@ -14,7 +15,7 @@ import {
   Alert,
 } from "src/components/ui";
 import { Close } from "src/components/icons";
-import { useDevice } from "../../profile/profile.hooks";
+import { useDevice } from "../../profile/hooks";
 import { SharableText } from "../../helpers/sharable-text";
 
 export function Devices() {
@@ -29,10 +30,11 @@ export function Devices() {
     setDevices((x) => x.filter((y) => y._id !== d._id));
   }
   const [dev] = useDevice();
-  const create = useAsyncPost(createDevice, (_, data) => {
-    if (data) {
+  const create = useMutation({
+    mutationFn: createDevice,
+    onSuccess: (data) => {
       setDevices((x) => [...x, data.device]);
-    }
+    },
   });
   if (device.loading) {
     return <Loading />;
@@ -42,18 +44,18 @@ export function Devices() {
       {devices.map((d) => (
         <Device onRemove={handleRemove} key={d._id} device={d} active={d._id === dev._id} />
       ))}
-      {create.value && (
+      {create.data && (
         <div>
           <SharableText
             text="Let's login"
             title="Login token"
             onCopy={() => alert("Text copied")}
-            url={`${location.origin}/api/login/${create.value.token}`}
+            url={`${location.origin}/api/login/${create.data.token}`}
           />
           <div style={{ padding: "0.25rem", color: "#666", fontSize: "0.85em" }}>Will be valid for 2 hours.</div>
         </div>
       )}
-      <Button color="primary" onClick={() => create()} loading={create.loading}>
+      <Button color="primary" onClick={() => create.mutate()} loading={create.isPending}>
         Create
       </Button>
     </List>
@@ -66,11 +68,10 @@ interface IDeviceProps {
   onRemove(device: IDevice): void;
 }
 function Device({ device, active, onRemove }: IDeviceProps) {
-  const remove = useAsyncPost(removeDevice);
-  async function handleRemove() {
+  const remove = useMutation({ mutationFn: removeDevice });
+  function handleRemove() {
     if (confirm(`Logout from ${device.name}`)) {
-      await remove(device._id);
-      onRemove(device);
+      remove.mutate(device._id, { onSuccess: () => onRemove(device) });
     }
   }
   return (
@@ -89,10 +90,10 @@ function Device({ device, active, onRemove }: IDeviceProps) {
       </ListItemText>
       {!active && (
         <ListItemSecondaryAction>
-          <IconButton onClick={handleRemove}>{remove.loading ? <CircularProgress size={14} /> : <Close />}</IconButton>
+          <IconButton onClick={handleRemove}>{remove.isPending ? <CircularProgress size={14} /> : <Close />}</IconButton>
         </ListItemSecondaryAction>
       )}
-      {remove.error && <Alert severity="error">{remove.error}</Alert>}
+      {remove.error && <Alert severity="error">{errorMessage(remove.error)}</Alert>}
     </ListItem>
   );
 }

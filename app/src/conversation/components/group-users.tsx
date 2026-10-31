@@ -22,8 +22,8 @@ import {
   ListItemAvatar,
 } from "src/components/ui";
 import { Add as AddIcon, Close as CloseIcon } from "src/components/icons";
-import Axios from "axios";
-import { type IMessage } from "../../message/message-types";
+import axios from "axios";
+import { type IMessage } from "../../message/types";
 import { messageActions } from "src/message/redux/message-slice";
 
 interface IUserSelectionProps {
@@ -123,14 +123,14 @@ export function GroupUsers(props: IProps) {
     if (!confirm("Are you sure to remove")) {
       return;
     }
-    Axios.delete<IMessage>(`/api/conversations/${props.conversation._id}/users/${user._id}`).then(({ data }) => {
+    axios.delete<IMessage>(`/api/conversations/${props.conversation._id}/users/${user._id}`).then(({ data }) => {
       dispatch(messageActions.add(data));
     });
     setUsers(users.filter((u) => user._id !== u._id));
   }
   async function fetchUsers() {
     setLoading(true);
-    const { data } = await Axios.get(`/api/conversations/${props.conversation._id}/users`);
+    const { data } = await axios.get(`/api/conversations/${props.conversation._id}/users`);
     setUsers(data);
     setLoading(false);
   }
@@ -139,7 +139,7 @@ export function GroupUsers(props: IProps) {
   }, []);
 
   async function handleAdd(allUsers: string[]) {
-    const { data } = await Axios.post<IMessage[]>(`/api/conversations/${props.conversation._id}/users`, allUsers);
+    const { data } = await axios.post<IMessage[]>(`/api/conversations/${props.conversation._id}/users`, allUsers);
     data.forEach((message) => {
       dispatch(messageActions.add(message));
     });

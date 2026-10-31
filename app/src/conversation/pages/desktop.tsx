@@ -1,8 +1,8 @@
-import { ConversationContainer } from "../components/conversation.container";
+import { ConversationContainer } from "../components/conversation-container";
 import { useState } from "react";
 import { Launcher } from "../components/launcher";
 import { SearchField } from "../components/search-field";
-import { useCreateConversation } from "../conversation-hooks";
+import { useCreateConversation } from "../hooks";
 
 export function ConversationPageDesktop() {
   const [query, setQuery] = useState("");

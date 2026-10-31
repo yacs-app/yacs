@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, Alert } from "src/components/ui";
-import Axios from "axios";
+import axios from "axios";
 
 let deferredPrompt: any = null;
 const installEvents = new EventTarget();
@@ -11,7 +11,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
 });
 
 window.addEventListener("appinstalled", async () => {
-  await Axios.put("/api/profile", { isInstalled: true });
+  await axios.put("/api/profile", { isInstalled: true });
 });
 
 export function AppInstall() {

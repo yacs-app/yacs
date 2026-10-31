@@ -1,9 +1,9 @@
 import { store } from "src/store";
-import { authenticate } from "src/auth/auth-service";
+import { authenticate } from "src/auth/service";
 import { Types, UPDATE_USER } from "src/auth/types";
 import { register, subscribe } from "src/service-worker-register";
 import { updateConversation } from "src/conversation/refresh";
-import { auth, isStartedFromCache } from "./app.service";
+import { auth, isStartedFromCache } from "./service";
 import { clearSessionCache, writeConversations, writeSession } from "./session-cache";
 import { requestPersistentStorage } from "src/db/media-store";
 

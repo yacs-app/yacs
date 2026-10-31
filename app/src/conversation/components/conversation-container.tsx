@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { ConversationList as Conversation } from "./conversation";
 import { useSelector } from "src/store/hooks";
-import { useCreateConversation } from "../conversation-hooks";
+import { useCreateConversation } from "../hooks";
 
 interface IProps {
   query?: string;

@@ -63,11 +63,11 @@ export async function init(ctx: Context) {
 
 interface ClientConfig {
   vapidPublicKey: string;
-  googleClientId: string;
+  googleClientId?: string;
 }
 
 export function clientConfig(ctx: Context) {
-  const body: ClientConfig = { vapidPublicKey: vapidKeys.publicKey, googleClientId: config.google.clientId ?? "" };
+  const body: ClientConfig = { vapidPublicKey: vapidKeys.publicKey, googleClientId: config.google.clientId };
   ctx.set("Cache-Control", "no-cache");
   ctx.body = body;
 }

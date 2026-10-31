@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useState, useContext, type Dispatch, type SetStateAction } from "react";
 import { Dialog, Alert, DialogActions, DialogContent, Button, DialogTitle, CircularProgress } from "@mui/material";
+import { errorMessage } from "src/helpers/request";
 interface AlertDialogProps {
   open: boolean;
   type?: string;
@@ -57,8 +58,8 @@ export function useConfirm(title = "Confirmation") {
             const response = await callback();
             setContext((x) => ({ ...x, loading: false, open: false }));
             resolve(response);
-          } catch (err: any) {
-            setContext((x) => ({ ...x, loading: false, error: err.message }));
+          } catch (err) {
+            setContext((x) => ({ ...x, loading: false, error: errorMessage(err) }));
           }
           return;
         }

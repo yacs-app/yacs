@@ -21,7 +21,7 @@ import { AddGroup } from "./groups";
 import { ConnectForm } from "./connect-form";
 import { DiscoverPermission } from "../../discover/components/permission";
 import { useNavigate } from "react-router";
-import { useProfile } from "../../profile/profile.hooks";
+import { useProfile } from "../../profile/hooks";
 
 interface IProps {
   onNewChat(): any;
@@ -35,7 +35,7 @@ export function Launcher({ onNewChat, variant = "fab" }: IProps) {
   const [addGroup, setAddGroup] = useState(false);
   const [connect, setConnect] = useState(false);
   const [discoverPermission, setDiscoverPermission] = useState(false);
-  const router = useNavigate();
+  const navigate = useNavigate();
 
   function close() {
     return setAnchor(null);
@@ -59,7 +59,7 @@ export function Launcher({ onNewChat, variant = "fab" }: IProps) {
 
   function handleDiscover() {
     if (profile.discover.enabled) {
-      router("/discover");
+      navigate("/discover");
     } else {
       setDiscoverPermission(true);
     }
@@ -67,7 +67,7 @@ export function Launcher({ onNewChat, variant = "fab" }: IProps) {
 
   const trigger =
     variant === "fab" ? (
-      <Fab color="primary" aria-label="Start a conversation" onClick={open} className="absolute! bottom-6 right-6 z-[100]">
+      <Fab color="primary" aria-label="Start a conversation" onClick={open} className="absolute! bottom-6 right-6 z-100">
         <AddIcon />
       </Fab>
     ) : (

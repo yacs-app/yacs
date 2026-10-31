@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { App } from "src/layouts/app";
-import { ConversationContainer } from "../components/conversation.container";
+import { ConversationContainer } from "../components/conversation-container";
 import { SearchField } from "../components/search-field";
 import { IconButton } from "src/components/ui";
 import { SettingsOutlined as SettingsIcon } from "src/components/icons";

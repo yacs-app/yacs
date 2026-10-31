@@ -4,9 +4,9 @@ import SheetIcon from "../assets/microsoft-excel.svg?react";
 import ExeIcon from "../assets/exe.svg?react";
 
 import type { Receiver, Sender, TransferProgress } from "@yacs/webshare";
-import { acceptFile, cancelFile, humanFileSize } from "../fileshare.service";
-import type { IMessage } from "../../message/message-types";
-import { MessageStatus } from "../../message/message-types";
+import { acceptFile, cancelFile, humanFileSize } from "../service";
+import type { IMessage } from "../../message/types";
+import { MessageStatus } from "../../message/types";
 import { Button, LinearProgress as Progress } from "src/components/ui";
 
 import {

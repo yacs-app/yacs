@@ -1,10 +1,10 @@
 import { createListenerMiddleware, isAnyOf, type PayloadAction } from "@reduxjs/toolkit";
 import type { AppState } from "src/store";
-import { auth } from "src/app/app.service";
+import { auth } from "src/app/service";
 import { deleteMessages, putMessages, toStoredMessage } from "src/db/message-db";
 import { deleteLocalMedia } from "src/db/media-store";
 import { removeMessages } from "./message-thunk";
-import { type IMessage, MessageStatus } from "../message-types";
+import { type IMessage, MessageStatus } from "../types";
 import { messageActions } from "./message-slice";
 
 export const messagePersistence = createListenerMiddleware();

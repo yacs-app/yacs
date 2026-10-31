@@ -1,5 +1,5 @@
 // * Only register a service worker if it's supported */
-import Axios from "axios";
+import axios from "axios";
 import { ONE_HOUR } from "@yacs/utils/time";
 import { serviceWorkerEnabled } from "./config";
 import { getClientConfig } from "./client-config";
@@ -99,6 +99,6 @@ export async function subscribe(isSubscribed: boolean) {
     await existing.unsubscribe();
   }
   const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
-  const { data } = await Axios.post<INotificationSetting>("/api/notification/subscribe", { subscription });
+  const { data } = await axios.post<INotificationSetting>("/api/notification/subscribe", { subscription });
   return data;
 }

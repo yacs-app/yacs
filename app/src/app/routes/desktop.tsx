@@ -1,8 +1,8 @@
 import { Route, Routes } from "react-router";
 import { Share } from "src/conversation/components/share";
 import { Connect } from "../components/connect";
-import { UserPage } from "src/user/components/user";
-import { DiscoverPageDesktop } from "src/discover/components/discover.page";
+import { UserPageDesktop } from "src/user/components/user";
+import { DiscoverPageDesktop } from "src/discover/components/discover-page";
 
 import { HomePage } from "src/home/pages/desktop";
 import { DesktopApp } from "src/layouts/desktop";
@@ -12,7 +12,7 @@ export function DesktopRoutes() {
   return (
     <DesktopApp>
       <Routes>
-        <Route path="/@/:user" element={<UserPage />} />
+        <Route path="/@/:user" element={<UserPageDesktop />} />
         <Route path="/~/:token" element={<Connect />} />
         <Route path="/share" element={<Share />} />
         <Route path="/settings" element={<SettingsPageDesktop />} />

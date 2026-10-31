@@ -6,7 +6,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { store } from "./store";
 
-import { Initialize } from "./app/components/initialize";
 import { SocketProvider } from "./socket-listener";
 import { ErrorBoundary } from "./error-boundary";
 import { StrictMode, type ReactElement } from "react";
@@ -34,7 +33,7 @@ function Providers({ children }: ProvidersProps) {
         <Provider store={store}>
           <SocketProvider>
             <BrowserRouter>
-              <Initialize>{children}</Initialize>
+              {children}
             </BrowserRouter>
           </SocketProvider>
         </Provider>

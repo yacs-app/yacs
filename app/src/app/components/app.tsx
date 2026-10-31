@@ -3,7 +3,7 @@ import { LazyMotion, MotionConfig } from "framer-motion";
 import { ThemeProvider } from "src/components/ui";
 import { DialogProvider } from "src/components/dialog";
 import { useMessageListener } from "../hooks/service-worker";
-import { useProfile } from "src/profile/profile.hooks";
+import { useProfile } from "src/profile/hooks";
 import { UpdateLocation } from "src/discover/components/update-location";
 import { AppRoutes } from "../routes";
 import { theme } from "src/theme";

@@ -1,18 +1,12 @@
-import Axios from "axios";
+import axios from "axios";
+import { once } from "./helpers/once";
 
 export interface ClientConfig {
   vapidPublicKey: string;
-  googleClientId: string;
+  googleClientId?: string;
 }
 
-let pending: Promise<ClientConfig> | undefined;
-
-export function getClientConfig() {
-  pending ??= Axios.get<ClientConfig>("/api/config")
-    .then(({ data }) => data)
-    .catch((err) => {
-      pending = undefined;
-      throw err;
-    });
-  return pending;
-}
+export const getClientConfig = once.cached(async () => {
+  const { data } = await axios.get<ClientConfig>("/api/config");
+  return data;
+});

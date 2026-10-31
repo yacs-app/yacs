@@ -1,5 +1,5 @@
 import axios from "axios";
-import { authenticate } from "src/auth/auth-service";
+import { authenticate } from "src/auth/service";
 import type { IConversation } from "src/conversation/types";
 import { ConversationsSchema } from "@yacs/dto/proto/conversation";
 import { request } from "src/helpers/request";

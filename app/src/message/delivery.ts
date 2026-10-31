@@ -1,14 +1,14 @@
 import type { Socket } from "socket.io-client";
 import { EnvelopeEvent, PeerEvent, type IEnvelope, type IPeerIdentity, type IPeerList } from "@yacs/dto/events";
-import { auth } from "src/app/app.service";
+import { auth } from "src/app/service";
 import { store } from "src/store";
 import { objectId } from "@yacs/utils/mongodb";
 import * as db from "src/db/message-db";
-import { getPeerId, sendToPeer, startPeer } from "src/peer/peer-service";
+import { getPeerId, sendToPeer, startPeer } from "src/peer/service";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { messageActions } from "./redux/message-slice";
-import { type IMessage, MessageStatus } from "./message-types";
-import { syncHistory } from "./message-history";
+import { type IMessage, MessageStatus } from "./types";
+import { syncHistory } from "./history";
 
 const REQUEST_TIMEOUT = 10000;
 const STATUS_DEBOUNCE = 300;

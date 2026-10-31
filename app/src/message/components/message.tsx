@@ -18,7 +18,7 @@ import Linkify from "linkify-react";
 import type { IUser } from "../../user/types";
 import { getUserColor } from "../../helpers/name";
 import { CallHistory } from "../../call/components/call-history";
-import { type IMessage, MessageStatus } from "../message-types";
+import { type IMessage, MessageStatus } from "../types";
 import { Image } from "../../db/components/image";
 import { PhotoModal } from "./photo";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
@@ -172,6 +172,7 @@ function MessageContent({ message }: MessageContentProps) {
       <>
         <Image
           onClick={() => setModalOpen(true)}
+          draggable={false}
           alt={message.text}
           src={message.file}
           imageId={message._id}

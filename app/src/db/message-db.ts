@@ -1,8 +1,9 @@
-import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { openDB, type DBSchema } from "idb";
 import { omit } from "lodash-es";
 import type { IEnvelope } from "@yacs/dto/events";
-import { auth } from "src/app/app.service";
-import { type IMessage, MessageStatus } from "src/message/message-types";
+import { auth } from "src/app/service";
+import { once } from "src/helpers/once";
+import { type IMessage, MessageStatus } from "src/message/types";
 
 const PAGE_SIZE = 20;
 const MAX_DATE = new Date(8.64e15);
@@ -66,10 +67,8 @@ interface MessageDB extends DBSchema {
 type MessageUpdater = (message: StoredMessage) => StoredMessage | undefined;
 type MessagePredicate = (message: StoredMessage) => boolean;
 
-let database: Promise<IDBPDatabase<MessageDB>> | undefined;
-
-function getDB() {
-  database ??= openDB<MessageDB>(`yacs-messages-${auth.user._id}`, 1, {
+const getDB = once.cached(() =>
+  openDB<MessageDB>(`yacs-messages-${auth.user._id}`, 1, {
     upgrade(db) {
       const messages = db.createObjectStore("messages", { keyPath: "_id" });
       messages.createIndex("byConversation", ["conversationId", "createdAt"]);
@@ -77,12 +76,8 @@ function getDB() {
       db.createObjectStore("outbox", { keyPath: "id" });
       db.createObjectStore("synced", { keyPath: "conversationId" });
     },
-  }).catch((err) => {
-    database = undefined;
-    throw err;
-  });
-  return database;
-}
+  }),
+);
 
 export function toStoredMessage(message: IMessage, userId: string): StoredMessage {
   return {

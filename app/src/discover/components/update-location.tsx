@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { useProfile } from "src/profile/profile.hooks";
-import { disallowDiscoverable, getLocation, updateLocation } from "../discover.api";
+import { useProfile } from "src/profile/hooks";
+import { disallowDiscoverable, getLocation, updateLocation } from "../api";
 
 interface ScheduleOption {
   updatedAt: Date;

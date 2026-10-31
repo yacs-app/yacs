@@ -1,9 +1,8 @@
 import { Socket } from "socket.io-client";
-import * as callAction from "./call/call-service";
-import { onCall } from "./call/call-service";
+import * as callAction from "./call/service";
 import { ConnectionEvent, ConversationEvent, CallEvent, MessageEvent, UserEvent } from "@yacs/dto/events";
-import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead, onLocalMessage } from "./message/message-service";
-import { startDelivery } from "./message/message-delivery";
+import { onMessage, onMessageUpdate, onRemoveMessages, onMessageRead, onLocalMessage } from "./message/service";
+import { startDelivery } from "./message/delivery";
 
 import {
   onConversationUpdate,
@@ -13,7 +12,7 @@ import {
   onTyping,
   onUpdateUser,
   onWakeUp,
-} from "./conversation/conversation-service";
+} from "./conversation/service";
 import * as device from "./device";
 
 declare global {
@@ -38,7 +37,7 @@ export function listenEvents(socket: Socket) {
   socket.on(ConnectionEvent.Connect, handleConnect);
   socket.on(ConnectionEvent.Disconnect, handleDisConnect);
   socket.on(MessageEvent.CREATE, onMessage);
-  socket.on(CallEvent.MAKE, onCall);
+  socket.on(CallEvent.MAKE, callAction.onCall);
   socket.on(ConversationEvent.CREATE, onNewConversation);
   socket.on(UserEvent.UPDATE, onUpdateUser);
   socket.on(MessageEvent.UPDATE, onMessageUpdate);

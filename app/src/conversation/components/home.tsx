@@ -7,7 +7,7 @@ import {
   EditOutlined as NewChatIcon,
 } from "src/components/icons";
 import LogoIcon from "../../assets/logo.svg?react";
-import { useCreateConversation } from "../conversation-hooks";
+import { useCreateConversation } from "../hooks";
 
 interface FeatureProps {
   icon: ReactNode;

@@ -1,6 +1,7 @@
 import axios from "axios";
 import { MessagesSchema } from "@yacs/dto/proto/message";
-import { auth } from "src/app/app.service";
+import { auth } from "src/app/service";
+import { once } from "src/helpers/once";
 import { store } from "src/store";
 import { request } from "src/helpers/request";
 import { messageSchemaToMessage } from "src/conversation/schema-converter";
@@ -56,7 +57,7 @@ export async function loadUnreads(conversation: IConversation) {
   return db.getUnreadIds(conversation._id);
 }
 
-export async function syncHistory() {
+export const syncHistory = once(async () => {
   const direct = store.getState().conversation.data.filter((c) => !c.isGroup);
   for (const conversation of direct) {
     try {
@@ -79,4 +80,4 @@ export async function syncHistory() {
     }
   }
   store.dispatch(conversationActions.sortByActivity());
-}
+});

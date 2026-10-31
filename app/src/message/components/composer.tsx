@@ -7,7 +7,7 @@ import { TextareaAutosize, IconButton, cn } from "src/components/ui";
 import { CloseRounded as CloseIcon, SendRounded as SendIcon, ReplyRounded as ReplyIcon } from "src/components/icons";
 import { m, AnimatePresence } from "framer-motion";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
-import { sendTyping } from "src/conversation/conversation-service";
+import { sendTyping } from "src/conversation/service";
 
 let textInput: any = null;
 export function focusInput() {
@@ -38,7 +38,7 @@ function ReplyMessage(props: any) {
         <m.div initial={{ maxHeight: 0 }} exit={{ maxHeight: 0 }} animate={{ maxHeight: 100 }}>
           <div style={{ overflow: "hidden" }}>
             <div className="flex items-start gap-3 px-4 pt-3">
-              <div className="min-w-0 flex-1 rounded-xl border-l-[3px] border-primary bg-canvas px-3 py-2">
+              <div className="min-w-0 flex-1 rounded-xl border-l-3 border-primary bg-canvas px-3 py-2">
                 <div className="flex items-center gap-1 text-xs font-semibold text-primary">
                   <ReplyIcon style={{ fontSize: 14 }} /> Replying to
                 </div>

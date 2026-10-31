@@ -5,7 +5,7 @@ import { Photo as PhotoComponent } from "../../message/components/photo";
 import { Connect } from "../components/connect";
 import { DetailsPage } from "../../conversation/components/details";
 import { Share } from "../../conversation/components/share";
-import { DiscoverPage } from "../../discover/components/discover.page";
+import { DiscoverPage } from "../../discover/components/discover-page";
 import { UserPage } from "src/user/components/user";
 import { ConversationPagePhone } from "src/conversation/pages/phone";
 import { SettingsPagePhone } from "src/settings/pages/phone";
@@ -64,7 +64,8 @@ export function PhoneRoutes() {
           <Route path="/~/:token" element={<Connect />} />
           <Route path="/share" element={<Share />} />
           <Route path="/settings" element={<Settings className="shadow" key={location.pathname} {...animation} />} />
-          <Route path="/discover" element={<DiscoverPage />} />          <Route
+          <Route path="/discover" element={<DiscoverPage />} />
+          <Route
             path="/:conversation/*"
             element={
               <>

@@ -8,7 +8,7 @@ import type { IUser } from "../../user/types";
 import { Group } from "./group";
 import { App } from "src/layouts/app";
 import { ChatNotFound } from "src/message/components/chat-not-found";
-import { Avatar, ButtonBase, Dialog, IconButton, Image, Time } from "src/components/ui";
+import { Avatar, ButtonBase, Dialog, IconButton, Image } from "src/components/ui";
 import {
   CallOutlined as CallIcon,
   Close as CloseIcon,
@@ -18,19 +18,14 @@ import {
 } from "src/components/icons";
 import { getUserColor, toThumb } from "src/helpers/name";
 import { useConfirm } from "src/components/dialog";
-import { removeConversation } from "../conversation-service";
-import * as call from "src/call/call-service";
+import { removeConversation } from "../service";
+import * as call from "src/call/service";
 import type { ConversationParams } from "src/route-params";
+import { Presence, ProfileSection as Section, profileCard as card } from "src/components/profile";
 
 interface ContactProps {
   conversation: IConversation;
   user: IUser;
-}
-
-interface SectionProps {
-  icon: ReactNode;
-  label: string;
-  children: ReactNode;
 }
 
 interface DetailsLayoutProps {
@@ -39,25 +34,11 @@ interface DetailsLayoutProps {
   children: ReactNode;
 }
 
-const card = "overflow-hidden rounded-2xl border border-line bg-surface";
-
 interface ActionProps {
   icon: ReactNode;
   label: string;
   danger?: boolean;
   onClick: () => void;
-}
-
-function Section({ icon, label, children }: SectionProps) {
-  return (
-    <div className="flex gap-4 px-5 py-4">
-      <span className="mt-0.5 text-muted">{icon}</span>
-      <div className="min-w-0 flex-1">
-        <div className="text-xs font-medium uppercase tracking-wide text-muted">{label}</div>
-        <div className="mt-1 whitespace-pre-wrap wrap-break-word text-[15px] text-ink">{children}</div>
-      </div>
-    </div>
-  );
 }
 
 function Action({ icon, label, danger, onClick }: ActionProps) {
@@ -69,24 +50,6 @@ function Action({ icon, label, danger, onClick }: ActionProps) {
       {icon}
       {label}
     </ButtonBase>
-  );
-}
-
-interface PresenceProps {
-  user: IUser;
-}
-
-function Presence({ user }: PresenceProps) {
-  if (user.isOnline) {
-    return <span className="font-medium text-online">Online</span>;
-  }
-  if (!user.lastSeen) {
-    return null;
-  }
-  return (
-    <>
-      Last seen <Time value={user.lastSeen} />
-    </>
   );
 }
 

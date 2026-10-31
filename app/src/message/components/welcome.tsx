@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { useMutation } from "@tanstack/react-query";
 import type { IConversation } from "../../conversation/types";
-import Axios from "axios";
+import axios from "axios";
 import { QRCodeSVG } from "qrcode.react";
 
 import {
@@ -18,6 +19,7 @@ import {
 import { ExpandMore as ExpandMoreIcon } from "src/components/icons";
 
 import { SharableText } from "../../helpers/sharable-text";
+import { errorMessage } from "src/helpers/request";
 
 interface IProps {
   conversation: IConversation;
@@ -25,29 +27,15 @@ interface IProps {
 
 export function AssignCode({ conversation }: IProps) {
   const [code, setCode] = useState(conversation.code);
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState<false | string>(false);
-  const [error, setError] = useState<false | string>(false);
-  async function handleSave(e: any) {
+  const save = useMutation({
+    mutationFn: (value: string) => axios.put(`/api/conversations/${conversation._id}`, { code: value }),
+  });
+  function handleSave(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!code) {
+    if (!code || save.isPending) {
       return;
     }
-    if (loading) {
-      return;
-    }
-    setLoading(true);
-    setSuccess(false);
-    setError(false);
-    try {
-      await Axios.put(`/api/conversations/${conversation._id}`, {
-        code,
-      });
-      setSuccess(code);
-    } catch (err: any) {
-      setError(err.response?.data ?? err.message);
-    }
-    setLoading(false);
+    save.mutate(code);
   }
   return (
     <div style={{ flex: 1 }}>
@@ -61,16 +49,16 @@ export function AssignCode({ conversation }: IProps) {
         />
         <Button type="submit" disabled={!code}>
           Save &nbsp;
-          {loading && <CircularProgress size={16} thickness={4} />}
+          {save.isPending && <CircularProgress size={16} thickness={4} />}
         </Button>
       </form>
       <br />
-      {success && (
+      {save.isSuccess && (
         <Alert severity="success">
-          Share your invitation code <strong>{success}</strong> with your friend / stranger to connect
+          Share your invitation code <strong>{save.variables}</strong> with your friend / stranger to connect
         </Alert>
       )}
-      {error && <Alert severity="error">{error}</Alert>}
+      {save.error && <Alert severity="error">{errorMessage(save.error)}</Alert>}
     </div>
   );
 }

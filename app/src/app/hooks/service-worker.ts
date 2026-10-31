@@ -11,7 +11,7 @@ interface IPushMessageProps {
 }
 const isSupported = navigator.serviceWorker;
 export function useMessageListener() {
-  const history = useNavigate();
+  const navigate = useNavigate();
   useEffect(() => {
     if (!isSupported) return;
     function handleMessage({ data }: IPushMessageProps) {
@@ -19,10 +19,10 @@ export function useMessageListener() {
         return;
       }
       if (data.type === "redirect") {
-        history(data.uri, { replace: true });
+        navigate(data.uri, { replace: true });
       }
     }
     navigator.serviceWorker.addEventListener("message", handleMessage);
     return () => navigator.serviceWorker.removeEventListener("message", handleMessage);
-  }, [history]);
+  }, [navigate]);
 }

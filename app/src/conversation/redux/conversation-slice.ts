@@ -1,9 +1,9 @@
 import { createSlice, type Draft, type PayloadAction } from "@reduxjs/toolkit";
-import { conversations } from "src/app/app.service";
+import { conversations } from "src/app/service";
 import type { IConversation, IConversationState } from "../types";
 import { messageActions } from "src/message/redux/message-slice";
 import { fetchConversationThunk } from "./thunk";
-import type { IMessage } from "src/message/message-types";
+import type { IMessage } from "src/message/types";
 import { truncate } from "src/helpers/string";
 
 interface IndexedConversation extends IConversation {

@@ -1,5 +1,5 @@
 import { type IAuthState, type IAuthAction, LOGIN, UPDATE_USER, Types } from "./types";
-import { auth } from "src/app/app.service";
+import { auth } from "src/app/service";
 
 const defaultState: IAuthState = {
   isLoggedIn: false,

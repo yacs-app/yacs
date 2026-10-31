@@ -1,34 +1,30 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import type { IProfile } from "../../profile/types";
 import { Button, Alert, Switch, FormLabel } from "src/components/ui";
-import { useProfile } from "../../profile/profile.hooks";
-import { allowDiscoverable, disallowDiscoverable, getLocation } from "../discover.api";
+import { useProfile } from "../../profile/hooks";
+import { allowDiscoverable, disallowDiscoverable, getLocation } from "../api";
+import { errorMessage } from "src/helpers/request";
 
 interface IProfileProps {
   user: IProfile;
 }
 export function DiscoverProfileSetting(props: IProfileProps) {
-  const [loading, setLoading] = useState(false);
   const [isAllowed, setAllowed] = useState(() => props.user.discover.enabled);
   const [, updateProfile] = useProfile();
-  const [error, setError] = useState<string>();
-  async function handleSave() {
-    setLoading(true);
-    setError(undefined);
-    try {
-      if (isAllowed) {
+  const save = useMutation({
+    mutationFn: async (enabled: boolean) => {
+      if (enabled) {
         const position = await getLocation();
         await allowDiscoverable(position.coords);
       } else {
         await disallowDiscoverable();
       }
-      updateProfile({ discover: { enabled: isAllowed, updatedAt: new Date() } });
-    } catch (err: any) {
-      setError(err.message);
-    }
-
-    setLoading(false);
-  }
+    },
+    onSuccess: (_, enabled) => {
+      updateProfile({ discover: { enabled, updatedAt: new Date() } });
+    },
+  });
 
   return (
     <div className="text-right">
@@ -36,8 +32,8 @@ export function DiscoverProfileSetting(props: IProfileProps) {
         <FormLabel htmlFor="discoverable-switch">Allow others to find you</FormLabel>
         <Switch checked={isAllowed} onChange={(e) => setAllowed(e.target.checked)} id="discoverable-switch" />
       </div>
-      {error && <Alert severity="error">{error}</Alert>}
-      <Button loading={loading} color="primary" onClick={handleSave}>
+      {save.error && <Alert severity="error">{errorMessage(save.error)}</Alert>}
+      <Button loading={save.isPending} color="primary" onClick={() => save.mutate(isAllowed)}>
         Save
       </Button>
     </div>

@@ -1,4 +1,4 @@
-import type { IMessage, IParentMessage } from "../message/message-types";
+import type { IMessage, IParentMessage } from "../message/types";
 import type { IUser } from "../user/types";
 
 export interface IConversation {

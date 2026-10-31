@@ -22,7 +22,7 @@ function DetailsPane() {
 export function HomePage() {
   return (
     <div className="flex h-full overflow-hidden">
-      <div className="w-[360px] min-w-[300px] shrink-0 border-r border-line">
+      <div className="w-90 min-w-75 shrink-0 border-r border-line">
         <ConversationPageDesktop />
       </div>
       <Routes>

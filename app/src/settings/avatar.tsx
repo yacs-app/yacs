@@ -4,7 +4,8 @@ import { useDispatch } from "src/store/hooks";
 import { Drawer as Dialog, IconButton, Image } from "src/components/ui";
 import { Close as CloseIcon, PhotoCameraRounded as CameraIcon } from "src/components/icons";
 import { fileReader } from "../helpers/file-reader";
-import Axios from "axios";
+import axios from "axios";
+import { errorMessage } from "src/helpers/request";
 import avatarPlaceholder from "../../src/user/assets/dummy-profile.png";
 import { useConfirm } from "../components/dialog";
 import { componentLoader } from "../components/component-loader";
@@ -41,24 +42,21 @@ export function Avatar({ user }: IProps) {
     try {
       const form = new FormData();
       form.append("photo", image, "photo.jpg");
-      const { data: newAvatar } = await Axios.put("/api/profile/avatar", form);
+      const { data: newAvatar } = await axios.put("/api/profile/avatar", form);
       dispatch({
         type: "@@auth/user/update",
         payload: { photo: newAvatar },
       });
       handleCancel();
-    } catch (err: any) {
-      const message = err.response?.data ?? err.message;
-      alert(message);
+    } catch (err) {
+      alert(errorMessage(err));
     }
     setRequesting(false);
   }
 
   async function handleRemove() {
     confirm("Are you sure remove profile photo", async () => {
-      await Axios.delete("/api/profile/avatar").catch((err) => {
-        throw err.response?.data ? new Error(err.response.data.message ?? err.response.data) : err;
-      });
+      await axios.delete("/api/profile/avatar");
       dispatch({
         type: "@@auth/user/update",
         payload: { photo: undefined },

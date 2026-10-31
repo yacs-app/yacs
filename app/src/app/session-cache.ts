@@ -1,5 +1,5 @@
 import type { IConversation } from "src/conversation/types";
-import type { IAuthResponse } from "src/auth/auth-service";
+import type { IAuthResponse } from "src/auth/service";
 
 const SESSION_KEY = "yacs:session";
 const CONVERSATIONS_KEY = "yacs:conversations";
