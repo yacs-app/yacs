@@ -1,5 +1,5 @@
 import Axios, { AxiosError } from "axios";
-import { ConversationSchema } from "@yacs/dto/conversation";
+import { ConversationSchema } from "@yacs/dto/proto/conversation";
 import { type IConversation } from "./types";
 import { conversationSchemaToConversation } from "./schema-converter";
 import { store } from "../store";

@@ -1,4 +1,5 @@
 version: v2
+clean: true
 inputs:
   - directory: proto
 plugins:
@@ -7,3 +8,4 @@ plugins:
     opt:
       - target=js+dts
       - import_extension=js
+      - json_types=true

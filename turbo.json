@@ -12,6 +12,10 @@
       "cache": false,
       "persistent": true
     },
+    "dev:proto": {
+      "cache": false,
+      "persistent": true
+    },
     "start": {},
     "test": {}
   }

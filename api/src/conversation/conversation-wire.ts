@@ -1,7 +1,7 @@
 import type { MessageInitShape } from "@bufbuild/protobuf";
-import type { ConversationSchema } from "@yacs/dto/conversation";
-import type { MessageSchema, ParentMessageSchema } from "@yacs/dto/message";
-import type { PhotoSchema, UserSchema } from "@yacs/dto/user";
+import type { ConversationSchema } from "@yacs/dto/proto/conversation";
+import type { MessageSchema, ParentMessageSchema } from "@yacs/dto/proto/message";
+import type { PhotoSchema, UserSchema } from "@yacs/dto/proto/user";
 
 type Nullable<T> = T | null | undefined;
 

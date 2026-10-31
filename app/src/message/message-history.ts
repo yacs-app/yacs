@@ -1,5 +1,5 @@
 import axios from "axios";
-import { MessagesSchema } from "@yacs/dto/message";
+import { MessagesSchema } from "@yacs/dto/proto/message";
 import { auth } from "src/app/app.service";
 import { store } from "src/store";
 import { request } from "src/helpers/request";

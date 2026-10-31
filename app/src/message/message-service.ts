@@ -1,4 +1,4 @@
-import { MessagesSchema } from "@yacs/dto/message";
+import { MessagesSchema } from "@yacs/dto/proto/message";
 import { errorMessage, request } from "src/helpers/request";
 import { messageSchemaToMessage } from "src/conversation/schema-converter";
 import type { IMessage } from "./message-types";

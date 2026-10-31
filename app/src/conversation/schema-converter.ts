@@ -1,7 +1,7 @@
-import type { Conversation } from "@yacs/dto/conversation";
-import type { Message, ParentMessage } from "@yacs/dto/message";
+import type { Conversation } from "@yacs/dto/proto/conversation";
+import type { Message, ParentMessage } from "@yacs/dto/proto/message";
 import { isMessageType } from "@yacs/dto/message-meta";
-import type { User } from "@yacs/dto/user";
+import type { User } from "@yacs/dto/proto/user";
 import type { IConversation } from "./types";
 import type { IUser } from "../user/types";
 import type { IMessage, IParentMessage, MessageTypes } from "../message/message-types";

@@ -1,7 +1,7 @@
 import axios from "axios";
 import { authenticate } from "src/auth/auth-service";
 import type { IConversation } from "src/conversation/types";
-import { ConversationsSchema } from "@yacs/dto/conversation";
+import { ConversationsSchema } from "@yacs/dto/proto/conversation";
 import { request } from "src/helpers/request";
 import { conversationSchemaToConversation } from "src/conversation/schema-converter";
 import { readConversations, readSession, writeConversations, writeSession } from "./session-cache";

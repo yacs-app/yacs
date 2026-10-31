@@ -12,6 +12,7 @@ packages/*/lib
 .yarn/install-state.gz
 .pnp.*
 media
+public/media
 .env*
 **/.env*
 Dockerfile
