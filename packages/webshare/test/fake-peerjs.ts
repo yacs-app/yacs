@@ -20,6 +20,10 @@ class FakeEmitter {
   }
 }
 
+interface ConnectOptions {
+  metadata?: unknown;
+}
+
 const peers = new Map<string, Peer>();
 let nextPeerId = 0;
 
@@ -33,8 +37,15 @@ export class DataConnection extends FakeEmitter {
   isClosed = false;
   readonly sent: unknown[] = [];
 
-  constructor(public readonly peer: string) {
+  constructor(
+    public readonly peer: string,
+    public readonly metadata?: unknown,
+  ) {
     super();
+  }
+
+  get open() {
+    return this.isOpen;
   }
 
   send(data: unknown) {
@@ -73,15 +84,15 @@ export class Peer extends FakeEmitter {
     queueMicrotask(() => this.emit("open", this.id));
   }
 
-  connect(id: string) {
-    const local = new DataConnection(id);
+  connect(id: string, options: ConnectOptions = {}) {
+    const local = new DataConnection(id, options.metadata);
     queueMicrotask(() => {
       const target = peers.get(id);
       if (!target || target.destroyed) {
         local.emit("error", new Error(`Could not connect to peer ${id}`));
         return;
       }
-      const remote = new DataConnection(this.id);
+      const remote = new DataConnection(this.id, options.metadata);
       local.remote = remote;
       remote.remote = local;
       target.emit("connection", remote);

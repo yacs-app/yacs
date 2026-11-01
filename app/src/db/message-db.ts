@@ -94,7 +94,8 @@ export function fromStoredMessage(message: StoredMessage): IMessage {
 }
 
 export async function getMessage(id: string) {
-  return (await getDB()).get("messages", id);
+  const db = await getDB();
+  return db.get("messages", id);
 }
 
 export async function getMessages(conversationId: string, before?: Date, limit = PAGE_SIZE) {
@@ -117,12 +118,14 @@ export async function getUnreadIds(conversationId: string) {
 }
 
 export async function putMessages(messages: StoredMessage[]) {
-  const tx = (await getDB()).transaction("messages", "readwrite");
+  const db = await getDB();
+  const tx = db.transaction("messages", "readwrite");
   await Promise.all([...messages.map((message) => tx.store.put(message)), tx.done]);
 }
 
 export async function insertMissingMessages(messages: StoredMessage[]) {
-  const tx = (await getDB()).transaction("messages", "readwrite");
+  const db = await getDB();
+  const tx = db.transaction("messages", "readwrite");
   for (const message of messages) {
     if (!(await tx.store.getKey(message._id))) {
       await tx.store.put(message);
@@ -132,7 +135,8 @@ export async function insertMissingMessages(messages: StoredMessage[]) {
 }
 
 export async function updateMessages(ids: string[], update: MessageUpdater) {
-  const tx = (await getDB()).transaction("messages", "readwrite");
+  const db = await getDB();
+  const tx = db.transaction("messages", "readwrite");
   const changed: StoredMessage[] = [];
   for (const id of ids) {
     const message = await tx.store.get(id);
@@ -147,7 +151,8 @@ export async function updateMessages(ids: string[], update: MessageUpdater) {
 }
 
 export async function deleteMessages(ids: string[], predicate: MessagePredicate = () => true) {
-  const tx = (await getDB()).transaction("messages", "readwrite");
+  const db = await getDB();
+  const tx = db.transaction("messages", "readwrite");
   const deleted: StoredMessage[] = [];
   for (const id of ids) {
     const message = await tx.store.get(id);
@@ -161,7 +166,8 @@ export async function deleteMessages(ids: string[], predicate: MessagePredicate 
 }
 
 export async function deleteConversation(conversationId: string) {
-  const tx = (await getDB()).transaction(["messages", "synced"], "readwrite");
+  const db = await getDB();
+  const tx = db.transaction(["messages", "synced"], "readwrite");
   const range = IDBKeyRange.bound([conversationId, new Date(0)], [conversationId, MAX_DATE]);
   let cursor = await tx.objectStore("messages").index("byConversation").openCursor(range);
   while (cursor) {
@@ -173,21 +179,26 @@ export async function deleteConversation(conversationId: string) {
 }
 
 export async function putOutbox(entry: OutboxEntry) {
-  await (await getDB()).put("outbox", entry);
+  const db = await getDB();
+  await db.put("outbox", entry);
 }
 
 export async function getOutbox() {
-  return (await getDB()).getAll("outbox");
+  const db = await getDB();
+  return db.getAll("outbox");
 }
 
 export async function deleteOutbox(id: string) {
-  await (await getDB()).delete("outbox", id);
+  const db = await getDB();
+  await db.delete("outbox", id);
 }
 
 export async function isSynced(conversationId: string) {
-  return Boolean(await (await getDB()).getKey("synced", conversationId));
+  const db = await getDB();
+  return Boolean(await db.getKey("synced", conversationId));
 }
 
 export async function markSynced(conversationId: string) {
-  await (await getDB()).put("synced", { conversationId });
+  const db = await getDB();
+  await db.put("synced", { conversationId });
 }

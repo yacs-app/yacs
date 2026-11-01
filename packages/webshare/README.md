@@ -16,6 +16,13 @@ receiver.addEventListener("completed", ({ detail: file }) => receiver.download(f
 
 Either side can stop a transfer with `cancel()`; the other side receives a `cancelled` event.
 
+To restrict who can connect, give the receiver a `metadata` provider and the sender an `authorize` check. The metadata travels with each connection attempt; connections that fail `authorize` (or make it throw) are closed before any data is sent.
+
+```ts
+const sender = new Sender(peerConfig, file, transferId, { authorize: async (metadata) => isValid(metadata) });
+const receiver = new Receiver(peerConfig, transferId, { metadata: async () => ({ ticket: await fetchTicket() }) });
+```
+
 | Event                                             | Sender `detail`         | Receiver `detail`            |
 | ------------------------------------------------- | ----------------------- | ---------------------------- |
 | `open`                                            | peer id                 | peer id                      |

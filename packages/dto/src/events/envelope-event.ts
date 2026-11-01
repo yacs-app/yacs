@@ -9,6 +9,8 @@ export enum PeerEvent {
   REGISTER = "pr",
   LIST = "pl",
   RESOLVE = "pR",
+  TRANSFER_TICKET = "pt",
+  TRANSFER_VERIFY = "pv",
 }
 
 export type EnvelopeKind = "message" | "status" | "delete";
@@ -25,6 +27,11 @@ export interface IEnvelope<K extends EnvelopeKind = EnvelopeKind, P = unknown> {
 export interface IEnvelopeSendPayload {
   envelope: IEnvelope;
   delivered: string[];
+}
+
+export interface IEnvelopeSendResult {
+  status: "ok";
+  stored: boolean;
 }
 
 export interface IEnvelopeAckPayload {
@@ -50,10 +57,22 @@ export interface IPeerTarget extends IPeerIdentity {
 }
 
 export interface IPeerList {
-  devices: string[];
+  devices: IPeerIdentity[];
   peers: IPeerTarget[];
 }
 
 export interface IPeerResolvePayload {
+  ticket: string;
+}
+
+export interface IPeerTransferPayload {
+  messageId: string;
+}
+
+export interface IPeerTransferTicket {
+  ticket: string;
+}
+
+export interface IPeerTransferVerifyPayload extends IPeerTransferPayload {
   ticket: string;
 }

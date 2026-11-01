@@ -1,14 +1,24 @@
 import type { Socket } from "socket.io-client";
-import { EnvelopeEvent, PeerEvent, type IEnvelope, type IPeerIdentity, type IPeerList } from "@yacs/dto/events";
+import {
+  EnvelopeEvent,
+  PeerEvent,
+  type IEnvelope,
+  type IEnvelopeSendResult,
+  type IPeerIdentity,
+  type IPeerList,
+} from "@yacs/dto/events";
 import { auth } from "src/app/service";
 import { store } from "src/store";
 import { objectId } from "@yacs/utils/mongodb";
 import * as db from "src/db/message-db";
+import { saveLocalMedia } from "src/db/media-store";
+import { getClientConfig } from "src/client-config";
 import { getPeerId, sendToPeer, startPeer } from "src/peer/service";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { messageActions } from "./redux/message-slice";
 import { type IMessage, MessageStatus } from "./types";
 import { syncHistory } from "./history";
+import { setTransport } from "./transport";
 
 const REQUEST_TIMEOUT = 10000;
 const STATUS_DEBOUNCE = 300;
@@ -50,7 +60,7 @@ export type LocalMessageHandler = (message: IMessage) => void;
 
 type RelayAck = (response: unknown) => void;
 
-type FlushResult = "sent" | "busy" | "failed";
+type FlushResult = "sent" | "busy" | "failed" | "waiting";
 
 class EnvelopeRejected extends Error {}
 
@@ -120,13 +130,28 @@ function registerPeer() {
   }
 }
 
+function isMirrored(envelope: Envelope) {
+  return envelope.kind === "message" && envelope.payload.type !== "message";
+}
+
 async function handleRelay(envelope: Envelope, ack: RelayAck) {
   try {
     await receive(envelope);
+    if (!isMirrored(envelope)) {
+      setTransport(envelope.conversationId, "relay");
+    }
     ack({ status: "ok" });
   } catch (err) {
     console.warn("Unable to receive envelope", err);
   }
+}
+
+export function listPeers(conversationId: string) {
+  return request<IPeerList>(PeerEvent.LIST, { conversationId });
+}
+
+function hasRecipientDevice({ devices }: IPeerList) {
+  return devices.some(({ userId }) => userId !== auth.user._id);
 }
 
 async function syncPending() {
@@ -161,7 +186,21 @@ async function resolveTicket(ticket: string) {
   return sender;
 }
 
-async function receiveFromPeer(raw: IEnvelope, ticket: string) {
+async function maxImageBytes() {
+  return (await getClientConfig()).maxImageKb * 1024;
+}
+
+function isPeerMessage({ id, payload }: MessageEnvelope, media: ArrayBuffer | undefined, maxBytes: number) {
+  if (payload?._id !== id) {
+    return false;
+  }
+  if (payload.type === "image") {
+    return Boolean(media && media.byteLength <= maxBytes && payload.mime?.startsWith("image/"));
+  }
+  return payload.type === "message";
+}
+
+async function receiveFromPeer(raw: IEnvelope, ticket: string, media?: ArrayBuffer) {
   const envelope = raw as Envelope;
   const owner = await resolveTicket(ticket);
   if (!owner) {
@@ -174,10 +213,15 @@ async function receiveFromPeer(raw: IEnvelope, ticket: string) {
   if (owner.userId !== auth.user._id && conversation.user?._id !== owner.userId) {
     return false;
   }
-  if (envelope.kind === "message" && (envelope.payload?.type !== "message" || envelope.payload._id !== envelope.id)) {
+  if (envelope.kind === "message" && !isPeerMessage(envelope, media, media ? await maxImageBytes() : 0)) {
     return false;
   }
+  if (envelope.kind === "message" && envelope.payload.type === "image" && media) {
+    await saveLocalMedia(envelope.conversationId, envelope.id, new Blob([media], { type: envelope.payload.mime }));
+    envelope.payload = { ...envelope.payload, file: undefined, thumb: undefined };
+  }
   await receive({ ...envelope, from: owner.userId });
+  setTransport(envelope.conversationId, "p2p");
   return true;
 }
 
@@ -203,10 +247,10 @@ function toIncomingMessage({ payload, from, conversationId }: MessageEnvelope): 
     status: payload.type === "message" ? Math.max(status, MessageStatus.SENT) : status,
     createdAt: new Date(payload.createdAt),
     parent: payload.parent ? { _id: payload.parent._id, text: payload.parent.text } : undefined,
-    file: payload.file,
-    thumb: payload.thumb,
-    mime: payload.mime,
-    size: payload.size,
+    file: payload.file ?? undefined,
+    thumb: payload.thumb ?? undefined,
+    mime: payload.mime ?? undefined,
+    size: payload.size ?? undefined,
   };
 }
 
@@ -268,7 +312,12 @@ async function flush(entry: db.OutboxEntry): Promise<FlushResult> {
   inFlight.add(entry.id);
   const delivered = new Set(entry.delivered);
   try {
-    const targets = await request<IPeerList>(PeerEvent.LIST, { conversationId: entry.envelope.conversationId });
+    const { conversationId } = entry.envelope;
+    const targets = await listPeers(conversationId);
+    if (!hasRecipientDevice(targets)) {
+      scheduleRetry();
+      return "waiting";
+    }
     await Promise.all(
       targets.peers
         .filter((target) => !delivered.has(target.deviceId))
@@ -278,8 +327,15 @@ async function flush(entry: db.OutboxEntry): Promise<FlushResult> {
           }
         }),
     );
-    if (targets.devices.some((deviceId) => !delivered.has(deviceId))) {
-      await request(EnvelopeEvent.SEND, { envelope: entry.envelope, delivered: [...delivered] });
+    const relayed = targets.devices.some(({ deviceId }) => !delivered.has(deviceId));
+    if (relayed) {
+      const { stored } = await request<IEnvelopeSendResult>(EnvelopeEvent.SEND, {
+        envelope: entry.envelope,
+        delivered: [...delivered],
+      });
+      setTransport(conversationId, stored ? "server" : "relay");
+    } else if (delivered.size) {
+      setTransport(conversationId, "p2p");
     }
     await db.deleteOutbox(entry.id);
     await markSent(entry.envelope as Envelope);
@@ -311,12 +367,17 @@ function scheduleRetry() {
 }
 
 async function flushOutbox() {
+  let waiting = false;
   for (const entry of await db.getOutbox()) {
-    if ((await flush(entry)) === "failed") {
+    const result = await flush(entry);
+    if (result === "failed") {
       return;
     }
+    waiting ||= result === "waiting";
   }
-  retryAttempt = 0;
+  if (!waiting) {
+    retryAttempt = 0;
+  }
 }
 
 async function deliver(envelope: Envelope) {
@@ -325,10 +386,35 @@ async function deliver(envelope: Envelope) {
   return flush(entry);
 }
 
+function messageEnvelope(message: db.StoredMessage) {
+  const payload: IncomingMessagePayload = { ...message, createdAt: message.createdAt.toISOString() };
+  return createEnvelope<MessageEnvelope>("message", message.conversationId, payload, message._id);
+}
+
 export async function deliverMessage(message: db.StoredMessage) {
   await db.putMessages([message]);
-  const payload: IncomingMessagePayload = { ...message, createdAt: message.createdAt.toISOString() };
-  return deliver(createEnvelope<MessageEnvelope>("message", message.conversationId, payload, message._id));
+  return deliver(messageEnvelope(message));
+}
+
+export async function deliverMediaToPeers(message: db.StoredMessage, blob: Blob) {
+  const { conversationId } = message;
+  if (!getPeerId() || blob.size > (await maxImageBytes())) {
+    return false;
+  }
+  const targets = await listPeers(conversationId);
+  const reachable = new Set(targets.peers.map((target) => target.deviceId));
+  if (!hasRecipientDevice(targets) || !targets.devices.every(({ deviceId }) => reachable.has(deviceId))) {
+    return false;
+  }
+  const envelope = messageEnvelope(message);
+  const media = await blob.arrayBuffer();
+  const results = await Promise.all(targets.peers.map((target) => sendToPeer(target, envelope, media)));
+  const delivered = new Set(targets.peers.filter((_, i) => results[i]).map((target) => target.deviceId));
+  if (!targets.devices.every(({ deviceId }) => delivered.has(deviceId))) {
+    return false;
+  }
+  setTransport(conversationId, "p2p");
+  return true;
 }
 
 export async function sendStatus(conversationId: string, ids: string[], status: MessageStatus) {

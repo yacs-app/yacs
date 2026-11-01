@@ -23,7 +23,8 @@ import { auth } from "src/app/service";
 import { objectId } from "@yacs/utils/mongodb";
 import { toStoredMessage } from "src/db/message-db";
 import { saveLocalMedia } from "src/db/media-store";
-import { deliverMessage, sendStatus } from "./delivery";
+import { deliverMediaToPeers, deliverMessage, sendStatus } from "./delivery";
+import { setTransport } from "./transport";
 import { loadMessages } from "./history";
 import { limits } from "@yacs/dto/limits";
 
@@ -220,6 +221,15 @@ async function encodeImage(photo: Photo | null, file: File): Promise<Blob> {
   return (await photo.compress(limits.imageDimension, type).blob(IMAGE_QUALITY)) ?? file;
 }
 
+async function sendImageToPeers(message: IMessage, blob: Blob) {
+  try {
+    return await deliverMediaToPeers(toStoredMessage({ ...message, status: MessageStatus.SENT }, auth.user._id), blob);
+  } catch (err) {
+    console.warn("Unable to send image to peers", err);
+    return false;
+  }
+}
+
 export async function sendImage(conversation: IConversation, file: File) {
   const photo = await Photo.createFromFile(file);
   const formData = new FormData();
@@ -230,7 +240,7 @@ export async function sendImage(conversation: IConversation, file: File) {
   await saveLocalMedia(conversation._id, _id, blob);
   const payload: IMessage = {
     _id,
-    text: photo?.name ?? file.name,
+    text: "Photo",
     type: "image",
     isAuthor: true,
     conversationId: conversation._id,
@@ -242,9 +252,17 @@ export async function sendImage(conversation: IConversation, file: File) {
   if (conversation.reply) {
     store.dispatch(conversationActions.update({ _id: conversation._id, reply: undefined }));
   }
+  if (!conversation.isGroup && (await sendImageToPeers({ ...payload, mime: blob.type, size: blob.size }, blob))) {
+    const sent = { _id, conversationId: conversation._id, mime: blob.type, size: blob.size, status: MessageStatus.SENT };
+    store.dispatch(messageActions.update(sent));
+    return { ...payload, ...sent };
+  }
   try {
     const { data: message } = await axios.post<IMessage>(`/api/conversations/${conversation._id}/send-file`, formData);
     store.dispatch(messageActions.update({ ...message, _id }));
+    if (!conversation.isGroup) {
+      setTransport(conversation._id, "server");
+    }
     return message;
   } catch (err) {
     store.dispatch(messageActions.update({ _id, conversationId: conversation._id, _error: errorMessage(err) }));

@@ -38,8 +38,9 @@ function bubbleOrigin(message: IMessage) {
 
 function itemClassName(message: IMessage, isSelected: boolean) {
   return cn(
-    "relative overflow-x-clip whitespace-pre-wrap wrap-break-word px-4 transition-colors duration-200 [&.highlight]:bg-primary/12",
+    "@container relative overflow-x-clip whitespace-pre-wrap wrap-break-word px-4 transition-colors duration-200 [&.highlight]:bg-primary/12",
     message.type === "info" ? "py-2.5 text-center" : "py-[3px]",
+    message.type === "image" && "[&_.swipeable-list-item]:max-w-[75%]",
     { "text-right": message.isAuthor && message.type !== "info", "bg-primary/12": isSelected },
   );
 }
@@ -181,7 +182,7 @@ function MessageContent({ message }: MessageContentProps) {
           height={THUMB_HEIGHT}
           loading="lazy"
           decoding="async"
-          className="aspect-5/4 h-auto max-w-full cursor-pointer bg-black/5 object-cover transition-opacity hover:opacity-95"
+          className="h-auto max-h-[70vh] w-[60cqw] cursor-pointer bg-black/5 object-cover transition-opacity hover:opacity-95"
         />
         {modalOpen && <PhotoModal open={modalOpen} onClose={() => setModalOpen(false)} message={message} />}
       </>

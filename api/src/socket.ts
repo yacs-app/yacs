@@ -13,6 +13,8 @@ import {
   onResolvePeer,
   onSendEnvelope,
   onSyncEnvelopes,
+  onTransferTicket,
+  onVerifyTransfer,
 } from "./envelope/envelope-handler";
 import { deviceRoom } from "./envelope/envelope-service";
 import { createLogger } from "./libs/logger";
@@ -43,6 +45,8 @@ async function handleConnect(socket: Socket) {
   listener.on(PeerEvent.REGISTER, onRegisterPeer);
   listener.on(PeerEvent.LIST, onListPeers);
   listener.on(PeerEvent.RESOLVE, onResolvePeer);
+  listener.on(PeerEvent.TRANSFER_TICKET, onTransferTicket);
+  listener.on(PeerEvent.TRANSFER_VERIFY, onVerifyTransfer);
   await listener.user.online(listener.device);
   logger.info("User connected via socket %s", listener.user.id);
   onUpdateOnlineStatus(listener.user, true);

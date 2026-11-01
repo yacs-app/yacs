@@ -19,6 +19,10 @@ export interface ReceiverEventMap {
   cancelled: Event;
 }
 
+export interface ReceiverOptions {
+  metadata?(): Promise<unknown>;
+}
+
 type ReceiverListener<Type extends keyof ReceiverEventMap> = (event: ReceiverEventMap[Type]) => void;
 
 export interface Receiver {
@@ -70,6 +74,7 @@ export class Receiver extends EventTarget {
   constructor(
     public peerConfig: PeerJSOption,
     public readonly id: string,
+    private readonly options: ReceiverOptions = {},
   ) {
     super();
     this.open();
@@ -80,7 +85,7 @@ export class Receiver extends EventTarget {
     this.peer = peer;
     peer.on("open", (id) => {
       this.dispatchEvent(new CustomEvent("open", { detail: id }));
-      this.connect();
+      void this.connect();
     });
     peer.on("close", () => {
       this.dispatchEvent(new Event("close"));
@@ -88,42 +93,59 @@ export class Receiver extends EventTarget {
     peer.on("disconnected", () => {
       peer.reconnect();
     });
-    peer.on("error", (err) => {
-      if (this.isActive) {
-        this.isCancelled = true;
-        this.dispatchEvent(new Event("cancelled"));
-        this.dispatchEvent(new CustomEvent("error", { detail: err }));
-      }
-    });
+    peer.on("error", (err) => this.fail(err));
   }
 
-  private connect() {
+  private async connect() {
+    let metadata: unknown;
+    try {
+      metadata = await this.options.metadata?.();
+    } catch (err) {
+      this.fail(err instanceof Error ? err : new Error(String(err)));
+      return;
+    }
+    if (!this.isActive) {
+      return;
+    }
     const connection = this.peer!.connect(this.id, {
       reliable: true,
       serialization: "binary",
+      metadata,
     });
     this.connection = connection;
     connection.on("open", () => {
       this.dispatchEvent(new CustomEvent("connected", { detail: this.connection }));
       this.connected(connection);
     });
-    connection.on("error", (err) => {
-      if (!this.isActive) {
-        return;
-      }
-      this.dispatchEvent(new CustomEvent("error", { detail: err }));
-      sleep(RECONNECT_DELAY).then(() => {
-        if (this.isActive) {
-          this.dispatchEvent(new Event("reconnect"));
-          this.connect();
-        }
-      });
-    });
+    connection.on("error", (err) => this.retry(err));
     connection.on("close", () => {
       if (this.isActive) {
         this.dispatchEvent(new Event("cancelled"));
       } else {
         this.dispatchEvent(new Event("close"));
+      }
+    });
+  }
+
+  private fail(err: Error) {
+    if (!this.isActive) {
+      return;
+    }
+    this.isCancelled = true;
+    this.dispatchEvent(new Event("cancelled"));
+    this.dispatchEvent(new CustomEvent("error", { detail: err }));
+    this.close();
+  }
+
+  private retry(err: Error) {
+    if (!this.isActive) {
+      return;
+    }
+    this.dispatchEvent(new CustomEvent("error", { detail: err }));
+    sleep(RECONNECT_DELAY).then(() => {
+      if (this.isActive) {
+        this.dispatchEvent(new Event("reconnect"));
+        void this.connect();
       }
     });
   }

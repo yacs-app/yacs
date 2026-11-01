@@ -170,3 +170,61 @@ describe("connections", () => {
     }
   });
 });
+
+describe("authorization", () => {
+  it("passes the receiver metadata to the sender and transfers when authorized", async () => {
+    const file = makeFile(2048);
+    const authorize = vi.fn(async (metadata: unknown) => metadata === "ticket-1");
+    const sender = new Sender(peerConfig, file, "share-1", { authorize });
+    await once(sender, "open");
+    const receiver = new Receiver(peerConfig, "share-1", { metadata: async () => "ticket-1" });
+    const { detail } = await once<CustomEvent<File>>(receiver, "completed");
+    expect(authorize).toHaveBeenCalledWith("ticket-1");
+    expect(await bytesOf(detail)).toEqual(await bytesOf(file));
+  });
+
+  it("closes connections the sender does not authorize", async () => {
+    const sender = new Sender(peerConfig, makeFile(2048), "share-1", { authorize: async () => false });
+    const senderConnected = never(sender, "connected");
+    await once(sender, "open");
+    const intruder = new Receiver(peerConfig, "share-1", { metadata: async () => "forged" });
+    const incoming = never(intruder, "incoming");
+    await once(intruder, "cancelled");
+    expect(senderConnected).not.toHaveBeenCalled();
+    expect(incoming).not.toHaveBeenCalled();
+  });
+
+  it("treats a failing authorize as a rejection", async () => {
+    const sender = new Sender(peerConfig, makeFile(2048), "share-1", {
+      authorize: async () => {
+        throw new Error("server unavailable");
+      },
+    });
+    const senderConnected = never(sender, "connected");
+    await once(sender, "open");
+    const receiver = new Receiver(peerConfig, "share-1", { metadata: async () => "ticket-1" });
+    await once(receiver, "cancelled");
+    expect(senderConnected).not.toHaveBeenCalled();
+  });
+
+  it("cancels without retrying when the metadata cannot be fetched", async () => {
+    vi.useFakeTimers();
+    try {
+      const sender = new Sender(peerConfig, makeFile(2048), "share-1");
+      await vi.advanceTimersByTimeAsync(0);
+      const senderConnected = never(sender, "connected");
+      const metadata = vi.fn().mockRejectedValue(new Error("Invalid transfer"));
+      const receiver = new Receiver(peerConfig, "share-1", { metadata });
+      const reconnects = never(receiver, "reconnect");
+      const [{ detail }] = await Promise.all([once<CustomEvent<Error>>(receiver, "error"), once(receiver, "cancelled")]);
+      expect(detail.message).toBe("Invalid transfer");
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(metadata).toHaveBeenCalledTimes(1);
+      expect(reconnects).not.toHaveBeenCalled();
+      expect(senderConnected).not.toHaveBeenCalled();
+      expect(receiver.isCancelled).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

@@ -64,10 +64,15 @@ export async function init(ctx: Context) {
 interface ClientConfig {
   vapidPublicKey: string;
   googleClientId?: string;
+  maxImageKb: number;
 }
 
 export function clientConfig(ctx: Context) {
-  const body: ClientConfig = { vapidPublicKey: vapidKeys.publicKey, googleClientId: config.google.clientId };
+  const body: ClientConfig = {
+    vapidPublicKey: vapidKeys.publicKey,
+    googleClientId: config.google.clientId,
+    maxImageKb: config.uploads.maxImageKb,
+  };
   ctx.set("Cache-Control", "no-cache");
   ctx.body = body;
 }

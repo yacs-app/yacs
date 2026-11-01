@@ -1,6 +1,28 @@
 import type { IMessage } from "./types";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import scrollTo from "animated-scroll-to";
+import type { IConversation } from "src/conversation/types";
+import { getPeerId } from "src/peer/service";
+import { listPeers } from "./delivery";
+import { getTransport, setTransport, subscribeTransport, type Transport } from "./transport";
+
+export function useActiveTransport({ _id, isGroup, user }: IConversation): Transport | undefined {
+  const isOnline = Boolean(user?.isOnline);
+  const transport = useSyncExternalStore(subscribeTransport, () => getTransport(_id));
+  useEffect(() => {
+    if (isGroup) {
+      return;
+    }
+    if (!isOnline) {
+      setTransport(_id, "server");
+      return;
+    }
+    listPeers(_id)
+      .then(({ peers }) => setTransport(_id, peers.length && getPeerId() ? "p2p" : "relay"))
+      .catch((err) => console.warn("Unable to check transport", err));
+  }, [_id, isGroup, isOnline]);
+  return isGroup ? "server" : transport;
+}
 
 export function useScrollToBottom() {
   const ref = useRef<HTMLDivElement>(null);

@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { Composer } from "./composer";
 import type { IConversation } from "../../conversation/types";
 import { Welcome } from "./welcome";
+import { TransportBadge } from "./transport-badge";
 import { Message } from "./message";
 import { useDispatch, useSelector } from "../../store/hooks";
 import { InfiniteLoader, Wait, IconButton, ButtonBase, Time, Avatar, Tooltip } from "src/components/ui";
@@ -143,7 +144,10 @@ export function Heading({ conversation }: HeadingProps) {
         </span>
         <span className="min-w-0">
           <span className="block truncate text-[15px] font-semibold leading-tight text-ink">{name}</span>
-          {status && <span className="mt-0.5 block truncate text-xs text-muted">{status}</span>}
+          <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted">
+            {status && <span className="truncate">{status}</span>}
+            <TransportBadge conversation={conversation} />
+          </span>
         </span>
       </ButtonBase>
       {!conversation.isGroup && (

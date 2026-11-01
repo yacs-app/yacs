@@ -16,6 +16,10 @@ export interface SenderEventMap {
   cancelled: Event;
 }
 
+export interface SenderOptions {
+  authorize?(metadata: unknown): Promise<boolean>;
+}
+
 type SenderListener<Type extends keyof SenderEventMap> = (event: SenderEventMap[Type]) => void;
 
 export interface Sender {
@@ -62,6 +66,7 @@ export class Sender extends EventTarget {
     public readonly peerConfig: PeerJSOption,
     private readonly file: File,
     public readonly id?: string,
+    private readonly options: SenderOptions = {},
   ) {
     super();
     this.chunks = getTotal(file.size);
@@ -86,11 +91,7 @@ export class Sender extends EventTarget {
     });
 
     peer.on("connection", (connection) => {
-      if (this.isConnected) {
-        connection.close();
-        return;
-      }
-      this.handleConnection(connection);
+      void this.accept(connection);
     });
   }
 
@@ -98,13 +99,36 @@ export class Sender extends EventTarget {
     return !this.isCancelled && !this.isCompleted;
   }
 
+  private async accept(connection: DataConnection) {
+    if (this.isConnected || !(await this.isAuthorized(connection.metadata)) || this.isConnected) {
+      connection.close();
+      return;
+    }
+    this.handleConnection(connection);
+  }
+
+  private async isAuthorized(metadata: unknown) {
+    if (!this.options.authorize) {
+      return true;
+    }
+    try {
+      return await this.options.authorize(metadata);
+    } catch {
+      return false;
+    }
+  }
+
   handleConnection(connection: DataConnection) {
     this.connection = connection;
-    connection.on("open", () => {
+    const onOpen = () => {
       this.isConnected = true;
       this.dispatchEvent(new CustomEvent("connected", { detail: connection }));
       this.connected();
-    });
+    };
+    connection.on("open", onOpen);
+    if (connection.open) {
+      onOpen();
+    }
 
     connection.on("close", () => {
       this.isConnected = false;

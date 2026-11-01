@@ -10,10 +10,8 @@ import {
   FullscreenExit as IconFullscreenExit,
 } from "src/components/icons";
 import { IconButton, Image, cn } from "src/components/ui";
-import { MessageEvent } from "@yacs/dto/events";
-import { getSocket } from "../../socket";
 import { useParams, useSearchParams } from "react-router";
-import { messageActions } from "../redux/message-slice";
+import { removeMessages } from "../redux/message-thunk";
 import type { PhotoParams } from "src/route-params";
 import type { IMessage } from "../types";
 import { useSafeBack, useScreen } from "src/hooks";
@@ -109,13 +107,8 @@ export function PhotoModal({
     if (!confirm("Are you sure you want to delete this photo?")) {
       return;
     }
-    if (imageId) {
-      getSocket().emit(MessageEvent.DELETE, {
-        _id: imageId,
-      });
-      if (conversationId) {
-        dispatch(messageActions.remove({ conversationId, messages: [imageId] }));
-      }
+    if (imageId && conversationId) {
+      void dispatch(removeMessages({ conversationId, ids: [imageId] }));
     }
     onClose();
   }
