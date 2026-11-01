@@ -3,7 +3,7 @@ import { SocketListener } from "./libs/socket";
 import { io } from "./server";
 import { CallEvent, ConnectionEvent, EnvelopeEvent, MessageEvent, PeerEvent, UserEvent } from "@yacs/dto/events";
 import { onDeleteMessage, onMessage, onMessageRead, onTyping, onUpdateMessage } from "./message/message-handler";
-import { onDisconnect, onStatus, onUpdateOnlineStatus } from "./user/user-handler";
+import { onDisconnect, onStatus, refreshPresence } from "./user/user-handler";
 import { onAnswerCall, onDisconnectCall } from "./call/call-handler";
 import {
   onAckEnvelopes,
@@ -47,7 +47,7 @@ async function handleConnect(socket: Socket) {
   listener.on(PeerEvent.RESOLVE, onResolvePeer);
   listener.on(PeerEvent.TRANSFER_TICKET, onTransferTicket);
   listener.on(PeerEvent.TRANSFER_VERIFY, onVerifyTransfer);
-  await listener.user.online(listener.device);
+  socket.data.active = true;
   logger.info("User connected via socket %s", listener.user.id);
-  onUpdateOnlineStatus(listener.user, true);
+  refreshPresence(listener.user, true);
 }

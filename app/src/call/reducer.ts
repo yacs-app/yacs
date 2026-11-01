@@ -2,6 +2,7 @@ import { type ICallState, type CallAction, Types, CallStatus } from "./types";
 
 const defaultState: ICallState = {
   active: false,
+  muted: false,
   status: CallStatus.CONNECTING,
   type: "incoming",
   duration: 0,

@@ -17,7 +17,7 @@ import { useHint } from "./hint";
 import Linkify from "linkify-react";
 import type { IUser } from "../../user/types";
 import { getUserColor } from "../../helpers/name";
-import { CallHistory } from "../../call/components/call-history";
+import { CallHistory, useIsMissedCall } from "../../call/components/call-history";
 import { type IMessage, MessageStatus } from "../types";
 import { Image } from "../../db/components/image";
 import { PhotoModal } from "./photo";
@@ -45,11 +45,10 @@ function itemClassName(message: IMessage, isSelected: boolean) {
   );
 }
 
-function bubbleClassName(message: IMessage) {
+function bubbleClassName(message: IMessage, isMissedCall: boolean) {
   if (message.type === "info") {
     return "inline-block rounded-full bg-slate-900/6 px-3 py-1 text-xs font-medium text-muted";
   }
-  const isMissedCall = message.type === "call" && message.status === MessageStatus.SENT;
   const isOwnText = message.isAuthor && message.type !== "file" && !isMissedCall;
   return cn(
     "inline-block max-w-full rounded-[18px] text-[14.5px] leading-[1.45] transition-opacity duration-300",
@@ -235,6 +234,7 @@ export const Message = memo<IMessageProps>(function Message({ message, animate =
   const dispatch = useDispatch();
   const isSelected = useSelector((state) => selectIsSelected(state, message._id));
   const hasSelection = useSelector(selectHasSelection);
+  const isMissedCall = useIsMissedCall(message);
   const label = useMemo(() => renderMessageStatus(message), [message.label, message.status, message._error]);
   const isSelectable = useSelectable(message);
   const hint = useHint(message);
@@ -253,7 +253,7 @@ export const Message = memo<IMessageProps>(function Message({ message, animate =
   }
 
   const bubble = (
-    <div className={bubbleClassName(message)}>
+    <div className={bubbleClassName(message, isMissedCall)}>
       {message.user && <MessageUser user={message.user} />}
       {message.parent && (
         <div

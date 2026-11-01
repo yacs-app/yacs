@@ -1,5 +1,3 @@
-import type { Peer, MediaConnection } from "peerjs";
-
 export enum CallStatus {
   CONNECTING = "connecting",
   JOINING = "joining",
@@ -11,16 +9,18 @@ export enum Types {
   STATUS = "@call/status",
 }
 
+export type AudioRoute = "earpiece" | "speaker";
+
 export interface ICallState {
   active: boolean;
+  muted: boolean;
+  audioRoute?: AudioRoute;
   messageId?: string;
   conversationId?: string;
   remotePeerId?: string;
   status: CallStatus;
   type: "incoming" | "outgoing";
   duration: number;
-  call?: MediaConnection;
-  peer?: Peer;
   error?: string;
 }
 

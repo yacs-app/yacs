@@ -25,6 +25,7 @@ export function listenEvents(socket: Socket) {
   window.socket = socket;
   let isDisconnected = false;
   function handleConnect() {
+    socket.emit(UserEvent.STATUS, { active: device.isVisible() });
     if (isDisconnected) {
       onReconnect();
     }

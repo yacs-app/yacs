@@ -8,7 +8,6 @@ import { imageFormat, removeMedia, saveImage } from "../libs/media";
 import { io } from "../server";
 import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
 import type { User } from "../user/user-model";
-import { onUpdateOnlineStatus } from "../user/user-handler";
 import type { SocketContext } from "../libs/socket";
 import { ResponseError } from "../error";
 import type { IConversation } from "../conversation/conversation-schema";
@@ -266,7 +265,7 @@ export async function onDeleteMessage({ user, data }: SocketContext<MessageRef>)
   }
 }
 
-export async function onUpdateMessage({ device, data, user }: SocketContext<IncomingMessageUpdate>) {
+export async function onUpdateMessage({ data, user }: SocketContext<IncomingMessageUpdate>) {
   const found = await findMemberMessage(user, data?._id);
   if (!found) {
     throw new ResponseError("Invalid message");
@@ -289,10 +288,6 @@ export async function onUpdateMessage({ device, data, user }: SocketContext<Inco
   const recipient = String(message.userId) === user.id ? conversation.getUserId(user) : message.userId;
   if (recipient) {
     io.to(String(recipient)).emit(MessageEvent.UPDATE, updated);
-  }
-  if (!user.isOnline) {
-    await user.online(device);
-    onUpdateOnlineStatus(user, true, false);
   }
   return updated;
 }

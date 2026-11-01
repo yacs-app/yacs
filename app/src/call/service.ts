@@ -1,5 +1,6 @@
 import { store } from "../store/index";
-import { Types, CallStatus, type ICallState } from "./types";
+import { Types, CallStatus, type AudioRoute, type ICallState } from "./types";
+import { isMobile } from "src/device";
 import type { Peer, MediaConnection } from "peerjs";
 import { getPeerOptions } from "src/peer/options";
 import axios from "axios";
@@ -23,8 +24,13 @@ interface CallEventPayload {
   conversationId: string;
 }
 
+type AudioOutputs = Record<AudioRoute, string>;
+
 let localStream: MediaStream | null = null;
+let activePeer: Peer | undefined;
+let activeCall: MediaConnection | undefined;
 let remoteAudio: HTMLAudioElement | null = null;
+let audioOutputs: AudioOutputs | undefined;
 let ringTimer: ReturnType<typeof setTimeout> | undefined;
 let connectTimer: ReturnType<typeof setTimeout> | undefined;
 let clockTimer: ReturnType<typeof setInterval> | undefined;
@@ -35,7 +41,7 @@ function setCallState(payload: Partial<ICallState>) {
 }
 
 function isCurrentCall(call: MediaConnection) {
-  return store.getState().call.call === call;
+  return activeCall === call;
 }
 
 async function createPeer() {
@@ -51,12 +57,12 @@ async function createPeer() {
     throw err;
   }
   peer.on("error", (err) => {
-    if (store.getState().call.peer === peer) {
+    if (activePeer === peer) {
       fail(err);
     }
   });
   peer.on("disconnected", () => {
-    if (!peer.destroyed && store.getState().call.peer === peer) {
+    if (!peer.destroyed && activePeer === peer) {
       peer.reconnect();
     }
   });
@@ -74,10 +80,44 @@ async function getAudioStream() {
   }
 }
 
+async function findAudioOutputs(): Promise<AudioOutputs | undefined> {
+  if (!isMobile() || !("setSinkId" in HTMLMediaElement.prototype)) {
+    return undefined;
+  }
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const outputs = devices.filter((device) => device.kind === "audiooutput");
+  const speaker = outputs.find((device) => /speaker/i.test(device.label));
+  const earpiece = outputs.find((device) => /earpiece|receiver|handset/i.test(device.label));
+  if (!speaker || !earpiece) {
+    return undefined;
+  }
+  return { speaker: speaker.deviceId, earpiece: earpiece.deviceId };
+}
+
+async function initAudioRoute(audio: HTMLAudioElement) {
+  const outputs = await findAudioOutputs();
+  if (!outputs || audio !== remoteAudio) {
+    return;
+  }
+  audioOutputs = outputs;
+  await audio.setSinkId(outputs.earpiece);
+  setCallState({ audioRoute: "earpiece" });
+}
+
 function playStream(stream: MediaStream) {
   remoteAudio ??= new Audio();
   remoteAudio.srcObject = stream;
   remoteAudio.play().catch((err) => setCallState({ error: errorMessage(err) }));
+  if (!audioOutputs) {
+    initAudioRoute(remoteAudio).catch((err) => setCallState({ error: errorMessage(err) }));
+  }
+}
+
+function applyMute() {
+  const { muted } = store.getState().call;
+  localStream?.getAudioTracks().forEach((track) => {
+    track.enabled = !muted;
+  });
 }
 
 function markConnected() {
@@ -110,7 +150,8 @@ function startJoining() {
 }
 
 function attach(call: MediaConnection) {
-  setCallState({ call });
+  activeCall = call;
+  applyMute();
   call.on("stream", (stream) => {
     if (isCurrentCall(call)) {
       playStream(stream);
@@ -129,7 +170,11 @@ function attach(call: MediaConnection) {
   });
 }
 
-function release(call?: MediaConnection, peer?: Peer) {
+function release() {
+  const call = activeCall;
+  const peer = activePeer;
+  activeCall = undefined;
+  activePeer = undefined;
   clearTimeout(ringTimer);
   clearTimeout(connectTimer);
   ringtone.stop();
@@ -142,19 +187,24 @@ function release(call?: MediaConnection, peer?: Peer) {
     remoteAudio.srcObject = null;
     remoteAudio = null;
   }
+  audioOutputs = undefined;
 }
 
 function fail(err: unknown) {
-  const { call, peer } = store.getState().call;
-  setCallState({ call: undefined, peer: undefined, error: errorMessage(err) });
-  release(call, peer);
+  setCallState({ audioRoute: undefined, error: errorMessage(err) });
+  release();
   stopClock();
 }
 
 function endCall() {
-  const { call, peer } = store.getState().call;
-  setCallState({ active: false, error: undefined, remotePeerId: undefined, call: undefined, peer: undefined });
-  release(call, peer);
+  setCallState({
+    active: false,
+    muted: false,
+    audioRoute: undefined,
+    error: undefined,
+    remotePeerId: undefined,
+  });
+  release();
   const total = stopClock();
   if (total > 0) {
     updateDurationHistory(total);
@@ -204,10 +254,10 @@ export async function make(conversationId: string) {
       stopLocalStream();
       return;
     }
-    setCallState({ peer });
+    activePeer = peer;
     peer.on("call", (call) => {
       const state = store.getState().call;
-      if (!state.active || state.call || !localStream) {
+      if (!state.active || activeCall || !localStream) {
         call.close();
         return;
       }
@@ -267,9 +317,10 @@ export async function answer() {
       stopLocalStream();
       return;
     }
-    setCallState({ peer });
+    activePeer = peer;
     attach(peer.call(state.remotePeerId, localStream));
     startJoining();
+    updateConnectedHistory();
     getSocket().emit(CallEvent.ANSWER, { messageId: state.messageId });
   } catch (err) {
     fail(err);
@@ -282,6 +333,7 @@ export function handleAnswer({ messageId }: CallEventPayload) {
   if (!state.active || state.messageId !== messageId) {
     return;
   }
+  updateConnectedHistory();
   if (state.type === "incoming") {
     endCall();
     return;
@@ -307,6 +359,23 @@ export function onRemoteDisconnect({ messageId }: CallEventPayload) {
 
 export function cancel() {
   disconnect();
+}
+
+export function toggleMute() {
+  setCallState({ muted: !store.getState().call.muted });
+  applyMute();
+}
+
+export async function setAudioRoute(route: AudioRoute) {
+  if (!remoteAudio || !audioOutputs) {
+    return;
+  }
+  try {
+    await remoteAudio.setSinkId(audioOutputs[route]);
+    setCallState({ audioRoute: route });
+  } catch (err) {
+    setCallState({ error: errorMessage(err) });
+  }
 }
 
 window.addEventListener("pagehide", disconnect);

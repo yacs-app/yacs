@@ -208,25 +208,13 @@ export class User {
     return this;
   }
 
-  online(device: IDevice) {
-    device.isOnline = true;
-    this.attributes.isOnline = true;
-    return this.save();
-  }
-
-  async offline(device: IDevice) {
-    try {
-      device.isOnline = false;
-      const isOnline = this.devices.some((d) => d.isOnline);
-      if (!isOnline) {
-        this.attributes.isOnline = false;
-        this.attributes.lastSeen = new Date();
-      }
-      await this.save();
-      return isOnline;
-    } catch (err) {
-      return false;
-    }
+  async setOnline(isOnline: boolean) {
+    const lastSeen = isOnline ? this.lastSeen : new Date();
+    const result = await User.model.updateOne(
+      { _id: this._id, isOnline: { $ne: isOnline } },
+      isOnline ? { isOnline } : { isOnline, lastSeen },
+    );
+    return result.modifiedCount > 0 ? { lastSeen } : undefined;
   }
 
   async save() {
