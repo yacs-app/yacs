@@ -1,27 +1,25 @@
 export const CHUNK_SIZE = 16000;
 export const CHUNKS_PER_REQ = 64;
 
-export function getBlock(index: number): [number, number] {
-  const from = index * CHUNK_SIZE;
-  return [from, from + CHUNKS_PER_REQ * CHUNK_SIZE];
-}
-
 export function getTotal(size: number) {
   return Math.ceil(size / CHUNK_SIZE);
 }
 
-export function* slice(buffers: ArrayBuffer) {
-  const length = buffers.byteLength;
+export function getBlockEnd(total: number, index: number) {
+  return Math.min(index + CHUNKS_PER_REQ, total);
+}
+
+export function getByteRange(index: number, end: number, size: number): [number, number] {
+  return [index * CHUNK_SIZE, Math.min(end * CHUNK_SIZE, size)];
+}
+
+export function* slice(buffer: ArrayBuffer) {
+  const length = buffer.byteLength;
   for (let begin = 0; begin < length; begin += CHUNK_SIZE) {
-    yield buffers.slice(begin, Math.min(begin + CHUNK_SIZE, length));
+    yield new Uint8Array(buffer, begin, Math.min(CHUNK_SIZE, length - begin));
   }
 }
 
-export function isLastInBlock(total: number, index: number) {
-  return index % CHUNKS_PER_REQ === 0 || total === index;
-}
-
-export function getBytesPerSecond(start: number, finish: number) {
-  const bytes = CHUNK_SIZE * CHUNKS_PER_REQ;
-  return bytes / ((finish - start) / 1000);
+export function getBytesPerSecond(bytes: number, start: number, finish: number) {
+  return bytes / (Math.max(finish - start, 1) / 1000);
 }

@@ -4,6 +4,9 @@ import { turn } from "../config";
 import type { Context } from "../koa";
 import type { SocketContext } from "../libs/socket";
 import { io } from "../server";
+import { isValidObjectId } from "mongoose";
+import type { User } from "../user/user-model";
+import { acceptCall, endCall, hasRivalCall, isBusy, ring, RING_TIMEOUT } from "./call-service";
 import { Conversation } from "../conversation/conversation-model";
 import { Message, MessageStatus } from "../message/message-model";
 import { createLogger } from "../libs/logger";
@@ -29,57 +32,62 @@ interface IAnswerPayload {
   messageId: string;
 }
 
-export async function onAnswerCall({ socket, user: currentUser, data: payload }: SocketContext<IAnswerPayload>) {
-  const message = await Message.findById(payload.messageId);
-  if (!message) {
-    logger.warn("Call answer attempted for non-existent message %s", payload.messageId);
-    return;
-  }
-  const conversation = await message.getConversation();
-  if (!conversation || !conversation.hasUser(currentUser)) {
-    logger.warn("Call answer attempted for invalid conversation by user %s", currentUser.id);
-    return;
-  }
-  await message.update({
-    status: MessageStatus.ACCEPTED,
-  });
-  const userId = conversation.getUserId(currentUser);
-  if (!userId) {
-    return;
-  }
-  logger.info("Call answered by user %s for message %s", currentUser.id, payload.messageId);
-  const answered = { messageId: message.attributes.id, conversationId: conversation.id };
-  io.to(String(userId)).emit(CallEvent.ANSWER, answered);
-  socket.to(currentUser.id).emit(CallEvent.ANSWER, answered);
-}
-
 interface ICallDisconnectPayload {
   messageId: string;
-  duration: number;
+  duration?: number;
 }
 
-export async function onDisconnectCall({ socket, user: currentUser, data: payload }: SocketContext<ICallDisconnectPayload>) {
-  const message = await Message.findById(payload.messageId);
+interface CallAnswerResult {
+  ok: boolean;
+  error?: string;
+}
+
+async function findMemberCall(user: User, messageId: unknown) {
+  if (typeof messageId !== "string" || !isValidObjectId(messageId)) {
+    return null;
+  }
+  const message = await Message.findOne({ _id: messageId, type: "call" });
+  const conversation = await message?.getConversation();
+  if (!message || !conversation?.hasUser(user)) {
+    logger.warn("Call action attempted for invalid call %s by user %s", messageId, user.id);
+    return null;
+  }
+  return message;
+}
+
+export async function onAnswerCall({ socket, user, data }: SocketContext<IAnswerPayload>): Promise<CallAnswerResult> {
+  const message = await findMemberCall(user, data?.messageId);
   if (!message) {
-    logger.warn("Call disconnect attempted for non-existent message %s", payload.messageId);
+    return { ok: false, error: "Call not found" };
+  }
+  const call = await acceptCall(message.id, user.id);
+  if (!call) {
+    return { ok: false, error: "This call is no longer available" };
+  }
+  logger.info("Call answered by user %s for message %s", user.id, message.id);
+  const answered = { messageId: message.id, conversationId: String(call.conversationId) };
+  io.to(String(call.userId)).emit(CallEvent.ANSWER, answered);
+  socket.to(user.id).emit(CallEvent.ANSWER, answered);
+  return { ok: true };
+}
+
+export async function onDisconnectCall({ user, data }: SocketContext<ICallDisconnectPayload>) {
+  const message = await findMemberCall(user, data?.messageId);
+  if (!message) {
     return;
   }
-  const conversation = await message.getConversation();
-  if (!conversation || !conversation.hasUser(currentUser)) {
-    logger.warn("Call disconnect attempted for invalid conversation by user %s", currentUser.id);
-    return;
+  const duration = typeof data.duration === "number" ? data.duration : undefined;
+  logger.info("Call ended by user %s for message %s, duration: %s", user.id, message.id, duration);
+  await endCall(message.id, user.id, duration);
+}
+
+export async function reject(ctx: Context) {
+  const message = await findMemberCall(ctx.state.user, ctx.params.message);
+  if (!message) {
+    return ctx.throw(404, "Call not found");
   }
-  if (typeof payload.duration === "number" && payload.duration > (message.attributes.size ?? 0)) {
-    await message.update({ size: Math.floor(payload.duration) });
-  }
-  const userId = conversation.getUserId(currentUser);
-  if (!userId) {
-    return;
-  }
-  logger.info("Call disconnected by user %s for message %s, duration: %d", currentUser.id, payload.messageId, payload.duration);
-  const disconnected = { messageId: message.attributes.id, conversationId: conversation.id };
-  io.to(String(userId)).emit(CallEvent.DISCONNECT, disconnected);
-  socket.to(currentUser.id).emit(CallEvent.DISCONNECT, disconnected);
+  await endCall(message.id, ctx.state.user.id);
+  ctx.body = { status: "ok" };
 }
 
 export async function call(ctx: Context) {
@@ -93,20 +101,34 @@ export async function call(ctx: Context) {
     logger.warn("Call attempted for invalid conversation %s by user %s", ctx.params.conversation, currentUser.id);
     return ctx.throw(422, "Invalid conversation");
   }
+  const receiver = await conversation.getUser(currentUser);
+  if (!receiver) {
+    logger.warn("Call attempted but no receiver found for conversation %s", conversation.id);
+    return ctx.throw(422, "Call not possible to receiver found");
+  }
+  if (await isBusy(currentUser.id)) {
+    return ctx.throw(409, "You are already in a call");
+  }
+  const busy = await isBusy(receiver.id);
   const message = await Message.create({
     userId: currentUser._id,
     conversationId: conversation._id,
     type: "call",
     text: "Call",
-    status: MessageStatus.SENT,
+    status: busy ? MessageStatus.MISSED : MessageStatus.SENT,
+    call: busy ? undefined : { peerId, receiverId: receiver._id, ringUntil: new Date(Date.now() + RING_TIMEOUT) },
   });
-  const user = await conversation.getUser(currentUser);
-  if (!user) {
-    logger.warn("Call attempted but no receiver found for conversation %s", conversation.id);
-    ctx.throw(422, "Call not possible to receiver found");
+  if (busy) {
+    mirrorMessage(conversation, message.attributes);
+    logger.info("Call from %s to busy user %s", currentUser.id, receiver.id);
+    return ctx.throw(409, `${receiver.name} is on another call`);
   }
-  logger.info("Call initiated by user %s to user %s in conversation %s", currentUser.id, user.id, conversation.id);
+  if (await hasRivalCall(message.attributes, receiver._id)) {
+    await endCall(message.id);
+    return ctx.throw(409, `${receiver.name} is on another call`);
+  }
   mirrorMessage(conversation, message.attributes, ctx.state.device.id);
-  io.to(user.id).emit(CallEvent.MAKE, { ...message.toJSON(), callerPeerId: peerId });
+  logger.info("Call initiated by user %s to user %s in conversation %s", currentUser.id, receiver.id, conversation.id);
+  await ring(message.attributes, currentUser, receiver);
   ctx.body = message;
 }

@@ -9,12 +9,9 @@ export enum Types {
   STATUS = "@call/status",
 }
 
-export type AudioRoute = "earpiece" | "speaker";
-
 export interface ICallState {
   active: boolean;
   muted: boolean;
-  audioRoute?: AudioRoute;
   messageId?: string;
   conversationId?: string;
   remotePeerId?: string;

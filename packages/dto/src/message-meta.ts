@@ -9,6 +9,7 @@ export enum MessageStatus {
   PROGRESS = 7,
   COMPLETED = 8,
   DECLINED = 9,
+  MISSED = 10,
 }
 
 export const MESSAGE_TYPES = ["message", "info", "image", "file", "call"] as const;

@@ -128,6 +128,7 @@ export class Message {
       {
         conversationId: conversation,
         _id: { $in: messages },
+        type: { $ne: "call" },
       },
       {
         status: MessageStatus.SEEN,

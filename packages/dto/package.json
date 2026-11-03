@@ -9,7 +9,8 @@
     "./proto/*": "./lib/proto/v1/*_pb.js",
     "./message-meta": "./lib/message-meta.js",
     "./content-type": "./lib/content-type.js",
-    "./limits": "./lib/limits.js"
+    "./limits": "./lib/limits.js",
+    "./codec": "./lib/codec.js"
   },
   "scripts": {
     "build": "buf generate && tsc",

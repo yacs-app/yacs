@@ -1,6 +1,6 @@
 import { openDB, type DBSchema } from "idb";
 import { omit } from "lodash-es";
-import type { IEnvelope } from "@yacs/dto/events";
+import type { AnyEnvelope } from "@yacs/dto/events";
 import { auth } from "src/app/service";
 import { once } from "src/helpers/once";
 import { type IMessage, MessageStatus } from "src/message/types";
@@ -28,7 +28,7 @@ export interface StoredMessage extends Omit<IMessage, (typeof TRANSIENT_FIELDS)[
 
 export interface OutboxEntry {
   id: string;
-  envelope: IEnvelope;
+  envelope: AnyEnvelope;
   delivered: string[];
 }
 

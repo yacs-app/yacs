@@ -5,7 +5,7 @@ import { type ICallState, CallStatus } from "../types";
 import { timeConverter } from "../../helpers/timer-converter";
 import { avatarMale as defaultAvatar } from "../../user/assets";
 import { Alert, Avatar, IconButton, Modal, Wait, cn } from "src/components/ui";
-import { Call as CallIcon, CallEnd, Mic, MicOff, VolumeUp } from "src/components/icons";
+import { Call as CallIcon, CallEnd, Mic, MicOff } from "src/components/icons";
 import { useSelector } from "src/store/hooks";
 
 interface CallButtonProps {
@@ -60,14 +60,6 @@ function CallControls({ call }: CallControlsProps) {
         pressed={call.muted}
         onClick={() => callService.toggleMute()}
       />
-      {call.audioRoute && (
-        <CallButton
-          label="Speaker"
-          icon={<VolumeUp />}
-          pressed={call.audioRoute === "speaker"}
-          onClick={() => callService.setAudioRoute(call.audioRoute === "speaker" ? "earpiece" : "speaker")}
-        />
-      )}
       <CallButton label="End" icon={<CallEnd />} className={hangUpClass} onClick={() => callService.disconnect()} />
     </div>
   );

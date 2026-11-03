@@ -11,9 +11,30 @@ import badge from "./src/assets/logo-128.png";
 
 interface NotificationPayload {
   title: string;
-  data?: IMessagePayload;
+  data?: IMessagePayload | ICallPayload;
   body?: string;
 }
+
+interface ICallPayload {
+  kind: "call" | "call-end";
+  messageId: string;
+  conversationId: string;
+  uri: string;
+  outcome?: "missed" | "declined" | "answered";
+}
+
+interface NotificationAction {
+  action: string;
+  title: string;
+}
+
+interface CallNotificationOptions extends NotificationOptions {
+  actions?: NotificationAction[];
+  renotify?: boolean;
+  vibrate?: number[];
+}
+
+const CALL_VIBRATION = [500, 300, 500, 300, 500];
 
 self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") {
@@ -65,8 +86,74 @@ registerRoute(
 );
 
 interface IMessagePayload {
+  kind?: undefined;
   messageId: string;
   uri?: string;
+}
+
+function isCallPayload(data?: IMessagePayload | ICallPayload): data is ICallPayload {
+  return data?.kind === "call" || data?.kind === "call-end";
+}
+
+function callTag(messageId: string) {
+  return `call-${messageId}`;
+}
+
+async function hasVisibleClient() {
+  const clientList = await self.clients.matchAll({ includeUncontrolled: true, type: "window" });
+  return clientList.some((client) => client.visibilityState === "visible");
+}
+
+async function closeCallNotifications(messageId: string) {
+  const notifications = await self.registration.getNotifications({ tag: callTag(messageId) });
+  notifications.forEach((notification) => notification.close());
+}
+
+async function handleCall(title: string, data: ICallPayload) {
+  if (data.kind === "call-end") {
+    await closeCallNotifications(data.messageId);
+    const options: CallNotificationOptions = { badge, icon, tag: callTag(data.messageId), data, silent: data.outcome !== "missed" };
+    await self.registration.showNotification(title, options);
+    return;
+  }
+  if (await hasVisibleClient()) {
+    return;
+  }
+  const options: CallNotificationOptions = {
+    badge,
+    icon,
+    body: "Incoming call",
+    tag: callTag(data.messageId),
+    renotify: true,
+    requireInteraction: true,
+    vibrate: CALL_VIBRATION,
+    data,
+    actions: [
+      { action: "answer", title: "Answer" },
+      { action: "decline", title: "Decline" },
+    ],
+  };
+  await self.registration.showNotification(title, options);
+}
+
+async function declineCall(messageId: string) {
+  await fetch(`/api/calls/${messageId}/reject`, { method: "POST", credentials: "include" });
+}
+
+async function openCall(data: ICallPayload, answer: boolean) {
+  const clientList = await self.clients.matchAll({ includeUncontrolled: true, type: "window" });
+  const client = clientList[0];
+  if (client) {
+    await client.focus();
+    client.postMessage({ type: "call", uri: data.uri, messageId: data.messageId, answer });
+    return;
+  }
+  const url = new URL(data.uri, self.location.origin);
+  url.searchParams.set("call", data.messageId);
+  if (answer) {
+    url.searchParams.set("answer", "1");
+  }
+  await self.clients.openWindow(url.href);
 }
 
 function parseData(event: PushEvent) {
@@ -85,6 +172,9 @@ function parseData(event: PushEvent) {
 }
 
 async function handleNotification(payload: NotificationPayload) {
+  if (isCallPayload(payload.data)) {
+    return handleCall(payload.title, payload.data);
+  }
   const n = await sendNotification(payload);
   if (payload.data && payload.data.messageId) {
     await updateMessage(payload.data);
@@ -113,7 +203,7 @@ async function sendNotification(payload: NotificationPayload) {
     badge,
     icon,
     // body: payload.body,
-    // data: payload.data,
+    data: payload.data,
   });
   console.log({ data });
 }
@@ -147,6 +237,10 @@ self.addEventListener("notificationclick", function (e) {
   }
   notification.close();
   const data = notification.data;
+  if (isCallPayload(data) && data.kind === "call") {
+    e.waitUntil(action === "decline" ? declineCall(data.messageId) : openCall(data, action === "answer"));
+    return;
+  }
   e.waitUntil(openURL(data || {}));
 });
 

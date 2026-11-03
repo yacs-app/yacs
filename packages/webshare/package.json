@@ -5,8 +5,9 @@
   "main": "./lib/index.js",
   "license": "MIT",
   "dependencies": {
-    "@yacs/utils": "workspace:^",
-    "peerjs": "^1.5.5"
+    "@bufbuild/protobuf": "^2.16.0",
+    "@yacs/dto": "workspace:^",
+    "@yacs/utils": "workspace:^"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

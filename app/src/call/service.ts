@@ -1,12 +1,11 @@
 import { store } from "../store/index";
-import { Types, CallStatus, type AudioRoute, type ICallState } from "./types";
-import { isMobile } from "src/device";
-import type { Peer, MediaConnection } from "peerjs";
-import { getPeerOptions } from "src/peer/options";
+import { Types, CallStatus, type ICallState } from "./types";
+import type { MediaConnection } from "peerjs";
+import { callPeer, getOpenPeer, onPeerUnavailable, setMediaCallHandler } from "src/peer/service";
 import axios from "axios";
 import * as ringtone from "../helpers/ringtone";
 import { CallEvent } from "@yacs/dto/events";
-import { type IMessage, MessageStatus } from "../message/types";
+import type { IMessage } from "../message/types";
 import { getSocket } from "../socket";
 import { messageActions } from "src/message/redux/message-slice";
 import { addOrUpdate } from "src/message/service";
@@ -14,6 +13,7 @@ import { errorMessage } from "src/helpers/request";
 
 const RING_TIMEOUT = 45000;
 const CONNECT_TIMEOUT = 20000;
+const ANSWER_TIMEOUT = 10000;
 
 export interface IncomingCall extends IMessage {
   callerPeerId: string;
@@ -24,17 +24,20 @@ interface CallEventPayload {
   conversationId: string;
 }
 
-type AudioOutputs = Record<AudioRoute, string>;
+interface CallAnswerResult {
+  ok: boolean;
+  error?: string;
+}
 
 let localStream: MediaStream | null = null;
-let activePeer: Peer | undefined;
+let stopWatchingPeer: (() => void) | undefined;
 let activeCall: MediaConnection | undefined;
 let remoteAudio: HTMLAudioElement | null = null;
-let audioOutputs: AudioOutputs | undefined;
 let ringTimer: ReturnType<typeof setTimeout> | undefined;
 let connectTimer: ReturnType<typeof setTimeout> | undefined;
 let clockTimer: ReturnType<typeof setInterval> | undefined;
 let duration = 0;
+let pendingAnswer: string | undefined;
 
 function setCallState(payload: Partial<ICallState>) {
   store.dispatch({ type: Types.SET, payload });
@@ -44,30 +47,23 @@ function isCurrentCall(call: MediaConnection) {
   return activeCall === call;
 }
 
-async function createPeer() {
-  const [{ Peer }, options] = await Promise.all([import("peerjs"), getPeerOptions()]);
-  const peer = new Peer(options);
-  try {
-    await new Promise<void>((resolve, reject) => {
-      peer.once("open", () => resolve());
-      peer.once("error", reject);
-    });
-  } catch (err) {
-    peer.destroy();
-    throw err;
-  }
-  peer.on("error", (err) => {
-    if (activePeer === peer) {
-      fail(err);
-    }
-  });
-  peer.on("disconnected", () => {
-    if (!peer.destroyed && activePeer === peer) {
-      peer.reconnect();
-    }
-  });
-  return peer;
+interface CallMetadata {
+  messageId?: string;
 }
+
+function onMediaCall(call: MediaConnection) {
+  const state = store.getState().call;
+  const { messageId } = (call.metadata ?? {}) as CallMetadata;
+  const expected = !state.messageId || state.messageId === messageId;
+  if (!state.active || state.type !== "outgoing" || activeCall || !localStream || !expected) {
+    call.close();
+    return;
+  }
+  call.answer(localStream);
+  attach(call);
+}
+
+setMediaCallHandler(onMediaCall);
 
 async function getAudioStream() {
   if (!navigator.mediaDevices?.getUserMedia) {
@@ -80,37 +76,30 @@ async function getAudioStream() {
   }
 }
 
-async function findAudioOutputs(): Promise<AudioOutputs | undefined> {
-  if (!isMobile() || !("setSinkId" in HTMLMediaElement.prototype)) {
-    return undefined;
-  }
-  const devices = await navigator.mediaDevices.enumerateDevices();
-  const outputs = devices.filter((device) => device.kind === "audiooutput");
-  const speaker = outputs.find((device) => /speaker/i.test(device.label));
-  const earpiece = outputs.find((device) => /earpiece|receiver|handset/i.test(device.label));
-  if (!speaker || !earpiece) {
-    return undefined;
-  }
-  return { speaker: speaker.deviceId, earpiece: earpiece.deviceId };
-}
-
-async function initAudioRoute(audio: HTMLAudioElement) {
-  const outputs = await findAudioOutputs();
-  if (!outputs || audio !== remoteAudio) {
-    return;
-  }
-  audioOutputs = outputs;
-  await audio.setSinkId(outputs.earpiece);
-  setCallState({ audioRoute: "earpiece" });
+function playRemoteAudio(audio: HTMLAudioElement) {
+  audio.play().catch((err: unknown) => {
+    if (!(err instanceof DOMException) || err.name !== "NotAllowedError") {
+      setCallState({ error: errorMessage(err) });
+      return;
+    }
+    setCallState({ error: "Tap anywhere to turn on call audio" });
+    document.addEventListener(
+      "pointerdown",
+      () => {
+        if (audio === remoteAudio) {
+          setCallState({ error: undefined });
+          playRemoteAudio(audio);
+        }
+      },
+      { once: true },
+    );
+  });
 }
 
 function playStream(stream: MediaStream) {
   remoteAudio ??= new Audio();
   remoteAudio.srcObject = stream;
-  remoteAudio.play().catch((err) => setCallState({ error: errorMessage(err) }));
-  if (!audioOutputs) {
-    initAudioRoute(remoteAudio).catch((err) => setCallState({ error: errorMessage(err) }));
-  }
+  playRemoteAudio(remoteAudio);
 }
 
 function applyMute() {
@@ -124,13 +113,14 @@ function markConnected() {
   if (store.getState().call.status === CallStatus.CONNECTED) {
     return;
   }
+  stopWatchingPeer?.();
+  stopWatchingPeer = undefined;
   clearTimeout(connectTimer);
   clearTimeout(ringTimer);
   ringtone.stop();
   ringtone.stopDialTone();
   setCallState({ status: CallStatus.CONNECTED });
   startClock();
-  updateConnectedHistory();
 }
 
 function startJoining() {
@@ -172,26 +162,24 @@ function attach(call: MediaConnection) {
 
 function release() {
   const call = activeCall;
-  const peer = activePeer;
   activeCall = undefined;
-  activePeer = undefined;
+  stopWatchingPeer?.();
+  stopWatchingPeer = undefined;
   clearTimeout(ringTimer);
   clearTimeout(connectTimer);
   ringtone.stop();
   ringtone.stopDialTone();
   call?.close();
-  peer?.destroy();
   stopLocalStream();
   if (remoteAudio) {
     remoteAudio.pause();
     remoteAudio.srcObject = null;
     remoteAudio = null;
   }
-  audioOutputs = undefined;
 }
 
 function fail(err: unknown) {
-  setCallState({ audioRoute: undefined, error: errorMessage(err) });
+  setCallState({ error: errorMessage(err) });
   release();
   stopClock();
 }
@@ -200,16 +188,11 @@ function endCall() {
   setCallState({
     active: false,
     muted: false,
-    audioRoute: undefined,
     error: undefined,
     remotePeerId: undefined,
   });
   release();
-  const total = stopClock();
-  if (total > 0) {
-    updateDurationHistory(total);
-  }
-  return total;
+  return stopClock();
 }
 
 function stopLocalStream() {
@@ -248,22 +231,11 @@ export async function make(conversationId: string) {
       stopLocalStream();
       return;
     }
-    const peer = await createPeer();
+    const peer = await getOpenPeer();
     if (!store.getState().call.active) {
-      peer.destroy();
       stopLocalStream();
       return;
     }
-    activePeer = peer;
-    peer.on("call", (call) => {
-      const state = store.getState().call;
-      if (!state.active || activeCall || !localStream) {
-        call.close();
-        return;
-      }
-      call.answer(localStream);
-      attach(call);
-    });
     const { data: message } = await axios.post<IMessage>(`/api/conversations/${conversationId}/call`, { peerId: peer.id });
     if (!store.getState().call.active) {
       notifyDisconnect(message._id, 0);
@@ -280,7 +252,6 @@ export async function make(conversationId: string) {
 export function onCall({ callerPeerId, ...message }: IncomingCall) {
   addOrUpdate(message);
   if (store.getState().call.active) {
-    notifyDisconnect(message._id, 0);
     return;
   }
   ringtone.play();
@@ -295,6 +266,40 @@ export function onCall({ callerPeerId, ...message }: IncomingCall) {
     duration: 0,
   });
   ringTimer = setTimeout(endCall, RING_TIMEOUT);
+  if (pendingAnswer === message._id) {
+    pendingAnswer = undefined;
+    void answer();
+  }
+}
+
+export function openCall(messageId: string, autoAnswer: boolean) {
+  const state = store.getState().call;
+  if (state.active && state.messageId === messageId) {
+    if (autoAnswer) {
+      void answer();
+    }
+    return;
+  }
+  pendingAnswer = autoAnswer ? messageId : undefined;
+}
+
+export function consumeLaunchParams() {
+  const url = new URL(location.href);
+  const messageId = url.searchParams.get("call");
+  if (!messageId) {
+    return;
+  }
+  openCall(messageId, url.searchParams.has("answer"));
+  url.searchParams.delete("call");
+  url.searchParams.delete("answer");
+  history.replaceState(history.state, "", url);
+}
+
+async function claimAnswer(messageId: string) {
+  const result: CallAnswerResult = await getSocket().timeout(ANSWER_TIMEOUT).emitWithAck(CallEvent.ANSWER, { messageId });
+  if (!result.ok) {
+    throw new Error(result.error ?? "This call is no longer available");
+  }
 }
 
 export async function answer() {
@@ -305,26 +310,32 @@ export async function answer() {
   setCallState({ status: CallStatus.JOINING });
   clearTimeout(ringTimer);
   ringtone.stop();
+  let claimed = false;
   try {
     localStream = await getAudioStream();
     if (!isStillCalling(state.messageId)) {
       stopLocalStream();
       return;
     }
-    const peer = await createPeer();
+    await claimAnswer(state.messageId!);
+    claimed = true;
+    const call = await callPeer(state.remotePeerId, localStream, { messageId: state.messageId });
     if (!isStillCalling(state.messageId)) {
-      peer.destroy();
+      call.close();
       stopLocalStream();
       return;
     }
-    activePeer = peer;
-    attach(peer.call(state.remotePeerId, localStream));
+    stopWatchingPeer = onPeerUnavailable(state.remotePeerId, () => {
+      fail(new Error("The caller is no longer reachable"));
+      notifyDisconnect(state.messageId, 0);
+    });
+    attach(call);
     startJoining();
-    updateConnectedHistory();
-    getSocket().emit(CallEvent.ANSWER, { messageId: state.messageId });
   } catch (err) {
     fail(err);
-    notifyDisconnect(state.messageId, 0);
+    if (claimed) {
+      notifyDisconnect(state.messageId, 0);
+    }
   }
 }
 
@@ -333,7 +344,6 @@ export function handleAnswer({ messageId }: CallEventPayload) {
   if (!state.active || state.messageId !== messageId) {
     return;
   }
-  updateConnectedHistory();
   if (state.type === "incoming") {
     endCall();
     return;
@@ -366,18 +376,6 @@ export function toggleMute() {
   applyMute();
 }
 
-export async function setAudioRoute(route: AudioRoute) {
-  if (!remoteAudio || !audioOutputs) {
-    return;
-  }
-  try {
-    await remoteAudio.setSinkId(audioOutputs[route]);
-    setCallState({ audioRoute: route });
-  } catch (err) {
-    setCallState({ error: errorMessage(err) });
-  }
-}
-
 window.addEventListener("pagehide", disconnect);
 
 function startClock() {
@@ -396,18 +394,4 @@ function stopClock() {
   duration = 0;
   setCallState({ duration });
   return total;
-}
-
-function updateDurationHistory(total: number) {
-  const { messageId, conversationId } = store.getState().call;
-  if (messageId && conversationId) {
-    store.dispatch(messageActions.update({ _id: messageId, conversationId, size: total }));
-  }
-}
-
-function updateConnectedHistory() {
-  const { messageId, conversationId } = store.getState().call;
-  if (messageId && conversationId) {
-    store.dispatch(messageActions.update({ _id: messageId, conversationId, status: MessageStatus.ACCEPTED }));
-  }
 }

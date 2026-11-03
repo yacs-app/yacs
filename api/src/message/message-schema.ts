@@ -1,5 +1,6 @@
 import { Types, Schema, type HydratedDocument } from "mongoose";
 import { MESSAGE_TYPES, MessageStatus, type MessageType } from "@yacs/dto/message-meta";
+import { callStateSchema, type ICallState } from "../call/call-schema";
 
 export { MessageStatus };
 
@@ -19,6 +20,7 @@ export interface IMessageProps {
   size?: number;
   parent?: IParentMessage;
   error?: string;
+  call?: ICallState;
 }
 
 export interface IMessageDoc extends IMessageProps {
@@ -47,8 +49,17 @@ export const messageSchema = new Schema<IMessageDoc>(
     file: String,
     size: Number,
     error: String,
+    call: {
+      type: callStateSchema,
+      default: undefined,
+    },
   },
   {
     timestamps: true,
   },
 );
+
+const liveCall = { partialFilterExpression: { call: { $exists: true } } };
+messageSchema.index({ "call.receiverId": 1 }, liveCall);
+messageSchema.index({ userId: 1 }, { ...liveCall, name: "live_call_caller" });
+messageSchema.index({ "call.ringUntil": 1 }, liveCall);

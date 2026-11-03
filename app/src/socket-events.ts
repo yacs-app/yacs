@@ -23,6 +23,7 @@ declare global {
 
 export function listenEvents(socket: Socket) {
   window.socket = socket;
+  callAction.consumeLaunchParams();
   let isDisconnected = false;
   function handleConnect() {
     socket.emit(UserEvent.STATUS, { active: device.isVisible() });

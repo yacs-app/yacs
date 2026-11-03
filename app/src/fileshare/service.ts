@@ -18,12 +18,10 @@ export async function sendFile(conversation: IConversation, file: File) {
   const messageFilter = { _id: message._id!, conversationId: message.conversationId };
   const fileshare = await import("../fileshare");
   const sender = fileshare.send(message._id!, file);
-  sender.addEventListener("open", () => {
-    store.dispatch(messageActions.update({ ...messageFilter, sender, label: "connection open" }));
-  });
+  store.dispatch(messageActions.update({ ...messageFilter, sender, label: "waiting for receiver" }));
 
-  sender.addEventListener("close", () => {
-    store.dispatch(messageActions.update({ ...messageFilter, label: "connection closed" }));
+  sender.addEventListener("disconnected", () => {
+    store.dispatch(messageActions.update({ ...messageFilter, label: "waiting for receiver to reconnect" }));
   });
 
   sender.addEventListener("connected", () => {
@@ -59,9 +57,6 @@ export function acceptFile(message: IMessage) {
       const fileshare = await import("../fileshare");
       const receiver = fileshare.receive(message._id!);
       dispatch(messageActions.update({ ...updatedPayload, receiver, label: "opening connection..." }));
-      receiver.addEventListener("open", () => {
-        dispatch(messageActions.update({ ...messageFilter, label: "connection open, connecting..." }));
-      });
       receiver.addEventListener("disconnected", () => {
         dispatch(messageActions.update({ ...messageFilter, label: "disconnected" }));
       });

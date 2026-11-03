@@ -1,11 +1,7 @@
 import type { Socket } from "socket.io";
 import type {
-  EnvelopeKind,
-  IEnvelope,
-  IEnvelopeAckPayload,
-  IEnvelopeSendPayload,
+  AnyEnvelope,
   IEnvelopeSendResult,
-  IPeerList,
   IPeerIdentity,
   IPeerListPayload,
   IPeerRegisterPayload,
@@ -25,21 +21,22 @@ import type { User } from "../user/user-model";
 import { sendNotification } from "../message/message-handler";
 import { signPeerTicket, verifyPeerTicket } from "../libs/jwt";
 import { PendingEnvelope } from "./envelope-model";
-import { dispatchEnvelope, getConversationDevices } from "./envelope-service";
+import { deviceRoom, dispatchEnvelope, getConversationDevices } from "./envelope-service";
 import { limits } from "@yacs/dto/limits";
+import { createLogger } from "../libs/logger";
+import {
+  decodeEnvelopeAck,
+  decodeEnvelopeSend,
+  encodeEnvelopeBatch,
+  encodePeerList,
+  toBytes,
+} from "@yacs/dto/codec";
 
 const SYNC_BATCH = 200;
-const ENVELOPE_KINDS = new Set<EnvelopeKind>(["message", "status", "delete"]);
-
-interface EnvelopeMessagePayload {
-  _id: string;
-  text: string;
-  type: string;
-  userId?: string;
-  conversationId?: string;
-}
+const logger = createLogger("envelope/handler");
 
 const peers = new Map<string, Socket>();
+const transfers = new Map<string, string>();
 
 async function findDirectConversation(user: User, conversationId: unknown) {
   if (typeof conversationId !== "string") {
@@ -52,21 +49,24 @@ async function findDirectConversation(user: User, conversationId: unknown) {
   return conversation;
 }
 
-function validateEnvelope(envelope: IEnvelope) {
-  if (!envelope || typeof envelope.id !== "string" || !envelope.id || envelope.id.length > 64) {
-    throw new ResponseError("Invalid envelope");
-  }
-  if (!ENVELOPE_KINDS.has(envelope.kind) || typeof envelope.payload !== "object" || !envelope.payload) {
-    throw new ResponseError("Invalid envelope");
-  }
-  if (JSON.stringify(envelope).length > limits.envelopeBytes) {
+function readSend(data: unknown) {
+  const bytes = toBytes(data);
+  if (bytes.byteLength > limits.envelopeBytes) {
     throw new ResponseError("Envelope is too large");
   }
-  if (envelope.kind === "message") {
-    const message = envelope.payload as EnvelopeMessagePayload;
-    if (message._id !== envelope.id || message.type !== "message" || typeof message.text !== "string") {
-      throw new ResponseError("Invalid message");
-    }
+  try {
+    return decodeEnvelopeSend(bytes);
+  } catch {
+    throw new ResponseError("Invalid envelope");
+  }
+}
+
+function validateEnvelope(envelope: AnyEnvelope) {
+  if (!envelope.id || envelope.id.length > 64) {
+    throw new ResponseError("Invalid envelope");
+  }
+  if (envelope.kind === "message" && (envelope.payload._id !== envelope.id || envelope.payload.type !== "message")) {
+    throw new ResponseError("Invalid message");
   }
 }
 
@@ -74,18 +74,18 @@ function deviceIdOf(socket: Socket) {
   return String(socket.data.device._id);
 }
 
-export async function onSendEnvelope({ socket, user, data }: SocketContext<IEnvelopeSendPayload>) {
-  const { envelope, delivered = [] } = data ?? {};
+export async function onSendEnvelope({ socket, user, data }: SocketContext<unknown>) {
+  const { envelope, delivered } = readSend(data);
   validateEnvelope(envelope);
   const conversation = await findDirectConversation(user, envelope.conversationId);
-  const trusted: IEnvelope = {
+  const trusted: AnyEnvelope = {
     ...envelope,
     from: user.id,
     conversationId: conversation.id,
     createdAt: isNaN(Date.parse(envelope.createdAt)) ? new Date().toISOString() : envelope.createdAt,
   };
   if (trusted.kind === "message") {
-    trusted.payload = { ...(trusted.payload as EnvelopeMessagePayload), userId: user.id, conversationId: conversation.id };
+    trusted.payload = { ...trusted.payload, userId: user.id, conversationId: conversation.id };
   }
   const skip = new Set([deviceIdOf(socket), ...delivered]);
   const devices = await getConversationDevices(conversation);
@@ -94,7 +94,7 @@ export async function onSendEnvelope({ socket, user, data }: SocketContext<IEnve
     devices.filter((device) => !skip.has(device.deviceId)).map((device) => device.deviceId),
   );
   if (trusted.kind === "message" && queued.length) {
-    const message = trusted.payload as EnvelopeMessagePayload;
+    const message = trusted.payload;
     for await (const recipient of conversation.getUsers(user)) {
       sendNotification(user, recipient, { id: trusted.id, text: message.text, conversationId: conversation.id });
     }
@@ -105,11 +105,17 @@ export async function onSendEnvelope({ socket, user, data }: SocketContext<IEnve
 }
 
 export async function onSyncEnvelopes({ socket }: SocketContext) {
-  return PendingEnvelope.takeForDevice(socket.data.device._id, SYNC_BATCH);
+  const deviceId = socket.data.device._id;
+  const { data, invalid } = encodeEnvelopeBatch((await PendingEnvelope.takeForDevice(deviceId, SYNC_BATCH)) as AnyEnvelope[]);
+  if (invalid.length) {
+    logger.warn("Dropping %d undeliverable envelopes for device %s", invalid.length, String(deviceId));
+    await PendingEnvelope.ack(deviceId, invalid);
+  }
+  return data;
 }
 
-export async function onAckEnvelopes({ socket, data }: SocketContext<IEnvelopeAckPayload>) {
-  const ids = Array.isArray(data?.ids) ? data.ids.filter((id) => typeof id === "string") : [];
+export async function onAckEnvelopes({ socket, data }: SocketContext<unknown>) {
+  const ids = decodeEnvelopeAck(data);
   if (ids.length) {
     await PendingEnvelope.ack(socket.data.device._id, ids);
   }
@@ -138,9 +144,18 @@ export function onPeerDisconnect({ socket }: SocketContext) {
   if (peerId && peers.get(peerId)?.id === socket.id) {
     peers.delete(peerId);
   }
+  const deviceId = deviceIdOf(socket);
+  if (io.sockets.adapter.rooms.has(deviceRoom(deviceId))) {
+    return;
+  }
+  for (const [messageId, owner] of transfers) {
+    if (owner === deviceId) {
+      transfers.delete(messageId);
+    }
+  }
 }
 
-export async function onListPeers({ socket, user, data }: SocketContext<IPeerListPayload>): Promise<IPeerList> {
+export async function onListPeers({ socket, user, data }: SocketContext<IPeerListPayload>) {
   const conversation = await findDirectConversation(user, data?.conversationId);
   const ownDevice = deviceIdOf(socket);
   const devices = (await getConversationDevices(conversation)).filter((device) => device.deviceId !== ownDevice);
@@ -159,7 +174,7 @@ export async function onListPeers({ socket, user, data }: SocketContext<IPeerLis
       });
     }
   }
-  return { devices, peers: targets };
+  return encodePeerList({ devices, peers: targets });
 }
 
 function transferTarget(messageId: string) {
@@ -178,12 +193,45 @@ async function findTransfer(user: User, messageId: unknown) {
   return message;
 }
 
+async function senderPeerId(messageId: string) {
+  const deviceId = transfers.get(messageId);
+  if (!deviceId) {
+    return undefined;
+  }
+  for (const remote of await io.in(deviceRoom(deviceId)).fetchSockets()) {
+    if (remote.data.peerId) {
+      return String(remote.data.peerId);
+    }
+  }
+  return undefined;
+}
+
 export async function onTransferTicket({ socket, user, data }: SocketContext<IPeerTransferPayload>): Promise<IPeerTransferTicket> {
   const message = await findTransfer(user, data?.messageId);
   if (String(message.userId) === user.id) {
     throw new ResponseError("Invalid transfer");
   }
-  return { ticket: signPeerTicket({ sub: user.id, dev: deviceIdOf(socket), to: transferTarget(message.id) }) };
+  return {
+    ticket: signPeerTicket({ sub: user.id, dev: deviceIdOf(socket), to: transferTarget(message.id) }),
+    peerId: await senderPeerId(message.id),
+  };
+}
+
+export async function onOfferTransfer({ socket, user, data }: SocketContext<IPeerTransferPayload>) {
+  const message = await findTransfer(user, data?.messageId);
+  if (String(message.userId) !== user.id) {
+    throw new ResponseError("Invalid transfer");
+  }
+  transfers.set(message.id, deviceIdOf(socket));
+  return { status: "ok" };
+}
+
+export function onWithdrawTransfer({ socket, data }: SocketContext<IPeerTransferPayload>) {
+  const messageId = data?.messageId;
+  if (typeof messageId === "string" && transfers.get(messageId) === deviceIdOf(socket)) {
+    transfers.delete(messageId);
+  }
+  return { status: "ok" };
 }
 
 export async function onVerifyTransfer({ user, data }: SocketContext<IPeerTransferVerifyPayload>): Promise<IPeerIdentity | null> {

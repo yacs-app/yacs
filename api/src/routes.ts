@@ -15,7 +15,7 @@ import auth from "./auth/auth-middleware";
 import { discoverRoutes } from "./discover/routes";
 import { labelRoutes } from "./label/label-route";
 import { profileRoutes } from "./profile";
-import { call, iceServers } from "./call/call-handler";
+import { call, iceServers, reject } from "./call/call-handler";
 import { userRoutes } from "./user/user-router";
 
 const upload = multer({ limits: { fileSize: uploads.maxImageKb * 1024, files: 1 } });
@@ -83,6 +83,7 @@ app.put("/conversations/:conversation", conversationController.update);
 app.delete("/conversations/:conversation", conversationController.remove);
 app.post("/conversations/:conversation/call", call);
 app.get("/calls/ice-servers", iceServers);
+app.post("/calls/:message/reject", reject);
 
 app.get("/conversations/:conversation", conversationController.find);
 app.post("/conversations/:conversation/send-file", singleUpload("file"), messageController.sendFile);

@@ -1,14 +1,10 @@
-import { DataConnection, PeerJSOption, Peer } from "peerjs";
-import { EventTypes, ReceiverEvent, type TransferProgress } from "./types.js";
-import { sleep } from "@yacs/utils/time";
-
-import { getBlock, getBytesPerSecond, getTotal, slice } from "./chunks.js";
+import { CHUNKS_PER_REQ, getByteRange, getBytesPerSecond, getTotal, slice } from "./chunks.js";
+import { decodeFrame, encodeFrame } from "./frames.js";
+import type { TransferConnection, TransferProgress } from "./types.js";
 
 export interface SenderEventMap {
-  open: CustomEvent<string>;
-  close: Event;
+  connected: CustomEvent<TransferConnection>;
   disconnected: Event;
-  connected: CustomEvent<DataConnection>;
   error: CustomEvent<Error>;
   transferrate: CustomEvent<number>;
   progress: CustomEvent<TransferProgress<File>>;
@@ -17,8 +13,10 @@ export interface SenderEventMap {
 }
 
 export interface SenderOptions {
-  authorize?(metadata: unknown): Promise<boolean>;
+  authorize?(metadata: unknown): Promise<string | null>;
 }
+
+const ANONYMOUS = "receiver";
 
 type SenderListener<Type extends keyof SenderEventMap> = (event: SenderEventMap[Type]) => void;
 
@@ -45,184 +43,158 @@ export interface Sender {
   ): void;
 }
 
+const CLOSE_DELAY = 1000;
+
 export class Sender extends EventTarget {
-  peer: Peer;
-
-  connection?: DataConnection;
-
-  public isConnected = false;
-
-  currentTime = 0;
+  connection?: TransferConnection;
 
   isCompleted = false;
 
   isCancelled = false;
 
-  chunks: number;
+  readonly total: number;
 
   bytesSent = 0;
 
+  private receiver?: string;
+
   constructor(
-    public readonly peerConfig: PeerJSOption,
-    private readonly file: File,
-    public readonly id?: string,
+    readonly file: File,
+    readonly id: string,
     private readonly options: SenderOptions = {},
   ) {
     super();
-    this.chunks = getTotal(file.size);
-    const peer = new Peer(id!, peerConfig);
-    this.peer = peer;
-    peer.on("close", () => {
-      this.dispatchEvent(new Event("close"));
-    });
-
-    peer.on("error", (err) => {
-      if (this.isActive) {
-        this.dispatchEvent(new CustomEvent("error", { detail: err }));
-      }
-    });
-
-    peer.on("disconnected", () => {
-      peer.reconnect();
-    });
-
-    peer.on("open", (id) => {
-      this.dispatchEvent(new CustomEvent("open", { detail: id }));
-    });
-
-    peer.on("connection", (connection) => {
-      void this.accept(connection);
-    });
+    this.total = getTotal(file.size);
   }
 
   get isActive() {
     return !this.isCancelled && !this.isCompleted;
   }
 
-  private async accept(connection: DataConnection) {
-    if (this.isConnected || !(await this.isAuthorized(connection.metadata)) || this.isConnected) {
+  get isConnected() {
+    return Boolean(this.connection);
+  }
+
+  async accept(connection: TransferConnection) {
+    const receiver = this.isActive ? await this.identify(connection.metadata) : null;
+    const previous = this.connection;
+    if (!receiver || !this.isActive || (previous && receiver !== this.receiver)) {
       connection.close();
       return;
     }
-    this.handleConnection(connection);
+    this.receiver = receiver;
+    if (previous) {
+      this.connection = undefined;
+      previous.close();
+    }
+    this.attach(connection);
   }
 
-  private async isAuthorized(metadata: unknown) {
+  private async identify(metadata: unknown) {
     if (!this.options.authorize) {
-      return true;
+      return ANONYMOUS;
     }
     try {
       return await this.options.authorize(metadata);
     } catch {
-      return false;
+      return null;
     }
   }
 
-  handleConnection(connection: DataConnection) {
+  private attach(connection: TransferConnection) {
     this.connection = connection;
-    const onOpen = () => {
-      this.isConnected = true;
-      this.dispatchEvent(new CustomEvent("connected", { detail: connection }));
-      this.connected();
-    };
-    connection.on("open", onOpen);
-    if (connection.open) {
-      onOpen();
-    }
-
-    connection.on("close", () => {
-      this.isConnected = false;
-      this.dispatchEvent(new Event("disconnected"));
-      sleep(1000).then(() => {
-        this.peer.destroy();
-      });
-    });
-
-    connection.on("error", (err) => {
-      this.isConnected = false;
-      if (this.isActive) {
-        this.dispatchEvent(new CustomEvent("error", { detail: err }));
+    connection.on("data", (data) => {
+      if (this.connection === connection) {
+        void this.handleFrame(connection, data);
       }
     });
-  }
-
-  connected() {
-    this.connection?.on<any>("data", this.handleData);
-    if (this.isCancelled) {
-      this.connection?.send(
-        JSON.stringify({
-          type: EventTypes.CANCEL,
-        }),
+    connection.on("close", () => this.detach(connection));
+    connection.on("error", (err) => {
+      if (this.connection === connection && this.isActive) {
+        this.dispatchEvent(new CustomEvent("error", { detail: err }));
+      }
+      this.detach(connection);
+    });
+    const onOpen = () => {
+      if (this.connection !== connection) {
+        return;
+      }
+      this.dispatchEvent(new CustomEvent("connected", { detail: connection }));
+      if (this.isCancelled) {
+        connection.send(encodeFrame({ case: "cancel", value: {} }));
+        return;
+      }
+      connection.send(
+        encodeFrame({ case: "meta", value: { name: this.file.name, size: this.file.size, type: this.file.type } }),
       );
-      return;
+    };
+    if (connection.open) {
+      onOpen();
+    } else {
+      connection.on("open", onOpen);
     }
-    this.connection?.send(
-      JSON.stringify({
-        type: EventTypes.START,
-        meta: {
-          name: this.file.name,
-          size: this.file.size,
-          type: this.file.type,
-        },
-      }),
-    );
   }
 
-  handleData = (data: ReceiverEvent) => {
-    data = Number(data);
-    if (data === EventTypes.CANCEL) {
-      this.isCancelled = true;
-      this.dispatchEvent(new Event("cancelled"));
+  private detach(connection: TransferConnection) {
+    if (this.connection !== connection) {
       return;
     }
-    if (data === EventTypes.COMPLETED) {
-      return this.handleSent();
+    this.connection = undefined;
+    if (this.isActive) {
+      this.dispatchEvent(new Event("disconnected"));
     }
-    if (data >= 0) {
-      this.sendChunks(data as number);
-    }
-  };
+  }
 
-  async sendChunks(index: number) {
-    const time = new Date().getTime();
-    if (this.currentTime) {
-      this.dispatchEvent(new CustomEvent("transferrate", { detail: getBytesPerSecond(this.currentTime, time) }));
+  private async handleFrame(connection: TransferConnection, data: unknown) {
+    const frame = decodeFrame(data);
+    switch (frame?.case) {
+      case "request":
+        return this.sendBlock(connection, frame.value.index, Math.min(frame.value.count, CHUNKS_PER_REQ));
+      case "complete":
+        this.isCompleted = true;
+        this.dispatchEvent(new CustomEvent("completed", { detail: this.file }));
+        return this.close();
+      case "cancel":
+        if (this.isActive) {
+          this.isCancelled = true;
+          this.dispatchEvent(new Event("cancelled"));
+        }
+        return this.close();
     }
-    this.currentTime = time;
-    const block = await this.getChunks(...getBlock(index));
-    for (const chunks of slice(block)) {
-      this.connection!.send(chunks);
+  }
+
+  private async sendBlock(connection: TransferConnection, index: number, count: number) {
+    if (!this.isActive || index >= this.total) {
+      return;
     }
-    this.bytesSent += block.byteLength;
+    const startedAt = Date.now();
+    const end = Math.min(index + count, this.total);
+    const block = await this.file.slice(...getByteRange(index, end, this.file.size)).arrayBuffer();
+    let chunkIndex = index;
+    for (const chunk of slice(block)) {
+      if (this.connection !== connection || !this.isActive) {
+        return;
+      }
+      connection.send(encodeFrame({ case: "chunk", value: { index: chunkIndex++, data: chunk } }));
+    }
+    this.bytesSent = Math.max(this.bytesSent, getByteRange(index, end, this.file.size)[1]);
     this.dispatchEvent(new CustomEvent("progress", { detail: { file: this.file, bytes: this.bytesSent } }));
-  }
-
-  handleSent() {
-    this.dispatchEvent(new CustomEvent("completed", { detail: this.file }));
-  }
-
-  getChunks(from: number, to: number) {
-    return this.file.slice(from, Math.min(to, this.file.size)).arrayBuffer();
+    this.dispatchEvent(new CustomEvent("transferrate", { detail: getBytesPerSecond(block.byteLength, startedAt, Date.now()) }));
   }
 
   cancel() {
-    this.isCancelled = true;
-    if (this.connection) {
-      this.connection.send(
-        JSON.stringify({
-          type: EventTypes.CANCEL,
-        }),
-      );
-    } else {
-      this.close();
+    if (!this.isActive) {
+      return this;
     }
+    this.isCancelled = true;
+    this.connection?.send(encodeFrame({ case: "cancel", value: {} }));
     this.dispatchEvent(new Event("cancelled"));
+    this.close();
     return this;
   }
 
   close() {
-    sleep(1000).then(() => {
-      this.peer.destroy();
-    });
+    const connection = this.connection;
+    setTimeout(() => connection?.close(), CLOSE_DELAY);
   }
 }

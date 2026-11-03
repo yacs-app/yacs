@@ -91,7 +91,7 @@ export const messageSlice = createSlice({
       const { conversationId, status } = action.payload;
       const ids = new Set(action.payload.ids);
       for (const message of state[conversationId] ?? []) {
-        if (ids.has(message._id)) {
+        if (ids.has(message._id) && message.type !== "call") {
           message.status = status;
         }
       }

@@ -3965,9 +3965,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@yacs/webshare@workspace:packages/webshare"
   dependencies:
+    "@bufbuild/protobuf": "npm:^2.16.0"
     "@types/node": "npm:^26.6.6"
+    "@yacs/dto": "workspace:^"
     "@yacs/utils": "workspace:^"
-    peerjs: "npm:^1.5.5"
     typescript: "npm:^7.0.2"
     vitest: "npm:^5.0.5"
   languageName: unknown

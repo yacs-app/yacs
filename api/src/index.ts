@@ -10,6 +10,7 @@ import { database as dbConfig } from "./config";
 import { createLogger } from "./libs/logger";
 import { $static } from "./static";
 import { healthRoutes } from "./health/health-handler";
+import { startCallSweeper } from "./call/call-service";
 import { cache } from "./libs/cache";
 import image from "./middlewares/image";
 const logger = createLogger("app/startup");
@@ -52,6 +53,7 @@ app.use(appRoutes.routes());
 app.use(appRoutes.allowedMethods());
 logger.info("Resetting user online status");
 await User.resetStatus();
+await startCallSweeper();
 server.listen(config.app.port, () => {
   logger.info("Server listening on port %s", config.app.port);
 });

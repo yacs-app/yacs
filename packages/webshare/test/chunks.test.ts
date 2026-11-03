@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHUNKS_PER_REQ, CHUNK_SIZE, getBlock, getBytesPerSecond, getTotal, isLastInBlock, slice } from "../src/chunks.js";
-
-const BLOCK_SIZE = CHUNK_SIZE * CHUNKS_PER_REQ;
+import { CHUNKS_PER_REQ, CHUNK_SIZE, getBlockEnd, getByteRange, getBytesPerSecond, getTotal, slice } from "../src/chunks.js";
 
 describe("getTotal", () => {
   it("counts chunks needed for a size", () => {
@@ -12,16 +10,24 @@ describe("getTotal", () => {
   });
 });
 
-describe("getBlock", () => {
-  it("returns the byte range of the block starting at a chunk index", () => {
-    expect(getBlock(0)).toEqual([0, BLOCK_SIZE]);
-    expect(getBlock(CHUNKS_PER_REQ)).toEqual([BLOCK_SIZE, BLOCK_SIZE * 2]);
+describe("getBlockEnd", () => {
+  it("covers one block from any index, capped at the total", () => {
+    expect(getBlockEnd(200, 0)).toBe(CHUNKS_PER_REQ);
+    expect(getBlockEnd(200, 70)).toBe(70 + CHUNKS_PER_REQ);
+    expect(getBlockEnd(200, 190)).toBe(200);
+  });
+});
+
+describe("getByteRange", () => {
+  it("maps chunk indexes to bytes, capped at the file size", () => {
+    expect(getByteRange(0, 2, 100000)).toEqual([0, CHUNK_SIZE * 2]);
+    expect(getByteRange(5, 7, CHUNK_SIZE * 6 + 3)).toEqual([CHUNK_SIZE * 5, CHUNK_SIZE * 6 + 3]);
   });
 });
 
 describe("slice", () => {
-  it("splits a full block into chunk-sized buffers", () => {
-    const chunks = [...slice(new ArrayBuffer(BLOCK_SIZE))];
+  it("splits a block into chunk-sized views", () => {
+    const chunks = [...slice(new ArrayBuffer(CHUNK_SIZE * CHUNKS_PER_REQ))];
     expect(chunks).toHaveLength(CHUNKS_PER_REQ);
     expect(chunks.every((chunk) => chunk.byteLength === CHUNK_SIZE)).toBe(true);
   });
@@ -36,17 +42,9 @@ describe("slice", () => {
   });
 });
 
-describe("isLastInBlock", () => {
-  it("is true at block boundaries and at the final chunk", () => {
-    expect(isLastInBlock(200, CHUNKS_PER_REQ)).toBe(true);
-    expect(isLastInBlock(200, CHUNKS_PER_REQ - 1)).toBe(false);
-    expect(isLastInBlock(200, 200)).toBe(true);
-  });
-});
-
 describe("getBytesPerSecond", () => {
-  it("measures one block over the elapsed time", () => {
-    expect(getBytesPerSecond(0, 1000)).toBe(BLOCK_SIZE);
-    expect(getBytesPerSecond(0, 500)).toBe(BLOCK_SIZE * 2);
+  it("measures bytes over the elapsed time", () => {
+    expect(getBytesPerSecond(1000, 0, 1000)).toBe(1000);
+    expect(getBytesPerSecond(1000, 0, 500)).toBe(2000);
   });
 });

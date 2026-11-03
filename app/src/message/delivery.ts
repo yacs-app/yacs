@@ -2,18 +2,29 @@ import type { Socket } from "socket.io-client";
 import {
   EnvelopeEvent,
   PeerEvent,
-  type IEnvelope,
+  type AnyEnvelope,
+  type DeleteEnvelope,
+  type IEnvelopeMessage,
   type IEnvelopeSendResult,
   type IPeerIdentity,
   type IPeerList,
+  type MessageEnvelope,
+  type StatusEnvelope,
 } from "@yacs/dto/events";
+import {
+  decodeEnvelope,
+  decodeEnvelopeBatch,
+  decodePeerList,
+  encodeEnvelopeAck,
+  encodeEnvelopeSend,
+} from "@yacs/dto/codec";
 import { auth } from "src/app/service";
 import { store } from "src/store";
 import { objectId } from "@yacs/utils/mongodb";
 import * as db from "src/db/message-db";
 import { saveLocalMedia } from "src/db/media-store";
 import { getClientConfig } from "src/client-config";
-import { getPeerId, sendToPeer, startPeer } from "src/peer/service";
+import { getPeerId, sendToPeer, startPeer, wakePeer } from "src/peer/service";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { messageActions } from "./redux/message-slice";
 import { type IMessage, MessageStatus } from "./types";
@@ -25,32 +36,7 @@ const STATUS_DEBOUNCE = 300;
 const RESOLVED_TICKET_LIMIT = 200;
 const RETRY_DELAYS = [2000, 5000, 15000, 30000, 60000];
 
-interface IncomingMessagePayload {
-  _id: string;
-  text: string;
-  type: IMessage["type"];
-  status?: MessageStatus;
-  createdAt: string;
-  parent?: IMessage["parent"];
-  file?: string;
-  thumb?: string;
-  mime?: string;
-  size?: number;
-}
-
-interface StatusPayload {
-  messages: string[];
-  status: MessageStatus;
-}
-
-interface DeletePayload {
-  messages: string[];
-}
-
-type MessageEnvelope = IEnvelope<"message", IncomingMessagePayload>;
-type StatusEnvelope = IEnvelope<"status", StatusPayload>;
-type DeleteEnvelope = IEnvelope<"delete", DeletePayload>;
-type Envelope = MessageEnvelope | StatusEnvelope | DeleteEnvelope;
+type Envelope = AnyEnvelope;
 
 interface ServerError {
   _error: unknown;
@@ -88,6 +74,14 @@ async function request<T>(event: string, data: unknown): Promise<T> {
   return response as T;
 }
 
+async function requestBinary(event: string, data: unknown) {
+  const response = await request<unknown>(event, data);
+  if (response instanceof ArrayBuffer || ArrayBuffer.isView(response)) {
+    return response;
+  }
+  throw new Error(`Unexpected response for ${event}`);
+}
+
 function findConversation(conversationId: string) {
   return store.getState().conversation.data.find((c) => c._id === conversationId);
 }
@@ -114,6 +108,7 @@ export function startDelivery(client: Socket, handler: LocalMessageHandler) {
 }
 
 async function onConnect() {
+  wakePeer();
   registerPeer();
   try {
     await syncPending();
@@ -134,8 +129,9 @@ function isMirrored(envelope: Envelope) {
   return envelope.kind === "message" && envelope.payload.type !== "message";
 }
 
-async function handleRelay(envelope: Envelope, ack: RelayAck) {
+async function handleRelay(data: unknown, ack: RelayAck) {
   try {
+    const envelope = decodeEnvelope(data);
     await receive(envelope);
     if (!isMirrored(envelope)) {
       setTransport(envelope.conversationId, "relay");
@@ -146,8 +142,8 @@ async function handleRelay(envelope: Envelope, ack: RelayAck) {
   }
 }
 
-export function listPeers(conversationId: string) {
-  return request<IPeerList>(PeerEvent.LIST, { conversationId });
+export async function listPeers(conversationId: string) {
+  return decodePeerList(await requestBinary(PeerEvent.LIST, { conversationId }));
 }
 
 function hasRecipientDevice({ devices }: IPeerList) {
@@ -156,9 +152,12 @@ function hasRecipientDevice({ devices }: IPeerList) {
 
 async function syncPending() {
   for (;;) {
-    const envelopes = await request<Envelope[]>(EnvelopeEvent.SYNC, {});
-    if (!envelopes.length) {
+    const { envelopes, invalid } = decodeEnvelopeBatch(await requestBinary(EnvelopeEvent.SYNC, {}));
+    if (!envelopes.length && !invalid.length) {
       return;
+    }
+    if (invalid.length) {
+      console.warn("Dropping undecodable envelopes", invalid);
     }
     for (const envelope of envelopes) {
       try {
@@ -167,7 +166,7 @@ async function syncPending() {
         console.warn("Unable to receive envelope", err);
       }
     }
-    await request(EnvelopeEvent.ACK, { ids: envelopes.map((e) => e.id) });
+    await request(EnvelopeEvent.ACK, encodeEnvelopeAck([...envelopes.map((e) => e.id), ...invalid]));
   }
 }
 
@@ -190,7 +189,7 @@ async function maxImageBytes() {
   return (await getClientConfig()).maxImageKb * 1024;
 }
 
-function isPeerMessage({ id, payload }: MessageEnvelope, media: ArrayBuffer | undefined, maxBytes: number) {
+function isPeerMessage({ id, payload }: MessageEnvelope, media: Uint8Array | undefined, maxBytes: number) {
   if (payload?._id !== id) {
     return false;
   }
@@ -200,8 +199,7 @@ function isPeerMessage({ id, payload }: MessageEnvelope, media: ArrayBuffer | un
   return payload.type === "message";
 }
 
-async function receiveFromPeer(raw: IEnvelope, ticket: string, media?: ArrayBuffer) {
-  const envelope = raw as Envelope;
+async function receiveFromPeer(envelope: Envelope, ticket: string, media?: Uint8Array) {
   const owner = await resolveTicket(ticket);
   if (!owner) {
     return false;
@@ -217,7 +215,7 @@ async function receiveFromPeer(raw: IEnvelope, ticket: string, media?: ArrayBuff
     return false;
   }
   if (envelope.kind === "message" && envelope.payload.type === "image" && media) {
-    await saveLocalMedia(envelope.conversationId, envelope.id, new Blob([media], { type: envelope.payload.mime }));
+    await saveLocalMedia(envelope.conversationId, envelope.id, new Blob([media.slice()], { type: envelope.payload.mime }));
     envelope.payload = { ...envelope.payload, file: undefined, thumb: undefined };
   }
   await receive({ ...envelope, from: owner.userId });
@@ -269,7 +267,7 @@ async function receiveMessage(envelope: MessageEnvelope) {
 
 async function applyStatus(conversationId: string, ids: string[], status: MessageStatus, from: string) {
   const changed = await db.updateMessages(ids, (m) =>
-    m.conversationId === conversationId && m.userId !== from && status > m.status ? { ...m, status } : undefined,
+    m.conversationId === conversationId && m.userId !== from && m.type !== "call" && status > m.status ? { ...m, status } : undefined,
   );
   if (changed.length) {
     store.dispatch(messageActions.setStatus({ conversationId, ids: changed.map((m) => m._id), status }));
@@ -329,16 +327,16 @@ async function flush(entry: db.OutboxEntry): Promise<FlushResult> {
     );
     const relayed = targets.devices.some(({ deviceId }) => !delivered.has(deviceId));
     if (relayed) {
-      const { stored } = await request<IEnvelopeSendResult>(EnvelopeEvent.SEND, {
-        envelope: entry.envelope,
-        delivered: [...delivered],
-      });
+      const { stored } = await request<IEnvelopeSendResult>(
+        EnvelopeEvent.SEND,
+        encodeEnvelopeSend({ envelope: entry.envelope, delivered: [...delivered] }),
+      );
       setTransport(conversationId, stored ? "server" : "relay");
     } else if (delivered.size) {
       setTransport(conversationId, "p2p");
     }
     await db.deleteOutbox(entry.id);
-    await markSent(entry.envelope as Envelope);
+    await markSent(entry.envelope);
     return "sent";
   } catch (err) {
     if (err instanceof EnvelopeRejected) {
@@ -387,7 +385,7 @@ async function deliver(envelope: Envelope) {
 }
 
 function messageEnvelope(message: db.StoredMessage) {
-  const payload: IncomingMessagePayload = { ...message, createdAt: message.createdAt.toISOString() };
+  const payload: IEnvelopeMessage = { ...message, createdAt: message.createdAt.toISOString() };
   return createEnvelope<MessageEnvelope>("message", message.conversationId, payload, message._id);
 }
 
@@ -407,7 +405,7 @@ export async function deliverMediaToPeers(message: db.StoredMessage, blob: Blob)
     return false;
   }
   const envelope = messageEnvelope(message);
-  const media = await blob.arrayBuffer();
+  const media = new Uint8Array(await blob.arrayBuffer());
   const results = await Promise.all(targets.peers.map((target) => sendToPeer(target, envelope, media)));
   const delivered = new Set(targets.peers.filter((_, i) => results[i]).map((target) => target.deviceId));
   if (!targets.devices.every(({ deviceId }) => delivered.has(deviceId))) {

@@ -5,9 +5,11 @@ import { CallEvent, ConnectionEvent, EnvelopeEvent, MessageEvent, PeerEvent, Use
 import { onDeleteMessage, onMessage, onMessageRead, onTyping, onUpdateMessage } from "./message/message-handler";
 import { onDisconnect, onStatus, refreshPresence } from "./user/user-handler";
 import { onAnswerCall, onDisconnectCall } from "./call/call-handler";
+import { incomingPayload, onParticipantConnect, onParticipantDisconnect, ringingCallsFor } from "./call/call-service";
 import {
   onAckEnvelopes,
   onListPeers,
+  onOfferTransfer,
   onPeerDisconnect,
   onRegisterPeer,
   onResolvePeer,
@@ -15,6 +17,7 @@ import {
   onSyncEnvelopes,
   onTransferTicket,
   onVerifyTransfer,
+  onWithdrawTransfer,
 } from "./envelope/envelope-handler";
 import { deviceRoom } from "./envelope/envelope-service";
 import { createLogger } from "./libs/logger";
@@ -47,7 +50,14 @@ async function handleConnect(socket: Socket) {
   listener.on(PeerEvent.RESOLVE, onResolvePeer);
   listener.on(PeerEvent.TRANSFER_TICKET, onTransferTicket);
   listener.on(PeerEvent.TRANSFER_VERIFY, onVerifyTransfer);
+  listener.on(PeerEvent.TRANSFER_OFFER, onOfferTransfer);
+  listener.on(PeerEvent.TRANSFER_WITHDRAW, onWithdrawTransfer);
   socket.data.active = true;
+  listener.on(ConnectionEvent.Disconnect, () => onParticipantDisconnect(listener.user.id));
+  await onParticipantConnect(listener.user.id);
+  for (const call of await ringingCallsFor(listener.user.id)) {
+    socket.emit(CallEvent.MAKE, incomingPayload(call));
+  }
   logger.info("User connected via socket %s", listener.user.id);
   refreshPresence(listener.user, true);
 }

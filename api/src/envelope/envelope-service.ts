@@ -1,4 +1,5 @@
-import { EnvelopeEvent, type IEnvelope } from "@yacs/dto/events";
+import { EnvelopeEvent, type AnyEnvelope, type MessageEnvelope } from "@yacs/dto/events";
+import { encodeEnvelope } from "@yacs/dto/codec";
 import { io } from "../server";
 import User from "../user/User";
 import { createLogger } from "../libs/logger";
@@ -19,38 +20,41 @@ export function getConversationDevices(conversation: Conversation) {
   return User.getDevicesOf(conversation.attributes.usersId);
 }
 
-async function relay(deviceId: string, envelope: IEnvelope) {
+async function relay(deviceId: string, envelope: AnyEnvelope) {
   const room = deviceRoom(deviceId);
   if (!io.sockets.adapter.rooms.has(room)) {
     return false;
   }
   try {
-    const acks = await io.to(room).timeout(RELAY_TIMEOUT).emitWithAck(EnvelopeEvent.RECEIVE, envelope);
+    const acks = await io.to(room).timeout(RELAY_TIMEOUT).emitWithAck(EnvelopeEvent.RECEIVE, encodeEnvelope(envelope));
     return acks.length > 0;
   } catch {
     return false;
   }
 }
 
-export async function dispatchEnvelope(envelope: IEnvelope, deviceIds: string[]) {
+type Enqueue = (deviceId: string, envelope: AnyEnvelope) => Promise<void>;
+
+async function dispatch(envelope: AnyEnvelope, deviceIds: string[], enqueue: Enqueue) {
   const queued: string[] = [];
   await Promise.all(
     deviceIds.map(async (deviceId) => {
       if (await relay(deviceId, envelope)) {
         return;
       }
-      await PendingEnvelope.enqueue(deviceId, envelope);
+      await enqueue(deviceId, envelope);
       queued.push(deviceId);
     }),
   );
   return queued;
 }
 
-export function mirrorMessage(conversation: Conversation, message: IMessage, exceptDeviceId?: string) {
-  if (conversation.isGroup) {
-    return false;
-  }
-  const envelope: IEnvelope = {
+export function dispatchEnvelope(envelope: AnyEnvelope, deviceIds: string[]) {
+  return dispatch(envelope, deviceIds, (deviceId, queued) => PendingEnvelope.enqueue(deviceId, queued));
+}
+
+function messageEnvelope(conversation: Conversation, message: IMessage): MessageEnvelope {
+  return {
     id: message.id,
     kind: "message",
     conversationId: conversation.id,
@@ -58,15 +62,31 @@ export function mirrorMessage(conversation: Conversation, message: IMessage, exc
     createdAt: message.createdAt.toISOString(),
     payload: toPlainObject(message),
   };
+}
+
+function mirror(conversation: Conversation, message: IMessage, enqueue: Enqueue, exceptDeviceId?: string) {
+  if (conversation.isGroup) {
+    return false;
+  }
+  const envelope = messageEnvelope(conversation, message);
   getConversationDevices(conversation)
     .then((devices) =>
-      dispatchEnvelope(
+      dispatch(
         envelope,
         devices.map((d) => d.deviceId).filter((id) => id !== exceptDeviceId),
+        enqueue,
       ),
     )
     .catch((err) => {
       logger.error("Unable to mirror message %s %o", message.id, err);
     });
   return true;
+}
+
+export function mirrorMessage(conversation: Conversation, message: IMessage, exceptDeviceId?: string) {
+  return mirror(conversation, message, (deviceId, envelope) => PendingEnvelope.enqueue(deviceId, envelope), exceptDeviceId);
+}
+
+export function mirrorMessageUpdate(conversation: Conversation, message: IMessage) {
+  return mirror(conversation, message, (deviceId, envelope) => PendingEnvelope.enqueueLatest(deviceId, envelope));
 }

@@ -15,6 +15,14 @@ export class PendingEnvelope {
     );
   }
 
+  static async enqueueLatest(deviceId: ObjectIdLike, envelope: IEnvelope) {
+    await this.model.updateOne(
+      { deviceId, envelopeId: envelope.id },
+      { $set: { conversationId: envelope.conversationId, envelope } },
+      { upsert: true },
+    );
+  }
+
   static async takeForDevice(deviceId: ObjectIdLike, limit: number): Promise<IEnvelope[]> {
     const rows = await this.model.find({ deviceId }, "envelope").sort("createdAt").limit(limit).lean();
     return rows.map((row) => row.envelope);

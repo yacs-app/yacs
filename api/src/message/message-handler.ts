@@ -182,7 +182,7 @@ export async function update(ctx: Context) {
   if (!found) {
     return ctx.throw(422, "Invalid message");
   }
-  const status: unknown = ctx.request.body?.status;
+  const status: unknown = found.message.attributes.type === "call" ? undefined : ctx.request.body?.status;
   const userId = found.conversation.getUserId(ctx.state.user);
   const updatedMessage = typeof status === "number" ? await found.message.update({ status }) : undefined;
   if (updatedMessage && userId) {
@@ -272,7 +272,7 @@ export async function onUpdateMessage({ data, user }: SocketContext<IncomingMess
   }
   const { message, conversation } = found;
   const changes: MessageChanges = {};
-  if (typeof data.status === "number") {
+  if (typeof data.status === "number" && message.attributes.type !== "call") {
     changes.status = data.status;
   }
   if (typeof data.error === "string") {

@@ -14,7 +14,7 @@ interface StatusUpdate {
 const logger = createLogger("user/controller");
 const PRESENCE_DELAY = 1000;
 
-async function isPresent(userId: string) {
+export async function isPresent(userId: string) {
   const sockets = await io.in(userId).fetchSockets();
   return sockets.some((socket) => socket.data.active !== false);
 }
