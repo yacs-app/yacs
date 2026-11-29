@@ -17,6 +17,8 @@ message User {
   Photo photo = 7;
   optional string about = 8;
   repeated string label = 9;
+  // Kilometres from the viewer; only set in discover results.
+  optional double distance = 10;
 }
 
 message Users {

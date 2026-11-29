@@ -1,10 +1,12 @@
 import axios from "axios";
-import type { IUser } from "../user/types";
+import { UsersSchema } from "@yacs/dto/proto/user";
+import { request } from "src/helpers/request";
+import { userSchemaToUser } from "src/user/schema-converter";
 import type { IFilter } from "./types";
 
 export async function fetchUsers(query: IFilter) {
-  const { data } = await axios.get<IUser[]>("/api/discover/users", { params: query });
-  return data;
+  const [users] = await request.get("/api/discover/users", UsersSchema, { params: query });
+  return users.data.map(userSchemaToUser);
 }
 
 export async function allowDiscoverable(coords: GeolocationPosition["coords"]) {

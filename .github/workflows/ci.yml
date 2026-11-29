@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Build, typecheck and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+
+      - run: npm install --global corepack@latest && corepack enable
+
+      - run: yarn install --immutable
+
+      - name: Build
+        run: yarn build
+
+      - name: Typecheck
+        run: yarn typecheck
+
+      - name: Test
+        run: yarn test
+
+  proto:
+    name: Proto lint and breaking changes
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/dto
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # buf breaking compares against the PR's base commit, so it needs history.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+
+      - run: npm install --global corepack@latest && corepack enable
+
+      - run: yarn workspaces focus @yacs/dto
+
+      - name: Lint and format
+        run: yarn lint
+
+      - name: Breaking changes
+        run: npx buf breaking --against "../../.git#ref=${{ github.event.pull_request.base.sha }},subdir=packages/dto"

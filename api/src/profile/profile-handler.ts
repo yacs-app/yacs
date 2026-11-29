@@ -8,16 +8,22 @@ import { imageFormat, removeMedia, saveImage } from "../libs/media";
 
 import * as config from "../config";
 import { ConversationEvent, UserEvent } from "@yacs/dto/events";
-import { isValidObjectId, type QueryFilter } from "mongoose";
+import { isValidObjectId } from "mongoose";
 import type { IUserProps } from "../user/user-schema";
 import type { IGeoLocation } from "../user/location-schema";
 import { createLogger } from "../libs/logger";
 import { limits } from "@yacs/dto/limits";
+import { ProfileSchema } from "@yacs/dto/proto/profile";
+import { PhotoSchema } from "@yacs/dto/proto/user";
+import { respond } from "../libs/proto";
+import { ConversationSchema } from "@yacs/dto/proto/conversation";
+import { toConversationInit } from "../conversation/conversation-wire";
+import { photoInit, profileInit } from "../user/user-wire";
 
 const logger = createLogger("profile/controller");
 
 export function profile(ctx: Context) {
-  ctx.body = ctx.user;
+  respond(ctx, ProfileSchema, profileInit(ctx.state.user.payload()));
 }
 
 const USERNAME = /^[a-z0-9_.]{3,30}$/i;
@@ -118,26 +124,16 @@ export async function updateNotificationSetting(ctx: Context) {
 }
 
 export async function connect(ctx: Context) {
-  const currentUser = ctx.state.user;
-  const q: QueryFilter<IUserProps> = {};
-  const { params } = ctx;
-  if (isValidObjectId(params.user)) {
-    q._id = params.user;
-  } else {
-    q.username = params.user;
-  }
-  const user = await User.findOne({
-    $and: [{ _id: { $ne: currentUser._id } }, { isPublic: true }, q],
-  });
+  const user = await User.findConnectable(ctx.state.user, ctx.params.user);
   if (!user) {
-    logger.warn("User not found for connection %o", q);
+    logger.warn("User not found for connection %s", ctx.params.user);
     ctx.throw(422, "The person you are trying to reach is not a mood.");
   }
   let conversation = await Conversation.findOne({
     usersId: [user._id, ctx.state.user._id],
   });
   if (conversation) {
-    ctx.body = conversation;
+    respond(ctx, ConversationSchema, toConversationInit(conversation));
     return;
   }
   conversation = await Conversation.create({
@@ -163,7 +159,7 @@ export async function connect(ctx: Context) {
       },
     });
   }
-  ctx.body = conversation;
+  respond(ctx, ConversationSchema, toConversationInit(conversation));
 }
 
 export async function destroy(ctx: Context) {
@@ -191,7 +187,7 @@ export async function updateAvatar(ctx: Context): Promise<void> {
   ctx.state.user.attributes.photo = { thumb, large: file };
   await ctx.state.user.save();
   await removeMedia(previousThumb, previousLarge);
-  ctx.body = ctx.state.user.attributes.photo;
+  respond(ctx, PhotoSchema, photoInit(ctx.state.user.attributes.photo));
 }
 
 export async function removeAvatar(ctx: Context) {

@@ -1,5 +1,6 @@
 import { Receiver, Sender, TransferRejected, type TransferConnection } from "@yacs/webshare";
-import { PeerEvent, type IPeerIdentity, type IPeerTransferTicket } from "@yacs/dto/events";
+import { PeerEvent } from "@yacs/dto/events";
+import { decodeResult, encodeRequest, isRequestError, type RequestEvent, type RequestPayload, type RequestResult } from "@yacs/dto/requests";
 import type { DataConnection } from "peerjs";
 import { connectChannel, setTransferHandler } from "src/peer/service";
 import { getSocket } from "../socket";
@@ -22,12 +23,12 @@ function isTransferMetadata(metadata: unknown): metadata is TransferMetadata {
   return typeof transferId === "string" && typeof ticket === "string";
 }
 
-async function request<T>(event: PeerEvent, data: unknown) {
-  const response: unknown = await getSocket().timeout(REQUEST_TIMEOUT).emitWithAck(event, data);
-  if (typeof response === "object" && response !== null && "_error" in response) {
+async function request<E extends RequestEvent>(event: E, data: RequestPayload<E>): Promise<RequestResult<E>> {
+  const response: unknown = await getSocket().timeout(REQUEST_TIMEOUT).emitWithAck(event, encodeRequest(event, data));
+  if (isRequestError(response)) {
     throw new TransferRejected(String(response._error));
   }
-  return response as T;
+  return decodeResult(event, response);
 }
 
 function asTransferConnection(connection: DataConnection): TransferConnection {
@@ -46,7 +47,7 @@ async function verifyTransfer(messageId: string, metadata: unknown) {
   if (!isTransferMetadata(metadata) || metadata.transferId !== messageId) {
     return null;
   }
-  const receiver = await request<IPeerIdentity | null>(PeerEvent.TRANSFER_VERIFY, { messageId, ticket: metadata.ticket });
+  const receiver = await request(PeerEvent.TRANSFER_VERIFY, { messageId, ticket: metadata.ticket });
   return receiver ? `${receiver.userId}:${receiver.deviceId}` : null;
 }
 
@@ -76,7 +77,7 @@ getSocket().on("connect", () => {
 });
 
 async function connectToSender(messageId: string) {
-  const { ticket, peerId } = await request<IPeerTransferTicket>(PeerEvent.TRANSFER_TICKET, { messageId });
+  const { ticket, peerId } = await request(PeerEvent.TRANSFER_TICKET, { messageId });
   if (!peerId) {
     throw new Error("Waiting for the sender to come online");
   }

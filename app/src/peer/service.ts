@@ -1,6 +1,7 @@
 import type { DataConnection, MediaConnection, Peer, PeerError } from "peerjs";
-import type { AnyEnvelope, IPeerTarget } from "@yacs/dto/events";
-import { decodePeerFrame, encodePeerFrame, type IPeerFrame } from "@yacs/dto/codec";
+import type { AnyEnvelope } from "@yacs/dto/envelope";
+import type { IPeerTarget } from "@yacs/dto/peer";
+import { decodePeerFrame, encodePeerFrame, type IPeerFrame } from "@yacs/dto/peer";
 import { getPeerOptions } from "./options";
 
 const CONNECT_TIMEOUT = 3000;

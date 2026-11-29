@@ -3,7 +3,7 @@ import type { Conversation } from "../conversation/conversation-model";
 import { removeMedia } from "../libs/media";
 import type User from "../user/User";
 import { type IMessage, type IMessageDoc, type IMessageProps, messageSchema, MessageStatus } from "./message-schema";
-import type { IMessageReadPayload } from "@yacs/dto/events";
+import type { IMessageReadPayload } from "@yacs/dto/message";
 
 export { type IMessage, type IMessageDoc, MessageStatus, type IMessageProps };
 

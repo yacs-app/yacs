@@ -1,5 +1,6 @@
-import { EnvelopeEvent, type AnyEnvelope, type MessageEnvelope } from "@yacs/dto/events";
-import { encodeEnvelope } from "@yacs/dto/codec";
+import type { AnyEnvelope, MessageEnvelope } from "@yacs/dto/envelope";
+import { EnvelopeEvent } from "@yacs/dto/events";
+import { encodeEnvelope } from "@yacs/dto/envelope";
 import { io } from "../server";
 import User from "../user/User";
 import { createLogger } from "../libs/logger";

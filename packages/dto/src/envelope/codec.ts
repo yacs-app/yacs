@@ -4,43 +4,23 @@ import {
   EnvelopeBatchSchema,
   EnvelopeSchema,
   EnvelopeSendSchema,
-  PeerFrameSchema,
-  PeerListSchema,
   type Envelope,
   type EnvelopeMessage,
 } from "@yacs/dto/proto/envelope";
-import type { AnyEnvelope, IEnvelopeMessage, IEnvelopeSendPayload, IPeerList } from "./events/envelope-event.js";
-import { isMessageType } from "./message-meta.js";
+import { CodecError, toBytes } from "../bytes.js";
+import { isMessageType } from "../message.js";
+import type { AnyEnvelope, IEnvelopeMessage, IEnvelopeSendPayload } from "./types.js";
 
 export type EnvelopeInit = MessageInitShape<typeof EnvelopeSchema>;
 
-export interface IPeerEnvelopeFrame {
-  kind: "envelope";
-  envelope: AnyEnvelope;
-  ticket: string;
-  media?: Uint8Array;
+export interface EncodedBatch {
+  data: Uint8Array;
+  invalid: string[];
 }
 
-export interface IPeerAckFrame {
-  kind: "ack";
-  id: string;
-}
-
-export type IPeerFrame = IPeerEnvelopeFrame | IPeerAckFrame;
-
-export class CodecError extends Error {}
-
-export function toBytes(data: unknown): Uint8Array {
-  if (data instanceof Uint8Array) {
-    return data;
-  }
-  if (data instanceof ArrayBuffer) {
-    return new Uint8Array(data);
-  }
-  if (ArrayBuffer.isView(data)) {
-    return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-  }
-  throw new CodecError("Expected binary data");
+export interface DecodedBatch {
+  envelopes: AnyEnvelope[];
+  invalid: string[];
 }
 
 function isoDate(value: unknown) {
@@ -50,7 +30,7 @@ function isoDate(value: unknown) {
   return typeof value === "string" ? value : new Date().toISOString();
 }
 
-function messageToProto(payload: IEnvelopeMessage): MessageInitShape<typeof EnvelopeSchema>["payload"] {
+function messageToProto(payload: IEnvelopeMessage): EnvelopeInit["payload"] {
   if (!payload?._id || !isMessageType(payload.type)) {
     throw new CodecError("Invalid message payload");
   }
@@ -135,16 +115,6 @@ export function decodeEnvelope(data: unknown) {
   return envelopeFromProto(fromBinary(EnvelopeSchema, toBytes(data)));
 }
 
-export interface EncodedBatch {
-  data: Uint8Array;
-  invalid: string[];
-}
-
-export interface DecodedBatch {
-  envelopes: AnyEnvelope[];
-  invalid: string[];
-}
-
 export function encodeEnvelopeBatch(envelopes: AnyEnvelope[]): EncodedBatch {
   const encoded: EnvelopeInit[] = [];
   const invalid: string[] = [];
@@ -189,46 +159,4 @@ export function encodeEnvelopeAck(ids: string[]) {
 
 export function decodeEnvelopeAck(data: unknown) {
   return fromBinary(EnvelopeAckSchema, toBytes(data)).ids;
-}
-
-export function encodePeerList({ devices, peers }: IPeerList) {
-  return toBinary(PeerListSchema, create(PeerListSchema, { devices, peers }));
-}
-
-export function decodePeerList(data: unknown): IPeerList {
-  const list = fromBinary(PeerListSchema, toBytes(data));
-  return {
-    devices: list.devices.map(({ userId, deviceId }) => ({ userId, deviceId })),
-    peers: list.peers.map(({ userId, deviceId, peerId, ticket }) => ({ userId, deviceId, peerId, ticket })),
-  };
-}
-
-export function encodePeerFrame(frame: IPeerFrame) {
-  const init: MessageInitShape<typeof PeerFrameSchema> =
-    frame.kind === "ack"
-      ? { frame: { case: "ack", value: { id: frame.id } } }
-      : {
-          frame: {
-            case: "envelope",
-            value: { envelope: envelopeToProto(frame.envelope), ticket: frame.ticket, media: frame.media ?? new Uint8Array() },
-          },
-        };
-  return toBinary(PeerFrameSchema, create(PeerFrameSchema, init));
-}
-
-export function decodePeerFrame(data: unknown): IPeerFrame {
-  const { frame } = fromBinary(PeerFrameSchema, toBytes(data));
-  switch (frame.case) {
-    case "ack":
-      return { kind: "ack", id: frame.value.id };
-    case "envelope": {
-      const { envelope, ticket, media } = frame.value;
-      if (!envelope) {
-        throw new CodecError("Missing envelope");
-      }
-      return { kind: "envelope", envelope: envelopeFromProto(envelope), ticket, media: media.byteLength ? media : undefined };
-    }
-    default:
-      throw new CodecError("Empty peer frame");
-  }
 }

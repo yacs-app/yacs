@@ -6,6 +6,9 @@ import { OAuth2Client } from "google-auth-library";
 import { Token } from "../token/token-schema";
 import { authenticate, withSession } from "./auth-service";
 import { createLogger } from "../libs/logger";
+import { respond } from "../libs/proto";
+import { SessionSchema } from "@yacs/dto/proto/profile";
+import { sessionInit } from "../user/user-wire";
 
 const logger = createLogger("auth/login");
 
@@ -56,7 +59,7 @@ export async function loginWithGoogle(ctx: Context) {
     }
     const [token, device] = await authenticate(ctx, user);
     logger.info("Existing user logged in with Google %s", user.id);
-    ctx.body = { user: user.payload(), token, device };
+    respond(ctx, SessionSchema, sessionInit({ user: user.payload(), token, device }));
     return;
   }
   user = ctx.state.user;
@@ -67,7 +70,7 @@ export async function loginWithGoogle(ctx: Context) {
   }
   await user.attributes.save();
   logger.info("Guest user converted to Google user %s", user.id);
-  ctx.body = { user: user.payload(), device: ctx.state.device };
+  respond(ctx, SessionSchema, sessionInit({ user: user.payload(), device: ctx.state.device }));
 }
 
 export async function logout(ctx: Context) {

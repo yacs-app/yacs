@@ -1,5 +1,5 @@
 import Router from "@koa/router";
-import { getUsers, connect, getUser } from "./discover-handler";
+import { getUsers, getUser } from "./discover-handler";
 
 const router = new Router({
   prefix: "/discover",
@@ -7,6 +7,5 @@ const router = new Router({
 
 router.get("/users", getUsers);
 router.get("/users/:user", getUser);
-router.get("/users/:user/connect", connect);
 
 export const discoverRoutes = router.routes();

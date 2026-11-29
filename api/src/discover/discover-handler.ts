@@ -2,9 +2,12 @@ import type { QueryFilter } from "mongoose";
 import type { Context } from "../koa";
 import User from "../user/User";
 import type { IUserProps } from "../user/user-schema";
-import { createConnection } from "../conversation/user";
 import { getDistance } from "../libs/location";
 import { subDays } from "date-fns";
+import type { MessageInitShape } from "@bufbuild/protobuf";
+import { UserSchema, UsersSchema } from "@yacs/dto/proto/user";
+import { respond } from "../libs/proto";
+import { userInit } from "../user/user-wire";
 
 export async function getUsers(context: Context) {
   const query = new URLSearchParams(context.querystring);
@@ -12,7 +15,7 @@ export async function getUsers(context: Context) {
   const d = query.get("distance");
   const label = query.getAll("label[]");
   if (!authUser.location) {
-    context.body = [];
+    respond(context, UsersSchema, { data: [] });
     return;
   }
   const filter: QueryFilter<IUserProps> = {
@@ -27,7 +30,7 @@ export async function getUsers(context: Context) {
     filter.$and = label.map((l) => ({ label: l }));
   }
 
-  const users: any[] = [];
+  const users: MessageInitShape<typeof UserSchema>[] = [];
   for await (const user of User.near(authUser, distance, filter, {
     name: 1,
     isOnline: 1,
@@ -36,13 +39,9 @@ export async function getUsers(context: Context) {
     tmpName: 1,
     location: 1,
   })) {
-    users.push({
-      ...user.toJSON(),
-      location: undefined,
-      distance: getDistance(user.location!.coordinates, authUser.location!.coordinates),
-    });
+    users.push(userInit(user.attributes, getDistance(user.location!.coordinates, authUser.location!.coordinates)));
   }
-  context.body = users;
+  respond(context, UsersSchema, { data: users });
 }
 
 export async function getUser(context: Context) {
@@ -61,25 +60,5 @@ export async function getUser(context: Context) {
   if (!user) {
     context.throw(404);
   }
-  context.body = user;
-}
-
-export async function connect(context: Context) {
-  const params = context.params;
-  if (!params.user) {
-    context.throw(422, "Invalid user");
-  }
-  const user = await User.findOne({
-    allowDiscover: true,
-    _id: params.user,
-  });
-  if (!user) {
-    context.throw(422, "Something went wrong. this user doesn't accept any new requests");
-  }
-  try {
-    const conversation = await createConnection(context.state.user, user);
-    context.body = conversation;
-  } catch (err: any) {
-    context.throw(422, err.message);
-  }
+  respond(context, UserSchema, userInit(user.attributes));
 }

@@ -1,0 +1,6 @@
+syntax = "proto3";
+
+package yacs.v1;
+
+// Acknowledgement with no data.
+message Ok {}

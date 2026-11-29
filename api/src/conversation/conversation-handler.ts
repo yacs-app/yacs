@@ -3,9 +3,11 @@ import User from "../user/User";
 import { Conversation, type ConversationChanges } from "./conversation-model";
 import { Message } from "../message/message-model";
 import { io } from "../server";
-import { MessagesSchema } from "@yacs/dto/proto/message";
+import { MessageSchema, MessagesSchema } from "@yacs/dto/proto/message";
+import { UsersSchema } from "@yacs/dto/proto/user";
+import { userInit } from "../user/user-wire";
 import { respond } from "../libs/proto";
-import { conversationInit, messageInit } from "./conversation-wire";
+import { conversationInit, messageInit, toConversationInit, toMessageInit } from "./conversation-wire";
 import { ConversationsSchema, ConversationSchema } from "@yacs/dto/proto/conversation";
 import { toArray } from "src/libs/iterator";
 import { ConversationEvent, MessageEvent } from "@yacs/dto/events";
@@ -83,7 +85,7 @@ export async function create(ctx: Context) {
     code: await random.uniqId((code) => Conversation.exists({ code })),
   });
   conversation.messages = [];
-  ctx.body = conversation;
+  respond(ctx, ConversationSchema, toConversationInit(conversation));
 }
 
 export async function find(ctx: Context): Promise<void> {
@@ -196,7 +198,7 @@ export async function accept(ctx: Context): Promise<void> {
   }
   if (code.toLowerCase() === "help") {
     try {
-      ctx.body = await acceptHelp(ctx.state.user);
+      respond(ctx, ConversationSchema, toConversationInit(await acceptHelp(ctx.state.user)));
       return;
     } catch (err) {
       return ctx.throw(422, err instanceof Error ? err.message : String(err));
@@ -217,7 +219,7 @@ export async function accept(ctx: Context): Promise<void> {
   if (!accepted) {
     return ctx.throw(422, "Invitation code is not valid or expired");
   }
-  ctx.body = accepted;
+  respond(ctx, ConversationSchema, toConversationInit(accepted));
 }
 
 async function acceptHelp(user: User) {
@@ -295,7 +297,7 @@ export async function update(ctx: Context): Promise<void> {
       io.to(user.id).emit(MessageEvent.CREATE, info);
     }
   }
-  ctx.body = conversation;
+  respond(ctx, ConversationSchema, toConversationInit(conversation));
 }
 
 export async function connect(ctx: Context) {
@@ -330,11 +332,8 @@ export async function connect(ctx: Context) {
       },
     });
   }
-  ctx.body = {
-    _id: conversation._id,
-    user,
-    messages: [message],
-  };
+  conversation.user = user;
+  respond(ctx, ConversationSchema, toConversationInit(conversation));
 }
 
 export async function users(ctx: Context) {
@@ -347,7 +346,8 @@ export async function users(ctx: Context) {
   if (!conversation) {
     ctx.throw(422, "Invalid conversation");
   }
-  ctx.body = await toArray(conversation.getUsers(undefined, undefined, "name tmpName"));
+  const members = await toArray(conversation.getUsers(undefined, undefined, "name tmpName"));
+  respond(ctx, UsersSchema, { data: members.map((member) => userInit(member.attributes)) });
 }
 
 export async function addUsers(ctx: Context) {
@@ -388,7 +388,7 @@ export async function addUsers(ctx: Context) {
       io.to(existingUser.id).emit(MessageEvent.CREATE, message);
     });
   }
-  ctx.body = addingInfo;
+  respond(ctx, MessagesSchema, { data: addingInfo.map(toMessageInit) });
 }
 
 export async function removeUser(ctx: Context) {
@@ -416,5 +416,5 @@ export async function removeUser(ctx: Context) {
   for await (const member of allUsers) {
     io.to(member.id).emit(MessageEvent.CREATE, info);
   }
-  ctx.body = info;
+  respond(ctx, MessageSchema, toMessageInit(info));
 }

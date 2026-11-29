@@ -11,7 +11,9 @@
     "build:deps": "turbo run build --filter=!app --filter=!api",
     "dev:server": "turbo run dev --filter=api",
     "dev:client": "turbo run dev --filter=app",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint"
   },
   "workspaces": [
     "app",

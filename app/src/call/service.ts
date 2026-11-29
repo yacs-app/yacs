@@ -2,14 +2,17 @@ import { store } from "../store/index";
 import { Types, CallStatus, type ICallState } from "./types";
 import type { MediaConnection } from "peerjs";
 import { callPeer, getOpenPeer, onPeerUnavailable, setMediaCallHandler } from "src/peer/service";
-import axios from "axios";
 import * as ringtone from "../helpers/ringtone";
+import type { ICallRef } from "@yacs/dto/call";
 import { CallEvent } from "@yacs/dto/events";
+import { decodeResult, encodeRequest, isRequestError, type RequestPayload } from "@yacs/dto/requests";
 import type { IMessage } from "../message/types";
 import { getSocket } from "../socket";
 import { messageActions } from "src/message/redux/message-slice";
 import { addOrUpdate } from "src/message/service";
-import { errorMessage } from "src/helpers/request";
+import { MessageSchema } from "@yacs/dto/proto/message";
+import { errorMessage, request } from "src/helpers/request";
+import { messageSchemaToMessage } from "src/conversation/schema-converter";
 
 const RING_TIMEOUT = 45000;
 const CONNECT_TIMEOUT = 20000;
@@ -17,16 +20,6 @@ const ANSWER_TIMEOUT = 10000;
 
 export interface IncomingCall extends IMessage {
   callerPeerId: string;
-}
-
-interface CallEventPayload {
-  messageId: string;
-  conversationId: string;
-}
-
-interface CallAnswerResult {
-  ok: boolean;
-  error?: string;
 }
 
 let localStream: MediaStream | null = null;
@@ -236,7 +229,12 @@ export async function make(conversationId: string) {
       stopLocalStream();
       return;
     }
-    const { data: message } = await axios.post<IMessage>(`/api/conversations/${conversationId}/call`, { peerId: peer.id });
+    const [created] = await request(MessageSchema, {
+      url: `/api/conversations/${conversationId}/call`,
+      method: "POST",
+      data: { peerId: peer.id },
+    });
+    const message = messageSchemaToMessage(created);
     if (!store.getState().call.active) {
       notifyDisconnect(message._id, 0);
       return;
@@ -296,7 +294,13 @@ export function consumeLaunchParams() {
 }
 
 async function claimAnswer(messageId: string) {
-  const result: CallAnswerResult = await getSocket().timeout(ANSWER_TIMEOUT).emitWithAck(CallEvent.ANSWER, { messageId });
+  const payload: RequestPayload<CallEvent.ANSWER> = { messageId };
+  const response: unknown = await getSocket()
+    .timeout(ANSWER_TIMEOUT)
+    .emitWithAck(CallEvent.ANSWER, encodeRequest(CallEvent.ANSWER, payload));
+  const result = isRequestError(response)
+    ? { ok: false, error: String(response._error) }
+    : decodeResult(CallEvent.ANSWER, response);
   if (!result.ok) {
     throw new Error(result.error ?? "This call is no longer available");
   }
@@ -339,7 +343,7 @@ export async function answer() {
   }
 }
 
-export function handleAnswer({ messageId }: CallEventPayload) {
+export function handleAnswer({ messageId }: ICallRef) {
   const state = store.getState().call;
   if (!state.active || state.messageId !== messageId) {
     return;
@@ -359,7 +363,7 @@ export function disconnect() {
   notifyDisconnect(messageId, endCall());
 }
 
-export function onRemoteDisconnect({ messageId }: CallEventPayload) {
+export function onRemoteDisconnect({ messageId }: ICallRef) {
   const state = store.getState().call;
   if (!state.active || state.messageId !== messageId) {
     return;

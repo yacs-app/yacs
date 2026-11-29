@@ -1,23 +1,26 @@
 import type { Socket } from "socket.io-client";
 import {
-  EnvelopeEvent,
-  PeerEvent,
+  decodeEnvelope,
+  decodeEnvelopeBatch,
+  encodeEnvelopeAck,
+  encodeEnvelopeSend,
   type AnyEnvelope,
   type DeleteEnvelope,
   type IEnvelopeMessage,
-  type IEnvelopeSendResult,
-  type IPeerIdentity,
-  type IPeerList,
   type MessageEnvelope,
   type StatusEnvelope,
-} from "@yacs/dto/events";
+} from "@yacs/dto/envelope";
+import { EnvelopeEvent, PeerEvent } from "@yacs/dto/events";
+import { decodePeerList, type IPeerIdentity, type IPeerList } from "@yacs/dto/peer";
 import {
-  decodeEnvelope,
-  decodeEnvelopeBatch,
-  decodePeerList,
-  encodeEnvelopeAck,
-  encodeEnvelopeSend,
-} from "@yacs/dto/codec";
+  decodeResult,
+  encodeRequest,
+  isRequestError,
+  type BinaryRequestEvent,
+  type RequestEvent,
+  type RequestPayload,
+  type RequestResult,
+} from "@yacs/dto/requests";
 import { auth } from "src/app/service";
 import { store } from "src/store";
 import { objectId } from "@yacs/utils/mongodb";
@@ -38,10 +41,6 @@ const RETRY_DELAYS = [2000, 5000, 15000, 30000, 60000];
 
 type Envelope = AnyEnvelope;
 
-interface ServerError {
-  _error: unknown;
-}
-
 export type LocalMessageHandler = (message: IMessage) => void;
 
 type RelayAck = (response: unknown) => void;
@@ -59,23 +58,19 @@ let statusTimer: ReturnType<typeof setTimeout> | undefined;
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 let retryAttempt = 0;
 
-function isServerError(response: unknown): response is ServerError {
-  return typeof response === "object" && response !== null && "_error" in response;
-}
-
-async function request<T>(event: string, data: unknown): Promise<T> {
+async function request<E extends RequestEvent>(event: E, data: RequestPayload<E>): Promise<RequestResult<E>> {
   if (!socket?.connected) {
     throw new Error("Socket is not connected");
   }
-  const response = await socket.timeout(REQUEST_TIMEOUT).emitWithAck(event, data);
-  if (isServerError(response)) {
+  const response: unknown = await socket.timeout(REQUEST_TIMEOUT).emitWithAck(event, encodeRequest(event, data));
+  if (isRequestError(response)) {
     throw new EnvelopeRejected(String(response._error));
   }
-  return response as T;
+  return decodeResult(event, response);
 }
 
-async function requestBinary(event: string, data: unknown) {
-  const response = await request<unknown>(event, data);
+async function requestBinary<E extends BinaryRequestEvent>(event: E, data: RequestPayload<E>) {
+  const response: unknown = await request(event, data);
   if (response instanceof ArrayBuffer || ArrayBuffer.isView(response)) {
     return response;
   }
@@ -175,7 +170,7 @@ async function resolveTicket(ticket: string) {
   if (cached) {
     return cached;
   }
-  const sender = await request<IPeerIdentity | null>(PeerEvent.RESOLVE, { ticket });
+  const sender = await request(PeerEvent.RESOLVE, { ticket });
   if (sender) {
     if (resolvedTickets.size >= RESOLVED_TICKET_LIMIT) {
       resolvedTickets.clear();
@@ -267,7 +262,9 @@ async function receiveMessage(envelope: MessageEnvelope) {
 
 async function applyStatus(conversationId: string, ids: string[], status: MessageStatus, from: string) {
   const changed = await db.updateMessages(ids, (m) =>
-    m.conversationId === conversationId && m.userId !== from && m.type !== "call" && status > m.status ? { ...m, status } : undefined,
+    m.conversationId === conversationId && m.userId !== from && m.type !== "call" && status > m.status
+      ? { ...m, status }
+      : undefined,
   );
   if (changed.length) {
     store.dispatch(messageActions.setStatus({ conversationId, ids: changed.map((m) => m._id), status }));
@@ -327,7 +324,7 @@ async function flush(entry: db.OutboxEntry): Promise<FlushResult> {
     );
     const relayed = targets.devices.some(({ deviceId }) => !delivered.has(deviceId));
     if (relayed) {
-      const { stored } = await request<IEnvelopeSendResult>(
+      const { stored } = await request(
         EnvelopeEvent.SEND,
         encodeEnvelopeSend({ envelope: entry.envelope, delivered: [...delivered] }),
       );

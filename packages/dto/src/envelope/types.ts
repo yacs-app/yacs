@@ -1,21 +1,4 @@
-export enum EnvelopeEvent {
-  SEND = "es",
-  RECEIVE = "eR",
-  SYNC = "eS",
-  ACK = "ea",
-}
-
-export enum PeerEvent {
-  REGISTER = "pr",
-  LIST = "pl",
-  RESOLVE = "pR",
-  TRANSFER_TICKET = "pt",
-  TRANSFER_VERIFY = "pv",
-  TRANSFER_OFFER = "po",
-  TRANSFER_WITHDRAW = "pw",
-}
-
-import type { MessageType } from "../message-meta.js";
+import type { MessageStatus, MessageType } from "../message.js";
 
 export type EnvelopeKind = "message" | "status" | "delete";
 
@@ -28,7 +11,7 @@ export interface IEnvelopeMessage {
   _id: string;
   text: string;
   type: MessageType;
-  status?: number;
+  status?: MessageStatus;
   createdAt: string;
   parent?: IEnvelopeParent;
   file?: string;
@@ -41,7 +24,7 @@ export interface IEnvelopeMessage {
 
 export interface IEnvelopeStatus {
   messages: string[];
-  status: number;
+  status: MessageStatus;
 }
 
 export interface IEnvelopeDelete {
@@ -70,48 +53,4 @@ export interface IEnvelopeSendPayload {
 export interface IEnvelopeSendResult {
   status: "ok";
   stored: boolean;
-}
-
-export interface IEnvelopeAckPayload {
-  ids: string[];
-}
-
-export interface IPeerRegisterPayload {
-  peerId: string;
-}
-
-export interface IPeerListPayload {
-  conversationId: string;
-}
-
-export interface IPeerIdentity {
-  userId: string;
-  deviceId: string;
-}
-
-export interface IPeerTarget extends IPeerIdentity {
-  peerId: string;
-  ticket: string;
-}
-
-export interface IPeerList {
-  devices: IPeerIdentity[];
-  peers: IPeerTarget[];
-}
-
-export interface IPeerResolvePayload {
-  ticket: string;
-}
-
-export interface IPeerTransferPayload {
-  messageId: string;
-}
-
-export interface IPeerTransferTicket {
-  ticket: string;
-  peerId?: string;
-}
-
-export interface IPeerTransferVerifyPayload extends IPeerTransferPayload {
-  ticket: string;
 }

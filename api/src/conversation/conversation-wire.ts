@@ -1,25 +1,18 @@
 import type { MessageInitShape } from "@bufbuild/protobuf";
 import type { ConversationSchema } from "@yacs/dto/proto/conversation";
 import type { MessageSchema, ParentMessageSchema } from "@yacs/dto/proto/message";
-import type { PhotoSchema, UserSchema } from "@yacs/dto/proto/user";
+import { userInit, type PlainUser } from "../user/user-wire";
+import { toPlainObject } from "../libs/object";
 
 type Nullable<T> = T | null | undefined;
 
-export interface PlainPhoto {
-  thumb?: string;
-  large?: string;
+/** Model (Conversation/Message wrapper or Mongoose doc) → proto init. */
+export function toConversationInit(conversation: unknown) {
+  return conversationInit(toPlainObject(conversation));
 }
 
-export interface PlainUser {
-  _id: string;
-  name?: Nullable<string>;
-  isOnline?: Nullable<boolean>;
-  isGuest?: Nullable<boolean>;
-  lastSeen?: Nullable<string>;
-  isPublic?: Nullable<boolean>;
-  photo?: Nullable<PlainPhoto>;
-  about?: Nullable<string>;
-  label?: Nullable<string[]>;
+export function toMessageInit(message: unknown) {
+  return messageInit(toPlainObject(message));
 }
 
 export interface PlainParentMessage {
@@ -60,24 +53,6 @@ export interface PlainConversation {
 
 function optional<T>(value: Nullable<T>) {
   return value ?? undefined;
-}
-
-export function photoInit(photo: PlainPhoto): MessageInitShape<typeof PhotoSchema> {
-  return { thumb: photo.thumb ?? "", large: photo.large ?? "" };
-}
-
-export function userInit(user: PlainUser): MessageInitShape<typeof UserSchema> {
-  return {
-    id: user._id,
-    name: user.name ?? "",
-    isOnline: user.isOnline ?? false,
-    isGuest: user.isGuest ?? false,
-    lastSeen: user.lastSeen ?? "",
-    isPublic: user.isPublic ?? false,
-    photo: user.photo ? photoInit(user.photo) : undefined,
-    about: optional(user.about),
-    label: user.label ?? [],
-  };
 }
 
 export function parentMessageInit(parent: PlainParentMessage): MessageInitShape<typeof ParentMessageSchema> {

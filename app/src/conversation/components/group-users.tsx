@@ -22,8 +22,11 @@ import {
   ListItemAvatar,
 } from "src/components/ui";
 import { Add as AddIcon, Close as CloseIcon } from "src/components/icons";
-import axios from "axios";
-import { type IMessage } from "../../message/types";
+import { MessageSchema, MessagesSchema } from "@yacs/dto/proto/message";
+import { UsersSchema } from "@yacs/dto/proto/user";
+import { request } from "src/helpers/request";
+import { messageSchemaToMessage } from "src/conversation/schema-converter";
+import { userSchemaToUser } from "src/user/schema-converter";
 import { messageActions } from "src/message/redux/message-slice";
 
 interface IUserSelectionProps {
@@ -123,15 +126,17 @@ export function GroupUsers(props: IProps) {
     if (!confirm("Are you sure to remove")) {
       return;
     }
-    axios.delete<IMessage>(`/api/conversations/${props.conversation._id}/users/${user._id}`).then(({ data }) => {
-      dispatch(messageActions.add(data));
-    });
+    request(MessageSchema, { url: `/api/conversations/${props.conversation._id}/users/${user._id}`, method: "DELETE" }).then(
+      ([info]) => {
+        dispatch(messageActions.add(messageSchemaToMessage(info)));
+      },
+    );
     setUsers(users.filter((u) => user._id !== u._id));
   }
   async function fetchUsers() {
     setLoading(true);
-    const { data } = await axios.get(`/api/conversations/${props.conversation._id}/users`);
-    setUsers(data);
+    const [members] = await request.get(`/api/conversations/${props.conversation._id}/users`, UsersSchema);
+    setUsers(members.data.map(userSchemaToUser));
     setLoading(false);
   }
   useEffect(() => {
@@ -139,9 +144,13 @@ export function GroupUsers(props: IProps) {
   }, []);
 
   async function handleAdd(allUsers: string[]) {
-    const { data } = await axios.post<IMessage[]>(`/api/conversations/${props.conversation._id}/users`, allUsers);
-    data.forEach((message) => {
-      dispatch(messageActions.add(message));
+    const [added] = await request(MessagesSchema, {
+      url: `/api/conversations/${props.conversation._id}/users`,
+      method: "POST",
+      data: allUsers,
+    });
+    added.data.forEach((message) => {
+      dispatch(messageActions.add(messageSchemaToMessage(message)));
     });
     fetchUsers();
   }

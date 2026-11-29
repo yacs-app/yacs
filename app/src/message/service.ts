@@ -1,8 +1,9 @@
-import { MessagesSchema } from "@yacs/dto/proto/message";
+import { MessageSchema, MessagesSchema } from "@yacs/dto/proto/message";
 import { errorMessage, request } from "src/helpers/request";
 import { messageSchemaToMessage } from "src/conversation/schema-converter";
 import type { IMessage } from "./types";
-import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
+import { MessageEvent } from "@yacs/dto/events";
+import type { IMessageReadPayload } from "@yacs/dto/message";
 import type { IUser } from "../user/types";
 import { type AppState, store } from "../store";
 import { MessageStatus } from "./types";
@@ -18,7 +19,6 @@ import { Socket } from "socket.io-client";
 import { messageActions } from "./redux/message-slice";
 import { conversationActions } from "src/conversation/redux/conversation-slice";
 import { Photo } from "src/helpers/photo";
-import axios from "axios";
 import { auth } from "src/app/service";
 import { objectId } from "@yacs/utils/mongodb";
 import { toStoredMessage } from "src/db/message-db";
@@ -258,7 +258,13 @@ export async function sendImage(conversation: IConversation, file: File) {
     return { ...payload, ...sent };
   }
   try {
-    const { data: message } = await axios.post<IMessage>(`/api/conversations/${conversation._id}/send-file`, formData);
+    const [saved] = await request(MessageSchema, {
+      url: `/api/conversations/${conversation._id}/send-file`,
+      method: "POST",
+      data: formData,
+    });
+    // Proto booleans always decode (isAuthor=false); keep the local author/user fields.
+    const { isAuthor: _isAuthor, user: _user, ...message } = messageSchemaToMessage(saved);
     store.dispatch(messageActions.update({ ...message, _id }));
     if (!conversation.isGroup) {
       setTransport(conversation._id, "server");

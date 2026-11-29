@@ -1,5 +1,5 @@
 import { Types, Schema } from "mongoose";
-import type { IEnvelope } from "@yacs/dto/events";
+import type { IEnvelope } from "@yacs/dto/envelope";
 
 export interface IPendingEnvelopeProps {
   deviceId: Types.ObjectId;

@@ -6,6 +6,9 @@ import timer from "./../libs/timer";
 import type { SocketContext } from "../libs/socket";
 import type { Context } from "./../koa";
 import { isValidObjectId } from "mongoose";
+import { UserSchema } from "@yacs/dto/proto/user";
+import { respond } from "../libs/proto";
+import { userInit } from "./user-wire";
 
 interface StatusUpdate {
   active: boolean;
@@ -76,6 +79,6 @@ export async function find(ctx: Context) {
   if (!user) {
     ctx.throw(401, "Invalid user");
   }
-  ctx.body = user;
+  respond(ctx, UserSchema, userInit(user.attributes));
   return user;
 }

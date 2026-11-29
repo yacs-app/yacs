@@ -6,24 +6,16 @@ import * as config from "../config";
 import { authenticate, setSession } from "../auth/auth-service";
 import { createLogger } from "../libs/logger";
 import { vapidKeys } from "../libs/keys";
+import { respond } from "../libs/proto";
+import { SessionSchema } from "@yacs/dto/proto/profile";
+import { sessionInit } from "../user/user-wire";
 
 const logger = createLogger("home/controller");
 
 export function index(ctx: Context) {
   const token = ctx.cookies.get(config.session.key);
   setSession(ctx, token!);
-  ctx.body = {
-    token,
-    device: {
-      _id: ctx.state.device._id,
-      notification: Boolean(ctx.state.device.notification),
-    },
-    user: {
-      ...ctx.state.user.toJSON(),
-      authenticated: ctx.state.user.isAuthenticated,
-      devices: undefined,
-    },
-  };
+  respond(ctx, SessionSchema, sessionInit({ token, device: ctx.state.device, user: ctx.state.user.payload() }));
 }
 
 async function findUser(t?: string): Promise<User | null> {
@@ -52,13 +44,13 @@ export async function init(ctx: Context) {
   let user: User | null;
   user = await findUser(token);
   if (user) {
-    ctx.body = { token, user: user.payload() };
+    respond(ctx, SessionSchema, sessionInit({ token, user: user.payload() }));
     return;
   }
   user = await User.create({ tmpName: faker.person.fullName(), isGuest: true });
   const [tokenA, device] = await authenticate(ctx, user);
   logger.info("New guest user created %s", user.id);
-  ctx.body = { user: user.payload(), token: tokenA, device: { _id: device.id, notification: false } };
+  respond(ctx, SessionSchema, sessionInit({ user: user.payload(), token: tokenA, device }));
 }
 
 interface ClientConfig {

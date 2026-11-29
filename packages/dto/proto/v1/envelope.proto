@@ -4,24 +4,34 @@ package yacs.v1;
 
 import "v1/message.proto";
 
+// Envelopes carry direct-conversation traffic end to end: over a peer
+// connection when one is open, otherwise relayed (and queued) by the server.
+
 message EnvelopeMessage {
+  // Same as the envelope id.
   string id = 1;
   string text = 2;
+  // One of "message", "info", "image", "file", "call".
   string type = 3;
-  optional uint32 status = 4;
+  optional MessageStatus status = 4;
+  // ISO-8601 timestamp.
   string created_at = 5;
   ParentMessage parent = 6;
   optional string file = 7;
   optional string thumb = 8;
   optional string mime = 9;
+  // File size in bytes.
   optional double size = 10;
+  // Set by the server when it relays the envelope.
   optional string user_id = 11;
+  // Set by the server when it relays the envelope.
   optional string conversation_id = 12;
 }
 
+// Status change for messages the recipient already has.
 message EnvelopeStatus {
   repeated string messages = 1;
-  uint32 status = 2;
+  MessageStatus status = 2;
 }
 
 message EnvelopeDelete {
@@ -31,7 +41,9 @@ message EnvelopeDelete {
 message Envelope {
   string id = 1;
   string conversation_id = 2;
+  // Sender user id; overwritten by the server when relaying.
   string from = 3;
+  // ISO-8601 timestamp.
   string created_at = 4;
   oneof payload {
     EnvelopeMessage message = 5;
@@ -40,49 +52,19 @@ message Envelope {
   }
 }
 
+// Queued envelopes handed to a device on sync.
 message EnvelopeBatch {
   repeated Envelope envelopes = 1;
 }
 
+// Relay request from the sender's device.
 message EnvelopeSend {
   Envelope envelope = 1;
+  // Device ids that already received it peer to peer.
   repeated string delivered = 2;
 }
 
+// Envelope ids a device has stored and no longer needs queued.
 message EnvelopeAck {
   repeated string ids = 1;
-}
-
-message PeerIdentity {
-  string user_id = 1;
-  string device_id = 2;
-}
-
-message PeerTarget {
-  string user_id = 1;
-  string device_id = 2;
-  string peer_id = 3;
-  string ticket = 4;
-}
-
-message PeerList {
-  repeated PeerIdentity devices = 1;
-  repeated PeerTarget peers = 2;
-}
-
-message PeerEnvelope {
-  Envelope envelope = 1;
-  string ticket = 2;
-  bytes media = 3;
-}
-
-message PeerAck {
-  string id = 1;
-}
-
-message PeerFrame {
-  oneof frame {
-    PeerEnvelope envelope = 1;
-    PeerAck ack = 2;
-  }
 }

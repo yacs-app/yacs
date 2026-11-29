@@ -1,4 +1,3 @@
-import axios from "axios";
 import { authenticate } from "src/auth/service";
 import type { IConversation } from "src/conversation/types";
 import { ConversationsSchema } from "@yacs/dto/proto/conversation";
@@ -30,9 +29,4 @@ export const conversations = (isStartedFromCache && cachedConversations) || (awa
 if (!isStartedFromCache) {
   writeSession(auth);
   writeConversations(auth.user._id, conversations);
-}
-
-export async function addConnection(id: string) {
-  const { data } = await axios.post(`/api/connect/${id}`);
-  return data;
 }

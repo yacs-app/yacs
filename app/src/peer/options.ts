@@ -1,7 +1,7 @@
 import axios from "axios";
 import { ONE_HOUR } from "@yacs/utils/time";
 import type { PeerJSOption } from "peerjs";
-import type { IIceServersResponse } from "@yacs/dto/events";
+import type { IIceServersResponse } from "@yacs/dto/call";
 import { peerConfig } from "src/config";
 import { once } from "src/helpers/once";
 

@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package yacs.v1;
+
+import "v1/user.proto";
+
+message DiscoverSetting {
+  bool enabled = 1;
+  string updated_at = 2;
+}
+
+message NotificationSetting {
+  bool message = 1;
+  bool online = 2;
+  bool accept = 3;
+}
+
+// The signed-in user's own account. Unlike `User`, this carries private
+// settings and is only ever sent to its owner.
+message Profile {
+  string id = 1;
+  string name = 2;
+  bool is_guest = 3;
+  bool is_online = 4;
+  string last_seen = 5;
+  optional string email = 6;
+  optional string username = 7;
+  optional string about = 8;
+  Photo photo = 9;
+  repeated string label = 10;
+  bool is_public = 11;
+  DiscoverSetting discover = 12;
+  NotificationSetting notification_setting = 13;
+}
+
+message Device {
+  string id = 1;
+  bool notification = 2;
+}
+
+message Session {
+  Profile user = 1;
+  optional string token = 2;
+  Device device = 3;
+}

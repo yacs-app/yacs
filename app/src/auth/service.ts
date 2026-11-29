@@ -1,7 +1,9 @@
 import axios, { AxiosError } from "axios";
+import { SessionSchema } from "@yacs/dto/proto/profile";
 import type { IDevice, IProfile } from "../profile/types";
-import { subMonths } from "date-fns";
 import { clearSessionCache } from "src/app/session-cache";
+import { request } from "src/helpers/request";
+import { sessionSchemaToAuth } from "src/user/schema-converter";
 
 const GUEST_TOKEN_KEY = "auth:token";
 
@@ -11,32 +13,23 @@ export interface IAuthResponse {
   user: IProfile;
 }
 
+async function fetchSession(url: string) {
+  const [session] = await request.get(url, SessionSchema);
+  return sessionSchemaToAuth(session);
+}
+
 async function guestInitialize() {
-  const { data } = await axios.get<IAuthResponse>("/api/init");
-  localStorage.setItem(GUEST_TOKEN_KEY, data.token);
-  return data;
-}
-
-function transformDiscover(discover: IProfile["discover"]): IProfile["discover"] {
-  if (!discover) {
-    return { enabled: false, updatedAt: subMonths(new Date(), 1) };
-  }
-  discover.updatedAt = new Date(discover.updatedAt);
-  return discover;
-}
-
-function transformAuth(response: IAuthResponse) {
-  response.user.discover = transformDiscover(response.user.discover);
-  return response;
+  const auth = await fetchSession("/api/init");
+  localStorage.setItem(GUEST_TOKEN_KEY, auth.token);
+  return auth;
 }
 
 export async function authenticate(): Promise<IAuthResponse> {
   try {
-    const { data } = await axios.get<IAuthResponse>("/api/me");
-    return transformAuth(data);
+    return await fetchSession("/api/me");
   } catch (err) {
     if (err instanceof AxiosError && err.response?.status === 401) {
-      return transformAuth(await guestInitialize());
+      return guestInitialize();
     }
     throw err;
   }
@@ -44,8 +37,8 @@ export async function authenticate(): Promise<IAuthResponse> {
 
 export async function signInWithGoogleUser(credential: string) {
   clearSessionCache();
-  const { data } = await axios.post<IAuthResponse>("/api/login/google", { token: credential });
-  return data;
+  const [session] = await request(SessionSchema, { url: "/api/login/google", method: "POST", data: { token: credential } });
+  return sessionSchemaToAuth(session);
 }
 
 function guestToken() {

@@ -1,6 +1,6 @@
 import { create, fromBinary, toBinary, type MessageInitShape } from "@bufbuild/protobuf";
 import { TransferFrameSchema, type TransferFrame } from "@yacs/dto/proto/transfer";
-import { toBytes } from "@yacs/dto/codec";
+import { toBytes } from "@yacs/dto/bytes";
 
 export type FrameInit = MessageInitShape<typeof TransferFrameSchema>["frame"];
 

@@ -1,5 +1,5 @@
 import { subDays } from "date-fns";
-import { Types, model, type ProjectionType, type QueryFilter } from "mongoose";
+import { Types, isValidObjectId, model, type ProjectionType, type QueryFilter } from "mongoose";
 import { UAParser } from "ua-parser-js";
 import * as jwt from "../libs/jwt";
 import { retention } from "../config";
@@ -145,6 +145,17 @@ export class User {
       users.set(String(user._id), user);
     }
     return users;
+  }
+
+  /**
+   * Finds a user that `currentUser` may start a conversation with: anyone public
+   * or currently discoverable (nearby), excluding `currentUser` themselves.
+   */
+  static findConnectable(currentUser: User, idOrUsername: string) {
+    const target: QueryFilter<IUserProps> = isValidObjectId(idOrUsername) ? { _id: idOrUsername } : { username: idOrUsername };
+    return this.findOne({
+      $and: [{ _id: { $ne: currentUser._id } }, { $or: [{ isPublic: true }, { "discover.enabled": true }] }, target],
+    });
   }
 
   static labels(): Promise<string[]> {

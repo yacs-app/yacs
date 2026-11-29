@@ -1,7 +1,6 @@
 import type { Socket } from "socket.io";
+import type { AnyEnvelope, IEnvelopeSendResult } from "@yacs/dto/envelope";
 import type {
-  AnyEnvelope,
-  IEnvelopeSendResult,
   IPeerIdentity,
   IPeerListPayload,
   IPeerRegisterPayload,
@@ -10,7 +9,7 @@ import type {
   IPeerTransferPayload,
   IPeerTransferTicket,
   IPeerTransferVerifyPayload,
-} from "@yacs/dto/events";
+} from "@yacs/dto/peer";
 import { isValidObjectId } from "mongoose";
 import { Message } from "../message/message-model";
 import { io } from "../server";
@@ -23,14 +22,11 @@ import { signPeerTicket, verifyPeerTicket } from "../libs/jwt";
 import { PendingEnvelope } from "./envelope-model";
 import { deviceRoom, dispatchEnvelope, getConversationDevices } from "./envelope-service";
 import { limits } from "@yacs/dto/limits";
+import { OK } from "@yacs/dto/requests";
 import { createLogger } from "../libs/logger";
-import {
-  decodeEnvelopeAck,
-  decodeEnvelopeSend,
-  encodeEnvelopeBatch,
-  encodePeerList,
-  toBytes,
-} from "@yacs/dto/codec";
+import { toBytes } from "@yacs/dto/bytes";
+import { decodeEnvelopeAck, decodeEnvelopeSend, encodeEnvelopeBatch } from "@yacs/dto/envelope";
+import { encodePeerList } from "@yacs/dto/peer";
 
 const SYNC_BATCH = 200;
 const logger = createLogger("envelope/handler");
@@ -119,7 +115,7 @@ export async function onAckEnvelopes({ socket, data }: SocketContext<unknown>) {
   if (ids.length) {
     await PendingEnvelope.ack(socket.data.device._id, ids);
   }
-  return { status: "ok" };
+  return OK;
 }
 
 export function onRegisterPeer({ socket, data }: SocketContext<IPeerRegisterPayload>) {
@@ -136,7 +132,7 @@ export function onRegisterPeer({ socket, data }: SocketContext<IPeerRegisterPayl
   }
   socket.data.peerId = peerId;
   peers.set(peerId, socket);
-  return { status: "ok" };
+  return OK;
 }
 
 export function onPeerDisconnect({ socket }: SocketContext) {
@@ -206,7 +202,11 @@ async function senderPeerId(messageId: string) {
   return undefined;
 }
 
-export async function onTransferTicket({ socket, user, data }: SocketContext<IPeerTransferPayload>): Promise<IPeerTransferTicket> {
+export async function onTransferTicket({
+  socket,
+  user,
+  data,
+}: SocketContext<IPeerTransferPayload>): Promise<IPeerTransferTicket> {
   const message = await findTransfer(user, data?.messageId);
   if (String(message.userId) === user.id) {
     throw new ResponseError("Invalid transfer");
@@ -223,7 +223,7 @@ export async function onOfferTransfer({ socket, user, data }: SocketContext<IPee
     throw new ResponseError("Invalid transfer");
   }
   transfers.set(message.id, deviceIdOf(socket));
-  return { status: "ok" };
+  return OK;
 }
 
 export function onWithdrawTransfer({ socket, data }: SocketContext<IPeerTransferPayload>) {
@@ -231,7 +231,7 @@ export function onWithdrawTransfer({ socket, data }: SocketContext<IPeerTransfer
   if (typeof messageId === "string" && transfers.get(messageId) === deviceIdOf(socket)) {
     transfers.delete(messageId);
   }
-  return { status: "ok" };
+  return OK;
 }
 
 export async function onVerifyTransfer({ user, data }: SocketContext<IPeerTransferVerifyPayload>): Promise<IPeerIdentity | null> {
