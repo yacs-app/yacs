@@ -33,6 +33,7 @@ import { messageActions } from "./redux/message-slice";
 import { type IMessage, MessageStatus } from "./types";
 import { syncHistory } from "./history";
 import { setTransport } from "./transport";
+import { FLUSH_OUTBOX, requestOutboxSync } from "src/outbox-sync";
 
 const REQUEST_TIMEOUT = 10000;
 const STATUS_DEBOUNCE = 300;
@@ -98,6 +99,12 @@ export function startDelivery(client: Socket, handler: LocalMessageHandler) {
     void onConnect();
   }
   window.addEventListener("online", () => void flushOutbox());
+  // Background Sync fired while the app is open: the service worker leaves the flush to us.
+  navigator.serviceWorker?.addEventListener("message", (event: MessageEvent<{ type?: string }>) => {
+    if (event.data?.type === FLUSH_OUTBOX) {
+      void flushOutbox();
+    }
+  });
   startPeer(registerPeer, receiveFromPeer).catch((err) => console.warn("Unable to start peer", err));
   syncHistory().catch((err) => console.warn("Unable to sync message history", err));
 }
@@ -343,6 +350,8 @@ async function flush(entry: db.OutboxEntry): Promise<FlushResult> {
     }
     await db.putOutbox({ ...entry, delivered: [...delivered] });
     scheduleRetry();
+    // If the app is closed before a retry succeeds, the service worker relays it.
+    requestOutboxSync(auth.user._id).catch(() => undefined);
     return "failed";
   } finally {
     inFlight.delete(entry.id);

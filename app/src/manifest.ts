@@ -1,6 +1,8 @@
 import type { ManifestOptions } from "vite-plugin-pwa";
 
 export const manifest: Partial<ManifestOptions> = {
+  // Stable identity for the installed app, independent of start_url.
+  id: "/",
   short_name: "YACS",
   name: "Yet another chatting software",
   description: "Chat with anyone without sharing any personal details",
@@ -39,6 +41,11 @@ export const manifest: Partial<ManifestOptions> = {
   display: "standalone",
   display_override: ["window-controls-overlay", "standalone", "minimal-ui"],
   scope: "/",
+  // Links opened into the installed app (e.g. a scanned QR code on Android)
+  // reuse its open window instead of starting another one.
+  launch_handler: { client_mode: "navigate-existing" },
+  // Desktop Chrome: open in-scope links in the installed app (Android does this already).
+  handle_links: "preferred",
   theme_color: "#34495E",
   shortcuts: [
     {
@@ -56,13 +63,16 @@ export const manifest: Partial<ManifestOptions> = {
       icons: [{ src: "/logo-128.png", sizes: "128x128" }],
     },
   ],
+  // POST so images can be shared in too; the service worker receives it (see sw.ts).
   share_target: {
     action: "/share",
-    method: "GET",
+    method: "POST",
+    enctype: "multipart/form-data",
     params: {
       title: "title",
       text: "text",
       url: "url",
+      files: [{ name: "files", accept: ["image/*"] }],
     },
   },
   // Protocol handlers for better integration

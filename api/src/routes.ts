@@ -17,6 +17,7 @@ import { labelRoutes } from "./label/label-route";
 import { profileRoutes } from "./profile";
 import { call, iceServers, reject } from "./call/call-handler";
 import { userRoutes } from "./user/user-router";
+import { sendEnvelope } from "./envelope/envelope-handler";
 
 const upload = multer({ limits: { fileSize: uploads.maxImageKb * 1024, files: 1 } });
 
@@ -92,5 +93,6 @@ app.post("/conversations/:conversation/users", conversationController.addUsers);
 app.delete("/conversations/:conversation/users/:user", conversationController.removeUser);
 app.post("/conversations/:conversation/connect", conversationController.connect);
 app.put("/messages/:message", messageController.update);
+app.post("/envelopes", sendEnvelope);
 
 export { app };

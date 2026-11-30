@@ -12,6 +12,7 @@ import { messageActions } from "src/message/redux/message-slice";
 import { addOrUpdate } from "src/message/service";
 import { MessageSchema } from "@yacs/dto/proto/message";
 import { errorMessage, request } from "src/helpers/request";
+import { setCallMuted, startCallSession } from "./device-session";
 import { messageSchemaToMessage } from "src/conversation/schema-converter";
 
 const RING_TIMEOUT = 45000;
@@ -25,6 +26,8 @@ export interface IncomingCall extends IMessage {
 let localStream: MediaStream | null = null;
 let stopWatchingPeer: (() => void) | undefined;
 let activeCall: MediaConnection | undefined;
+// Stops the OS media controls and wake lock of the connected call (see device-session.ts).
+let endCallSession: (() => void) | undefined;
 let remoteAudio: HTMLAudioElement | null = null;
 let ringTimer: ReturnType<typeof setTimeout> | undefined;
 let connectTimer: ReturnType<typeof setTimeout> | undefined;
@@ -114,6 +117,10 @@ function markConnected() {
   ringtone.stopDialTone();
   setCallState({ status: CallStatus.CONNECTED });
   startClock();
+  const { conversationId, muted } = store.getState().call;
+  const peer = store.getState().conversation.data.find((c) => c._id === conversationId)?.user;
+  endCallSession?.();
+  endCallSession = startCallSession({ title: peer?.name ?? "Call", muted, onHangUp: disconnect, onToggleMute: toggleMute });
 }
 
 function startJoining() {
@@ -164,6 +171,8 @@ function release() {
   ringtone.stopDialTone();
   call?.close();
   stopLocalStream();
+  endCallSession?.();
+  endCallSession = undefined;
   if (remoteAudio) {
     remoteAudio.pause();
     remoteAudio.srcObject = null;
@@ -378,6 +387,7 @@ export function cancel() {
 export function toggleMute() {
   setCallState({ muted: !store.getState().call.muted });
   applyMute();
+  setCallMuted(store.getState().call.muted);
 }
 
 window.addEventListener("pagehide", disconnect);

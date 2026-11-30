@@ -14,6 +14,7 @@ import { isValidObjectId } from "mongoose";
 import { Message } from "../message/message-model";
 import { io } from "../server";
 import type { SocketContext } from "../libs/socket";
+import type { Context } from "../koa";
 import { ResponseError } from "../error";
 import { Conversation } from "../conversation/conversation-model";
 import type { User } from "../user/user-model";
@@ -70,7 +71,41 @@ function deviceIdOf(socket: Socket) {
   return String(socket.data.device._id);
 }
 
-export async function onSendEnvelope({ socket, user, data }: SocketContext<unknown>) {
+export function onSendEnvelope({ socket, user, data }: SocketContext<unknown>) {
+  return relayEnvelope(user, deviceIdOf(socket), data);
+}
+
+/**
+ * HTTP twin of EnvelopeEvent.SEND, for the service worker's Background Sync
+ * (app/sw.ts), which can't use the socket. Body: protobuf EnvelopeSend.
+ */
+export async function sendEnvelope(ctx: Context) {
+  const data = await readBody(ctx, limits.envelopeBytes);
+  try {
+    ctx.body = await relayEnvelope(ctx.state.user, String(ctx.state.device._id), data);
+  } catch (err) {
+    if (err instanceof ResponseError) {
+      return ctx.throw(422, err.message);
+    }
+    throw err;
+  }
+}
+
+async function readBody(ctx: Context, limit: number) {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of ctx.req) {
+    size += (chunk as Buffer).byteLength;
+    if (size > limit) {
+      return ctx.throw(413, "Envelope is too large");
+    }
+    chunks.push(chunk as Buffer);
+  }
+  return Buffer.concat(chunks);
+}
+
+/** Validates an EnvelopeSend from `senderDeviceId` and relays it to the conversation's other devices. */
+async function relayEnvelope(user: User, senderDeviceId: string, data: unknown) {
   const { envelope, delivered } = readSend(data);
   validateEnvelope(envelope);
   const conversation = await findDirectConversation(user, envelope.conversationId);
@@ -83,7 +118,7 @@ export async function onSendEnvelope({ socket, user, data }: SocketContext<unkno
   if (trusted.kind === "message") {
     trusted.payload = { ...trusted.payload, userId: user.id, conversationId: conversation.id };
   }
-  const skip = new Set([deviceIdOf(socket), ...delivered]);
+  const skip = new Set([senderDeviceId, ...delivered]);
   const devices = await getConversationDevices(conversation);
   const queued = await dispatchEnvelope(
     trusted,

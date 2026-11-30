@@ -25,6 +25,8 @@ export const session = {
 export const app = {
   port: env.int("PORT", 3000),
   key: env("APP_KEY"),
+  // Public URL of the app (e.g. https://chat.example.com). Enables declarative Web Push.
+  url: env.optional("APP_URL"),
   trustProxy: env.bool("TRUST_PROXY", true),
 };
 

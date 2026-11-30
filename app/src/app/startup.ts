@@ -6,6 +6,7 @@ import { updateConversation } from "src/conversation/refresh";
 import { auth, isStartedFromCache } from "./service";
 import { clearSessionCache, writeConversations, writeSession } from "./session-cache";
 import { requestPersistentStorage } from "src/db/media-store";
+import { syncAppBadge } from "./badge";
 
 const PERSIST_DELAY = 1000;
 
@@ -51,6 +52,7 @@ async function subscribeNotifications() {
 
 export function startBackgroundSync() {
   persistState();
+  syncAppBadge();
   requestPersistentStorage().catch(() => undefined);
   register({ isBusy: () => store.getState().call.active }).catch((err) => console.warn("Unable to register service worker", err));
   if (isStartedFromCache) {

@@ -141,3 +141,10 @@
     content: "...";
   }
 }
+
+/* Draggable title bar for the installed desktop app's window-controls overlay
+   (see layouts/desktop.tsx). */
+.titlebar-drag {
+  app-region: drag;
+  -webkit-app-region: drag;
+}
