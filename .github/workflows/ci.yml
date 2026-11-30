@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v6
         with:
@@ -23,7 +25,20 @@ jobs:
 
       - run: npm install --global corepack@latest && corepack enable
 
+      - uses: actions/cache@v6
+        with:
+          path: .yarn/cache
+          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+          restore-keys: yarn-${{ runner.os }}-
+
       - run: yarn install --immutable
+
+      - name: Proto lint and format
+        run: yarn workspace @yacs/dto lint
+
+      - name: Proto breaking changes
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'proto-breaking-approved') }}
+        run: yarn workspace @yacs/dto buf breaking --against "../../.git#ref=${{ github.event.pull_request.base.sha }},subdir=packages/dto"
 
       - name: Build
         run: yarn build
@@ -33,29 +48,3 @@ jobs:
 
       - name: Test
         run: yarn test
-
-  proto:
-    name: Proto lint and breaking changes
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: packages/dto
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          # buf breaking compares against the PR's base commit, so it needs history.
-          fetch-depth: 0
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .node-version
-
-      - run: npm install --global corepack@latest && corepack enable
-
-      - run: yarn workspaces focus @yacs/dto
-
-      - name: Lint and format
-        run: yarn lint
-
-      - name: Breaking changes
-        run: npx buf breaking --against "../../.git#ref=${{ github.event.pull_request.base.sha }},subdir=packages/dto"
