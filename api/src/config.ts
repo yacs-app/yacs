@@ -42,6 +42,11 @@ export const retention = {
   guestDays: env.int("GUEST_RETENTION_DAYS", 30),
 };
 
+export const discover = {
+  // Discovery switches off this many days after the location was last refreshed.
+  ttlDays: env.number("DISCOVER_TTL_DAYS", 14),
+};
+
 export const paths = {
   public: path.resolve(root, "public"),
   media: mediaPath(env.url("MEDIA_URL", "file://./public/media", rootUrl)),

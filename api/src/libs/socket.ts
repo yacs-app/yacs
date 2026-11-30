@@ -2,7 +2,6 @@ import type { Socket } from "socket.io";
 import {
   decodeRequest,
   encodeResult,
-  type DecodedRequest,
   type RequestEvent,
   type RequestPayload,
   type RequestResult,
@@ -51,22 +50,22 @@ export class SocketListener {
 
   private async handle(event: string, callback: Callback<unknown>, data: unknown, ack?: Ack) {
     try {
-      // Protobuf requests are decoded here and answered in protobuf; JSON ones stay JSON.
-      let request: DecodedRequest;
+      // Request events with a codec arrive as protobuf and are answered in protobuf.
+      let payload: unknown;
       try {
-        request = decodeRequest(event, data);
+        payload = decodeRequest(event, data);
       } catch {
         throw new ResponseError("Invalid request");
       }
       const returned = await callback({
         socket: this.socket,
-        data: request.payload,
+        data: payload,
         user: this.socket.data.user,
         device: this.socket.data.device,
         request: this.socket.request,
       });
       if (ack && typeof returned !== "undefined") {
-        ack(encodeResult(event, returned, request.binary));
+        ack(encodeResult(event, returned));
       }
     } catch (err) {
       ok(err instanceof Error);

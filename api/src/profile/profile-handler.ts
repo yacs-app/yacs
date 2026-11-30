@@ -129,10 +129,10 @@ export async function connect(ctx: Context) {
     logger.warn("User not found for connection %s", ctx.params.user);
     ctx.throw(422, "The person you are trying to reach is not a mood.");
   }
-  let conversation = await Conversation.findOne({
-    usersId: [user._id, ctx.state.user._id],
-  });
+  let conversation = await Conversation.findDirect(user._id, ctx.state.user._id);
   if (conversation) {
+    await conversation.withMessages(ctx.state.user);
+    conversation.user = user;
     respond(ctx, ConversationSchema, toConversationInit(conversation));
     return;
   }
@@ -159,6 +159,8 @@ export async function connect(ctx: Context) {
       },
     });
   }
+  // The emit above shows the requester to the target; the requester sees the target.
+  conversation.user = user;
   respond(ctx, ConversationSchema, toConversationInit(conversation));
 }
 

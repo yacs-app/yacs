@@ -1,5 +1,6 @@
 import type { Context } from "../koa";
 import User from "../user/User";
+import type { DeviceOwner } from "../user/user-model";
 import { faker } from "@faker-js/faker";
 import * as jwt from "../libs/jwt";
 import * as config from "../config";
@@ -18,21 +19,21 @@ export function index(ctx: Context) {
   respond(ctx, SessionSchema, sessionInit({ token, device: ctx.state.device, user: ctx.state.user.payload() }));
 }
 
-async function findUser(t?: string): Promise<User | null> {
-  if (!t) {
+async function findSession(token?: string): Promise<DeviceOwner | null> {
+  if (!token) {
     return null;
   }
   try {
-    const payload = jwt.verify(t);
+    const payload = jwt.verify(token);
     if (!payload.sub) {
       return null;
     }
-    const user = await User.findOne({ "devices._id": payload.sub });
-    if (!user) {
+    const owner = await User.findDeviceById(payload.sub);
+    if (!owner) {
       return null;
     }
-    user.isAuthenticated = payload.auth;
-    return user;
+    owner.user.isAuthenticated = payload.auth;
+    return owner;
   } catch (e) {
     logger.debug("Failed to verify JWT token %o", e as Error);
     return null;
@@ -40,14 +41,13 @@ async function findUser(t?: string): Promise<User | null> {
 }
 
 export async function init(ctx: Context) {
-  let token = ctx.cookies.get(config.session.key);
-  let user: User | null;
-  user = await findUser(token);
-  if (user) {
-    respond(ctx, SessionSchema, sessionInit({ token, user: user.payload() }));
+  const token = ctx.cookies.get(config.session.key);
+  const session = await findSession(token);
+  if (session) {
+    respond(ctx, SessionSchema, sessionInit({ token, user: session.user.payload(), device: session.device }));
     return;
   }
-  user = await User.create({ tmpName: faker.person.fullName(), isGuest: true });
+  const user = await User.create({ tmpName: faker.person.fullName(), isGuest: true });
   const [tokenA, device] = await authenticate(ctx, user);
   logger.info("New guest user created %s", user.id);
   respond(ctx, SessionSchema, sessionInit({ user: user.payload(), token: tokenA, device }));

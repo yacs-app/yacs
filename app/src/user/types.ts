@@ -6,7 +6,7 @@ export interface IUser {
   _id: string;
   name: string;
   isOnline: boolean;
-  lastSeen: Date;
+  lastSeen?: Date;
   avatar?: string;
   about?: string;
   photo?: IPhoto;

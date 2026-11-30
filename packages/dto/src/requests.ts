@@ -10,7 +10,7 @@ import {
   PeerTransferTicketSchema,
   PeerTransferVerifyRequestSchema,
 } from "@yacs/dto/proto/peer";
-import { isBinary, toBytes } from "./bytes.js";
+import { toBytes } from "./bytes.js";
 import type { ICallAnswerPayload, ICallAnswerResult } from "./call.js";
 import type { IEnvelopeSendResult } from "./envelope/types.js";
 import { CallEvent, EnvelopeEvent, PeerEvent } from "./events.js";
@@ -70,10 +70,8 @@ export function isRequestError(response: unknown): response is IRequestError {
 
 // --- Wire encoding -----------------------------------------------------------
 //
-// Requests with a codec travel as protobuf. The server answers in the format it
-// was asked in: a protobuf request gets a protobuf result, while a JSON request
-// (from a client built before these codecs) gets the JSON result it expects.
-// Events without a codec already carry protobuf bytes (or nothing) as before.
+// Requests with a codec travel as protobuf both ways. Events without a codec
+// already carry protobuf bytes (or nothing) and pass through unchanged.
 
 export interface Codec<T> {
   encode(value: T): Uint8Array;
@@ -158,23 +156,14 @@ export function decodeResult<E extends RequestEvent>(event: E, response: unknown
   return (codec ? codec.result.decode(response) : response) as RequestResult<E>;
 }
 
-export interface DecodedRequest {
-  payload: unknown;
-  /** True when the request arrived as protobuf, so the result must be encoded too. */
-  binary: boolean;
-}
-
-/** Server: the payload of an incoming request, decoded if it arrived as protobuf. */
-export function decodeRequest(event: string, data: unknown): DecodedRequest {
+/** Server: the payload of an incoming request. Throws if a protobuf request isn't valid protobuf. */
+export function decodeRequest(event: string, data: unknown): unknown {
   const codec = codecFor(event);
-  if (codec && isBinary(data)) {
-    return { payload: codec.payload.decode(data), binary: true };
-  }
-  return { payload: data, binary: false };
+  return codec ? codec.payload.decode(data) : data;
 }
 
 /** Server: the ack to send for a handler's result. */
-export function encodeResult(event: string, result: unknown, binary: boolean): unknown {
+export function encodeResult(event: string, result: unknown): unknown {
   const codec = codecFor(event);
-  return codec && binary ? codec.result.encode(result) : result;
+  return codec ? codec.result.encode(result) : result;
 }

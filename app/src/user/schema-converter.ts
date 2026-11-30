@@ -5,6 +5,11 @@ import type { IAuthResponse } from "src/auth/service";
 import type { IProfile } from "src/profile/types";
 import type { IPhoto, IUser } from "./types";
 
+/** Proto strings default to "", and `new Date("")` is an Invalid Date that still reads as truthy. */
+function optionalDate(value: string) {
+  return value ? new Date(value) : undefined;
+}
+
 export function photoSchemaToPhoto(photo: Photo): IPhoto {
   return { thumb: photo.thumb, large: photo.large };
 }
@@ -14,7 +19,7 @@ export function userSchemaToUser(user: User): IUser {
     _id: user.id,
     name: user.name,
     isOnline: user.isOnline,
-    lastSeen: new Date(user.lastSeen),
+    lastSeen: optionalDate(user.lastSeen),
     avatar: user.photo?.thumb,
     about: user.about,
     photo: user.photo ? photoSchemaToPhoto(user.photo) : undefined,
@@ -29,7 +34,7 @@ export function profileSchemaToProfile(profile: Profile): IProfile {
     name: profile.name,
     isGuest: profile.isGuest,
     isOnline: profile.isOnline,
-    lastSeen: new Date(profile.lastSeen),
+    lastSeen: optionalDate(profile.lastSeen),
     email: profile.email,
     username: profile.username,
     about: profile.about,
@@ -52,12 +57,12 @@ export function profileSchemaToProfile(profile: Profile): IProfile {
 }
 
 export function sessionSchemaToAuth(session: Session): IAuthResponse {
-  if (!session.user) {
-    throw new Error("Session has no user");
+  if (!session.user || !session.device) {
+    throw new Error("Incomplete session from server");
   }
   return {
     token: session.token ?? "",
     user: profileSchemaToProfile(session.user),
-    device: { _id: session.device?.id ?? "", notification: session.device?.notification ?? false },
+    device: { _id: session.device.id, notification: session.device.notification },
   };
 }

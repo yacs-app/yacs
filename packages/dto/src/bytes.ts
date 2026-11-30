@@ -1,9 +1,5 @@
 export class CodecError extends Error {}
 
-export function isBinary(data: unknown): data is Uint8Array | ArrayBuffer | ArrayBufferView {
-  return data instanceof ArrayBuffer || ArrayBuffer.isView(data);
-}
-
 /** Normalises the binary shapes socket.io and peerjs hand us into a Uint8Array view. */
 export function toBytes(data: unknown): Uint8Array {
   if (data instanceof Uint8Array) {

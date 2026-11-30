@@ -3,7 +3,6 @@ import type { Context } from "../koa";
 import User from "../user/User";
 import type { IUserProps } from "../user/user-schema";
 import { getDistance } from "../libs/location";
-import { subDays } from "date-fns";
 import type { MessageInitShape } from "@bufbuild/protobuf";
 import { UserSchema, UsersSchema } from "@yacs/dto/proto/user";
 import { respond } from "../libs/proto";
@@ -18,10 +17,7 @@ export async function getUsers(context: Context) {
     respond(context, UsersSchema, { data: [] });
     return;
   }
-  const filter: QueryFilter<IUserProps> = {
-    "discover.enabled": true,
-    "discover.updatedAt": { $gte: subDays(new Date(), 14) },
-  };
+  const filter: QueryFilter<IUserProps> = User.discoverable;
   let distance = 1000;
   if (d) {
     distance = parseFloat(d as string) * 1000;
@@ -46,7 +42,7 @@ export async function getUsers(context: Context) {
 
 export async function getUser(context: Context) {
   const user = await User.findOne(
-    { _id: context.params.user, "discover.enabled": true },
+    { _id: context.params.user, ...User.discoverable },
     {
       name: 1,
       tmpName: 1,
