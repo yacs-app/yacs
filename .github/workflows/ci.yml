@@ -33,13 +33,6 @@ jobs:
 
       - run: yarn install --immutable
 
-      - name: Proto lint and format
-        run: yarn workspace @yacs/dto lint
-
-      - name: Proto breaking changes
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'proto-breaking-approved') }}
-        run: yarn workspace @yacs/dto buf breaking --against "../../.git#ref=${{ github.event.pull_request.base.sha }},subdir=packages/dto"
-
       - name: Build
         run: yarn build
 
@@ -48,3 +41,9 @@ jobs:
 
       - name: Test
         run: yarn test
+
+      - name: Proto lint and format
+        run: yarn workspace @yacs/dto lint
+
+      - name: Proto breaking changes
+        run: yarn workspace @yacs/dto buf breaking --against "../../.git#ref=${{ github.event.pull_request.base.sha }},subdir=packages/dto"
