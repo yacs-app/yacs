@@ -62,6 +62,21 @@ async function bytesOf(blob: Blob) {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+// `toEqual` walks typed arrays element by element and takes seconds on multi-megabyte files,
+// enough to blow the test timeout on slower CI runners. Compare in a plain loop instead.
+async function expectSameBytes(actual: Blob, expected: Blob) {
+  const [a, b] = await Promise.all([bytesOf(actual), bytesOf(expected)]);
+  expect(a.byteLength).toBe(b.byteLength);
+  let mismatch = -1;
+  for (let i = 0; i < a.byteLength; i++) {
+    if (a[i] !== b[i]) {
+      mismatch = i;
+      break;
+    }
+  }
+  expect(mismatch, "index of the first differing byte").toBe(-1);
+}
+
 function sentChunks(connections: FakeConnection[]) {
   return connections.flatMap((connection) =>
     (connection.remote?.sent ?? []).flatMap((data) => {
@@ -80,14 +95,14 @@ describe("file transfer", () => {
     const file = makeFile(1024 * 3 + 17);
     const { received } = await transfer(file);
     expect(received.name).toBe(file.name);
-    expect(await bytesOf(received)).toEqual(await bytesOf(file));
+    await expectSameBytes(received, file);
   });
 
   it("delivers a file spanning several blocks", async () => {
     const file = makeFile(BLOCK_SIZE * 2 + 12345);
     const { received } = await transfer(file);
     expect(received.size).toBe(file.size);
-    expect(await bytesOf(received)).toEqual(await bytesOf(file));
+    await expectSameBytes(received, file);
   });
 
   it("announces the incoming file before any data", async () => {
@@ -142,7 +157,7 @@ describe("resume", () => {
     const { detail: received } = await once<CustomEvent<File>>(session.receiver, "completed");
     await reconnected;
     expect(session.connections.length).toBe(2);
-    expect(await bytesOf(received)).toEqual(await bytesOf(file));
+    await expectSameBytes(received, file);
     const resumedFrom = sentChunks(session.connections.slice(1))[0].index;
     expect(resumedFrom).toBeGreaterThanOrEqual(CHUNKS_PER_REQ + 5);
   });
@@ -172,7 +187,7 @@ describe("resume", () => {
     vi.useRealTimers();
     const { detail } = await completed;
     expect(connections.length).toBe(2);
-    expect(await bytesOf(detail)).toEqual(await bytesOf(file));
+    await expectSameBytes(detail, file);
   });
 });
 
@@ -238,7 +253,7 @@ describe("connections", () => {
     );
     const { detail } = await once<CustomEvent<File>>(receiver, "completed");
     expect(connections.length).toBe(2);
-    expect(await bytesOf(detail)).toEqual(await bytesOf(file));
+    await expectSameBytes(detail, file);
   });
 
   it("retries while the sender is unreachable", async () => {
@@ -280,7 +295,7 @@ describe("connections", () => {
     const receiver = new Receiver(connector(sender, [], "ticket-1"), "share-1", FAST_RETRY);
     const { detail } = await once<CustomEvent<File>>(receiver, "completed");
     expect(authorize).toHaveBeenCalledWith("ticket-1");
-    expect(await bytesOf(detail)).toEqual(await bytesOf(file));
+    await expectSameBytes(detail, file);
   });
 
   it("closes connections the sender does not authorize", async () => {
