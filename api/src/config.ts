@@ -30,6 +30,10 @@ export const app = {
   trustProxy: env.bool("TRUST_PROXY", true),
 };
 
+export const push = {
+  subject: env("VAPID_SUBJECT", app.url ?? "mailto:admin@localhost"),
+};
+
 export const rateLimit = {
   enabled: env.bool("RATE_LIMIT_ENABLED", true),
   max: env.int("RATE_LIMIT_MAX", 100),

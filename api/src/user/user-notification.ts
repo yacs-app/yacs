@@ -1,10 +1,10 @@
 import { vapidKeys } from "../libs/keys";
-import { app } from "../config";
+import { app, push } from "../config";
 import type { IDevice, INotificationSetting } from "./User";
 import type User from "./User";
-import webPush, { type PushSubscription, type SendResult } from "web-push";
+import { sendNotification, setVapidDetails, type PushSubscription, type SendResult } from "web-push";
 
-webPush.setVapidDetails("mailto:adil.sudo@gmail.com", vapidKeys.publicKey, vapidKeys.privateKey);
+setVapidDetails(push.subject, vapidKeys.publicKey, vapidKeys.privateKey);
 
 interface PushPayload {
   title: string;
@@ -72,7 +72,7 @@ export default class Notification {
         continue;
       }
       try {
-        const response = await webPush.sendNotification(device.notification, JSON.stringify(toPushMessage(payload)));
+        const response = await sendNotification(device.notification, JSON.stringify(toPushMessage(payload)));
         responses.push(response);
       } catch (err: any) {
         if (err.name === "WebPushError" && err.statusCode === 410) {
