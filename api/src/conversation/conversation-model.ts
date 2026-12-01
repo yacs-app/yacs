@@ -87,6 +87,11 @@ export class Conversation {
     }
   }
 
+  /** The direct (non-group) conversation between two users, whichever of them started it. */
+  static findDirect(a: Types.ObjectId, b: Types.ObjectId) {
+    return this.findOne({ usersId: { $all: [a, b], $size: 2 }, isGroup: { $ne: true } });
+  }
+
   static async exists(query: QueryFilter<IConversationProps>) {
     return Boolean(await this.model.exists(query));
   }

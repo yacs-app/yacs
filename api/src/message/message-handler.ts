@@ -6,13 +6,17 @@ import { Message, MessageStatus, type MessageChanges } from "./message-model";
 import type { IMessageProps } from "./message-schema";
 import { imageFormat, removeMedia, saveImage } from "../libs/media";
 import { io } from "../server";
-import { type IMessageReadPayload, MessageEvent } from "@yacs/dto/events";
+import { MessageEvent } from "@yacs/dto/events";
+import type { IMessageReadPayload } from "@yacs/dto/message";
 import type { User } from "../user/user-model";
 import type { SocketContext } from "../libs/socket";
 import { ResponseError } from "../error";
 import type { IConversation } from "../conversation/conversation-schema";
 import { getConversationDevices, mirrorMessage } from "../envelope/envelope-service";
 import { limits } from "@yacs/dto/limits";
+import { MessageSchema } from "@yacs/dto/proto/message";
+import { respond } from "../libs/proto";
+import { toMessageInit } from "../conversation/conversation-wire";
 
 const CLIENT_MESSAGE_TYPES = new Set(["message", "file"]);
 
@@ -106,7 +110,7 @@ export async function sendFile(ctx: Context) {
     return ctx.throw(422, "Invalid message id");
   }
   if (claim.kind === "existing") {
-    ctx.body = claim.message;
+    respond(ctx, MessageSchema, toMessageInit(claim.message));
     return;
   }
   const buffer = ctx.request.file?.buffer;
@@ -131,7 +135,7 @@ export async function sendFile(ctx: Context) {
     }
     sendNotification(user, recipient, message);
   }
-  ctx.body = message;
+  respond(ctx, MessageSchema, toMessageInit(message));
 }
 
 export async function markSynced(ctx: Context): Promise<void> {

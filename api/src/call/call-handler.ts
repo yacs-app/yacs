@@ -1,5 +1,12 @@
 import { createHmac } from "crypto";
-import { CallEvent, type IIceServer, type IIceServersResponse } from "@yacs/dto/events";
+import type {
+  ICallAnswerPayload,
+  ICallAnswerResult,
+  ICallDisconnectPayload,
+  IIceServer,
+  IIceServersResponse,
+} from "@yacs/dto/call";
+import { CallEvent } from "@yacs/dto/events";
 import { turn } from "../config";
 import type { Context } from "../koa";
 import type { SocketContext } from "../libs/socket";
@@ -11,6 +18,9 @@ import { Conversation } from "../conversation/conversation-model";
 import { Message, MessageStatus } from "../message/message-model";
 import { createLogger } from "../libs/logger";
 import { mirrorMessage } from "../envelope/envelope-service";
+import { MessageSchema } from "@yacs/dto/proto/message";
+import { respond } from "../libs/proto";
+import { toMessageInit } from "../conversation/conversation-wire";
 
 const logger = createLogger("call/controller");
 
@@ -28,20 +38,6 @@ export function iceServers(ctx: Context) {
   ctx.body = body;
 }
 
-interface IAnswerPayload {
-  messageId: string;
-}
-
-interface ICallDisconnectPayload {
-  messageId: string;
-  duration?: number;
-}
-
-interface CallAnswerResult {
-  ok: boolean;
-  error?: string;
-}
-
 async function findMemberCall(user: User, messageId: unknown) {
   if (typeof messageId !== "string" || !isValidObjectId(messageId)) {
     return null;
@@ -55,7 +51,7 @@ async function findMemberCall(user: User, messageId: unknown) {
   return message;
 }
 
-export async function onAnswerCall({ socket, user, data }: SocketContext<IAnswerPayload>): Promise<CallAnswerResult> {
+export async function onAnswerCall({ socket, user, data }: SocketContext<ICallAnswerPayload>): Promise<ICallAnswerResult> {
   const message = await findMemberCall(user, data?.messageId);
   if (!message) {
     return { ok: false, error: "Call not found" };
@@ -130,5 +126,5 @@ export async function call(ctx: Context) {
   mirrorMessage(conversation, message.attributes, ctx.state.device.id);
   logger.info("Call initiated by user %s to user %s in conversation %s", currentUser.id, receiver.id, conversation.id);
   await ring(message.attributes, currentUser, receiver);
-  ctx.body = message;
+  respond(ctx, MessageSchema, toMessageInit(message));
 }

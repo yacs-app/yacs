@@ -5,7 +5,9 @@ import { Drawer as Dialog, IconButton, Image } from "src/components/ui";
 import { Close as CloseIcon, PhotoCameraRounded as CameraIcon } from "src/components/icons";
 import { fileReader } from "../helpers/file-reader";
 import axios from "axios";
-import { errorMessage } from "src/helpers/request";
+import { PhotoSchema } from "@yacs/dto/proto/user";
+import { errorMessage, request } from "src/helpers/request";
+import { photoSchemaToPhoto } from "src/user/schema-converter";
 import avatarPlaceholder from "../../src/user/assets/dummy-profile.png";
 import { useConfirm } from "../components/dialog";
 import { componentLoader } from "../components/component-loader";
@@ -42,7 +44,8 @@ export function Avatar({ user }: IProps) {
     try {
       const form = new FormData();
       form.append("photo", image, "photo.jpg");
-      const { data: newAvatar } = await axios.put("/api/profile/avatar", form);
+      const [photo] = await request(PhotoSchema, { url: "/api/profile/avatar", method: "PUT", data: form });
+      const newAvatar = photoSchemaToPhoto(photo);
       dispatch({
         type: "@@auth/user/update",
         payload: { photo: newAvatar },

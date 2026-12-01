@@ -1,5 +1,5 @@
 import { Types, Schema, type HydratedDocument } from "mongoose";
-import { MESSAGE_TYPES, MessageStatus, type MessageType } from "@yacs/dto/message-meta";
+import { MESSAGE_TYPES, MessageStatus, type MessageType } from "@yacs/dto/message";
 import { callStateSchema, type ICallState } from "../call/call-schema";
 
 export { MessageStatus };

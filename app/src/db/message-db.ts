@@ -1,8 +1,9 @@
 import { openDB, type DBSchema } from "idb";
 import { omit } from "lodash-es";
-import type { AnyEnvelope } from "@yacs/dto/events";
+import type { AnyEnvelope } from "@yacs/dto/envelope";
 import { auth } from "src/app/service";
 import { once } from "src/helpers/once";
+import { outboxDatabase } from "src/outbox-sync";
 import { type IMessage, MessageStatus } from "src/message/types";
 
 const PAGE_SIZE = 20;
@@ -68,7 +69,7 @@ type MessageUpdater = (message: StoredMessage) => StoredMessage | undefined;
 type MessagePredicate = (message: StoredMessage) => boolean;
 
 const getDB = once.cached(() =>
-  openDB<MessageDB>(`yacs-messages-${auth.user._id}`, 1, {
+  openDB<MessageDB>(outboxDatabase(auth.user._id), 1, {
     upgrade(db) {
       const messages = db.createObjectStore("messages", { keyPath: "_id" });
       messages.createIndex("byConversation", ["conversationId", "createdAt"]);

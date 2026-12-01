@@ -1,23 +1,26 @@
 import type { Socket } from "socket.io-client";
 import {
-  EnvelopeEvent,
-  PeerEvent,
+  decodeEnvelope,
+  decodeEnvelopeBatch,
+  encodeEnvelopeAck,
+  encodeEnvelopeSend,
   type AnyEnvelope,
   type DeleteEnvelope,
   type IEnvelopeMessage,
-  type IEnvelopeSendResult,
-  type IPeerIdentity,
-  type IPeerList,
   type MessageEnvelope,
   type StatusEnvelope,
-} from "@yacs/dto/events";
+} from "@yacs/dto/envelope";
+import { EnvelopeEvent, PeerEvent } from "@yacs/dto/events";
+import { decodePeerList, type IPeerIdentity, type IPeerList } from "@yacs/dto/peer";
 import {
-  decodeEnvelope,
-  decodeEnvelopeBatch,
-  decodePeerList,
-  encodeEnvelopeAck,
-  encodeEnvelopeSend,
-} from "@yacs/dto/codec";
+  decodeResult,
+  encodeRequest,
+  isRequestError,
+  type BinaryRequestEvent,
+  type RequestEvent,
+  type RequestPayload,
+  type RequestResult,
+} from "@yacs/dto/requests";
 import { auth } from "src/app/service";
 import { store } from "src/store";
 import { objectId } from "@yacs/utils/mongodb";
@@ -30,6 +33,7 @@ import { messageActions } from "./redux/message-slice";
 import { type IMessage, MessageStatus } from "./types";
 import { syncHistory } from "./history";
 import { setTransport } from "./transport";
+import { FLUSH_OUTBOX, requestOutboxSync } from "src/outbox-sync";
 
 const REQUEST_TIMEOUT = 10000;
 const STATUS_DEBOUNCE = 300;
@@ -37,10 +41,6 @@ const RESOLVED_TICKET_LIMIT = 200;
 const RETRY_DELAYS = [2000, 5000, 15000, 30000, 60000];
 
 type Envelope = AnyEnvelope;
-
-interface ServerError {
-  _error: unknown;
-}
 
 export type LocalMessageHandler = (message: IMessage) => void;
 
@@ -59,23 +59,19 @@ let statusTimer: ReturnType<typeof setTimeout> | undefined;
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 let retryAttempt = 0;
 
-function isServerError(response: unknown): response is ServerError {
-  return typeof response === "object" && response !== null && "_error" in response;
-}
-
-async function request<T>(event: string, data: unknown): Promise<T> {
+async function request<E extends RequestEvent>(event: E, data: RequestPayload<E>): Promise<RequestResult<E>> {
   if (!socket?.connected) {
     throw new Error("Socket is not connected");
   }
-  const response = await socket.timeout(REQUEST_TIMEOUT).emitWithAck(event, data);
-  if (isServerError(response)) {
+  const response: unknown = await socket.timeout(REQUEST_TIMEOUT).emitWithAck(event, encodeRequest(event, data));
+  if (isRequestError(response)) {
     throw new EnvelopeRejected(String(response._error));
   }
-  return response as T;
+  return decodeResult(event, response);
 }
 
-async function requestBinary(event: string, data: unknown) {
-  const response = await request<unknown>(event, data);
+async function requestBinary<E extends BinaryRequestEvent>(event: E, data: RequestPayload<E>) {
+  const response: unknown = await request(event, data);
   if (response instanceof ArrayBuffer || ArrayBuffer.isView(response)) {
     return response;
   }
@@ -103,6 +99,12 @@ export function startDelivery(client: Socket, handler: LocalMessageHandler) {
     void onConnect();
   }
   window.addEventListener("online", () => void flushOutbox());
+  // Background Sync fired while the app is open: the service worker leaves the flush to us.
+  navigator.serviceWorker?.addEventListener("message", (event: MessageEvent<{ type?: string }>) => {
+    if (event.data?.type === FLUSH_OUTBOX) {
+      void flushOutbox();
+    }
+  });
   startPeer(registerPeer, receiveFromPeer).catch((err) => console.warn("Unable to start peer", err));
   syncHistory().catch((err) => console.warn("Unable to sync message history", err));
 }
@@ -175,7 +177,7 @@ async function resolveTicket(ticket: string) {
   if (cached) {
     return cached;
   }
-  const sender = await request<IPeerIdentity | null>(PeerEvent.RESOLVE, { ticket });
+  const sender = await request(PeerEvent.RESOLVE, { ticket });
   if (sender) {
     if (resolvedTickets.size >= RESOLVED_TICKET_LIMIT) {
       resolvedTickets.clear();
@@ -267,7 +269,9 @@ async function receiveMessage(envelope: MessageEnvelope) {
 
 async function applyStatus(conversationId: string, ids: string[], status: MessageStatus, from: string) {
   const changed = await db.updateMessages(ids, (m) =>
-    m.conversationId === conversationId && m.userId !== from && m.type !== "call" && status > m.status ? { ...m, status } : undefined,
+    m.conversationId === conversationId && m.userId !== from && m.type !== "call" && status > m.status
+      ? { ...m, status }
+      : undefined,
   );
   if (changed.length) {
     store.dispatch(messageActions.setStatus({ conversationId, ids: changed.map((m) => m._id), status }));
@@ -327,7 +331,7 @@ async function flush(entry: db.OutboxEntry): Promise<FlushResult> {
     );
     const relayed = targets.devices.some(({ deviceId }) => !delivered.has(deviceId));
     if (relayed) {
-      const { stored } = await request<IEnvelopeSendResult>(
+      const { stored } = await request(
         EnvelopeEvent.SEND,
         encodeEnvelopeSend({ envelope: entry.envelope, delivered: [...delivered] }),
       );
@@ -346,6 +350,8 @@ async function flush(entry: db.OutboxEntry): Promise<FlushResult> {
     }
     await db.putOutbox({ ...entry, delivered: [...delivered] });
     scheduleRetry();
+    // If the app is closed before a retry succeeds, the service worker relays it.
+    requestOutboxSync(auth.user._id).catch(() => undefined);
     return "failed";
   } finally {
     inFlight.delete(entry.id);

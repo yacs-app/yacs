@@ -1,4 +1,4 @@
-import { MessageStatus, type MessageType } from "@yacs/dto/message-meta";
+import { MessageStatus, type MessageType } from "@yacs/dto/message";
 import type { Receiver, Sender } from "@yacs/webshare";
 import type { IUser } from "../user/types";
 

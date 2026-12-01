@@ -4,6 +4,28 @@ package yacs.v1;
 
 import "v1/user.proto";
 
+// Delivery and call state of a message. Encoded as a varint, so it is
+// wire-compatible with the uint32 these fields used before.
+enum MessageStatus {
+  // buf:lint:ignore ENUM_ZERO_VALUE_SUFFIX
+  MESSAGE_STATUS_SENDING = 0;
+  MESSAGE_STATUS_SENT = 1;
+  MESSAGE_STATUS_DELIVERED = 2;
+  MESSAGE_STATUS_SEEN = 3;
+  // File transfer accepted by the recipient.
+  MESSAGE_STATUS_ACCEPTED = 4;
+  // File transfer rejected by the recipient.
+  MESSAGE_STATUS_REJECTED = 5;
+  MESSAGE_STATUS_CANCELLED = 6;
+  // File transfer in progress.
+  MESSAGE_STATUS_PROGRESS = 7;
+  // File transfer or call finished.
+  MESSAGE_STATUS_COMPLETED = 8;
+  MESSAGE_STATUS_DECLINED = 9;
+  MESSAGE_STATUS_MISSED = 10;
+}
+
+// The message a reply quotes; `text` is a snapshot taken when replying.
 message ParentMessage {
   string id = 1;
   string text = 2;
@@ -12,16 +34,24 @@ message ParentMessage {
 message Message {
   string id = 1;
   string text = 2;
-  uint32 status = 3;
+  MessageStatus status = 3;
+  // Sender, only set for other members' messages in group conversations
+  // (and then only `id` and `name`).
   User user = 4;
+  // Media path of the full file/image.
   optional string file = 5;
   string conversation_id = 6;
+  // True when the requesting user sent this message.
   bool is_author = 7;
+  // One of "message", "info", "image", "file", "call".
   string type = 8;
+  // ISO-8601 timestamp.
   string created_at = 9;
   ParentMessage parent = 10;
+  // Media path of the image thumbnail.
   optional string thumb = 11;
   optional string mime = 12;
+  // File size in bytes.
   optional double size = 13;
 }
 

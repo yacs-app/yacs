@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package yacs.v1;
+
+message CallAnswerRequest {
+  // Id of the call message being answered.
+  string message_id = 1;
+}
+
+message CallAnswerResult {
+  // False when the call was already answered elsewhere or has ended.
+  bool ok = 1;
+  optional string error = 2;
+}

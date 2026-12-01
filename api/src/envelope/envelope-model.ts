@@ -1,5 +1,5 @@
 import { model, type Types } from "mongoose";
-import type { IEnvelope } from "@yacs/dto/events";
+import type { IEnvelope } from "@yacs/dto/envelope";
 import { type IPendingEnvelopeDoc, pendingEnvelopeSchema } from "./envelope-schema";
 
 type ObjectIdLike = string | Types.ObjectId;

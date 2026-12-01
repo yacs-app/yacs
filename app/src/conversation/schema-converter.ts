@@ -1,9 +1,8 @@
 import type { Conversation } from "@yacs/dto/proto/conversation";
 import type { Message, ParentMessage } from "@yacs/dto/proto/message";
-import { isMessageType } from "@yacs/dto/message-meta";
-import type { User } from "@yacs/dto/proto/user";
+import { isMessageType } from "@yacs/dto/message";
 import type { IConversation } from "./types";
-import type { IUser } from "../user/types";
+import { userSchemaToUser } from "../user/schema-converter";
 import type { IMessage, IParentMessage, MessageTypes } from "../message/types";
 
 function toMessageType(type: string): MessageTypes {
@@ -12,19 +11,6 @@ function toMessageType(type: string): MessageTypes {
 
 function parentSchemaToParent(parent: ParentMessage): IParentMessage {
   return { _id: parent.id, text: parent.text };
-}
-
-export function userSchemaToUser(user: User): IUser {
-  return {
-    _id: user.id,
-    name: user.name,
-    isOnline: user.isOnline,
-    lastSeen: new Date(user.lastSeen),
-    avatar: user.photo?.thumb,
-    about: user.about,
-    photo: user.photo ? { thumb: user.photo.thumb, large: user.photo.large } : undefined,
-    label: user.label,
-  };
 }
 
 export function messageSchemaToMessage(message: Message): IMessage {

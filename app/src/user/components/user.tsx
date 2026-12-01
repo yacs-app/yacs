@@ -2,7 +2,7 @@ import { useState, type HTMLProps } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { m } from "framer-motion";
-import axios from "axios";
+import { UserSchema } from "@yacs/dto/proto/user";
 import { App } from "src/layouts/app";
 import { Alert, Avatar, Button, ButtonBase, Dialog, IconButton, Image, Loading } from "src/components/ui";
 import {
@@ -12,27 +12,20 @@ import {
   PersonOffOutlined as UnavailableIcon,
   SellOutlined as LabelIcon,
 } from "src/components/icons";
-import type { IPhoto } from "src/user/types";
+import type { IUser } from "src/user/types";
+import { userSchemaToUser } from "src/user/schema-converter";
 import { useConnect } from "src/conversation/hooks";
 import { Presence, ProfileSection, profileCard } from "src/components/profile";
 import { EmptyState } from "src/components/empty-state";
 import { getUserColor, toThumb } from "src/helpers/name";
-import { errorMessage } from "src/helpers/request";
+import { errorMessage, request } from "src/helpers/request";
 import type { UserParams } from "src/route-params";
 
-interface PublicProfile {
-  _id: string;
-  name: string;
-  lastSeen: string;
-  isOnline?: boolean;
-  about?: string;
-  label?: string[];
-  photo?: IPhoto;
-}
+type PublicProfile = IUser;
 
 async function fetchUser(id: string) {
-  const { data } = await axios.get<PublicProfile>(`/api/users/${id}`);
-  return data;
+  const [user] = await request.get(`/api/users/${id}`, UserSchema);
+  return userSchemaToUser(user);
 }
 
 function UserContent(props: HTMLProps<HTMLDivElement>) {

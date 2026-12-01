@@ -1,9 +1,44 @@
 import { vapidKeys } from "../libs/keys";
+import { app } from "../config";
 import type { IDevice, INotificationSetting } from "./User";
 import type User from "./User";
 import webPush, { type PushSubscription, type SendResult } from "web-push";
 
 webPush.setVapidDetails("mailto:adil.sudo@gmail.com", vapidKeys.publicKey, vapidKeys.privateKey);
+
+interface PushPayload {
+  title: string;
+  body?: string;
+  data?: { kind?: string; uri?: string; messageId?: string; outcome?: string };
+}
+
+/**
+ * Adds the declarative Web Push fields (Safari 18.4+): the browser can show the
+ * notification itself, even when the service worker isn't running. Browsers
+ * without it ignore the extra fields and our service worker (app/sw.ts) shows
+ * the notification from `title`/`data` as before; tags match its tags.
+ *
+ * Incoming calls stay imperative: the service worker deliberately shows nothing
+ * when the app is on screen, and Safari would show the declarative fallback then.
+ */
+function toPushMessage(payload: PushPayload) {
+  const { data } = payload;
+  if (!app.url || data?.kind === "call") {
+    return payload;
+  }
+  const tag = data?.kind === "call-end" ? `call-${data.messageId}` : data?.uri ? `chat:${data.uri}` : undefined;
+  return {
+    ...payload,
+    web_push: 8030,
+    notification: {
+      title: payload.title,
+      // Like the service worker, don't put message text on the lock screen.
+      navigate: new URL(data?.uri ?? "/", app.url).href,
+      tag,
+      silent: data?.kind === "call-end" && data.outcome !== "missed",
+    },
+  };
+}
 
 export default class Notification {
   static defaultSetting: INotificationSetting = {
@@ -29,7 +64,7 @@ export default class Notification {
     return this.user.attributes.notificationSetting || Notification.defaultSetting;
   }
 
-  async send(payload: Record<string, any>, myDevice?: IDevice): Promise<SendResult[]> {
+  async send(payload: PushPayload, myDevice?: IDevice): Promise<SendResult[]> {
     const devices = myDevice ? [myDevice] : this.user.devices;
     const responses: SendResult[] = [];
     for (const device of devices) {
@@ -37,7 +72,7 @@ export default class Notification {
         continue;
       }
       try {
-        const response = await webPush.sendNotification(device.notification, JSON.stringify(payload));
+        const response = await webPush.sendNotification(device.notification, JSON.stringify(toPushMessage(payload)));
         responses.push(response);
       } catch (err: any) {
         if (err.name === "WebPushError" && err.statusCode === 410) {

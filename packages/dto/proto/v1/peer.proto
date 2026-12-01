@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package yacs.v1;
+
+import "v1/envelope.proto";
+
+// A device of a user, as known to the server.
+message PeerIdentity {
+  string user_id = 1;
+  string device_id = 2;
+}
+
+// A device that is online with a peer connection it can be reached on.
+message PeerTarget {
+  string user_id = 1;
+  string device_id = 2;
+  string peer_id = 3;
+  // Server-signed proof the recipient uses to verify who is connecting.
+  string ticket = 4;
+}
+
+// Devices in a conversation (other than the caller's), and which of them
+// are reachable peer to peer right now.
+message PeerList {
+  repeated PeerIdentity devices = 1;
+  repeated PeerTarget peers = 2;
+}
+
+// Frame sent over a peer data connection.
+message PeerFrame {
+  oneof frame {
+    PeerEnvelope envelope = 1;
+    PeerAck ack = 2;
+  }
+}
+
+message PeerEnvelope {
+  Envelope envelope = 1;
+  string ticket = 2;
+  // Image bytes for image messages; empty otherwise.
+  bytes media = 3;
+}
+
+message PeerAck {
+  // Id of the envelope that was received.
+  string id = 1;
+}
+
+// --- Socket requests (see SocketRequests in @yacs/dto/requests) ---
+
+message PeerRegisterRequest {
+  string peer_id = 1;
+}
+
+message PeerListRequest {
+  string conversation_id = 1;
+}
+
+message PeerResolveRequest {
+  string ticket = 1;
+}
+
+// Result of resolving a ticket; `peer` is unset when it isn't valid.
+message PeerLookup {
+  PeerIdentity peer = 1;
+}
+
+message PeerTransferRequest {
+  // Id of the file message being transferred.
+  string message_id = 1;
+}
+
+message PeerTransferTicket {
+  string ticket = 1;
+  // Unset when the sender's device isn't online.
+  optional string peer_id = 2;
+}
+
+message PeerTransferVerifyRequest {
+  string message_id = 1;
+  string ticket = 2;
+}

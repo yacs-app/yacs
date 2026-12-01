@@ -1,7 +1,6 @@
 import type { Socket } from "socket.io";
+import type { AnyEnvelope, IEnvelopeSendResult } from "@yacs/dto/envelope";
 import type {
-  AnyEnvelope,
-  IEnvelopeSendResult,
   IPeerIdentity,
   IPeerListPayload,
   IPeerRegisterPayload,
@@ -10,11 +9,12 @@ import type {
   IPeerTransferPayload,
   IPeerTransferTicket,
   IPeerTransferVerifyPayload,
-} from "@yacs/dto/events";
+} from "@yacs/dto/peer";
 import { isValidObjectId } from "mongoose";
 import { Message } from "../message/message-model";
 import { io } from "../server";
 import type { SocketContext } from "../libs/socket";
+import type { Context } from "../koa";
 import { ResponseError } from "../error";
 import { Conversation } from "../conversation/conversation-model";
 import type { User } from "../user/user-model";
@@ -23,14 +23,11 @@ import { signPeerTicket, verifyPeerTicket } from "../libs/jwt";
 import { PendingEnvelope } from "./envelope-model";
 import { deviceRoom, dispatchEnvelope, getConversationDevices } from "./envelope-service";
 import { limits } from "@yacs/dto/limits";
+import { OK } from "@yacs/dto/requests";
 import { createLogger } from "../libs/logger";
-import {
-  decodeEnvelopeAck,
-  decodeEnvelopeSend,
-  encodeEnvelopeBatch,
-  encodePeerList,
-  toBytes,
-} from "@yacs/dto/codec";
+import { toBytes } from "@yacs/dto/bytes";
+import { decodeEnvelopeAck, decodeEnvelopeSend, encodeEnvelopeBatch } from "@yacs/dto/envelope";
+import { encodePeerList } from "@yacs/dto/peer";
 
 const SYNC_BATCH = 200;
 const logger = createLogger("envelope/handler");
@@ -74,7 +71,41 @@ function deviceIdOf(socket: Socket) {
   return String(socket.data.device._id);
 }
 
-export async function onSendEnvelope({ socket, user, data }: SocketContext<unknown>) {
+export function onSendEnvelope({ socket, user, data }: SocketContext<unknown>) {
+  return relayEnvelope(user, deviceIdOf(socket), data);
+}
+
+/**
+ * HTTP twin of EnvelopeEvent.SEND, for the service worker's Background Sync
+ * (app/sw.ts), which can't use the socket. Body: protobuf EnvelopeSend.
+ */
+export async function sendEnvelope(ctx: Context) {
+  const data = await readBody(ctx, limits.envelopeBytes);
+  try {
+    ctx.body = await relayEnvelope(ctx.state.user, String(ctx.state.device._id), data);
+  } catch (err) {
+    if (err instanceof ResponseError) {
+      return ctx.throw(422, err.message);
+    }
+    throw err;
+  }
+}
+
+async function readBody(ctx: Context, limit: number) {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of ctx.req) {
+    size += (chunk as Buffer).byteLength;
+    if (size > limit) {
+      return ctx.throw(413, "Envelope is too large");
+    }
+    chunks.push(chunk as Buffer);
+  }
+  return Buffer.concat(chunks);
+}
+
+/** Validates an EnvelopeSend from `senderDeviceId` and relays it to the conversation's other devices. */
+async function relayEnvelope(user: User, senderDeviceId: string, data: unknown) {
   const { envelope, delivered } = readSend(data);
   validateEnvelope(envelope);
   const conversation = await findDirectConversation(user, envelope.conversationId);
@@ -87,7 +118,7 @@ export async function onSendEnvelope({ socket, user, data }: SocketContext<unkno
   if (trusted.kind === "message") {
     trusted.payload = { ...trusted.payload, userId: user.id, conversationId: conversation.id };
   }
-  const skip = new Set([deviceIdOf(socket), ...delivered]);
+  const skip = new Set([senderDeviceId, ...delivered]);
   const devices = await getConversationDevices(conversation);
   const queued = await dispatchEnvelope(
     trusted,
@@ -119,7 +150,7 @@ export async function onAckEnvelopes({ socket, data }: SocketContext<unknown>) {
   if (ids.length) {
     await PendingEnvelope.ack(socket.data.device._id, ids);
   }
-  return { status: "ok" };
+  return OK;
 }
 
 export function onRegisterPeer({ socket, data }: SocketContext<IPeerRegisterPayload>) {
@@ -136,7 +167,7 @@ export function onRegisterPeer({ socket, data }: SocketContext<IPeerRegisterPayl
   }
   socket.data.peerId = peerId;
   peers.set(peerId, socket);
-  return { status: "ok" };
+  return OK;
 }
 
 export function onPeerDisconnect({ socket }: SocketContext) {
@@ -206,7 +237,11 @@ async function senderPeerId(messageId: string) {
   return undefined;
 }
 
-export async function onTransferTicket({ socket, user, data }: SocketContext<IPeerTransferPayload>): Promise<IPeerTransferTicket> {
+export async function onTransferTicket({
+  socket,
+  user,
+  data,
+}: SocketContext<IPeerTransferPayload>): Promise<IPeerTransferTicket> {
   const message = await findTransfer(user, data?.messageId);
   if (String(message.userId) === user.id) {
     throw new ResponseError("Invalid transfer");
@@ -223,7 +258,7 @@ export async function onOfferTransfer({ socket, user, data }: SocketContext<IPee
     throw new ResponseError("Invalid transfer");
   }
   transfers.set(message.id, deviceIdOf(socket));
-  return { status: "ok" };
+  return OK;
 }
 
 export function onWithdrawTransfer({ socket, data }: SocketContext<IPeerTransferPayload>) {
@@ -231,7 +266,7 @@ export function onWithdrawTransfer({ socket, data }: SocketContext<IPeerTransfer
   if (typeof messageId === "string" && transfers.get(messageId) === deviceIdOf(socket)) {
     transfers.delete(messageId);
   }
-  return { status: "ok" };
+  return OK;
 }
 
 export async function onVerifyTransfer({ user, data }: SocketContext<IPeerTransferVerifyPayload>): Promise<IPeerIdentity | null> {

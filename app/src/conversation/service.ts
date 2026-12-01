@@ -22,9 +22,13 @@ export const fetchAll = fetchConversations;
 
 export const typingTimeout = 5;
 
-export async function acceptCode(code: string) {
-  const { data } = await axios.post<IConversation>("/api/conversations/accept", { code });
-  return data;
+async function postConversation(url: string, data?: unknown) {
+  const [conversation] = await request(ConversationSchema, { url, method: "POST", data });
+  return conversationSchemaToConversation(conversation);
+}
+
+export function acceptCode(code: string) {
+  return postConversation("/api/conversations/accept", { code });
 }
 
 async function showLocalMessages(conversation: IConversation) {
@@ -56,14 +60,12 @@ export function onConversationUpdate(payload: Partial<IConversation>) {
   store.dispatch(conversationActions.update(payload));
 }
 
-export async function connect(id: string) {
-  const { data } = await axios.post<IConversation>(`/api/connect/${id}`);
-  return data;
+export function connect(id: string) {
+  return postConversation(`/api/connect/${id}`);
 }
 
-export async function createConversation(props: Partial<IConversation>) {
-  const { data } = await axios.post<IConversation>("/api/conversations", props);
-  return data;
+export function createConversation(props: Partial<IConversation>) {
+  return postConversation("/api/conversations", props);
 }
 
 type Timeout = ReturnType<typeof setTimeout>;

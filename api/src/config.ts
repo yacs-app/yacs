@@ -25,6 +25,8 @@ export const session = {
 export const app = {
   port: env.int("PORT", 3000),
   key: env("APP_KEY"),
+  // Public URL of the app (e.g. https://chat.example.com). Enables declarative Web Push.
+  url: env.optional("APP_URL"),
   trustProxy: env.bool("TRUST_PROXY", true),
 };
 
@@ -40,6 +42,11 @@ export const uploads = {
 
 export const retention = {
   guestDays: env.int("GUEST_RETENTION_DAYS", 30),
+};
+
+export const discover = {
+  // Discovery switches off this many days after the location was last refreshed.
+  ttlDays: env.number("DISCOVER_TTL_DAYS", 14),
 };
 
 export const paths = {

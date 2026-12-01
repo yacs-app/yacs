@@ -1,6 +1,6 @@
 import axios, { AxiosError, type AxiosRequestConfig, type AxiosResponse } from "axios";
 import { fromBinary, type DescMessage, type MessageShape } from "@bufbuild/protobuf";
-import { PROTOBUF_CONTENT_TYPE } from "@yacs/dto/content-type";
+import { PROTOBUF_CONTENT_TYPE } from "@yacs/dto/http";
 
 export type ResponseMeta = Omit<AxiosResponse, "data">;
 

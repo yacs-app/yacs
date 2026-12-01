@@ -1,8 +1,8 @@
 import { subDays } from "date-fns";
-import { Types, model, type ProjectionType, type QueryFilter } from "mongoose";
+import { Types, isValidObjectId, model, type ProjectionType, type QueryFilter } from "mongoose";
 import { UAParser } from "ua-parser-js";
 import * as jwt from "../libs/jwt";
-import { retention } from "../config";
+import { discover, retention } from "../config";
 import Notification from "./user-notification";
 import type { IDevice } from "./device-schema";
 import { type IUser, type IUserDoc, type IUserProps, schema } from "./user-schema";
@@ -145,6 +145,28 @@ export class User {
       users.set(String(user._id), user);
     }
     return users;
+  }
+
+  /**
+   * Users who currently appear in Nearby: discovery on and refreshed within
+   * `discover.ttlDays` (DISCOVER_TTL_DAYS). Older settings are treated as off (as the client does).
+   */
+  static get discoverable(): QueryFilter<IUserProps> {
+    return {
+      "discover.enabled": true,
+      "discover.updatedAt": { $gte: subDays(new Date(), discover.ttlDays) },
+    };
+  }
+
+  /**
+   * Finds a user that `currentUser` may start a conversation with: anyone public
+   * or currently discoverable (nearby), excluding `currentUser` themselves.
+   */
+  static findConnectable(currentUser: User, idOrUsername: string) {
+    const target: QueryFilter<IUserProps> = isValidObjectId(idOrUsername) ? { _id: idOrUsername } : { username: idOrUsername };
+    return this.findOne({
+      $and: [{ _id: { $ne: currentUser._id } }, { $or: [{ isPublic: true }, this.discoverable] }, target],
+    });
   }
 
   static labels(): Promise<string[]> {

@@ -1,4 +1,5 @@
-import { CallEvent, MessageEvent, type CallOutcome, type ICallPushData, type ICallRef } from "@yacs/dto/events";
+import type { CallOutcome, ICallPushData, ICallRef } from "@yacs/dto/call";
+import { CallEvent, MessageEvent } from "@yacs/dto/events";
 import { Types } from "mongoose";
 import { io } from "../server";
 import { Conversation } from "../conversation/conversation-model";

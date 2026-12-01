@@ -5,26 +5,34 @@
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
-    "./events": "./lib/events/index.js",
-    "./proto/*": "./lib/proto/v1/*_pb.js",
-    "./message-meta": "./lib/message-meta.js",
-    "./content-type": "./lib/content-type.js",
+    "./bytes": "./lib/bytes.js",
+    "./call": "./lib/call.js",
+    "./envelope": "./lib/envelope/index.js",
+    "./events": "./lib/events.js",
+    "./http": "./lib/http.js",
     "./limits": "./lib/limits.js",
-    "./codec": "./lib/codec.js"
+    "./message": "./lib/message.js",
+    "./peer": "./lib/peer/index.js",
+    "./requests": "./lib/requests.js",
+    "./proto/*": "./lib/proto/v1/*_pb.js"
   },
   "scripts": {
-    "build": "buf generate && tsc",
-    "dev": "tsc -w",
-    "dev:proto": "nodemon --watch proto --ext proto --exec \"buf generate\"",
-    "lint": "buf lint && buf format --diff --exit-code"
+    "generate": "buf generate",
+    "build": "yarn generate && tsc",
+    "dev": "yarn generate && tsc -w --preserveWatchOutput",
+    "dev:proto": "nodemon --on-change-only --watch proto --ext proto --exec \"buf generate\"",
+    "lint": "buf lint && buf format --diff --exit-code",
+    "test": "yarn generate && vitest run",
+    "typecheck": "yarn generate && tsc --noEmit -p . && tsc --noEmit -p test"
   },
   "devDependencies": {
     "@bufbuild/buf": "^1.75.0",
-    "@bufbuild/protoc-gen-es": "^2.16.0",
+    "@bufbuild/protoc-gen-es": "^2.17.0",
     "nodemon": "^3.1.14",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@bufbuild/protobuf": "^2.16.0"
+    "@bufbuild/protobuf": "^2.17.0"
   }
 }
