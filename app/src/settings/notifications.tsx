@@ -5,7 +5,10 @@ import { Alert, AlertTitle, Button, Image, Switch } from "src/components/ui";
 import * as serviceWorker from "../service-worker-register";
 import imgAllowHint from "../../src/notification/assets/allow-notification-hint.png";
 import { Types, UPDATE_USER } from "../auth/types";
-import type { IProfile } from "../profile/types";
+import type { INotificationSetting, IProfile } from "../profile/types";
+import { serviceWorkerEnabled } from "src/config";
+
+const NO_NOTIFICATIONS: INotificationSetting = { message: false, online: false, accept: false };
 
 interface RowProps {
   title: string;
@@ -47,7 +50,16 @@ export function Notifications({ user }: IProps) {
     return null;
   }
 
-  if (typeof Notification === "undefined") {
+  if (!serviceWorkerEnabled) {
+    return (
+      <Alert severity="info">
+        <AlertTitle>Unavailable in development</AlertTitle>
+        Push notifications need the service worker, which only runs in production builds.
+      </Alert>
+    );
+  }
+
+  if (typeof Notification === "undefined" || !serviceWorker.isPushAvailable()) {
     return <Alert severity="error">Notification is not supported in your browser.</Alert>;
   }
 
@@ -125,13 +137,8 @@ export function Notifications({ user }: IProps) {
     );
   }
 
-  async function handleUpdate(setting: any) {
-    dispatch(
-      authAction.updateNotificationSetting(setting, {
-        ...nSetting,
-        ...setting,
-      }) as any,
-    );
+  function handleUpdate(setting: Partial<INotificationSetting>) {
+    dispatch(authAction.updateNotificationSetting(setting, { ...NO_NOTIFICATIONS, ...nSetting, ...setting }));
   }
   return (
     <div>

@@ -1,5 +1,5 @@
 import { memo, useMemo, useState } from "react";
-import { m, type Transition } from "framer-motion";
+import { m, useReducedMotion, type Transition } from "framer-motion";
 import { useDispatch, useSelector } from "src/store/hooks";
 import { selectHasSelection, selectIsSelected, selectionActions } from "../redux/selection-slice";
 import { SwipeableListItem } from "@sandstreamdev/react-swipeable-list";
@@ -26,8 +26,9 @@ import { conversationActions } from "src/conversation/redux/conversation-slice";
 const THUMB_WIDTH = 250;
 const THUMB_HEIGHT = 200;
 
-const growTransition: Transition = { height: { type: "spring", stiffness: 520, damping: 42 }, opacity: { duration: 0.16 } };
-const popTransition: Transition = { type: "spring", stiffness: 560, damping: 30, mass: 0.7 };
+const ENTER_EASE = [0.22, 1, 0.36, 1] as const;
+const growTransition: Transition = { height: { duration: 0.24, ease: ENTER_EASE }, opacity: { duration: 0.16 } };
+const popTransition: Transition = { duration: 0.24, ease: ENTER_EASE };
 
 function bubbleOrigin(message: IMessage) {
   if (message.type === "info") {
@@ -230,7 +231,8 @@ interface IMessageProps {
 
 export const Message = memo<IMessageProps>(function Message({ message, animate = false }) {
   const [isEntering, setEntering] = useState(animate);
-  const [isAnimated] = useState(animate);
+  const reduceMotion = useReducedMotion();
+  const [isAnimated] = useState(animate && !reduceMotion);
   const dispatch = useDispatch();
   const isSelected = useSelector((state) => selectIsSelected(state, message._id));
   const hasSelection = useSelector(selectHasSelection);
